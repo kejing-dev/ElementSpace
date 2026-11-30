@@ -24,6 +24,10 @@ data class LabUiState(
     /** 0 small, 1 medium, 2 large. */
     val power: Int = 1,
     val resetToken: Int = 0,
+    /** [重来] was pressed half-way: ask before throwing the steps away (v1.18.1). */
+    val restartAsk: Boolean = false,
+    /** Where each experiment was left (stage, choice, power), so switching and coming back loses nothing. */
+    val saved: Map<String, Triple<Int, Int?, Int>> = emptyMap(),
 ) {
     val finished: Boolean
         get() = experiment != null && stage >= experiment.steps.size
@@ -43,6 +47,9 @@ sealed interface LabEvent {
     data object Next : LabEvent
 
     data object Restart : LabEvent
+
+    /** Answer to the mid-way restart question. */
+    data class RestartAnswered(val yes: Boolean) : LabEvent
 
     data class ChoiceSelected(val index: Int) : LabEvent
 
@@ -66,7 +73,11 @@ class LabViewModel(private val session: SessionRepository) : ViewModel() {
                 val experiment = id?.let { Experiments.experiment(it) }
                 _state.update { current ->
                     if (experiment?.id == current.experiment?.id) current
-                    else current.copy(experiment = experiment, stage = 0, choice = null, power = 1, resetToken = current.resetToken + 1)
+                    else {
+                        val saved = current.experiment?.let { current.saved + (it.id to Triple(current.stage, current.choice, current.power)) } ?: current.saved
+                        val back = experiment?.let { saved[it.id] }
+                        current.copy(experiment = experiment, stage = back?.first ?: 0, choice = back?.second, power = back?.third ?: 1, saved = saved, restartAsk = false, resetToken = current.resetToken + 1)
+                    }
                 }
             }
         }
@@ -76,7 +87,9 @@ class LabViewModel(private val session: SessionRepository) : ViewModel() {
         when (event) {
             is LabEvent.ExperimentSelected -> session.showExperiment(event.id)
             LabEvent.Next -> _state.update { s -> if (s.experiment != null && !s.finished) s.copy(stage = s.stage + 1) else s }
-            LabEvent.Restart -> _state.update { it.copy(stage = 0, choice = null) }
+            // Half-way through, starting over throws steps away, so it asks first; a finished experiment just replays.
+            LabEvent.Restart -> _state.update { s -> if (s.stage > 0 && !s.finished) s.copy(restartAsk = true) else s.copy(stage = 0, choice = null) }
+            is LabEvent.RestartAnswered -> _state.update { s -> if (event.yes) s.copy(stage = 0, choice = null, restartAsk = false) else s.copy(restartAsk = false) }
             is LabEvent.ChoiceSelected -> _state.update { s -> if (s.experiment != null && event.index in s.experiment.choices.indices) s.copy(choice = event.index) else s }
             is LabEvent.PowerSelected -> _state.update { it.copy(power = event.level.coerceIn(0, 2)) }
             LabEvent.MicroOpened -> _state.value.experiment?.reactionId?.let { session.showReaction(it) }

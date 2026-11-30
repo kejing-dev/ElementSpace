@@ -6,6 +6,7 @@ import com.example.elementspace.p7c3a91e4.ui.atom.AtomScreen
 import com.example.elementspace.p7c3a91e4.ui.lab.LabScreen
 import com.example.elementspace.p7c3a91e4.ui.molecule.MoleculeScreen
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
 import com.example.elementspace.p7c3a91e4.ui.reaction.ReactionScreen
 import com.example.elementspace.p7c3a91e4.ui.table.PeriodicTableScreen
 import com.pico.spatial.ui.design.PicoTheme
@@ -33,6 +34,7 @@ fun mainApp(scope: SpatialAppScope) =
             // read as small and far away next to the main window.
             defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
             enableMaterialBackground = false,
+            placement = { WindowPlacer.place(this, WindowIds.ATOM_VOLUME) },
             worldScale = WorldScale.Dynamic,
         ) {
             val atomicNumber = bundle?.getInt(WindowIds.ARG_ATOMIC_NUMBER) ?: 1
@@ -47,6 +49,7 @@ fun mainApp(scope: SpatialAppScope) =
             form = Form.Volumetric,
             defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
             enableMaterialBackground = false,
+            placement = { WindowPlacer.place(this, WindowIds.REACTION_VOLUME) },
             worldScale = WorldScale.Dynamic,
         ) {
             val bounds =
@@ -60,6 +63,7 @@ fun mainApp(scope: SpatialAppScope) =
             form = Form.Volumetric,
             defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
             enableMaterialBackground = false,
+            placement = { WindowPlacer.place(this, WindowIds.MOLECULE_VOLUME) },
             worldScale = WorldScale.Dynamic,
         ) {
             val bounds =
@@ -73,6 +77,7 @@ fun mainApp(scope: SpatialAppScope) =
             form = Form.Volumetric,
             defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
             enableMaterialBackground = false,
+            placement = { WindowPlacer.place(this, WindowIds.LAB_VOLUME) },
             worldScale = WorldScale.Dynamic,
         ) {
             val bounds =

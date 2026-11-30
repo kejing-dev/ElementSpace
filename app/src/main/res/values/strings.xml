@@ -3,7 +3,7 @@
 
     <!-- Main window -->
     <string name="table_title">Periodic Table</string>
-    <string name="search_placeholder">Search: name · symbol · number</string>
+    <string name="search_placeholder">Search</string>
     <string name="language">Language</string>
     <string name="colour_by">Colour by</string>
     <string name="colour_category">Category</string>
@@ -85,7 +85,7 @@
     <string name="settings">Settings</string>
     <string name="exit_app">Exit app</string>
     <string name="exit_confirm_title">Exit Element Space?</string>
-    <string name="exit_confirm_line">Open atom and reaction windows close too.</string>
+    <string name="exit_confirm_line">Open atom, molecule, reaction and lab windows close too.</string>
     <string name="cancel">Cancel</string>
     <string name="exit_yes">Exit</string>
     <string name="close">Close</string>
@@ -108,7 +108,7 @@
     <string name="how_to_play_both">Toolbar under the reaction: ⏮ ▶ ⏭ ↺</string>
     <string name="how_to_close">Close a window</string>
     <string name="how_to_close_hand">The × under the window</string>
-    <string name="how_to_close_ctrl">B button or Back</string>
+    <string name="how_to_close_ctrl">Point at the × below the window, pull the trigger</string>
     <string name="how_to_hint">Gold electrons are the ones that moved from one atom to another.</string>
     <string name="formulas">Common reactions · %1$d</string>
     <string name="formulas_all">All</string>
@@ -272,4 +272,16 @@
     <string name="rx_paper">On paper</string>
     <string name="rx_paper_dots">Electron-dot formula: each dot is one outer electron; dots between two atoms are a shared pair.</string>
     <string name="rx_paper_lines">Structural formula: one line is one shared pair.</string>
+    <string name="how_to_guide">Follow a short path</string>
+    <string name="how_to_guide_both">Top bar “Learn” → pick one → press the button at each step</string>
+    <string name="how_to_lab">Do an experiment</string>
+    <string name="how_to_lab_both">Top bar “Lab” → press the big button on the card for the next step</string>
+    <string name="how_to_collide">Collide two elements</string>
+    <string name="how_to_collide_both">Top bar “Collide” → pick two elements, one after the other</string>
+    <string name="how_to_back">Close a pop-up card</string>
+    <string name="how_to_back_hand">Tap outside the card</string>
+    <string name="how_to_back_ctrl">B button / Back</string>
+    <string name="guide_resume">Resume %1$d/%2$d</string>
+    <string name="lab_restart_ask">You are at step %1$d. Starting over goes back to the beginning and the steps must be done again.</string>
+    <string name="lab_restart_keep">Keep going</string>
 </resources>

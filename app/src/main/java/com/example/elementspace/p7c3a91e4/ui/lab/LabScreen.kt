@@ -54,6 +54,7 @@ import com.example.elementspace.p7c3a91e4.ui.lab.components.LabScene
 import com.example.elementspace.p7c3a91e4.ui.lab.components.LabSceneSpec
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
 import com.example.elementspace.p7c3a91e4.ui.reaction.components.EquationLine
 import com.example.elementspace.p7c3a91e4.ui.theme.AppLocale
 import com.example.elementspace.p7c3a91e4.ui.theme.ElementColors
@@ -83,9 +84,10 @@ fun LabScreen(modifier: Modifier = Modifier) {
     val viewModel: LabViewModel = viewModel(factory = LabViewModelFactory())
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigator = LocalSpatialNavigator.current
+    WindowPlacer.Occupy(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG)
     val onEvent: (LabEvent) -> Unit = { event ->
         viewModel.onEvent(event)
-        if (event is LabEvent.MicroOpened) runCatching { navigator.openWindowContainer(WindowIds.REACTION_VOLUME, tag = WindowIds.REACTION_TAG) }
+        if (event is LabEvent.MicroOpened) runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
     }
 
     // QA screenshots: lab steps are plain events, see AGENTS.md.
@@ -93,6 +95,8 @@ fun LabScreen(modifier: Modifier = Modifier) {
         when (command.cmd) {
             "lnext" -> viewModel.onEvent(LabEvent.Next)
             "lreset" -> viewModel.onEvent(LabEvent.Restart)
+            "lreset-yes" -> viewModel.onEvent(LabEvent.RestartAnswered(true))
+            "lreset-no" -> viewModel.onEvent(LabEvent.RestartAnswered(false))
             "lchoice" -> command.number?.let { viewModel.onEvent(LabEvent.ChoiceSelected(it)) }
             "lpower" -> command.number?.let { viewModel.onEvent(LabEvent.PowerSelected(it)) }
         }
@@ -143,7 +147,7 @@ fun LabScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             Toolbar { LabToolbar(state, experiment, soundOn, onSound, onEvent) }
-            SideCard { LabCard(state, experiment, volume, onVolume, onEvent) }
+            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG) }) { LabCard(state, experiment, volume, onVolume, onEvent) }
         }
     }
 }
@@ -196,6 +200,18 @@ private fun LabCard(state: LabUiState, experiment: Experiment, volume: Int, onVo
                 }
             }
             return@PagedCard
+        }
+        if (state.restartAsk) {
+            Column(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(ElementColors.OverlayCard).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(str(R.string.lab_restart_ask, state.stage), style = PicoTheme.typography.titleMedium, color = Color(0xFF1D2127))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Button(onClick = { onEvent(LabEvent.RestartAnswered(false)) }, modifier = NoFocus.weight(1f).height(64.dp)) { Text(str(R.string.lab_restart_keep), maxLines = 1) }
+                    Button(onClick = { onEvent(LabEvent.RestartAnswered(true)) }, modifier = NoFocus.weight(1f).height(64.dp)) { Text(str(R.string.lab_restart), maxLines = 1) }
+                }
+            }
         }
         // Step dots, then the sentence for where we are.
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

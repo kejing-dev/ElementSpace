@@ -327,7 +327,7 @@ class LabScene(private val embedded: Boolean = false) {
                 if (!effect.gas) lastLiquid = effect.color
             }
             is LabEffect.Solid -> {
-                val entity = solid(effect.at, effect.size, effect.color, effect.round, effect.metal, effect.glowing)
+                val entity = solid(effect.at, effect.size, effect.color, effect.round, effect.metal, effect.glowing, effect.glass, effect.tilt)
                 layer.addChild(entity)
                 val before = movedFrom
                 if (before != null && effect !in before) {
@@ -397,18 +397,28 @@ class LabScene(private val embedded: Boolean = false) {
         }
     }
 
-    private fun solid(at: Vec3, size: Vec3, color: LabColor, round: Boolean, metal: Boolean, glowing: Boolean): Entity {
+    private fun solid(at: Vec3, size: Vec3, color: LabColor, round: Boolean, metal: Boolean, glowing: Boolean, glass: Boolean = false, tilt: Float = 0f): Entity {
         val material: Material =
             if (glowing) UnlitMaterial.create().apply { setBaseColor(Color4(color.r, color.g, color.b, 1f)) }
+            else if (glass) PhysicallyBasedMaterial.create().apply {
+                // Clear glass: mostly see-through, with a sharp highlight.
+                setBlendingMode(BlendingMode.TRANSPARENT)
+                setBaseColor(Color4(color.r, color.g, color.b, color.a))
+                setOpacity(color.a)
+                setRoughness(0.06f)
+                setMetallic(0f)
+            }
             else PhysicallyBasedMaterial.create().apply {
                 setBaseColor(Color4(color.r, color.g, color.b, 1f))
                 setRoughness(if (metal) 0.28f else 0.75f)
                 setMetallic(if (metal) 0.9f else 0f)
                 setEmissiveColor(Color4(color.r * 0.08f, color.g * 0.08f, color.b * 0.08f, 1f))
             }
-        // Reagents and products (a metal strip, a pellet, a lump of powder) are plain shapes; the equipment is Tripo models.
-        val ball = { sphereMesh ?: MeshResource.createSphere(0.5f).also { sphereMesh = it } } // gate:allow geometry a pellet, crystal grain or lump of a reagent / product; all equipment is Tripo models. gate:allow primitive-hero same reason
-        val slab = { boxMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { boxMesh = it } } // gate:allow geometry a metal strip, wire or splint of a reagent; all equipment is Tripo models. gate:allow primitive-hero same reason
+        // Plain shapes drawn in code: reagents and products (a strip, a pellet, a lump of powder) and the thin hand
+        // tools no model exists for (platinum wire in a glass rod, glass tube, stirring rod, deflagrating spoon, tongs).
+        // The bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models.
+        val ball = { sphereMesh ?: MeshResource.createSphere(0.5f).also { sphereMesh = it } } // gate:allow geometry a pellet, grain or lump of a reagent / product, or the cup of a spoon / loop of a wire; the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
+        val slab = { boxMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { boxMesh = it } } // gate:allow geometry a flat metal strip or foil of a reagent (magnesium ribbon, copper sheet); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
         // A flat round patch is a powder (MnO₂ in the beaker): a low heap of grains, not a disc (v1.16.1).
         if (round && size.y < size.x * 0.12f) {
             val heap = Entity()
@@ -431,21 +441,31 @@ class LabScene(private val embedded: Boolean = false) {
             }
             return heap
         }
-        // A tall piece with a square section is a rod: a candle, a splint, a wire (v1.16.1; it was a square bar).
-        val rod = !round && size.x == size.z && size.y >= size.x * 2.5f
-        val stick = { cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it } } // gate:allow geometry a candle, splint or wire of a reagent; all equipment is Tripo models. gate:allow primitive-hero same reason
+        // A long piece with a square section is a round rod along its long side: a candle, a splint, a nail, a wire,
+        // a glass tube (v1.16.1 upright only; v1.18.1 lying down too: the platinum wire and the nail were square bars).
+        val longest = max(size.x, max(size.y, size.z))
+        val thick = min(size.x, min(size.y, size.z))
+        val rod = !round && longest >= thick * 2.5f && listOf(size.x, size.y, size.z).count { it == thick } == 2
+        val stick = { cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it } } // gate:allow geometry a candle, splint, nail or wire of a reagent, or a thin hand tool drawn in code (glass tube, stirring rod, wire handle, spoon stem, tongs); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
         val mesh = if (round) ball() else if (rod) stick() else slab()
         val entity = ModelEntity(mesh, material)
-        if (rod) {
-            entity.components[TransformComponent::class.java]?.apply {
-                setPosition(at.v3())
-                setScaleVector(Vector3(size.x * 0.5f, size.y, size.z * 0.5f))
-            }
-            return entity
-        }
+        val lean = SceneLabels.axisAngle(0f, 0f, 1f, Math.toRadians(tilt.toDouble()).toFloat())
         entity.components[TransformComponent::class.java]?.apply {
             setPosition(at.v3())
-            setScaleVector(Vector3(size.x, size.y, size.z))
+            if (rod) {
+                // The cylinder mesh stands along y; lay it along the piece's long side.
+                val along =
+                    when (longest) {
+                        size.x -> SceneLabels.axisAngle(0f, 0f, 1f, (PI / 2).toFloat())
+                        size.z -> SceneLabels.axisAngle(1f, 0f, 0f, (PI / 2).toFloat())
+                        else -> null
+                    }
+                setScaleVector(Vector3(thick * 0.5f, longest, thick * 0.5f))
+                if (along != null) setQuaternion(lean * along) else if (tilt != 0f) setQuaternion(lean)
+            } else {
+                setScaleVector(Vector3(size.x, size.y, size.z))
+                if (tilt != 0f) setQuaternion(lean)
+            }
         }
         return entity
     }

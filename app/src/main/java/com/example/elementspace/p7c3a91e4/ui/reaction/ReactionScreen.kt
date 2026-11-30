@@ -33,6 +33,7 @@ import com.pico.spatial.ui.design.windows.Toolbar
 fun ReactionScreen(modifier: Modifier = Modifier) {
     val viewModel: ReactionViewModel = viewModel(factory = ReactionViewModelFactory())
     val state by viewModel.state.collectAsStateWithLifecycle()
+    com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.Occupy(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_VOLUME, com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG)
     val elements = remember { BundledElementRepository().elements().associateBy { it.symbol } }
     val colors = remember(elements) { elements.mapValues { (symbol, element) -> ElementColors.model(symbol, element.category) } }
 
@@ -85,6 +86,6 @@ internal fun ReactionContent(
                 showingElectrons = if (state.otherView != null) state.showingElectrons else null,
             )
         }
-        SideCard { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent) }
+        SideCard(left = remember { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.onLeft(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_VOLUME, com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) }) { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent) }
     }
 }

@@ -27,10 +27,16 @@ object AppExit {
             navigator?.closeWindowContainer(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG)
         }
         session.closeAll()
-        runCatching {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            am.appTasks.forEach { runCatching { it.finishAndRemoveTask() } }
+        val removeTasks = {
+            runCatching {
+                val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                am.appTasks.forEach { runCatching { it.finishAndRemoveTask() } }
+            }
         }
-        Handler(Looper.getMainLooper()).postDelayed({ exitProcess(0) }, 400)
+        removeTasks()
+        // Closing a Volume takes a moment; a task removed before that was left behind, empty, in recents (v1.18.1).
+        val main = Handler(Looper.getMainLooper())
+        main.postDelayed({ removeTasks() }, 700)
+        main.postDelayed({ removeTasks(); exitProcess(0) }, 1400)
     }
 }

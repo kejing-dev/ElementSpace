@@ -385,3 +385,19 @@ User feedback: the hydrogen peroxide atom picture was too small to read; the C +
 - Tests: `PaperFormulaTest` (neutral in every frame, textbook examples; writes build/paper-formulas.txt).
 - Checked on the emulator: all 259 electron views at step 4 and 116 schematic reactions (every third) at steps 1 and 4. Not checked on the headset.
 - Known: dark squares at the base of candle flames on the emulator (sprite texture), unchanged.
+
+## v1.18.1 (2026-11-30)
+
+QA round 1 sent v1.18.0 back with five blocking findings; all are fixed here.
+
+- q1-1 placement: every Volume now has a `placement` (`ui/navigation/WindowPlacer`). Call `WindowPlacer.claim(id, tag)` right before `openWindowContainer` (it returns the id); each screen calls `WindowPlacer.Occupy(id, tag)` so the side is freed on close. First Volume: right of the table, second: left, further ones: right of the one on the right. `SideCard(left = WindowPlacer.onLeft(..))` puts the card on the outer side of a left-hand Volume. The table window is no longer covered or dimmed.
+- q1-1 guide: the current step is shared through `SessionRepository.guideHint` and drawn at the top of every `SideCard` (`GuideStrip`); its buttons send `GuideRequest` back to the table view model, which owns the path.
+- q1-2 progress: `PeriodicTableUiState.guideSaved` keeps the step of every path left half-way (list shows "继续 n/m"); `LabUiState.saved` keeps stage / choice / power per experiment; [重来] half-way asks first (`LabEvent.Restart` -> `restartAsk`, `RestartAnswered`), a finished experiment replays at once. Debug: `lreset`, `lreset-yes`, `lreset-no`.
+- q1-3 lab tools: `LabEffect.Solid(glass, tilt)`; a long piece with a square section is a round rod along its long side in any direction. Helpers in `Experiments`: `platinumWire`, `tongs`, `spoonCup`; the delivery tube and stirring rod are clear glass; the iron nail has a head. The `gate:allow` reasons in `LabScene` now say what is drawn in code (reagents and thin hand tools) and name the six Tripo models.
+- q1-4 how-to: closing a window is the × under it for hand and controller; BACK / B only closes a card on the table window; rows added for 跟我学, 实验台, 碰一碰.
+- q1-5 equations: `EquationLine` is a FlowRow that wraps after the arrow and before a "+" (never inside a formula) instead of `maxLines = 1`.
+- Also: language is remembered and first launch follows the system language; exit confirm names all four kinds of window; shorter search placeholder; step count on the guide list in the primary label colour.
+- Tests: 141 (new `LabViewModelTest`, one more in `PeriodicTableViewModelTest`).
+- Not checked on the headset: where the side-by-side Volumes land in the real field of view (on the emulator the right-hand one needs a head turn of about 45°), taps on the card's guide strip.
+- Exit: with a Volume open the task used to stay in recents, empty (found by the exit-recents gate). `AppExit` now removes the tasks again after the windows have closed (700 ms, 1400 ms) before ending the process.
+- `WindowPlacer` never uses `Placement.none()` (gate recall-front): a Volume always opens beside a window of this app.

@@ -2,6 +2,8 @@ package com.example.elementspace.p7c3a91e4.data.repository
 
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.AtomCommand
+import com.example.elementspace.p7c3a91e4.domain.model.GuideHint
+import com.example.elementspace.p7c3a91e4.domain.model.GuideRequest
 import com.example.elementspace.p7c3a91e4.domain.model.LearningLevel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,6 +77,16 @@ interface SessionRepository {
     val atomCommands: SharedFlow<AtomCommand>
 
     fun sendAtomCommand(command: AtomCommand)
+
+    /** The guided path's current step, shown on every Volume's card too; null when no path is followed. */
+    val guideHint: StateFlow<GuideHint?>
+
+    fun setGuideHint(hint: GuideHint?)
+
+    /** Taps on a Volume's copy of the guide strip; the table window owns the path and acts on them. */
+    val guideRequests: SharedFlow<GuideRequest>
+
+    fun sendGuideRequest(request: GuideRequest)
 }
 
 class InMemorySessionRepository(initialLanguage: AppLanguage = AppLanguage.ZH) : SessionRepository {
@@ -139,6 +151,20 @@ class InMemorySessionRepository(initialLanguage: AppLanguage = AppLanguage.ZH) :
 
     override fun sendAtomCommand(command: AtomCommand) {
         _atomCommands.tryEmit(command)
+    }
+
+    private val _guideHint = MutableStateFlow<GuideHint?>(null)
+    override val guideHint: StateFlow<GuideHint?> = _guideHint.asStateFlow()
+
+    override fun setGuideHint(hint: GuideHint?) {
+        _guideHint.value = hint
+    }
+
+    private val _guideRequests = MutableSharedFlow<GuideRequest>(extraBufferCapacity = 4)
+    override val guideRequests: SharedFlow<GuideRequest> = _guideRequests.asSharedFlow()
+
+    override fun sendGuideRequest(request: GuideRequest) {
+        _guideRequests.tryEmit(request)
     }
 
     private val _openMolecule = MutableStateFlow<MoleculeView?>(null)

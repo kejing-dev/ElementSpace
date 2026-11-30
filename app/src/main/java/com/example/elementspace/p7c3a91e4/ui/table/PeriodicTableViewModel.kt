@@ -12,12 +12,16 @@ import com.example.elementspace.p7c3a91e4.data.repository.Experiments
 import com.example.elementspace.p7c3a91e4.data.repository.GuidePaths
 import com.example.elementspace.p7c3a91e4.domain.model.AtomCommand
 import com.example.elementspace.p7c3a91e4.domain.model.GuideAction
+import com.example.elementspace.p7c3a91e4.domain.model.GuideHint
+import com.example.elementspace.p7c3a91e4.domain.model.GuideRequest
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideElementsUseCase
 import com.example.elementspace.p7c3a91e4.domain.usecase.FilterElementsUseCase
 import com.example.elementspace.p7c3a91e4.domain.usecase.TrendScaleUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -48,6 +52,28 @@ class PeriodicTableViewModel(
         viewModelScope.launch {
             sessionRepository.openAtoms.collect { open -> _state.update { it.copy(openAtoms = open) } }
         }
+        // Every Volume's card shows the step too, and its button comes back here (v1.18.1).
+        viewModelScope.launch {
+            state.map { it.guide }.distinctUntilChanged().collect { progress ->
+                sessionRepository.setGuideHint(
+                    progress?.let { p ->
+                        val step = p.path.steps.getOrNull(p.step)
+                        GuideHint(p.path.title, step?.text ?: p.path.done, step?.button, p.step, p.path.steps.size)
+                    },
+                )
+            }
+        }
+        viewModelScope.launch {
+            sessionRepository.guideRequests.collect { request ->
+                onEvent(if (request == GuideRequest.NEXT) PeriodicTableEvent.GuideNext else PeriodicTableEvent.GuideExit)
+            }
+        }
+    }
+
+    /** The saved steps with the path being followed added (or removed once it is finished). */
+    private fun PeriodicTableUiState.remembered(): Map<String, Int> {
+        val current = guide ?: return guideSaved
+        return if (current.finished || current.step == 0) guideSaved - current.path.id else guideSaved + (current.path.id to current.step)
     }
 
     fun onEvent(event: PeriodicTableEvent) {
@@ -64,10 +90,13 @@ class PeriodicTableViewModel(
             is PeriodicTableEvent.GuideListVisible -> _state.update { it.copy(guideListOpen = event.visible, languageMenuOpen = false) }
             is PeriodicTableEvent.GuideStarted ->
                 GuidePaths.path(event.id)?.let { path ->
-                    _state.update { it.copy(guideListOpen = false, guide = GuideProgress(path), collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
+                    _state.update {
+                        val saved = it.remembered()
+                        it.copy(guideListOpen = false, guide = GuideProgress(path, saved[path.id] ?: 0), guideSaved = saved, collideMode = false, collidePicks = emptyList(), collideOutcome = null)
+                    }
                 }
             PeriodicTableEvent.GuideNext -> guideNext()
-            PeriodicTableEvent.GuideExit -> _state.update { it.copy(guide = null) }
+            PeriodicTableEvent.GuideExit -> _state.update { it.copy(guide = null, guideSaved = it.remembered()) }
             is PeriodicTableEvent.LabOpened -> {
                 val id = event.id?.takeIf { Experiments.experiment(it) != null } ?: sessionRepository.openExperiment.value ?: Experiments.ALL.first().id
                 sessionRepository.showExperiment(id)

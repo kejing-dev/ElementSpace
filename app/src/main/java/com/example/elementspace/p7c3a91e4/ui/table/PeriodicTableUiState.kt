@@ -54,6 +54,8 @@ data class PeriodicTableUiState(
     /** 跟我学 (v1.7.0): the list of paths, and the path being followed. */
     val guideListOpen: Boolean = false,
     val guide: GuideProgress? = null,
+    /** Step reached on each path left half-way (v1.18.1): picking it again carries on from there, so leaving or switching loses nothing. */
+    val guideSaved: Map<String, Int> = emptyMap(),
     /** First-launch card: three things to try. */
     val firstRunOpen: Boolean = false,
     /** A reaction or molecule Volume the screen must open once, then acknowledge. */

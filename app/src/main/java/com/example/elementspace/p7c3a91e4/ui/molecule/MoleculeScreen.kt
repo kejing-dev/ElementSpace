@@ -20,6 +20,7 @@ import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeSceneVi
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeToolbarContent
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
 import com.example.elementspace.p7c3a91e4.ui.theme.AppLocale
 import com.example.elementspace.p7c3a91e4.ui.theme.ElementColors
 import com.example.elementspace.p7c3a91e4.ui.theme.str
@@ -36,10 +37,11 @@ fun MoleculeScreen(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = remember { BundledElementRepository().elements().associate { it.symbol to ElementColors.model(it.symbol, it.category) } }
     val navigator = LocalSpatialNavigator.current
+    WindowPlacer.Occupy(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG)
     val onEvent: (MoleculeEvent) -> Unit = { event ->
         viewModel.onEvent(event)
         if (event is MoleculeEvent.ReactionOpened) {
-            runCatching { navigator.openWindowContainer(WindowIds.REACTION_VOLUME, tag = WindowIds.REACTION_TAG) }
+            runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
         }
     }
 
@@ -79,7 +81,7 @@ fun MoleculeScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             Toolbar { MoleculeToolbarContent(state, onEvent) }
-            SideCard { MoleculeCard(state, onEvent) }
+            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG) }) { MoleculeCard(state, onEvent) }
         }
     }
 }

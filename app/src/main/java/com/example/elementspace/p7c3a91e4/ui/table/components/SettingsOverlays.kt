@@ -82,7 +82,12 @@ fun HowToOverlay(onClose: () -> Unit) {
             Triple(R.string.how_to_reaction, R.string.how_to_reaction_both, 0),
             Triple(R.string.how_to_molecule, R.string.how_to_molecule_both, 0),
             Triple(R.string.how_to_play, R.string.how_to_play_both, 0),
+            Triple(R.string.how_to_guide, R.string.how_to_guide_both, 0),
+            Triple(R.string.how_to_lab, R.string.how_to_lab_both, 0),
+            Triple(R.string.how_to_collide, R.string.how_to_collide_both, 0),
             Triple(R.string.how_to_close, R.string.how_to_close_hand, R.string.how_to_close_ctrl),
+            // BACK / B only closes a card on the table window, never a window (v1.18.1: the page claimed it did).
+            Triple(R.string.how_to_back, R.string.how_to_back_hand, R.string.how_to_back_ctrl),
         )
     Scrim(onDismiss = onClose) {
         Card(width = 860.dp) {

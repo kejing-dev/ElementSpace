@@ -41,11 +41,15 @@ sealed interface LabEffect {
         val gas: Boolean = false,
     ) : LabEffect
 
-    /** A small solid: a strip, pellet, wire or lump of the reactant or product. */
+    /** A small solid: a strip, pellet, wire or lump of the reactant or product, or a part of a simple hand tool (wire, glass rod, spoon, tongs). */
     data class Solid(
         val at: Vec3, val size: Vec3, val color: LabColor, val round: Boolean = false, val metal: Boolean = false, val glowing: Boolean = false,
         /** Dropped in on this step: it falls into place instead of just appearing. */
         val drops: Boolean = false,
+        /** Clear glass (a delivery tube, a stirring rod, the handle of a platinum wire): see-through, shiny. */
+        val glass: Boolean = false,
+        /** Degrees the piece leans in the picture plane (about the z axis), for a held tool. */
+        val tilt: Float = 0f,
     ) : LabEffect
 
     /** A pellet that darts about on a liquid surface (sodium on water). */

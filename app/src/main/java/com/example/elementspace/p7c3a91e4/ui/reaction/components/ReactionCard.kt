@@ -49,28 +49,38 @@ import com.pico.spatial.ui.design.Text
 
 fun ReactionType.label(language: AppLanguage): String = if (language == AppLanguage.ZH) zh else en
 
-/** "2Na + Cl₂", condition, "2NaCl" as one line of text. */
+/**
+ * "2Na + Cl₂", condition, "2NaCl". A long equation breaks onto a second line (after the arrow first,
+ * then at a "+") instead of being cut: a cut one read as a different, unbalanced equation (v1.18.1, QA q1-5).
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EquationLine(reaction: Reaction, language: AppLanguage, big: Boolean, modifier: Modifier = Modifier) {
     val main = if (big) PicoTheme.typography.headlineMedium else PicoTheme.typography.titleMedium
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(ChemicalFormula.sideText(reaction.reactants), style = main, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            reaction.condition?.let {
-                val icon = reaction.visuals.firstOrNull()?.kind?.icon
-                Text(
-                    if (icon != null) "$icon ${it.get(language)}" else it.get(language),
-                    style = if (big) PicoTheme.typography.labelLarge else PicoTheme.typography.labelMedium,
-                    color = ElementColors.ConditionInk,
-                    maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(ElementColors.ConditionChip).padding(horizontal = 8.dp, vertical = 2.dp),
-                )
+    FlowRow(modifier = modifier, itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The arrow stays with the reactants, so a wrapped line never starts with it.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(ChemicalFormula.sideText(reaction.reactants).unbroken(), style = main, color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.weight(1f, fill = false))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                reaction.condition?.let {
+                    val icon = reaction.visuals.firstOrNull()?.kind?.icon
+                    Text(
+                        if (icon != null) "$icon ${it.get(language)}" else it.get(language),
+                        style = if (big) PicoTheme.typography.labelLarge else PicoTheme.typography.labelMedium,
+                        color = ElementColors.ConditionInk,
+                        maxLines = 1,
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(ElementColors.ConditionChip).padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+                Text(if (reaction.reversible) "⇌" else "⟶", style = main, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
             }
-            Text(if (reaction.reversible) "⇌" else "⟶", style = main, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
         }
-        Text(ChemicalFormula.sideText(reaction.products), style = main, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
+        Text(ChemicalFormula.sideText(reaction.products).unbroken(), style = main, color = PicoTheme.colorScheme.labelPrimary)
     }
 }
+
+/** Keeps "+ H₂O" together: a line may only break before a plus sign, never inside a formula or after the sign. */
+private fun String.unbroken(): String = replace(" + ", " +\u00A0")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

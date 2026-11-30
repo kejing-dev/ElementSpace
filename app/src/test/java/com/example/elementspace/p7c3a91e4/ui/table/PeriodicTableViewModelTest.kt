@@ -141,4 +141,23 @@ class PeriodicTableViewModelTest {
         vm.onEvent(PeriodicTableEvent.BackPressed)
         assertEquals(before, vm.state.value)
     }
+
+    @Test
+    fun `leaving or switching a guided path keeps its step and picking it again carries on`() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(PeriodicTableEvent.GuideStarted("sodium_water"))
+        vm.onEvent(PeriodicTableEvent.GuideNext)
+        vm.onEvent(PeriodicTableEvent.GuideNext)
+        assertEquals(2, vm.state.value.guide?.step)
+        // Switching to another path, then leaving that one too.
+        vm.onEvent(PeriodicTableEvent.GuideStarted("table_salt"))
+        assertEquals(0, vm.state.value.guide?.step)
+        vm.onEvent(PeriodicTableEvent.GuideNext)
+        vm.onEvent(PeriodicTableEvent.GuideExit)
+        assertEquals(null, vm.state.value.guide)
+        assertEquals(mapOf("sodium_water" to 2, "table_salt" to 1), vm.state.value.guideSaved)
+        vm.onEvent(PeriodicTableEvent.GuideStarted("sodium_water"))
+        assertEquals(2, vm.state.value.guide?.step)
+    }
 }

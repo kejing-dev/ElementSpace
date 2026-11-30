@@ -59,6 +59,27 @@ object Experiments {
             LabEffect.Solid(v(0.06f, 0.196f), Vec3(0.004f, 0.014f, 0.004f), BLACK),
         )
 
+    private val GLASS = c(0.86f, 0.94f, 1f, 0.3f)
+    private val TOOL = c(0.3f, 0.3f, 0.32f)
+
+    /** A platinum wire fused into a glass rod, held from the right; the little loop at [x], [y] carries the salt. */
+    private fun platinumWire(x: Float, y: Float): List<LabEffect> =
+        listOf(
+            LabEffect.Solid(v(x + 0.065f, y), Vec3(0.13f, 0.004f, 0.004f), SILVER, metal = true),
+            LabEffect.Solid(v(x, y), Vec3(0.014f, 0.014f, 0.005f), SILVER, round = true, metal = true),
+            LabEffect.Solid(v(x + 0.22f, y), Vec3(0.2f, 0.014f, 0.014f), GLASS, glass = true),
+        )
+
+    /** Crucible tongs gripping something at [x], [y] and held from the upper right: two arms closing on the grip. */
+    private fun tongs(x: Float, y: Float): List<LabEffect> =
+        listOf(-46f, -55f).map { lean ->
+            val a = Math.toRadians(-lean.toDouble())
+            LabEffect.Solid(v(x + (0.14f * kotlin.math.sin(a)).toFloat(), y + (0.14f * kotlin.math.cos(a)).toFloat()), Vec3(0.007f, 0.28f, 0.007f), TOOL, metal = true, tilt = lean)
+        }
+
+    /** The cup of a deflagrating spoon at [x], [y]; its stem is the wire above it. */
+    private fun spoonCup(x: Float, y: Float) = LabEffect.Solid(v(x, y), Vec3(0.058f, 0.03f, 0.058f), TOOL, round = true, metal = true)
+
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
     val ALL: List<Experiment> =
@@ -68,13 +89,13 @@ object Experiments {
                 name = L10n("焰色试验", "Flame test"),
                 setup = L10n("台上有一盏酒精灯、一根铂丝和几种金属的盐。", "On the bench: an alcohol lamp, a platinum wire and salts of several metals."),
                 props = listOf(lamp()),
-                start = listOf(LabEffect.Solid(v(0.2f, 0.42f), Vec3(0.22f, 0.006f, 0.006f), SILVER, metal = true)),
+                start = platinumWire(0.09f, 0.42f),
                 steps =
                     listOf(
                         LabStep(
                             L10n("点燃酒精灯", "Light the lamp"),
                             L10n("选一种盐：用铂丝蘸一点，伸进火焰里，看火焰的颜色。", "Pick a salt: dip the wire in it, hold it in the flame and watch the colour."),
-                            listOf(lampFlame(), LabEffect.Solid(v(0.13f, WICK + 0.07f), Vec3(0.22f, 0.006f, 0.006f), SILVER, metal = true)),
+                            listOf(lampFlame()) + platinumWire(0.02f, WICK + 0.07f),
                         )
                     ),
                 choices =
@@ -95,13 +116,13 @@ object Experiments {
                 name = L10n("镁条燃烧", "Burning magnesium"),
                 setup = L10n("坩埚钳夹着一段打磨过的镁条，旁边是酒精灯。", "A strip of polished magnesium ribbon, held beside an alcohol lamp."),
                 props = listOf(lamp()),
-                start = listOf(LabEffect.Solid(v(0.3f, 0.52f), Vec3(0.2f, 0.008f, 0.03f), SILVER, metal = true)),
+                start = listOf(LabEffect.Solid(v(0.3f, 0.52f), Vec3(0.2f, 0.008f, 0.03f), SILVER, metal = true)) + tongs(0.39f, 0.52f),
                 steps =
                     listOf(
                         LabStep(
                             L10n("点燃酒精灯", "Light the lamp"),
                             L10n("镁条是银白色的金属。", "Magnesium ribbon is a silvery metal."),
-                            listOf(lampFlame(), LabEffect.Solid(v(0.3f, 0.52f), Vec3(0.2f, 0.008f, 0.03f), SILVER, metal = true)),
+                            listOf(lampFlame(), LabEffect.Solid(v(0.3f, 0.52f), Vec3(0.2f, 0.008f, 0.03f), SILVER, metal = true)) + tongs(0.39f, 0.52f),
                         ),
                         LabStep(
                             L10n("把镁条伸进火焰", "Hold the ribbon in the flame"),
@@ -109,6 +130,7 @@ object Experiments {
                             listOf(
                                 lampFlame(),
                                 LabEffect.Solid(v(0.13f, 0.5f), Vec3(0.2f, 0.008f, 0.03f), WHITE, glowing = true),
+                                *tongs(0.22f, 0.5f).toTypedArray(),
                                 LabEffect.Glow(v(0.04f, 0.5f), c(1f, 1f, 0.97f), 0.55f, 3f),
                                 LabEffect.Sparks(v(0.04f, 0.5f), c(1f, 1f, 0.9f), 26f, 0.5f),
                                 LabEffect.Smoke(v(0.04f, 0.6f), c(1f, 1f, 1f, 0.5f), 7f),
@@ -417,7 +439,7 @@ object Experiments {
                 name = L10n("二氧化碳通入澄清石灰水", "Carbon dioxide into limewater"),
                 setup = L10n("烧杯里是澄清的石灰水（氢氧化钙溶液），一根玻璃导管伸到液面下。", "A beaker of clear limewater (calcium hydroxide solution), with a glass tube dipping below the surface."),
                 props = listOf(beaker()),
-                start = listOf(liquid(WATER), LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.012f, 0.5f, 0.012f), c(0.85f, 0.93f, 1f))),
+                start = listOf(liquid(WATER), LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.016f, 0.5f, 0.016f), GLASS, glass = true)),
                 steps =
                     listOf(
                         LabStep(
@@ -425,7 +447,7 @@ object Experiments {
                             L10n("澄清的石灰水变浑浊。", "The clear limewater turns cloudy."),
                             listOf(
                                 liquid(c(0.96f, 0.96f, 0.93f, 0.8f), seconds = 9f),
-                                LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.012f, 0.5f, 0.012f), c(0.85f, 0.93f, 1f)),
+                                LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.016f, 0.5f, 0.016f), GLASS, glass = true),
                                 LabEffect.Bubbles(v(0.05f, 0.08f), LEVEL, 26f, 0.03f),
                             ),
                         ),
@@ -434,7 +456,7 @@ object Experiments {
                             L10n("生成了不溶于水的碳酸钙小颗粒。Ca(OH)₂ + CO₂ = CaCO₃↓ + H₂O。这个现象常用来检验二氧化碳。", "Tiny particles of insoluble calcium carbonate form. Ca(OH)₂ + CO₂ = CaCO₃↓ + H₂O. This is the usual test for carbon dioxide."),
                             listOf(
                                 liquid(c(0.96f, 0.96f, 0.93f, 0.8f)),
-                                LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.012f, 0.5f, 0.012f), c(0.85f, 0.93f, 1f)),
+                                LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.016f, 0.5f, 0.016f), GLASS, glass = true),
                             ),
                         ),
                     ),
@@ -451,7 +473,8 @@ object Experiments {
                     listOf(
                         LabEffect.Liquid(v(0f, 0.012f), 0.118f, 0.03f, WATER),
                         LabEffect.Solid(v(0f, 0.7f), Vec3(0.008f, 0.2f, 0.008f), c(0.3f, 0.3f, 0.32f), metal = true),
-                        LabEffect.Solid(v(0f, 0.59f), Vec3(0.04f, 0.02f, 0.04f), c(0.95f, 0.88f, 0.3f), round = true),
+                        spoonCup(0f, 0.582f),
+                        LabEffect.Solid(v(0f, 0.594f), Vec3(0.04f, 0.02f, 0.04f), c(0.95f, 0.88f, 0.3f), round = true),
                     ),
                 steps =
                     listOf(
@@ -461,7 +484,8 @@ object Experiments {
                             listOf(
                                 LabEffect.Liquid(v(0f, 0.012f), 0.118f, 0.03f, WATER),
                                 LabEffect.Solid(v(0f, 0.42f), Vec3(0.008f, 0.3f, 0.008f), c(0.3f, 0.3f, 0.32f), metal = true),
-                                LabEffect.Solid(v(0f, 0.26f), Vec3(0.04f, 0.02f, 0.04f), c(0.95f, 0.88f, 0.3f), round = true),
+                                spoonCup(0f, 0.252f),
+                                LabEffect.Solid(v(0f, 0.264f), Vec3(0.04f, 0.02f, 0.04f), c(0.95f, 0.88f, 0.3f), round = true),
                                 LabEffect.Flame(v(0f, 0.27f), c(0.5f, 0.42f, 1f), 0.75f, 1.2f),
                             ),
                         ),
@@ -471,6 +495,7 @@ object Experiments {
                             listOf(
                                 LabEffect.Liquid(v(0f, 0.012f), 0.118f, 0.03f, WATER),
                                 LabEffect.Solid(v(0f, 0.42f), Vec3(0.008f, 0.3f, 0.008f), c(0.3f, 0.3f, 0.32f), metal = true),
+                                spoonCup(0f, 0.252f),
                                 LabEffect.Flame(v(0f, 0.27f), c(0.5f, 0.42f, 1f), 0.35f, 0.5f),
                             ),
                         ),
@@ -565,7 +590,7 @@ object Experiments {
                         LabStep(
                             L10n("慢慢滴入稀盐酸，边滴边搅", "Add dilute hydrochloric acid slowly, stirring"),
                             L10n("红色逐渐变浅，最后恰好变成无色。", "The red fades and, at the end point, just disappears."),
-                            listOf(liquid(WATER, seconds = 7f), LabEffect.Solid(v(0.07f, 0.3f), Vec3(0.01f, 0.46f, 0.01f), c(0.85f, 0.93f, 1f))),
+                            listOf(liquid(WATER, seconds = 7f), LabEffect.Solid(v(0.07f, 0.3f), Vec3(0.012f, 0.46f, 0.012f), GLASS, glass = true, tilt = -8f)),
                         ),
                         LabStep(
                             L10n("为什么颜色没了", "Why the colour went"),
@@ -638,7 +663,7 @@ object Experiments {
                         LabChoice(
                             L10n("铁 Fe", "Iron Fe"),
                             L10n("铁：反应缓慢，只有少量气泡，溶液慢慢变成浅绿色。Fe + 2HCl = FeCl₂ + H₂↑", "Iron: a slow reaction with only a few bubbles; the solution slowly turns pale green. Fe + 2HCl = FeCl₂ + H₂↑"),
-                            effects = listOf(liquid(c(0.66f, 0.9f, 0.7f, 0.42f), seconds = 9f), LabEffect.Solid(v(0f, 0.03f), Vec3(0.14f, 0.014f, 0.014f), c(0.45f, 0.46f, 0.5f), metal = true, drops = true), LabEffect.Bubbles(v(0f, 0.04f), LEVEL, 9f, 0.07f)),
+                            effects = listOf(liquid(c(0.66f, 0.9f, 0.7f, 0.42f), seconds = 9f), LabEffect.Solid(v(0f, 0.03f), Vec3(0.14f, 0.014f, 0.014f), c(0.45f, 0.46f, 0.5f), metal = true, drops = true), LabEffect.Solid(v(-0.07f, 0.03f), Vec3(0.006f, 0.032f, 0.032f), c(0.45f, 0.46f, 0.5f), round = true, metal = true, drops = true), LabEffect.Bubbles(v(0f, 0.04f), LEVEL, 9f, 0.07f)),
                         ),
                         LabChoice(
                             L10n("铜 Cu", "Copper Cu"),

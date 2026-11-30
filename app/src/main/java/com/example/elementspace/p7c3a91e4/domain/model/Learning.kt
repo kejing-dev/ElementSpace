@@ -41,4 +41,14 @@ sealed interface GuideAction {
 /** One step: what to notice ([text]), and the single button that makes it happen. */
 data class GuideStep(val text: L10n, val button: L10n, val action: GuideAction)
 
+/**
+ * The step a guided path is on, as every window shows it (v1.18.1: the table window is dimmed by the
+ * system while a Volume is in front of it, so the Volume's card carries the same sentence and button).
+ * [button] is null once the path is finished.
+ */
+data class GuideHint(val title: L10n, val text: L10n, val button: L10n?, val step: Int, val total: Int)
+
+/** What a Volume's copy of the guide strip asks the table window to do. */
+enum class GuideRequest { NEXT, EXIT }
+
 data class GuidePath(val id: String, val title: L10n, val steps: List<GuideStep>, val done: L10n)

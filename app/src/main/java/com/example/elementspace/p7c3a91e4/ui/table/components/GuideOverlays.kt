@@ -33,7 +33,7 @@ import com.pico.spatial.ui.design.Text
 
 /** 跟我学: pick one of the short paths. */
 @Composable
-fun GuideListOverlay(language: AppLanguage, onEvent: (PeriodicTableEvent) -> Unit) {
+fun GuideListOverlay(language: AppLanguage, saved: Map<String, Int>, onEvent: (PeriodicTableEvent) -> Unit) {
     val close = { onEvent(PeriodicTableEvent.GuideListVisible(false)) }
     Scrim(onDismiss = close) {
         Card(width = 1200.dp) {
@@ -45,7 +45,9 @@ fun GuideListOverlay(language: AppLanguage, onEvent: (PeriodicTableEvent) -> Uni
                     pair.forEach { path ->
                         Button(onClick = { onEvent(PeriodicTableEvent.GuideStarted(path.id)) }, modifier = NoFocus.weight(1f).height(64.dp)) {
                             Text(path.title.get(language), maxLines = 1, modifier = Modifier.weight(1f))
-                            Text(str(R.string.guide_steps, path.steps.size), maxLines = 1, color = PicoTheme.colorScheme.labelSecondary)
+                            // A path left half-way carries on from where it stopped (v1.18.1).
+                            val at = saved[path.id]
+                            Text(if (at != null) str(R.string.guide_resume, at + 1, path.steps.size) else str(R.string.guide_steps, path.steps.size), maxLines = 1, color = PicoTheme.colorScheme.labelPrimary)
                         }
                     }
                     if (pair.size == 1) Box(modifier = Modifier.weight(1f))

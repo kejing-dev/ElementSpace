@@ -25,6 +25,7 @@ import com.example.elementspace.p7c3a91e4.ui.navigation.DemoMode
 import com.example.elementspace.p7c3a91e4.ui.table.components.ExitConfirmOverlay
 import com.example.elementspace.p7c3a91e4.ui.table.components.HowToOverlay
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
 import com.example.elementspace.p7c3a91e4.ui.table.components.ColourControl
 import com.example.elementspace.p7c3a91e4.domain.model.LearningLevel
 import com.example.elementspace.p7c3a91e4.ui.table.components.CollideOverlay
@@ -63,9 +64,9 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         val aux = state.auxWindow ?: return@LaunchedEffect
         runCatching {
             when (aux) {
-                AuxWindow.REACTION -> navigator.openWindowContainer(WindowIds.REACTION_VOLUME, tag = WindowIds.REACTION_TAG)
-                AuxWindow.MOLECULE -> navigator.openWindowContainer(WindowIds.MOLECULE_VOLUME, tag = WindowIds.MOLECULE_TAG)
-                AuxWindow.LAB -> navigator.openWindowContainer(WindowIds.LAB_VOLUME, tag = WindowIds.LAB_TAG)
+                AuxWindow.REACTION -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG)
+                AuxWindow.MOLECULE -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG), tag = WindowIds.MOLECULE_TAG)
+                AuxWindow.LAB -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG), tag = WindowIds.LAB_TAG)
             }
         }
         viewModel.onEvent(PeriodicTableEvent.AuxWindowHandled)
@@ -75,11 +76,17 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("element_space", android.content.Context.MODE_PRIVATE)
         // The content depth picked in Settings is kept between launches (v1.9.1).
+        val savedLanguage = prefs.getString("language", null) ?: if (java.util.Locale.getDefault().language == "zh") "ZH" else "EN"
+        AppLanguage.entries.firstOrNull { it.name == savedLanguage }?.let { InMemorySessionRepository.shared.setLanguage(it) }
         LearningLevel.entries.firstOrNull { it.name == prefs.getString("level", null) }?.let { viewModel.onEvent(PeriodicTableEvent.LevelSelected(it)) }
         if (!prefs.getBoolean("first_run_done", false)) {
             prefs.edit().putBoolean("first_run_done", true).apply()
             viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
         }
+    }
+
+    LaunchedEffect(state.language) {
+        context.getSharedPreferences("element_space", android.content.Context.MODE_PRIVATE).edit().putString("language", state.language.name).apply()
     }
 
     LaunchedEffect(state.level) {
@@ -90,7 +97,7 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         val request = state.windowRequest ?: return@LaunchedEffect
         request.close?.let { navigator.closeWindowContainer(WindowIds.ATOM_VOLUME, WindowIds.atomTag(it)) }
         navigator.openWindowContainer(
-            WindowIds.ATOM_VOLUME,
+            WindowPlacer.claim(WindowIds.ATOM_VOLUME, WindowIds.atomTag(request.open)),
             tag = WindowIds.atomTag(request.open),
             bundle = Bundle().apply { putInt(WindowIds.ARG_ATOMIC_NUMBER, request.open) },
         )
@@ -121,12 +128,12 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
             "reaction" ->
                 command.arg?.let { id ->
                     InMemorySessionRepository.shared.showReaction(id)
-                    runCatching { navigator.openWindowContainer(WindowIds.REACTION_VOLUME, tag = WindowIds.REACTION_TAG) }
+                    runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
                 }
             "molecule" ->
                 command.arg?.let { id ->
                     InMemorySessionRepository.shared.showMolecule(id)
-                    runCatching { navigator.openWindowContainer(WindowIds.MOLECULE_VOLUME, tag = WindowIds.MOLECULE_TAG) }
+                    runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG), tag = WindowIds.MOLECULE_TAG) }
                 }
             "compare" -> InMemorySessionRepository.shared.compareMolecule(command.arg?.takeIf { it != "none" })
             "settings" -> viewModel.onEvent(PeriodicTableEvent.LanguageMenuVisible(true))
@@ -146,7 +153,7 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
                 onEvent = { event ->
                     viewModel.onEvent(event)
                     if (event is PeriodicTableEvent.CollideReactionOpened) {
-                        runCatching { navigator.openWindowContainer(WindowIds.REACTION_VOLUME, tag = WindowIds.REACTION_TAG) }
+                        runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
                     }
                 },
                 onExit = { AppExit.exit(context, navigator) },
@@ -234,7 +241,7 @@ internal fun PeriodicTableContent(
             )
         }
     }
-    if (state.guideListOpen) GuideListOverlay(state.language, onEvent)
+    if (state.guideListOpen) GuideListOverlay(state.language, state.guideSaved, onEvent)
     if (state.firstRunOpen) FirstRunOverlay(onEvent)
     state.collideOutcome?.let { CollideOverlay(it, state.language, onEvent) }
     if (state.howToOpen) HowToOverlay(onClose = { onEvent(PeriodicTableEvent.HowToVisible(false)) })
