@@ -26,62 +26,41 @@ fun mainApp(scope: SpatialAppScope) =
             PicoTheme { PeriodicTableScreen(bounds) }
         }
 
-        // One Volume per opened element; 3D content floats without a glass backing.
-        WindowContainer(
-            id = WindowIds.ATOM_VOLUME,
-            form = Form.Volumetric,
-            // Large by default: a Volume keeps its physical size, so at arm's length a 960 dp cube
-            // read as small and far away next to the main window.
-            defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
-            enableMaterialBackground = false,
-            placement = { WindowPlacer.place(this, WindowIds.ATOM_VOLUME) },
-            worldScale = WorldScale.Dynamic,
-        ) {
-            val atomicNumber = bundle?.getInt(WindowIds.ARG_ATOMIC_NUMBER) ?: 1
-            val bounds =
-                Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)
-            PicoTheme { AtomScreen(atomicNumber, bounds) }
+        // Volumes: 3D content floats without a glass backing. Large by default: a Volume keeps its physical size, so
+        // at arm's length a 960 dp cube read as small and far away next to the main window.
+        // Each is declared twice (v1.18.2): under its id it opens where the system puts it, straight ahead; under
+        // WindowIds.side(id) it opens beside a Volume that is already there. WindowPlacer picks which.
+        val size = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp)
+
+        // One Volume per opened element.
+        WindowContainer(id = WindowIds.ATOM_VOLUME, form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, worldScale = WorldScale.Dynamic) {
+            PicoTheme { AtomScreen(bundle?.getInt(WindowIds.ARG_ATOMIC_NUMBER) ?: 1, Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
+        }
+        WindowContainer(id = WindowIds.side(WindowIds.ATOM_VOLUME), form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, placement = { WindowPlacer.place(this, WindowIds.side(WindowIds.ATOM_VOLUME)) }, worldScale = WorldScale.Dynamic) {
+            PicoTheme { AtomScreen(bundle?.getInt(WindowIds.ARG_ATOMIC_NUMBER) ?: 1, Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
         }
 
         // The reaction Volume (one at a time): atoms exchanging or sharing electrons, step by step.
-        WindowContainer(
-            id = WindowIds.REACTION_VOLUME,
-            form = Form.Volumetric,
-            defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
-            enableMaterialBackground = false,
-            placement = { WindowPlacer.place(this, WindowIds.REACTION_VOLUME) },
-            worldScale = WorldScale.Dynamic,
-        ) {
-            val bounds =
-                Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)
-            PicoTheme { ReactionScreen(bounds) }
+        WindowContainer(id = WindowIds.REACTION_VOLUME, form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, worldScale = WorldScale.Dynamic) {
+            PicoTheme { ReactionScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
+        }
+        WindowContainer(id = WindowIds.side(WindowIds.REACTION_VOLUME), form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, placement = { WindowPlacer.place(this, WindowIds.side(WindowIds.REACTION_VOLUME)) }, worldScale = WorldScale.Dynamic) {
+            PicoTheme { ReactionScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
         }
 
         // The molecule Volume (one at a time): ball-and-stick C / H / O molecules, or two side by side.
-        WindowContainer(
-            id = WindowIds.MOLECULE_VOLUME,
-            form = Form.Volumetric,
-            defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
-            enableMaterialBackground = false,
-            placement = { WindowPlacer.place(this, WindowIds.MOLECULE_VOLUME) },
-            worldScale = WorldScale.Dynamic,
-        ) {
-            val bounds =
-                Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)
-            PicoTheme { MoleculeScreen(bounds) }
+        WindowContainer(id = WindowIds.MOLECULE_VOLUME, form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, worldScale = WorldScale.Dynamic) {
+            PicoTheme { MoleculeScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
+        }
+        WindowContainer(id = WindowIds.side(WindowIds.MOLECULE_VOLUME), form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, placement = { WindowPlacer.place(this, WindowIds.side(WindowIds.MOLECULE_VOLUME)) }, worldScale = WorldScale.Dynamic) {
+            PicoTheme { MoleculeScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
         }
 
         // The lab bench Volume (one at a time): equipment on a bench and the reaction's visible phenomena.
-        WindowContainer(
-            id = WindowIds.LAB_VOLUME,
-            form = Form.Volumetric,
-            defaultSize = WindowContainerSize(width = 1600.dp, height = 1600.dp, depth = 1600.dp),
-            enableMaterialBackground = false,
-            placement = { WindowPlacer.place(this, WindowIds.LAB_VOLUME) },
-            worldScale = WorldScale.Dynamic,
-        ) {
-            val bounds =
-                Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)
-            PicoTheme { LabScreen(bounds) }
+        WindowContainer(id = WindowIds.LAB_VOLUME, form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, worldScale = WorldScale.Dynamic) {
+            PicoTheme { LabScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
+        }
+        WindowContainer(id = WindowIds.side(WindowIds.LAB_VOLUME), form = Form.Volumetric, defaultSize = size, enableMaterialBackground = false, placement = { WindowPlacer.place(this, WindowIds.side(WindowIds.LAB_VOLUME)) }, worldScale = WorldScale.Dynamic) {
+            PicoTheme { LabScreen(Modifier.windowConstraints(minWidth = 960.dp, minHeight = 960.dp, minDepth = 960.dp, maxWidth = 2700.dp, maxHeight = 2700.dp, maxDepth = 2700.dp)) }
         }
     }

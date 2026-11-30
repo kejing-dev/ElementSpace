@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -98,8 +100,12 @@ fun HowToOverlay(onClose: () -> Unit) {
                 }
             }
             HowToRow(str(R.string.how_to_col_action), str(R.string.how_to_col_hand), str(R.string.how_to_col_controller), header = true)
-            rows.forEach { (action, hand, ctrl) ->
-                HowToRow(str(action), str(hand), if (ctrl == 0) null else str(ctrl), header = false)
+            // The rows give way (and scroll) before the title and the last line are pushed out of the window
+            // (v1.18.2: with eleven rows the gold-electron line was cut off, QA k13).
+            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                rows.forEach { (action, hand, ctrl) ->
+                    HowToRow(str(action), str(hand), if (ctrl == 0) null else str(ctrl), header = false)
+                }
             }
             Text(str(R.string.how_to_hint), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)
         }

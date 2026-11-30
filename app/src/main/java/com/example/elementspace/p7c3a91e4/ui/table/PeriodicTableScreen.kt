@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -64,9 +65,9 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         val aux = state.auxWindow ?: return@LaunchedEffect
         runCatching {
             when (aux) {
-                AuxWindow.REACTION -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG)
-                AuxWindow.MOLECULE -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG), tag = WindowIds.MOLECULE_TAG)
-                AuxWindow.LAB -> navigator.openWindowContainer(WindowPlacer.claim(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG), tag = WindowIds.LAB_TAG)
+                AuxWindow.REACTION -> WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG)
+                AuxWindow.MOLECULE -> WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG)
+                AuxWindow.LAB -> WindowPlacer.open(navigator, WindowIds.LAB_VOLUME, WindowIds.LAB_TAG)
             }
         }
         viewModel.onEvent(PeriodicTableEvent.AuxWindowHandled)
@@ -78,11 +79,25 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         // The content depth picked in Settings is kept between launches (v1.9.1).
         val savedLanguage = prefs.getString("language", null) ?: if (java.util.Locale.getDefault().language == "zh") "ZH" else "EN"
         AppLanguage.entries.firstOrNull { it.name == savedLanguage }?.let { InMemorySessionRepository.shared.setLanguage(it) }
+        // Steps reached on paths left half-way are kept between launches (v1.18.2, QA k15): "id:step,id:step".
+        prefs.getString("guide_saved", null)?.split(",")?.mapNotNull { part -> part.split(":").takeIf { it.size == 2 }?.let { (id, step) -> step.toIntOrNull()?.let { id to it } } }?.toMap()
+            ?.let { viewModel.onEvent(PeriodicTableEvent.GuideSavedLoaded(it)) }
         LearningLevel.entries.firstOrNull { it.name == prefs.getString("level", null) }?.let { viewModel.onEvent(PeriodicTableEvent.LevelSelected(it)) }
         if (!prefs.getBoolean("first_run_done", false)) {
             prefs.edit().putBoolean("first_run_done", true).apply()
             viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
         }
+    }
+
+    LaunchedEffect(state.guide, state.guideSaved) {
+        val all = state.guideSaved + listOfNotNull(state.guide?.takeIf { it.step > 0 && !it.finished }?.let { it.path.id to it.step })
+        context.getSharedPreferences("element_space", android.content.Context.MODE_PRIVATE).edit().putString("guide_saved", all.entries.joinToString(",") { "${it.key}:${it.value}" }).apply()
+    }
+
+    // The cards of the Volumes show the guide step too; without this window nobody can act on their button (QA k14).
+    DisposableEffect(Unit) {
+        InMemorySessionRepository.shared.setTableOpen(true)
+        onDispose { InMemorySessionRepository.shared.setTableOpen(false) }
     }
 
     LaunchedEffect(state.language) {
@@ -95,12 +110,12 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
 
     LaunchedEffect(state.windowRequest) {
         val request = state.windowRequest ?: return@LaunchedEffect
-        request.close?.let { navigator.closeWindowContainer(WindowIds.ATOM_VOLUME, WindowIds.atomTag(it)) }
-        navigator.openWindowContainer(
-            WindowPlacer.claim(WindowIds.ATOM_VOLUME, WindowIds.atomTag(request.open)),
-            tag = WindowIds.atomTag(request.open),
-            bundle = Bundle().apply { putInt(WindowIds.ARG_ATOMIC_NUMBER, request.open) },
-        )
+        // Free the replaced atom's place first, so the new one takes it instead of landing on another (QA q2-2).
+        request.close?.let {
+            navigator.closeWindowContainer(WindowPlacer.idOf(WindowIds.ATOM_VOLUME, WindowIds.atomTag(it)), WindowIds.atomTag(it))
+            WindowPlacer.forget(WindowIds.atomTag(it))
+        }
+        WindowPlacer.open(navigator, WindowIds.ATOM_VOLUME, WindowIds.atomTag(request.open), Bundle().apply { putInt(WindowIds.ARG_ATOMIC_NUMBER, request.open) })
         viewModel.onEvent(PeriodicTableEvent.WindowRequestHandled)
     }
 
@@ -128,12 +143,12 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
             "reaction" ->
                 command.arg?.let { id ->
                     InMemorySessionRepository.shared.showReaction(id)
-                    runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
+                    runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
                 }
             "molecule" ->
                 command.arg?.let { id ->
                     InMemorySessionRepository.shared.showMolecule(id)
-                    runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG), tag = WindowIds.MOLECULE_TAG) }
+                    runCatching { WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG) }
                 }
             "compare" -> InMemorySessionRepository.shared.compareMolecule(command.arg?.takeIf { it != "none" })
             "settings" -> viewModel.onEvent(PeriodicTableEvent.LanguageMenuVisible(true))
@@ -153,7 +168,7 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
                 onEvent = { event ->
                     viewModel.onEvent(event)
                     if (event is PeriodicTableEvent.CollideReactionOpened) {
-                        runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
+                        runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
                     }
                 },
                 onExit = { AppExit.exit(context, navigator) },

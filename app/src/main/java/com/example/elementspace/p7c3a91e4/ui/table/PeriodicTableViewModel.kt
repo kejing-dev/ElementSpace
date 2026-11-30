@@ -31,6 +31,8 @@ class PeriodicTableViewModel(
     private val filterElements: FilterElementsUseCase,
     private val trendScale: TrendScaleUseCase,
     private val collide: CollideElementsUseCase = CollideElementsUseCase(BundledReactionRepository.shared.all(), ElementReactions.NOTES),
+    /** Whether an open atom's Volume stands in front (not parked at the side); the screen layer knows. */
+    private val atomInFront: (Int) -> Boolean = { true },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PeriodicTableUiState())
@@ -43,7 +45,16 @@ class PeriodicTableViewModel(
                 elements = elements,
                 matches = filterElements(elements, "", null),
                 maxOpenAtoms = InMemorySessionRepository.MAX_OPEN_ATOMS,
+                // The table window may have been closed and opened again in the middle of a path (QA k14).
+                guide = sessionRepository.guideCurrent?.let { (id, step) -> GuidePaths.path(id)?.let { path -> GuideProgress(path, step) } },
+                guideSaved = sessionRepository.guideSaved,
             )
+        }
+        viewModelScope.launch {
+            state.collect {
+                sessionRepository.guideCurrent = it.guide?.let { g -> g.path.id to g.step }
+                sessionRepository.guideSaved = it.guideSaved
+            }
         }
         viewModelScope.launch {
             sessionRepository.language.collect { language -> _state.update { it.copy(language = language) } }
@@ -87,6 +98,7 @@ class PeriodicTableViewModel(
                 sessionRepository.setLevel(event.level)
                 _state.update { it.copy(languageMenuOpen = false) }
             }
+            is PeriodicTableEvent.GuideSavedLoaded -> _state.update { if (it.guideSaved.isEmpty() && it.guide == null) it.copy(guideSaved = event.saved.filter { (id, step) -> GuidePaths.path(id)?.let { p -> step in 1 until p.steps.size } == true }) else it }
             is PeriodicTableEvent.GuideListVisible -> _state.update { it.copy(guideListOpen = event.visible, languageMenuOpen = false) }
             is PeriodicTableEvent.GuideStarted ->
                 GuidePaths.path(event.id)?.let { path ->
@@ -149,7 +161,8 @@ class PeriodicTableViewModel(
             is GuideAction.OpenAtom -> openAtom(action.atomicNumber)
             is GuideAction.Atom -> {
                 val command = AtomCommand(action.atomicNumber, action.action)
-                if (action.atomicNumber in sessionRepository.openAtoms.value) sessionRepository.sendAtomCommand(command)
+                // In front already: act at once. Parked at the side or closed: bring it to the front first (v1.18.2).
+                if (action.atomicNumber in sessionRepository.openAtoms.value && atomInFront(action.atomicNumber)) sessionRepository.sendAtomCommand(command)
                 else {
                     // The atom's window was closed since an earlier step: open it again and give it time to start listening.
                     openAtom(action.atomicNumber)

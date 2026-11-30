@@ -15,6 +15,7 @@ class PeriodicTableViewModelFactory : ViewModelProvider.Factory {
             sessionRepository = InMemorySessionRepository.shared,
             filterElements = FilterElementsUseCase(),
             trendScale = TrendScaleUseCase(),
+            atomInFront = { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.isFront(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.atomTag(it)) },
         )
             as T
 }

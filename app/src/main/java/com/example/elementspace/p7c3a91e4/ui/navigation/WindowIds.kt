@@ -20,5 +20,8 @@ object WindowIds {
     const val LAB_VOLUME = "LabVolume"
     const val LAB_TAG = "lab"
 
+    /** The same Volume declared with a placement beside another Volume; see WindowPlacer. */
+    fun side(id: String): String = id + "Side"
+
     fun atomTag(atomicNumber: Int): String = "atom_$atomicNumber"
 }

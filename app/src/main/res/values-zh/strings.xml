@@ -284,4 +284,5 @@
     <string name="guide_resume">继续 %1$d/%2$d</string>
     <string name="lab_restart_ask">已经做到第 %1$d 步。重来会回到开头，做过的步骤要再做一遍。</string>
     <string name="lab_restart_keep">接着做</string>
+    <string name="guide_table_closed">周期表窗口关掉了。从应用图标重新打开它，就能接着这一步。</string>
 </resources>

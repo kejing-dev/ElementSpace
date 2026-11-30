@@ -284,4 +284,5 @@
     <string name="guide_resume">Resume %1$d/%2$d</string>
     <string name="lab_restart_ask">You are at step %1$d. Starting over goes back to the beginning and the steps must be done again.</string>
     <string name="lab_restart_keep">Keep going</string>
+    <string name="guide_table_closed">The table window is closed. Open the app from its icon again to carry on from this step.</string>
 </resources>

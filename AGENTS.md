@@ -401,3 +401,15 @@ QA round 1 sent v1.18.0 back with five blocking findings; all are fixed here.
 - Not checked on the headset: where the side-by-side Volumes land in the real field of view (on the emulator the right-hand one needs a head turn of about 45°), taps on the card's guide strip.
 - Exit: with a Volume open the task used to stay in recents, empty (found by the exit-recents gate). `AppExit` now removes the tasks again after the windows have closed (700 ms, 1400 ms) before ending the process.
 - `WindowPlacer` never uses `Placement.none()` (gate recall-front): a Volume always opens beside a window of this app.
+
+## v1.18.2 (2026-11-30)
+
+QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degrees off to the side, out of the default view.
+
+- Measured on the emulator: `Placement.right(table)` ≈ 60° right for a 1600 dp Volume, `Placement.right(volume)` ≈ 78°, `Placement.bottom(table)` ≈ 45° down. Only the system's own spot (no placement) is in view.
+- `WindowPlacer.open(navigator, id, tag, bundle)` is now the only way to open a Volume. The one asked for opens straight ahead (container `id`, no placement). The one that stood there is closed and reopened under `WindowIds.side(id)` (declared in Main.kt with `placement = { WindowPlacer.place(..) }`): beside the table, right, left, then further out. Asking for a parked one brings it back to the front. Never use `Placement.none()` (gate recall-front).
+- `WindowPlacer.Occupy(tag) { onClosed }` tells a real close from a move (tokens); `AtomEvent.Closed` is only sent on a real close. `forget(tag)` when the app itself closes a window. `isFront(tag)` lets the guide bring a parked atom forward before acting on it.
+- A moved window is a new window: its transient state (atom view, charge, reaction step) starts over. Lab progress lives in `SessionRepository.labProgress`, guide progress in `guideCurrent` / `guideSaved` (also saved to preferences as `guide_saved`), so neither is lost when a window is moved or closed.
+- With the table window closed the card's guide strip shows a hint instead of dead buttons (`SessionRepository.tableOpen`).
+- Lattice drawn at 0.66 so no atom sweeps over the card. Glow sprites use the GLOW texture with additive blending (the SOFT one showed as a pale square). How-to rows scroll so the last line stays visible.
+- Trade-off: the front Volume covers the table window and the system dims it, as in v1.18.0.

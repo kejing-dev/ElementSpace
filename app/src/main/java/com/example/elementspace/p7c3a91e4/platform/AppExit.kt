@@ -17,14 +17,17 @@ import kotlin.system.exitProcess
 object AppExit {
     private const val TAG = "ElementSpace"
 
+    /** Every Volume is declared under two ids (WindowPlacer); close whichever is open. */
+    private fun ids(id: String) = listOf(id, WindowIds.side(id))
+
     fun exit(context: Context, navigator: SpatialNavigator?) {
         Log.i(TAG, "EXIT close windows + finishAndRemoveTask + exitProcess")
         val session = InMemorySessionRepository.shared
         runCatching {
-            session.openAtoms.value.forEach { navigator?.closeWindowContainer(WindowIds.ATOM_VOLUME, WindowIds.atomTag(it)) }
-            navigator?.closeWindowContainer(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG)
-            navigator?.closeWindowContainer(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG)
-            navigator?.closeWindowContainer(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG)
+            session.openAtoms.value.forEach { z -> ids(WindowIds.ATOM_VOLUME).forEach { navigator?.closeWindowContainer(it, WindowIds.atomTag(z)) } }
+            ids(WindowIds.REACTION_VOLUME).forEach { navigator?.closeWindowContainer(it, WindowIds.REACTION_TAG) }
+            ids(WindowIds.MOLECULE_VOLUME).forEach { navigator?.closeWindowContainer(it, WindowIds.MOLECULE_TAG) }
+            ids(WindowIds.LAB_VOLUME).forEach { navigator?.closeWindowContainer(it, WindowIds.LAB_TAG) }
         }
         session.closeAll()
         val removeTasks = {

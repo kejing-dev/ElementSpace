@@ -473,6 +473,9 @@ class AtomScene {
 
     private fun buildLattice(parent: Entity, lattice: Lattice) {
         val spin = orbiting(speed = 0.15f, tiltX = 0f, tiltZ = 0f)
+        // The lattice reaches 1.0 and turns; the side card starts at 0.75 (TOUCH_RADIUS note). At full size a corner
+        // atom swept over the card and its guide button (QA q2-3), so it is drawn at 0.66.
+        spin.components[TransformComponent::class.java]?.setScaleVector(Vector3(LATTICE_SCALE))
         val atomRadius = if (lattice.atoms.size > 40) 0.06f else 0.09f
         spin.addChild(instanced("atoms", sphere(), lit(ElementColors.LatticeAtom), lattice.atoms, atomRadius))
         if (lattice.bonds.isNotEmpty()) {
@@ -610,3 +613,5 @@ class AtomScene {
         }
     }
 }
+
+private const val LATTICE_SCALE = 0.66f

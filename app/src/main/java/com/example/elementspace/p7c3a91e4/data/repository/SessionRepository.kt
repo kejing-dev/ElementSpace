@@ -87,6 +87,18 @@ interface SessionRepository {
     val guideRequests: SharedFlow<GuideRequest>
 
     fun sendGuideRequest(request: GuideRequest)
+
+    /** The path being followed (id, step) and the step reached on every path left half-way; outlives the table window (v1.18.2). */
+    var guideCurrent: Pair<String, Int>?
+    var guideSaved: Map<String, Int>
+
+    /** False while the table window is closed: nobody can act on a card's guide button then. */
+    val tableOpen: StateFlow<Boolean>
+
+    fun setTableOpen(open: Boolean)
+
+    /** Where each experiment was left (stage, choice, power); outlives the lab window. */
+    val labProgress: MutableMap<String, Triple<Int, Int?, Int>>
 }
 
 class InMemorySessionRepository(initialLanguage: AppLanguage = AppLanguage.ZH) : SessionRepository {
@@ -159,6 +171,18 @@ class InMemorySessionRepository(initialLanguage: AppLanguage = AppLanguage.ZH) :
     override fun setGuideHint(hint: GuideHint?) {
         _guideHint.value = hint
     }
+
+    override var guideCurrent: Pair<String, Int>? = null
+    override var guideSaved: Map<String, Int> = emptyMap()
+
+    private val _tableOpen = MutableStateFlow(false)
+    override val tableOpen: StateFlow<Boolean> = _tableOpen.asStateFlow()
+
+    override fun setTableOpen(open: Boolean) {
+        _tableOpen.value = open
+    }
+
+    override val labProgress: MutableMap<String, Triple<Int, Int?, Int>> = HashMap()
 
     private val _guideRequests = MutableSharedFlow<GuideRequest>(extraBufferCapacity = 4)
     override val guideRequests: SharedFlow<GuideRequest> = _guideRequests.asSharedFlow()

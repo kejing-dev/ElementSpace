@@ -109,6 +109,9 @@ sealed interface PeriodicTableEvent {
 
     data object AuxWindowHandled : PeriodicTableEvent
 
+    /** Steps reached on earlier runs of the app, read from preferences at start. */
+    data class GuideSavedLoaded(val saved: Map<String, Int>) : PeriodicTableEvent
+
     data object CollideToggled : PeriodicTableEvent
 
     /** Closes the result card; the mode stays on for another try. */

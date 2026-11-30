@@ -26,8 +26,6 @@ data class LabUiState(
     val resetToken: Int = 0,
     /** [重来] was pressed half-way: ask before throwing the steps away (v1.18.1). */
     val restartAsk: Boolean = false,
-    /** Where each experiment was left (stage, choice, power), so switching and coming back loses nothing. */
-    val saved: Map<String, Triple<Int, Int?, Int>> = emptyMap(),
 ) {
     val finished: Boolean
         get() = experiment != null && stage >= experiment.steps.size
@@ -74,9 +72,8 @@ class LabViewModel(private val session: SessionRepository) : ViewModel() {
                 _state.update { current ->
                     if (experiment?.id == current.experiment?.id) current
                     else {
-                        val saved = current.experiment?.let { current.saved + (it.id to Triple(current.stage, current.choice, current.power)) } ?: current.saved
-                        val back = experiment?.let { saved[it.id] }
-                        current.copy(experiment = experiment, stage = back?.first ?: 0, choice = back?.second, power = back?.third ?: 1, saved = saved, restartAsk = false, resetToken = current.resetToken + 1)
+                        val back = experiment?.let { session.labProgress[it.id] }
+                        current.copy(experiment = experiment, stage = back?.first ?: 0, choice = back?.second, power = back?.third ?: 1, restartAsk = false, resetToken = current.resetToken + 1)
                     }
                 }
             }
@@ -84,6 +81,12 @@ class LabViewModel(private val session: SessionRepository) : ViewModel() {
     }
 
     fun onEvent(event: LabEvent) {
+        handle(event)
+        // Where this experiment stands is kept outside the window, so switching away or closing the window loses nothing (v1.18.2).
+        _state.value.let { s -> s.experiment?.let { session.labProgress[it.id] = Triple(s.stage, s.choice, s.power) } }
+    }
+
+    private fun handle(event: LabEvent) {
         when (event) {
             is LabEvent.ExperimentSelected -> session.showExperiment(event.id)
             LabEvent.Next -> _state.update { s -> if (s.experiment != null && !s.finished) s.copy(stage = s.stage + 1) else s }

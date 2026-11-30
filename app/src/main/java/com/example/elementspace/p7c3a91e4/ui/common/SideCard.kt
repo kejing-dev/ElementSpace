@@ -77,7 +77,8 @@ fun SideCard(left: Boolean = false, content: @Composable () -> Unit) {
         val hint by session.guideHint.collectAsStateWithLifecycle()
         val language by session.language.collectAsStateWithLifecycle()
         Column(modifier = Modifier.size(SideCardWidth, SideCardHeight)) {
-            hint?.let { AppLocale(language) { GuideStrip(it, language, session::sendGuideRequest) } }
+            val tableOpen by session.tableOpen.collectAsStateWithLifecycle()
+            hint?.let { AppLocale(language) { GuideStrip(it, language, tableOpen, session::sendGuideRequest) } }
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
         }
     }
@@ -85,7 +86,7 @@ fun SideCard(left: Boolean = false, content: @Composable () -> Unit) {
 
 /** One step of the guided path on a Volume's card: where we are, the sentence, the button, and a way out. */
 @Composable
-private fun GuideStrip(hint: GuideHint, language: AppLanguage, onRequest: (GuideRequest) -> Unit) {
+private fun GuideStrip(hint: GuideHint, language: AppLanguage, tableOpen: Boolean, onRequest: (GuideRequest) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(24.dp)).background(ElementColors.OverlayCard).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -96,6 +97,11 @@ private fun GuideStrip(hint: GuideHint, language: AppLanguage, onRequest: (Guide
             color = Color(0xFF5B6370),
         )
         Text(hint.text.get(language), style = PicoTheme.typography.titleMedium, color = Color(0xFF1D2127))
+        if (!tableOpen) {
+            // The path is run by the table window; with it closed the buttons would do nothing.
+            Text(str(R.string.guide_table_closed), style = PicoTheme.typography.bodyLarge, color = Color(0xFF5B6370))
+            return@Column
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             hint.button?.let { label ->
                 Button(onClick = { onRequest(GuideRequest.NEXT) }, modifier = Modifier.focusProperties { canFocus = false }.weight(1f).height(64.dp)) {

@@ -1,70 +1,130 @@
 package com.example.elementspace.p7c3a91e4.ui.navigation
 
+import android.os.Bundle
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import com.pico.spatial.ui.foundation.dsl.ContainerProxy
 import com.pico.spatial.ui.foundation.dsl.Placement
 import com.pico.spatial.ui.foundation.dsl.PlacementContext
+import com.pico.spatial.ui.platform.containers.SpatialNavigator
 
 /**
- * Where each Volume opens (v1.18.1, QA q1-1). Without a placement the system puts every Volume on top of
- * the table window and dims the table, so its buttons and the guide bar cannot be seen, and three atoms
- * sit in one spot. The first Volume goes to the right of the table, the second to its left, any further
- * one beyond the one on the right. Sides are freed when a Volume closes; the user can still drag them.
+ * Where each Volume opens (v1.18.2, QA q2-1 / q2-2).
+ *
+ * The SDK offers two spots only: the system's own (straight ahead, on top of the table window) and
+ * "beside another window", which for a Volume this size lands 60 to 80 degrees off to the side, out of
+ * sight (v1.18.1 opened everything there and it looked as if nothing had happened).
+ *
+ * So the Volume just asked for always opens straight ahead, where it is seen. The one that stood there is
+ * moved out of its way: closed and opened again beside the table (right, then left, then further out), so
+ * no two ever sit in the same spot. Asking for a parked one again brings it back to the front.
+ *
+ * Every kind of Volume is declared twice in Main.kt: under its own id with no placement (straight ahead)
+ * and under [WindowIds.side] with a placement that asks [place].
  */
 object WindowPlacer {
     private const val TAG = "ElementSpacePlace"
 
-    private enum class Side { RIGHT, LEFT, BEYOND }
+    private class Window(val id: String, val bundle: Bundle?, var slot: Int, var token: Int = 0, var moving: Boolean = false)
 
-    /** "id/tag" of every open Volume and the side it was given. */
-    private val sides = LinkedHashMap<String, Side>()
+    /** Open Volumes by tag. Slot 0 = straight ahead; 1, 3, 5… = parked to the right; 2, 4, 6… = to the left. */
+    private val windows = LinkedHashMap<String, Window>()
 
-    /** The window each container id is about to open: the placement callback only knows the id. */
+    /** The tag each side container id is about to open: the placement callback only knows the id. */
     private val opening = HashMap<String, String>()
 
-    /** Call right before opening [id] with [tag]; returns [id] so it can wrap the argument. */
+    private var lastAnchor: ContainerProxy? = null
+    private var tokens = 0
+
+    /** Opens (or brings to the front) the Volume [id] / [tag], first moving whatever stands there aside. */
     @Synchronized
-    fun claim(id: String, tag: String): String {
-        val key = "$id/$tag"
-        if (key !in sides) sides[key] = listOf(Side.RIGHT, Side.LEFT).firstOrNull { it !in sides.values } ?: Side.BEYOND
-        opening[id] = key
-        return id
+    fun open(navigator: SpatialNavigator, id: String, tag: String, bundle: Bundle? = null) {
+        val current = windows[tag]
+        val front = windows.entries.firstOrNull { it.value.slot == 0 && it.key != tag }
+        if (current != null && current.slot != 0) {
+            // Parked: take it out of its parking place, it comes to the front below.
+            runCatching { navigator.closeWindowContainer(WindowIds.side(current.id), tag) }
+            current.moving = true
+            current.slot = -1
+        }
+        if (front != null) {
+            val parked = front.value
+            parked.slot = generateSequence(1) { it + 1 }.first { slot -> windows.values.none { it.slot == slot } }
+            parked.moving = true
+            opening[WindowIds.side(parked.id)] = front.key
+            Log.i(TAG, "park ${front.key} in slot ${parked.slot}")
+            runCatching {
+                navigator.closeWindowContainer(parked.id, front.key)
+                navigator.openWindowContainer(WindowIds.side(parked.id), tag = front.key, bundle = parked.bundle)
+            }
+        }
+        if (current == null) windows[tag] = Window(id, bundle, 0) else current.slot = 0
+        Log.i(TAG, "front $tag; open: " + windows.entries.joinToString { "${it.key}=${it.value.slot}" })
+        navigator.openWindowContainer(id, tag = tag, bundle = bundle)
     }
 
+    /** The container id [tag] is open under (for closing it). */
     @Synchronized
-    fun release(id: String, tag: String) {
-        sides.remove("$id/$tag")
+    fun idOf(id: String, tag: String): String = if ((windows[tag]?.slot ?: 0) == 0) id else WindowIds.side(id)
+
+    /** [tag] is being closed by the app (replaced, or the app is leaving): its place is free at once. */
+    @Synchronized
+    fun forget(tag: String) {
+        windows.remove(tag)
     }
 
+    /** Placement of a parked Volume: beside the table, or beside the one parked nearer on the same side. */
     @Synchronized
-    fun place(context: PlacementContext, id: String): Placement {
-        val side = opening[id]?.let { sides[it] } ?: Side.RIGHT
-        val table = context.containers.lastOrNull { it.id == WindowIds.MAIN_WINDOW }
-        Log.i(TAG, "place $id $side among " + context.containers.joinToString { "${it.id}/${it.tag}" })
-        // The table window can be closed while Volumes stay open: stand beside any window that is left.
-        val rightKey = sides.entries.firstOrNull { it.value == Side.RIGHT }?.key
+    fun place(context: PlacementContext, sideId: String): Placement {
+        val slot = opening[sideId]?.let { windows[it]?.slot } ?: 1
+        val innerTag = if (slot <= 2) null else windows.entries.firstOrNull { it.value.slot == slot - 2 }?.key
+        // The list keeps closed windows too (SDK), so take the newest one that matches.
         val anchor =
-            when (side) {
-                Side.RIGHT, Side.LEFT -> table
-                Side.BEYOND -> context.containers.lastOrNull { "${it.id}/${it.tag}" == rightKey }
-            } ?: table ?: context.containers.lastOrNull() ?: lastAnchor
-        // A window of this app is always in the list (the one asking to open this Volume). Should the list ever come
-        // back empty, the last window seen is used; the system then falls back to its own spot for a missing anchor.
-        checkNotNull(anchor) { "no window of this app to open $id beside" }
+            context.containers.lastOrNull { innerTag != null && it.tag == innerTag }
+                ?: context.containers.lastOrNull { it.id == WindowIds.MAIN_WINDOW }
+                ?: context.containers.lastOrNull()
+                ?: lastAnchor
+        Log.i(TAG, "place $sideId slot $slot beside ${innerTag ?: "table"} among " + context.containers.joinToString { "${it.id}/${it.tag}" })
+        // A window of this app is always in the list (the one asking to open this Volume).
+        checkNotNull(anchor) { "no window of this app to open $sideId beside" }
         lastAnchor = anchor
-        return if (side == Side.LEFT) Placement.left(anchor) else Placement.right(anchor)
+        return if (slot % 2 == 0) Placement.left(anchor) else Placement.right(anchor)
     }
 
-    private var lastAnchor: com.pico.spatial.ui.foundation.dsl.ContainerProxy? = null
-
-    /** True for the Volume standing left of the table: its card goes on its outer (left) side, away from the table. */
+    /** True when [tag] is open and stands straight ahead (not parked). */
     @Synchronized
-    fun onLeft(id: String, tag: String): Boolean = sides["$id/$tag"] == Side.LEFT
+    fun isFront(tag: String): Boolean = windows[tag]?.slot == 0
 
-    /** Frees the Volume's side when its content leaves the composition (the window was closed). */
+    /** True for a Volume parked on the left: its card goes on its left, away from the table. */
+    @Synchronized
+    fun onLeft(tag: String): Boolean = (windows[tag]?.slot ?: 0).let { it > 0 && it % 2 == 0 }
+
+    @Synchronized
+    private fun enter(tag: String): Int {
+        val window = windows.getOrPut(tag) { Window("", null, 0) }
+        window.moving = false
+        window.token = ++tokens
+        return window.token
+    }
+
+    /** True when the Volume really went away (closed by the user), false when it was only moved or replaced by a newer copy. */
+    @Synchronized
+    private fun leave(tag: String, token: Int): Boolean {
+        val window = windows[tag] ?: return true
+        if (window.moving || window.token != token) return false
+        windows.remove(tag)
+        return true
+    }
+
+    /**
+     * Keeps the Volume's place while its content is on screen. [onClosed] runs when the window was really
+     * closed, not when it was only moved between the front and a parking place.
+     */
     @Composable
-    fun Occupy(id: String, tag: String) {
-        DisposableEffect(id, tag) { onDispose { release(id, tag) } }
+    fun Occupy(tag: String, onClosed: () -> Unit = {}) {
+        val token = remember(tag) { enter(tag) }
+        DisposableEffect(tag) { onDispose { if (leave(tag, token)) onClosed() } }
     }
 }

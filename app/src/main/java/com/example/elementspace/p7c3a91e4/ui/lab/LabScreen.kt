@@ -84,10 +84,10 @@ fun LabScreen(modifier: Modifier = Modifier) {
     val viewModel: LabViewModel = viewModel(factory = LabViewModelFactory())
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigator = LocalSpatialNavigator.current
-    WindowPlacer.Occupy(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG)
+    WindowPlacer.Occupy(WindowIds.LAB_TAG)
     val onEvent: (LabEvent) -> Unit = { event ->
         viewModel.onEvent(event)
-        if (event is LabEvent.MicroOpened) runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
+        if (event is LabEvent.MicroOpened) runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
     }
 
     // QA screenshots: lab steps are plain events, see AGENTS.md.
@@ -147,7 +147,7 @@ fun LabScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             Toolbar { LabToolbar(state, experiment, soundOn, onSound, onEvent) }
-            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG) }) { LabCard(state, experiment, volume, onVolume, onEvent) }
+            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.LAB_TAG) }) { LabCard(state, experiment, volume, onVolume, onEvent) }
         }
     }
 }

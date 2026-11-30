@@ -45,8 +45,8 @@ fun AtomScreen(atomicNumber: Int, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // Closing the Volume frees its slot in the three-window limit.
-    DisposableEffect(viewModel) { onDispose { viewModel.onEvent(AtomEvent.Closed) } }
-    WindowPlacer.Occupy(WindowIds.ATOM_VOLUME, WindowIds.atomTag(atomicNumber))
+    // (Not when the window is only moved between the front and its parking place, v1.18.2.)
+    WindowPlacer.Occupy(WindowIds.atomTag(atomicNumber)) { viewModel.onEvent(AtomEvent.Closed) }
 
     // Demo recording only; returns at once unless the emulator setting names this atom.
     val context = LocalContext.current
@@ -61,13 +61,13 @@ fun AtomScreen(atomicNumber: Int, modifier: Modifier = Modifier) {
     val onEvent: (AtomEvent) -> Unit = { event ->
         viewModel.onEvent(event)
         if (event is AtomEvent.ReactionOpened) {
-            runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG), tag = WindowIds.REACTION_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
         }
         if (event is AtomEvent.ExperimentOpened) {
-            runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.LAB_VOLUME, WindowIds.LAB_TAG), tag = WindowIds.LAB_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.LAB_VOLUME, WindowIds.LAB_TAG) }
         }
         if (event is AtomEvent.MoleculeOpened) {
-            runCatching { navigator.openWindowContainer(WindowPlacer.claim(WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG), tag = WindowIds.MOLECULE_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG) }
         }
     }
 
@@ -169,6 +169,6 @@ internal fun AtomContent(
                 onReset = { onEvent(AtomEvent.ResetView) },
             )
         }
-        SideCard(left = remember(state.element.atomicNumber) { WindowPlacer.onLeft(WindowIds.ATOM_VOLUME, WindowIds.atomTag(state.element.atomicNumber)) }) { AtomInfoPanel(state = state, onEvent = onEvent) }
+        SideCard(left = remember(state.element.atomicNumber) { WindowPlacer.onLeft(WindowIds.atomTag(state.element.atomicNumber)) }) { AtomInfoPanel(state = state, onEvent = onEvent) }
     }
 }

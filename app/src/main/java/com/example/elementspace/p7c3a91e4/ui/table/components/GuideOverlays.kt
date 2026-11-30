@@ -47,7 +47,7 @@ fun GuideListOverlay(language: AppLanguage, saved: Map<String, Int>, onEvent: (P
                             Text(path.title.get(language), maxLines = 1, modifier = Modifier.weight(1f))
                             // A path left half-way carries on from where it stopped (v1.18.1).
                             val at = saved[path.id]
-                            Text(if (at != null) str(R.string.guide_resume, at + 1, path.steps.size) else str(R.string.guide_steps, path.steps.size), maxLines = 1, color = PicoTheme.colorScheme.labelPrimary)
+                            Text(if (at != null) str(R.string.guide_resume, at + 1, path.steps.size) else str(R.string.guide_steps, path.steps.size), maxLines = 1, color = Color.White)
                         }
                     }
                     if (pair.size == 1) Box(modifier = Modifier.weight(1f))

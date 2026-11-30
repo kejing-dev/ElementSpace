@@ -256,8 +256,8 @@ class LabScene(private val embedded: Boolean = false) {
                 }
             is LabEffect.Glow -> {
                 // A wide halo and a hot white core: one additive sprite alone is too faint in a lit room.
-                val glow = sprite(Sprite.SOFT, BlendingMode.ADD, effect.color)
-                val core = sprite(Sprite.SOFT, BlendingMode.ADD, effect.color.towardsWhite(0.7f))
+                val glow = sprite(Sprite.GLOW, BlendingMode.ADD, effect.color)
+                val core = sprite(Sprite.GLOW, BlendingMode.ADD, effect.color.towardsWhite(0.7f))
                 layer.addChild(glow)
                 layer.addChild(core)
                 var t = 0f
