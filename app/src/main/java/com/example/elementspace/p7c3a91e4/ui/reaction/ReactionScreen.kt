@@ -86,6 +86,6 @@ internal fun ReactionContent(
                 showingElectrons = if (state.otherView != null) state.showingElectrons else null,
             )
         }
-        SideCard(left = remember { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.onLeft(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) }) { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent) }
+        SideCard(left = remember { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.onLeft(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) }, tag = com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent) }
     }
 }

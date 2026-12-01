@@ -2,6 +2,7 @@ package com.example.elementspace.p7c3a91e4.data.repository
 
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.AtomCommand
+import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
 import com.example.elementspace.p7c3a91e4.domain.model.GuideHint
 import com.example.elementspace.p7c3a91e4.domain.model.GuideRequest
 import com.example.elementspace.p7c3a91e4.domain.model.LearningLevel
@@ -82,6 +83,11 @@ interface SessionRepository {
     val guideHint: StateFlow<GuideHint?>
 
     fun setGuideHint(hint: GuideHint?)
+
+    /** The result of the path's last 碰一碰 step, shown on every Volume's card until the next step or [知道了]. */
+    val guideCollide: StateFlow<GuideCollide?>
+
+    fun setGuideCollide(value: GuideCollide?)
 
     /** Taps on a Volume's copy of the guide strip; the table window owns the path and acts on them. */
     val guideRequests: SharedFlow<GuideRequest>
@@ -174,6 +180,13 @@ class InMemorySessionRepository(initialLanguage: AppLanguage = AppLanguage.ZH) :
 
     override var guideCurrent: Pair<String, Int>? = null
     override var guideSaved: Map<String, Int> = emptyMap()
+
+    private val _guideCollide = MutableStateFlow<GuideCollide?>(null)
+    override val guideCollide: StateFlow<GuideCollide?> = _guideCollide.asStateFlow()
+
+    override fun setGuideCollide(value: GuideCollide?) {
+        _guideCollide.value = value
+    }
 
     private val _tableOpen = MutableStateFlow(false)
     override val tableOpen: StateFlow<Boolean> = _tableOpen.asStateFlow()

@@ -160,4 +160,39 @@ class PeriodicTableViewModelTest {
         vm.onEvent(PeriodicTableEvent.GuideStarted("sodium_water"))
         assertEquals(2, vm.state.value.guide?.step)
     }
+
+    @Test
+    fun `a guided collide shows its result on the card of the volume in front and the next step clears it`() = runTest {
+        val viewModel = PeriodicTableViewModel(BundledElementRepository(), session, FilterElementsUseCase(), TrendScaleUseCase(), volumeInFront = { true })
+        viewModel.onEvent(PeriodicTableEvent.GuideStarted("table_salt"))
+        repeat(3) { viewModel.onEvent(PeriodicTableEvent.GuideNext) }
+        advanceUntilIdle()
+
+        val shown = session.guideCollide.value
+        assertNotNull(shown)
+        assertEquals(listOf(11, 17), listOf(shown!!.a.atomicNumber, shown.b.atomicNumber))
+        assertTrue(shown.result is com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult.Reacts)
+        // Nothing on the table window, which is dimmed behind the volume.
+        assertNull(viewModel.state.value.collideOutcome)
+        assertFalse(viewModel.state.value.collideMode)
+
+        viewModel.onEvent(PeriodicTableEvent.GuideNext)
+        assertNull(session.guideCollide.value)
+    }
+
+    @Test
+    fun `a guided collide with no volume in front shows its result on the table and leaving the path clears the card`() = runTest {
+        val table = viewModel()
+        table.onEvent(PeriodicTableEvent.GuideStarted("table_salt"))
+        repeat(3) { table.onEvent(PeriodicTableEvent.GuideNext) }
+        assertNotNull(table.state.value.collideOutcome)
+        assertNull(session.guideCollide.value)
+
+        val front = PeriodicTableViewModel(BundledElementRepository(), session, FilterElementsUseCase(), TrendScaleUseCase(), volumeInFront = { true })
+        front.onEvent(PeriodicTableEvent.GuideStarted("balloon"))
+        while (session.guideCollide.value == null && front.state.value.guide?.finished == false) front.onEvent(PeriodicTableEvent.GuideNext)
+        assertNotNull(session.guideCollide.value)
+        front.onEvent(PeriodicTableEvent.GuideExit)
+        assertNull(session.guideCollide.value)
+    }
 }

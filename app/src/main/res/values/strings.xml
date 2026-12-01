@@ -221,6 +221,7 @@
     <string name="collide_why">Why</string>
     <string name="collide_watch">Watch the electrons</string>
     <string name="collide_again">Try another pair</string>
+    <string name="collide_got_it">Got it</string>
     <string name="collide_see">%1$s reactions</string>
     <string name="collide_unknown_line">Textbooks and the usual references list no common direct reaction between these two elements. See what each of them commonly reacts with.</string>
     <string name="ion_remove">Remove an electron</string>

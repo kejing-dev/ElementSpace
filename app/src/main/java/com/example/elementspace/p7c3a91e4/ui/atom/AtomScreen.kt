@@ -61,13 +61,13 @@ fun AtomScreen(atomicNumber: Int, modifier: Modifier = Modifier) {
     val onEvent: (AtomEvent) -> Unit = { event ->
         viewModel.onEvent(event)
         if (event is AtomEvent.ReactionOpened) {
-            runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG, from = WindowIds.atomTag(atomicNumber)) }
         }
         if (event is AtomEvent.ExperimentOpened) {
-            runCatching { WindowPlacer.open(navigator, WindowIds.LAB_VOLUME, WindowIds.LAB_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.LAB_VOLUME, WindowIds.LAB_TAG, from = WindowIds.atomTag(atomicNumber)) }
         }
         if (event is AtomEvent.MoleculeOpened) {
-            runCatching { WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG, from = WindowIds.atomTag(atomicNumber)) }
         }
     }
 
@@ -169,6 +169,6 @@ internal fun AtomContent(
                 onReset = { onEvent(AtomEvent.ResetView) },
             )
         }
-        SideCard(left = remember(state.element.atomicNumber) { WindowPlacer.onLeft(WindowIds.atomTag(state.element.atomicNumber)) }) { AtomInfoPanel(state = state, onEvent = onEvent) }
+        SideCard(left = remember(state.element.atomicNumber) { WindowPlacer.onLeft(WindowIds.atomTag(state.element.atomicNumber)) }, tag = WindowIds.atomTag(state.element.atomicNumber)) { AtomInfoPanel(state = state, onEvent = onEvent) }
     }
 }

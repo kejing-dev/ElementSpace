@@ -1,6 +1,19 @@
 package com.example.elementspace.p7c3a91e4.ui.common
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.remember
+import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
+import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
+import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
+import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
+import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +75,7 @@ const val SIDE_CARD_TURN_DEGREES = -20f
  * following the viewer to whichever side of the Volume they walk to.
  */
 @Composable
-fun SideCard(left: Boolean = false, content: @Composable () -> Unit) {
+fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable () -> Unit) {
     // A Volume opened left of the table (v1.18.1) carries its card on its left, or the card would cover the table's edge.
     Augment(
         anchor = NormalizedPoint3D(if (left) 1f - MODEL_EDGE_X else MODEL_EDGE_X, 0.5f, 0.5f),
@@ -79,7 +92,26 @@ fun SideCard(left: Boolean = false, content: @Composable () -> Unit) {
         Column(modifier = Modifier.size(SideCardWidth, SideCardHeight)) {
             val tableOpen by session.tableOpen.collectAsStateWithLifecycle()
             hint?.let { AppLocale(language) { GuideStrip(it, language, tableOpen, session::sendGuideRequest) } }
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                content()
+                // What the path's 碰一碰 step found goes here, right under the button that was pressed (v1.18.3, QA q3-1).
+                val collide by session.guideCollide.collectAsStateWithLifecycle()
+                val navigator = LocalSpatialNavigator.current
+                collide?.takeIf { hint != null }?.let { outcome ->
+                    AppLocale(language) {
+                        CollideResultPanel(
+                            outcome = outcome,
+                            language = language,
+                            onWatch = { id ->
+                                session.setGuideCollide(null)
+                                session.showReaction(BundledReactionRepository.shared.electronView(id)?.id ?: id)
+                                runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG, from = tag) }
+                            },
+                            onClose = { session.setGuideCollide(null) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -111,6 +143,80 @@ private fun GuideStrip(hint: GuideHint, language: AppLanguage, tableOpen: Boolea
             }
             Button(onClick = { onRequest(GuideRequest.EXIT) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
                 Text(str(if (hint.button == null) R.string.guide_finish else R.string.guide_exit), maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Result of a guided 碰一碰 on the card: the pair, whether they react, why, the equation, and a way on.
+ * It covers the card's own content until it is closed or the next step is taken.
+ */
+@Composable
+private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onWatch: (String) -> Unit, onClose: () -> Unit) {
+    val ink = Color(0xFF1D2127)
+    val soft = Color(0xFF5B6370)
+    Column(
+        modifier =
+            Modifier.fillMaxSize()
+                .padding(16.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(ElementColors.OverlayCard)
+                // Taps on the panel must not reach the card underneath.
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            "${outcome.a.symbol} ${outcome.a.name(language)}  +  ${outcome.b.symbol} ${outcome.b.name(language)}",
+            style = PicoTheme.typography.titleLarge,
+            color = ink,
+            maxLines = 2,
+        )
+        val (label, tone, chip) =
+            when (outcome.result) {
+                is CollideResult.Reacts -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
+                is CollideResult.NoReaction -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
+                is CollideResult.NoExperiment -> Triple(R.string.collide_no_experiment, soft, Color(0xFFE2E5EA))
+                CollideResult.NoCommonReaction -> Triple(R.string.collide_unknown, soft, Color(0xFFE2E5EA))
+            }
+        Text(
+            str(label),
+            style = PicoTheme.typography.titleMedium,
+            color = tone,
+            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(chip).padding(horizontal = 14.dp, vertical = 4.dp),
+            maxLines = 1,
+        )
+        Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val why =
+                when (val result = outcome.result) {
+                    is CollideResult.Reacts -> result.why.get(language)
+                    is CollideResult.NoReaction -> result.why.get(language)
+                    is CollideResult.NoExperiment -> result.why.get(language)
+                    CollideResult.NoCommonReaction -> str(R.string.collide_unknown_line)
+                }
+            if (outcome.result is CollideResult.Reacts || outcome.result is CollideResult.NoReaction) Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = soft)
+            Text(why, style = PicoTheme.typography.bodyLargeMultiline, color = ink)
+            (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->
+                Column(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("${ChemicalFormula.sideText(reaction.reactants)} ${if (reaction.reversible) "⇌" else "⟶"} ${ChemicalFormula.sideText(reaction.products)}", style = PicoTheme.typography.titleMedium, color = ink)
+                    reaction.condition?.let { Text(it.get(language), style = PicoTheme.typography.labelLarge, color = ElementColors.ConditionInk) }
+                    Text(reaction.phenomenon.get(language), style = PicoTheme.typography.bodyLarge, color = soft)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->
+                Button(onClick = { onWatch(reaction.id) }, modifier = Modifier.focusProperties { canFocus = false }.weight(1f).height(64.dp)) {
+                    Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(str(R.string.collide_watch), maxLines = 1)
+                }
+            }
+            Button(onClick = onClose, modifier = Modifier.focusProperties { canFocus = false }.weight(1f).height(64.dp)) {
+                Text(str(R.string.collide_got_it), maxLines = 1)
             }
         }
     }

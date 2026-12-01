@@ -12,6 +12,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.Experiments
 import com.example.elementspace.p7c3a91e4.data.repository.GuidePaths
 import com.example.elementspace.p7c3a91e4.domain.model.AtomCommand
 import com.example.elementspace.p7c3a91e4.domain.model.GuideAction
+import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
 import com.example.elementspace.p7c3a91e4.domain.model.GuideHint
 import com.example.elementspace.p7c3a91e4.domain.model.GuideRequest
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideElementsUseCase
@@ -33,6 +34,8 @@ class PeriodicTableViewModel(
     private val collide: CollideElementsUseCase = CollideElementsUseCase(BundledReactionRepository.shared.all(), ElementReactions.NOTES),
     /** Whether an open atom's Volume stands in front (not parked at the side); the screen layer knows. */
     private val atomInFront: (Int) -> Boolean = { true },
+    /** Whether some Volume stands in front of the table window (which the system then dims). */
+    private val volumeInFront: () -> Boolean = { false },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PeriodicTableUiState())
@@ -102,13 +105,17 @@ class PeriodicTableViewModel(
             is PeriodicTableEvent.GuideListVisible -> _state.update { it.copy(guideListOpen = event.visible, languageMenuOpen = false) }
             is PeriodicTableEvent.GuideStarted ->
                 GuidePaths.path(event.id)?.let { path ->
+                    sessionRepository.setGuideCollide(null)
                     _state.update {
                         val saved = it.remembered()
                         it.copy(guideListOpen = false, guide = GuideProgress(path, saved[path.id] ?: 0), guideSaved = saved, collideMode = false, collidePicks = emptyList(), collideOutcome = null)
                     }
                 }
             PeriodicTableEvent.GuideNext -> guideNext()
-            PeriodicTableEvent.GuideExit -> _state.update { it.copy(guide = null, guideSaved = it.remembered()) }
+            PeriodicTableEvent.GuideExit -> {
+                sessionRepository.setGuideCollide(null)
+                _state.update { it.copy(guide = null, guideSaved = it.remembered()) }
+            }
             is PeriodicTableEvent.LabOpened -> {
                 val id = event.id?.takeIf { Experiments.experiment(it) != null } ?: sessionRepository.openExperiment.value ?: Experiments.ALL.first().id
                 sessionRepository.showExperiment(id)
@@ -157,6 +164,7 @@ class PeriodicTableViewModel(
         val step = progress.path.steps.getOrNull(progress.step) ?: return
         // A result card left over from an earlier step would cover what this step opens.
         _state.update { it.copy(collideOutcome = null, collidePicks = emptyList(), collideMode = false) }
+        sessionRepository.setGuideCollide(null)
         when (val action = step.action) {
             is GuideAction.OpenAtom -> openAtom(action.atomicNumber)
             is GuideAction.Atom -> {
@@ -188,7 +196,10 @@ class PeriodicTableViewModel(
                 val a = elementRepository.element(action.a)
                 val b = elementRepository.element(action.b)
                 if (a != null && b != null) {
-                    _state.update { it.copy(collideMode = true, collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b))) }
+                    // With a Volume in front the table is dimmed and its result card cannot be read (QA q3-1):
+                    // the result goes on that Volume's card, under the guide strip that was just pressed.
+                    if (volumeInFront()) sessionRepository.setGuideCollide(GuideCollide(a, b, collide(a, b)))
+                    else _state.update { it.copy(collideMode = true, collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b))) }
                 }
             }
         }

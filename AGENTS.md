@@ -413,3 +413,12 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - With the table window closed the card's guide strip shows a hint instead of dead buttons (`SessionRepository.tableOpen`).
 - Lattice drawn at 0.66 so no atom sweeps over the card. Glow sprites use the GLOW texture with additive blending (the SOFT one showed as a pale square). How-to rows scroll so the last line stays visible.
 - Trade-off: the front Volume covers the table window and the system dims it, as in v1.18.0.
+
+## v1.18.3（QA round-3 打回后）
+
+- q3-1：跟我学的「碰一碰」一步，前面有体积窗时结果写在那个体积窗的卡片里（`SideCard` 的 `CollideResultPanel`，数据走 `SessionRepository.guideCollide`），不再弹到被淡掉的周期表上。前面没有体积窗（`WindowPlacer.anyFront()` 为 false）时照旧弹在周期表上。下一步、退出引导、[知道了]、[看电子得失] 都会清掉它。
+- k18：周期表窗口重开后盖在体积窗前面，`WindowPlacer.tableWindow(navigator)` 记下 `covered`；`isFront` / `anyFront` 这时返回 false，引导动作会先 `open` 把体积窗叫回前面。任何 `open` 都清 `covered`。
+- k19：`WindowPlacer.open(..., from = 调用方的 tag)`：调用方停放在旁边时，用周期表窗口的 navigator 去开，新窗口落在正前方。`SideCard(tag = …)` 把 tag 传给卡片上的按钮。
+- 调试广播新增 `lmicro`（实验台卡片的 [看原子怎样重新组合]）。
+- 截图前先 `pm clear`：跟我学的进度存在 prefs 里，`guide <id>` 会从上次那一步接着走。
+- 没改：k16（镁条方块，停放再回来偶发；试 1 次没复现）。

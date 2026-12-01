@@ -87,13 +87,15 @@ fun LabScreen(modifier: Modifier = Modifier) {
     WindowPlacer.Occupy(WindowIds.LAB_TAG)
     val onEvent: (LabEvent) -> Unit = { event ->
         viewModel.onEvent(event)
-        if (event is LabEvent.MicroOpened) runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
+        if (event is LabEvent.MicroOpened) runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG, from = WindowIds.LAB_TAG) }
     }
 
     // QA screenshots: lab steps are plain events, see AGENTS.md.
     DebugBus.Collect { command ->
         when (command.cmd) {
             "lnext" -> viewModel.onEvent(LabEvent.Next)
+            // The card's [看原子怎样重新组合]; through onEvent so the reaction Volume opens as it does from the button.
+            "lmicro" -> onEvent(LabEvent.MicroOpened)
             "lreset" -> viewModel.onEvent(LabEvent.Restart)
             "lreset-yes" -> viewModel.onEvent(LabEvent.RestartAnswered(true))
             "lreset-no" -> viewModel.onEvent(LabEvent.RestartAnswered(false))
@@ -147,7 +149,7 @@ fun LabScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             Toolbar { LabToolbar(state, experiment, soundOn, onSound, onEvent) }
-            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.LAB_TAG) }) { LabCard(state, experiment, volume, onVolume, onEvent) }
+            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.LAB_TAG) }, tag = WindowIds.LAB_TAG) { LabCard(state, experiment, volume, onVolume, onEvent) }
         }
     }
 }

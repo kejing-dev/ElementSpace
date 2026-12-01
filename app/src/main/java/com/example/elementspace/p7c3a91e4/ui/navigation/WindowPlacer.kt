@@ -38,9 +38,33 @@ object WindowPlacer {
     private var lastAnchor: ContainerProxy? = null
     private var tokens = 0
 
+    /**
+     * True after the table window was opened again while Volumes were open: the system puts it in front of
+     * them, so the one in slot 0 is hidden behind it until it is asked for again (v1.18.3, QA k18).
+     */
+    private var covered = false
+
+    /** The table window's navigator: a Volume opened through it lands straight ahead of the table. */
+    private var tableNavigator: SpatialNavigator? = null
+
+    /** The table window came (navigator) or went (null). */
+    @Synchronized
+    fun tableWindow(navigator: SpatialNavigator?) {
+        tableNavigator = navigator
+        covered = navigator != null && windows.isNotEmpty()
+    }
+
+    /** True when some Volume stands straight ahead, in front of the table window. */
+    @Synchronized
+    fun anyFront(): Boolean = !covered && windows.values.any { it.slot == 0 }
+
     /** Opens (or brings to the front) the Volume [id] / [tag], first moving whatever stands there aside. */
     @Synchronized
-    fun open(navigator: SpatialNavigator, id: String, tag: String, bundle: Bundle? = null) {
+    fun open(caller: SpatialNavigator, id: String, tag: String, bundle: Bundle? = null, from: String? = null) {
+        // Asked from the card of a parked Volume, the new one opened on top of that Volume, at the side
+        // (QA k19): the table window asks instead, so it opens straight ahead like every other.
+        val navigator = if (from != null && (windows[from]?.slot ?: 0) > 0) tableNavigator ?: caller else caller
+        covered = false
         val current = windows[tag]
         val front = windows.entries.firstOrNull { it.value.slot == 0 && it.key != tag }
         if (current != null && current.slot != 0) {
@@ -95,7 +119,7 @@ object WindowPlacer {
 
     /** True when [tag] is open and stands straight ahead (not parked). */
     @Synchronized
-    fun isFront(tag: String): Boolean = windows[tag]?.slot == 0
+    fun isFront(tag: String): Boolean = !covered && windows[tag]?.slot == 0
 
     /** True for a Volume parked on the left: its card goes on its left, away from the table. */
     @Synchronized

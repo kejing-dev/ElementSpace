@@ -97,7 +97,11 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     // The cards of the Volumes show the guide step too; without this window nobody can act on their button (QA k14).
     DisposableEffect(Unit) {
         InMemorySessionRepository.shared.setTableOpen(true)
-        onDispose { InMemorySessionRepository.shared.setTableOpen(false) }
+        WindowPlacer.tableWindow(navigator)
+        onDispose {
+            InMemorySessionRepository.shared.setTableOpen(false)
+            WindowPlacer.tableWindow(null)
+        }
     }
 
     LaunchedEffect(state.language) {

@@ -41,7 +41,7 @@ fun MoleculeScreen(modifier: Modifier = Modifier) {
     val onEvent: (MoleculeEvent) -> Unit = { event ->
         viewModel.onEvent(event)
         if (event is MoleculeEvent.ReactionOpened) {
-            runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG) }
+            runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG, from = WindowIds.MOLECULE_TAG) }
         }
     }
 
@@ -81,7 +81,7 @@ fun MoleculeScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             Toolbar { MoleculeToolbarContent(state, onEvent) }
-            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.MOLECULE_TAG) }) { MoleculeCard(state, onEvent) }
+            SideCard(left = remember { WindowPlacer.onLeft(WindowIds.MOLECULE_TAG) }, tag = WindowIds.MOLECULE_TAG) { MoleculeCard(state, onEvent) }
         }
     }
 }
