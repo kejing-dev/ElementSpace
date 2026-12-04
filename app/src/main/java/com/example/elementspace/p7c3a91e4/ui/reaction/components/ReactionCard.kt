@@ -106,6 +106,7 @@ fun ReactionCard(
     colors: Map<String, Color>,
     onEvent: (ReactionEvent) -> Unit,
     modifier: Modifier = Modifier,
+    building: Boolean = false,
 ) {
     val reaction = state.reaction ?: return
     val language = state.language
@@ -116,6 +117,8 @@ fun ReactionCard(
         header = {
             EquationLine(reaction, language, big = true)
             TypeTags(reaction, language)
+            // Until the first 3D picture is up, say that it is coming.
+            if (building) CardTag(str(R.string.rx_building), color = ElementColors.ConditionInk, background = ElementColors.ConditionChip)
         },
     ) { page ->
         if (page == 0) ThisStep(state, reaction, elements, onEvent) else About(reaction, elements, colors, language)

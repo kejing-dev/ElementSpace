@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.lab.components
 
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -173,6 +174,16 @@ class LabScene(private val embedded: Boolean = false) {
 
     fun render(newSpec: LabSceneSpec) {
         if (newSpec == spec) return
+        val started = android.os.SystemClock.uptimeMillis()
+        try {
+            rebuild(newSpec)
+        } finally {
+            val took = android.os.SystemClock.uptimeMillis() - started
+            if (took > 100) android.util.Log.i("ElementSpaceLab", "scene ${newSpec.experiment.id} stage ${newSpec.stage} built in $took ms on the main thread")
+        }
+    }
+
+    private fun rebuild(newSpec: LabSceneSpec) {
         val previous = spec
         spec = newSpec
         if (previous?.experiment?.id != newSpec.experiment.id) {
@@ -309,7 +320,7 @@ class LabScene(private val embedded: Boolean = false) {
                     flat?.setBaseColor(Color4(c.r, c.g, c.b, c.a))
                 }
                 paint(from)
-                val column = ModelEntity(cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }, material) // gate:allow geometry a liquid filling a round beaker is a plain column; the beaker itself is a Tripo model. gate:allow primitive-hero same reason
+                val column = ModelEntity(cylinderMesh ?: SceneBuilds.stocked(SceneBuilds.CYLINDER) { MeshResource.createCylinder(1f, 1f) }.also { cylinderMesh = it }, material) // gate:allow geometry a liquid filling a round beaker is a plain column; the beaker itself is a Tripo model. gate:allow primitive-hero same reason
                 column.components[TransformComponent::class.java]?.apply {
                     setPosition(Vector3(effect.at.x, effect.at.y + effect.height / 2f, effect.at.z))
                     setScaleVector(Vector3(effect.radius, effect.height, effect.radius))
@@ -417,8 +428,8 @@ class LabScene(private val embedded: Boolean = false) {
         // Plain shapes drawn in code: reagents and products (a strip, a pellet, a lump of powder) and the thin hand
         // tools no model exists for (platinum wire in a glass rod, glass tube, stirring rod, deflagrating spoon, tongs).
         // The bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models.
-        val ball = { sphereMesh ?: MeshResource.createSphere(0.5f).also { sphereMesh = it } } // gate:allow geometry a pellet, grain or lump of a reagent / product, or the cup of a spoon / loop of a wire; the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
-        val slab = { boxMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { boxMesh = it } } // gate:allow geometry a flat metal strip or foil of a reagent (magnesium ribbon, copper sheet); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
+        val ball = { sphereMesh ?: SceneBuilds.stocked(SceneBuilds.HALF_SPHERE) { MeshResource.createSphere(0.5f) }.also { sphereMesh = it } } // gate:allow geometry a pellet, grain or lump of a reagent / product, or the cup of a spoon / loop of a wire; the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
+        val slab = { boxMesh ?: SceneBuilds.stocked(SceneBuilds.BOX) { MeshResource.createBox(Vector3(1f, 1f, 1f)) }.also { boxMesh = it } } // gate:allow geometry a flat metal strip or foil of a reagent (magnesium ribbon, copper sheet); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
         // A flat round patch is a powder (MnO₂ in the beaker): a low heap of grains, not a disc (v1.16.1).
         if (round && size.y < size.x * 0.12f) {
             val heap = Entity()
@@ -446,7 +457,7 @@ class LabScene(private val embedded: Boolean = false) {
         val longest = max(size.x, max(size.y, size.z))
         val thick = min(size.x, min(size.y, size.z))
         val rod = !round && longest >= thick * 2.5f && listOf(size.x, size.y, size.z).count { it == thick } == 2
-        val stick = { cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it } } // gate:allow geometry a candle, splint, nail or wire of a reagent, or a thin hand tool drawn in code (glass tube, stirring rod, wire handle, spoon stem, tongs); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
+        val stick = { cylinderMesh ?: SceneBuilds.stocked(SceneBuilds.CYLINDER) { MeshResource.createCylinder(1f, 1f) }.also { cylinderMesh = it } } // gate:allow geometry a candle, splint, nail or wire of a reagent, or a thin hand tool drawn in code (glass tube, stirring rod, wire handle, spoon stem, tongs); the bench, lamp, beaker, gas jar, crucible and tube rack are Tripo models. gate:allow primitive-hero same reason
         val mesh = if (round) ball() else if (rod) stick() else slab()
         val entity = ModelEntity(mesh, material)
         val lean = SceneLabels.axisAngle(0f, 0f, 1f, Math.toRadians(tilt.toDouble()).toFloat())
@@ -545,7 +556,7 @@ class LabScene(private val embedded: Boolean = false) {
         size0: Float, size1: Float, gravity: Float = 0f, spawn: (Particle) -> Unit,
     ) {
         val material = spriteMaterial(sprite, blending, color)
-        val mesh = planeMesh ?: MeshResource.createPlane(1f, 1f, 0f).also { planeMesh = it }
+        val mesh = planeMesh ?: SceneBuilds.stocked(SceneBuilds.PLANE) { MeshResource.createPlane(1f, 1f, 0f) }.also { planeMesh = it }
         val pool = List(max) {
             val e = ModelEntity(mesh, material)
             e.components[TransformComponent::class.java]?.setScaleVector(Vector3(0f))
@@ -556,14 +567,14 @@ class LabScene(private val embedded: Boolean = false) {
     }
 
     private fun sprite(sprite: Sprite, blending: BlendingMode, color: LabColor): Entity =
-        ModelEntity(planeMesh ?: MeshResource.createPlane(1f, 1f, 0f).also { planeMesh = it }, spriteMaterial(sprite, blending, color))
+        ModelEntity(planeMesh ?: SceneBuilds.stocked(SceneBuilds.PLANE) { MeshResource.createPlane(1f, 1f, 0f) }.also { planeMesh = it }, spriteMaterial(sprite, blending, color))
 
     private fun spriteMaterial(sprite: Sprite, blending: BlendingMode, color: LabColor): UnlitMaterial =
         UnlitMaterial.create(blending).apply {
             // Additive sprites are always opaque: a half-transparent additive material darkened what was behind it.
             setBaseColor(Color4(color.r, color.g, color.b, if (blending == BlendingMode.ADD) 1f else color.a))
             val kind = if (blending == BlendingMode.ADD && sprite == Sprite.SOFT) Sprite.GLOW else sprite
-            setBaseColorTexture(textures.getOrPut(kind) { TextureResource(bitmap(kind)) })
+            setBaseColorTexture(textures.getOrPut(kind) { SceneBuilds.stocked("texture/${kind.name}") { TextureResource(bitmap(kind)) } })
         }
 
     private fun rnd(range: Float): Float = (random.nextFloat() * 2f - 1f) * range

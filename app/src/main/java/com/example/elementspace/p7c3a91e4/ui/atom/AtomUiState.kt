@@ -50,6 +50,8 @@ data class AtomUiState(
     /** Common reactions that contain this element (info card section). */
     val reactions: List<Reaction> = emptyList(),
     /** Everyday things that contain this element (v1.8.0), and the one shown in the Volume instead of the atom. */
+    /** The element is being looked up and its geometry worked out on the background thread (v1.18.5). */
+    val loading: Boolean = false,
     val things: List<EverydayThing> = emptyList(),
     /** Bench experiments about this element (v1.12.0). */
     val experiments: List<com.example.elementspace.p7c3a91e4.domain.model.Experiment> = emptyList(),

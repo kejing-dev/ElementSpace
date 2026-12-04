@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +47,10 @@ private val MinTile = 56.dp
  * The 18-column periodic table. Tile size follows the window so the whole table always fits; the
  * empty block above the transition metals holds the category filter or the trend legend.
  */
+
+private const val FIRST_TILES = 12
+private const val TILES_PER_FRAME = 12
+
 @Composable
 fun ElementGrid(
     elements: List<Element>,
@@ -90,7 +97,15 @@ fun ElementGrid(
             FBlockPlaceholder("57–71", str(R.string.lanthanides_short), Modifier.offset(x(3), y(6)).size(tile))
             FBlockPlaceholder("89–103", str(R.string.actinides_short), Modifier.offset(x(3), y(7)).size(tile))
 
-            elements.forEach { element ->
+            // 118 tiles laid out in one frame held the main thread for over a second when the app started
+            // (v1.18.5): they come in a batch per frame instead. Every tile has its own fixed place, so nothing moves.
+            val shown by produceState(initialValue = FIRST_TILES, elements.size) {
+                while (value < elements.size) {
+                    withFrameNanos { }
+                    value += TILES_PER_FRAME
+                }
+            }
+            elements.take(shown).forEach { element ->
                 val normalized = trendScale?.normalized?.get(element.atomicNumber)
                 val model =
                     ElementTileModel(

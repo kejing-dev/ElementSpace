@@ -41,10 +41,12 @@ fun ReactionSceneView(
     paused: Boolean,
     resetToken: Int,
     modifier: Modifier = Modifier,
+    onBuilding: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val converter = LocalPhysicalLengthConverter.current
     val scene = remember { ReactionScene() }
+    scene.onBuilding = onBuilding
 
     var yaw by remember { mutableFloatStateOf(START_YAW) }
     var pitch by remember { mutableFloatStateOf(START_PITCH) }

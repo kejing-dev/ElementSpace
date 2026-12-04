@@ -187,6 +187,12 @@ class ReactionScene {
     /** What is on show. */
     private var spec: ReactionSceneSpec? = null
 
+    /**
+     * Told true when a tree is being built while nothing is on show yet, and false once it is shown
+     * (v1.18.5): the card says so, because on a slow device the first tree can take seconds.
+     */
+    var onBuilding: ((Boolean) -> Unit)? = null
+
     /** What was asked for last; the build loop catches up with it. */
     private var wanted: ReactionSceneSpec? = null
     private var busy = false
@@ -289,9 +295,11 @@ class ReactionScene {
                     // Glide from whatever is on show (also when the user jumps steps); a new reaction starts in place.
                     val previous = spec?.takeIf { it.reactionId == target.reactionId }?.frame
                     val asked = android.os.SystemClock.uptimeMillis()
+                    if (spec == null) onBuilding?.invoke(true)
                     val built = build(target, previous)
                     spec = target
                     show(built)
+                    onBuilding?.invoke(false)
                     android.util.Log.i("ElementSpaceRx", "RENDER ${target.reactionId} step ${target.step + 1} glideFrom=${previous != null} built in ${android.os.SystemClock.uptimeMillis() - asked} ms, ${materials.size} materials, $resources frame-bound resources")
                 }
             } finally {

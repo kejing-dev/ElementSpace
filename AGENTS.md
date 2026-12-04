@@ -463,5 +463,21 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   `isValid()` is not visible from Kotlin) is checked before a late result is handed over.
 - `ReactionScene.instanced()` and `label()` start their frame-bound part as child jobs of the build and
   `build()` waits for them together: 0.2–0.8 s per step instead of 1.0–1.5 s at 60 frames a second.
-- Still one frame each on the main thread: the four or five base meshes of a rebuild, and LabScene's
-  meshes and sprite textures. A reaction window shows nothing in 3D until its first tree is complete.
+- `SceneBuilds.stocked(key) { make }`: the base meshes of a rebuild (sphere, box, cylinder, plane) and
+  LabScene's sprite textures come from a small stock made ahead on the build threads (three spares per
+  kind, topped up after each take, filled once at start by `prewarm()`). The caller owns what it takes;
+  nothing is shared between scenes. Only an empty stock makes one on the spot. Keep the creation call
+  in the lambda at the call site: the geometry gate reads those lines.
+- `platform/Background`: one thread for the geometry a window works out before it draws. AtomViewModel
+  looks up its reactions / molecules and lays out the nucleus, cloud samples and lattices there (they
+  took 0.4–0.6 s on the main thread per change); every event of a window goes through the same queue,
+  so order is kept. Unit tests never start it and run inline. Until the first state is ready the atom
+  window says 正在打开… (`AtomUiState.loading`).
+- The reaction card shows 正在搭建 3D 画面… until the first tree is on show (`ReactionScene.onBuilding`).
+- `ElementGrid` lays out twelve tiles per frame instead of all 118 at once (the cold start held the main
+  thread 1.2–1.9 s in text layout).
+- `MainThreadWatch` now also logs where the main thread is when a stall passes 700 ms
+  (`main thread is in: …`). Scenes log `built in N ms on the main thread` when a rebuild takes over
+  100 ms (tags `ElementSpaceAtom`, `ElementSpaceMol`, `ElementSpaceLab`).
+- Measure before handing over: scratchpad `stalls.sh` opens every window that builds 3D, one action at a
+  time, and prints the stalls logged after each; the bar is no stall over 700 ms.

@@ -166,6 +166,8 @@
     <string name="mol_isomers">Same formula, different structure: isomers</string>
     <string name="rx_atoms">Atoms · before / after</string>
     <string name="rx_legend_break">Red dashes: bond about to break</string>
+    <string name="window_loading">Opening…</string>
+    <string name="rx_building">Building the 3D picture…</string>
     <string name="rx_legend_new">Gold: new bond</string>
     <string name="how_to_molecule">See a molecule</string>
     <string name="how_to_molecule_both">C / H / O info card → Molecules → ▶</string>

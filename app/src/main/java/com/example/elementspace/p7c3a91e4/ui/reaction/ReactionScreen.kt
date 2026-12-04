@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +53,8 @@ internal fun ReactionContent(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
+        // True from the moment the Volume opens until its first 3D tree is on show (v1.18.5).
+        var building by remember { mutableStateOf(true) }
         val reaction = state.reaction
         val frame = state.frame
         if (reaction == null || frame == null) {
@@ -76,6 +80,7 @@ internal fun ReactionContent(
             paused = !state.playing && frame.flights.isEmpty(),
             resetToken = state.resetToken,
             modifier = Modifier.fillMaxSize(),
+            onBuilding = { building = it },
         )
         Toolbar {
             ReactionToolbarContent(
@@ -86,6 +91,6 @@ internal fun ReactionContent(
                 showingElectrons = if (state.otherView != null) state.showingElectrons else null,
             )
         }
-        SideCard(left = remember { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.onLeft(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) }, tag = com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent) }
+        SideCard(left = remember { com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer.onLeft(com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) }, tag = com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds.REACTION_TAG) { ReactionCard(state = state, elements = elements, colors = colors, onEvent = onEvent, building = building) }
     }
 }

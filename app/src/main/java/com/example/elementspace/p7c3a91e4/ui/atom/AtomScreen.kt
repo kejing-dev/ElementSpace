@@ -110,7 +110,7 @@ internal fun AtomContent(
     Box(modifier = modifier.fillMaxSize()) {
         if (state.element == null) {
             Text(
-                text = str(R.string.element_missing),
+                text = str(if (state.loading) R.string.window_loading else R.string.element_missing),
                 style = PicoTheme.typography.bodyLarge,
                 color = PicoTheme.colorScheme.labelPrimary,
                 modifier = Modifier.align(Alignment.Center),

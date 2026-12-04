@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.example.elementspace.p7c3a91e4.platform.Background
 import kotlinx.coroutines.launch
 
 class AtomViewModel(
@@ -43,9 +44,12 @@ class AtomViewModel(
     init {
         val element = elementRepository.element(atomicNumber)
         if (element != null) {
+            // Looking up reactions and molecules and laying out the nucleus is slow: not on the main thread (v1.18.5).
+            if (Background.dispatcher != null) _state.value = AtomUiState(loading = true)
+            enqueue {
             val neutral = electronConfiguration(atomicNumber)
             val valence = neutral.valenceElectrons
-            _state.value =
+            val first =
                 derive(
                     AtomUiState(
                         element = element,
@@ -59,6 +63,9 @@ class AtomViewModel(
                         experiments = com.example.elementspace.p7c3a91e4.data.repository.Experiments.forSymbol(element.symbol),
                     )
                 )
+            // Language and level may have arrived first: keep them.
+            _state.update { current -> first.copy(language = current.language, level = current.level) }
+            }
         }
         viewModelScope.launch {
             sessionRepository.language.collect { language -> _state.update { it.copy(language = language) } }
@@ -68,20 +75,28 @@ class AtomViewModel(
         viewModelScope.launch {
             sessionRepository.atomCommands.collect { command ->
                 if (command.atomicNumber != atomicNumber) return@collect
-                when (val action = command.action) {
-                    is AtomAction.Charge -> onEvent(AtomEvent.ChargeStepped(action.delta))
+                enqueue { when (val action = command.action) {
+                    is AtomAction.Charge -> handle(AtomEvent.ChargeStepped(action.delta))
                     is AtomAction.View -> show(action.view)
-                    is AtomAction.Thing -> onEvent(AtomEvent.ThingSelected(action.id))
+                    is AtomAction.Thing -> handle(AtomEvent.ThingSelected(action.id))
                     is AtomAction.Allotrope -> {
                         show(AtomViewMode.ALLOTROPE)
-                        onEvent(AtomEvent.AllotropeSelected(action.index))
+                        handle(AtomEvent.AllotropeSelected(action.index))
                     }
-                }
+                } }
             }
         }
     }
 
-    fun onEvent(event: AtomEvent) {
+    fun onEvent(event: AtomEvent) = enqueue { handle(event) }
+
+    /** Runs [work] on the geometry thread, after whatever this window asked for before; inline in unit tests. */
+    private fun enqueue(work: () -> Unit) {
+        val background = Background.dispatcher
+        if (background == null) work() else viewModelScope.launch(background) { work() }
+    }
+
+    private fun handle(event: AtomEvent) {
         when (event) {
             is AtomEvent.ViewSelected -> change { it.copy(view = event.view, thing = null) }
             AtomEvent.AdvancedToggled -> toggleAdvanced()
@@ -122,7 +137,7 @@ class AtomViewModel(
             is AtomEvent.ThingAllotropeOpened -> {
                 _state.update { it.copy(thing = null, thingActive = false) }
                 show(AtomViewMode.ALLOTROPE)
-                onEvent(AtomEvent.AllotropeSelected(event.index))
+                handle(AtomEvent.AllotropeSelected(event.index))
             }
             is AtomEvent.CloudModeSelected -> change { it.copy(singleOrbital = event.single) }
             is AtomEvent.OrbitalSelected -> change { it.copy(singleOrbital = true, orbital = event.ref) }
@@ -142,8 +157,8 @@ class AtomViewModel(
     }
 
     private fun show(view: AtomViewMode) {
-        if (view.advanced && !_state.value.advancedExpanded) onEvent(AtomEvent.AdvancedToggled)
-        onEvent(AtomEvent.ViewSelected(view))
+        if (view.advanced && !_state.value.advancedExpanded) handle(AtomEvent.AdvancedToggled)
+        handle(AtomEvent.ViewSelected(view))
     }
 
     private fun toggleAdvanced() {
@@ -162,8 +177,14 @@ class AtomViewModel(
 
     private fun change(block: (AtomUiState) -> AtomUiState) {
         sessionRepository.touchAtom(atomicNumber)
+        val started = System.nanoTime()
         _state.update { derive(block(it)) }
+        val took = (System.nanoTime() - started) / 1_000_000
+        // Geometry is worked out on the caller's (main) thread; say so when it is slow enough to matter.
+        if (took > SLOW_MS) runCatching { android.util.Log.i("ElementSpaceAtom", "derive took $took ms (${_state.value.view})") }
     }
+
+    private val SLOW_MS = 100L
 
     /** Rebuilds the configuration and 3D geometry that follow from the selections. */
     private fun derive(state: AtomUiState): AtomUiState {
