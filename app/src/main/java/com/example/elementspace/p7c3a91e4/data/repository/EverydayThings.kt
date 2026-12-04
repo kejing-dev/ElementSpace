@@ -12,6 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.ThingInside
  * Everyday things, each tied to the elements it shows. Facts: PEP 九年级 (units 6, 8, 10, 11) and
  * 必修第一册; tungsten's melting point and the alkaline cell from Greenwood & Earnshaw (ch. 22, 28);
  * rusting from 九年级 unit 8, silicon from 必修第二册 ch. 5 §3, the safety match from Greenwood & Earnshaw ch. 12.
+ * v1.25.0 (sixteen more): each entry names its own source in the comment above it.
  * Models are Tripo meshes (see AGENTS.md for the asset list). EverydayThingsTest checks every id has
  * a model and every "inside" target exists.
  */
@@ -104,6 +105,106 @@ object EverydayThings {
                 L10n("安全火柴的盒子侧面涂着红磷，火柴头里有氯酸钾和硫。一划，摩擦生热，红磷先着火，再把火柴头点燃。", "A safety match box has red phosphorus on its striking strip; the match head holds potassium chlorate and sulfur. Striking heats the phosphorus until it ignites and lights the head."),
                 ThingInside.Reaction("p_1"), L10n("看磷的燃烧", "See phosphorus burn"),
                 action = ThingAction(L10n("划着火柴", "Strike it"), L10n("吹灭", "Blow it out"), listOf(LabEffect.Flame(Vec3(0f, 0.57f, 0f), LabColor(1f, 0.72f, 0.28f), 0.85f, 0.8f))),
+            ),
+            // v1.25.0. Tripo Smart Mesh models; the ones without a texture are given one plain colour (tint).
+            // PEP 选择性必修1 第三章 第四节（沉淀溶解平衡：氟化物防龋齿）
+            EverydayThing(
+                "toothpaste", listOf("F"), L10n("含氟牙膏", "Fluoride toothpaste"),
+                L10n("牙釉质的主要成分是羟基磷灰石，怕酸。牙膏里的氟离子能把它一点点换成更难溶、更耐酸的氟磷灰石，所以含氟牙膏能防蛀牙。", "Tooth enamel is mostly hydroxyapatite, which acids attack. Fluoride ions from toothpaste slowly turn it into fluorapatite, which dissolves less and resists acid better: that is how fluoride toothpaste prevents decay."),
+            ),
+            // PEP 九年级上册 第二单元 课题1（稀有气体通电发光）; Greenwood & Earnshaw ch. 18 (neon's orange-red discharge)
+            EverydayThing(
+                "neon", listOf("Ne"), L10n("霓虹灯", "Neon sign"),
+                L10n("霓虹灯管里封着很稀薄的氖气。通上高压电，氖原子里的电子被激发，落回去时放出橙红色的光。别的颜色用的是别的气体或荧光粉。", "A neon tube holds neon gas at low pressure. A high voltage excites the electrons of the neon atoms, and they give out orange-red light as they fall back. Other colours come from other gases or phosphor coatings."),
+                glows = true,
+                action = ThingAction(L10n("通电", "Switch on"), L10n("断电", "Switch off"), switch = true),
+                tint = LabColor(0.5f, 0.1f, 0.07f), glow = LabColor(1f, 0.18f, 0.06f),
+            ),
+            // USDA FoodData Central (banana, raw: 358 mg K per 100 g); CRC Handbook (⁴⁰K natural abundance 0.0117 %)
+            EverydayThing(
+                "banana", listOf("K"), L10n("香蕉", "Banana"),
+                L10n("香蕉含钾比较多，每 100 克大约 358 毫克。钾离子帮神经传递信号、让肌肉收缩。天然的钾里约有万分之一是钾-40，有很弱的放射性，所以香蕉也有一点点，量小到对人没有影响。", "Bananas are rich in potassium: about 358 mg in every 100 g. Potassium ions help nerves signal and muscles contract. About one potassium atom in ten thousand is potassium-40, which is faintly radioactive, so bananas are too: far too little to matter."),
+            ),
+            // PEP 九年级下册 第十一单元（碳酸钙：大理石、石灰石、贝壳）
+            EverydayThing(
+                "shell", listOf("Ca"), L10n("贝壳", "Seashell"),
+                L10n("贝壳的主要成分是碳酸钙。贝类从海水里取钙离子和碳酸根离子，一层一层长出壳来。石灰石很多就是远古的贝壳、珊瑚堆积成的。", "A seashell is mainly calcium carbonate. Shellfish take calcium and carbonate ions from sea water and build the shell layer by layer. Much limestone is the piled-up shells and corals of ancient seas."),
+                ThingInside.Reaction("ca_1"), L10n("看碳酸钙和酸的反应", "See calcium carbonate meet acid"),
+            ),
+            // Greenwood & Earnshaw ch. 25 (iron: ferromagnetism, Curie point 1043 K), ch. 26–27 (cobalt, nickel)
+            EverydayThing(
+                "magnet", listOf("Fe", "Co"), L10n("磁铁", "Magnet"),
+                L10n("常温下能被磁铁吸住、自己也能做成磁铁的常见金属只有铁、钴、镍。铁加热到约 770 ℃ 以上，原子的小磁针排不齐了，磁性就消失。", "At room temperature only iron, cobalt and nickel among the common metals are attracted by a magnet and can be made into one. Heat iron above about 770 °C and its atomic magnets fall out of line: the magnetism is gone."),
+                ThingInside.Molecule("fe_bcc"), L10n("看铁的晶胞", "See iron's unit cell"),
+                // The Tripo texture is plain grey; red over it reads as a magnet (the one tinted textured model).
+                tint = LabColor(0.9f, 0.14f, 0.12f),
+            ),
+            // Greenwood & Earnshaw ch. 27–28 (cupronickel coinage alloy, 75 % Cu : 25 % Ni)
+            EverydayThing(
+                "coin", listOf("Ni", "Cu"), L10n("硬币", "Coin"),
+                L10n("很多银白色的硬币是白铜：大约 75% 的铜加 25% 的镍。只加四分之一的镍，铜的红色就看不见了，而且更硬、更耐磨、不容易生锈。", "Many silvery coins are cupronickel: about 75% copper and 25% nickel. A quarter of nickel is enough to hide copper's red, and the alloy is harder, wears better and resists corrosion."),
+                ThingInside.Molecule("cu_fcc"), L10n("看铜的晶胞", "See copper's unit cell"),
+                tint = LabColor(0.8f, 0.8f, 0.77f), metal = true,
+            ),
+            // PEP 九年级下册 第八单元（汞常温下是液体）; Minamata Convention on Mercury, Annex A (thermometers, phase-out 2020)
+            EverydayThing(
+                "thermometer", listOf("Hg"), L10n("水银体温计", "Mercury thermometer"),
+                L10n("汞是常温下唯一的液态金属，约 −39 ℃ 才凝固。它受热膨胀很均匀，所以能用来量体温。汞蒸气有毒，《水俣公约》要求各国逐步停用含汞体温计。", "Mercury is the only metal that is liquid at room temperature: it freezes near −39 °C. It expands evenly when warmed, which makes it a good thermometer liquid. Its vapour is toxic, and the Minamata Convention is phasing mercury thermometers out."),
+            ),
+            // PEP 选择性必修1 第四章 第一节（化学电源：锂离子电池）; Nobel Prize in Chemistry 2019
+            EverydayThing(
+                "phone", listOf("Li", "Co"), L10n("手机电池", "Phone battery"),
+                L10n("手机里是锂离子电池。充电时锂离子从钴酸锂（LiCoO₂）一极挤进石墨一极，放电时再回来，电子就从外面的电路流过。这项发明获得 2019 年诺贝尔化学奖。", "A phone runs on a lithium-ion battery. Charging pushes lithium ions out of the lithium cobalt oxide (LiCoO₂) electrode into the graphite one; in use they flow back while electrons go round the circuit. The invention won the 2019 Nobel Prize in Chemistry."),
+            ),
+            // PEP 必修第二册 第七章 第二节（有机高分子材料：橡胶的硫化）
+            EverydayThing(
+                "tyre", listOf("S"), L10n("轮胎", "Tyre"),
+                L10n("天然橡胶是聚异戊二烯，受热发黏、遇冷变脆。和硫一起加热（硫化），硫原子把一条条长链连成网，橡胶就又韧又有弹性。轮胎的黑色来自加进去的炭黑。", "Natural rubber is polyisoprene: sticky when hot, brittle when cold. Heating it with sulfur (vulcanisation) lets sulfur atoms tie the long chains into a network, making it tough and springy. A tyre's black is the carbon black mixed in."),
+                ThingInside.Molecule("isoprene"), L10n("看异戊二烯分子", "See the isoprene molecule"),
+                tint = LabColor(0.07f, 0.07f, 0.08f),
+            ),
+            // PubChem CID 2519 (caffeine, C8H10N4O2)
+            EverydayThing(
+                "coffee", listOf("N"), L10n("咖啡", "Coffee"),
+                L10n("让人提神的是咖啡因：一种生物碱，一个分子里有 4 个氮原子。茶和可可里也有它。", "What wakes you up is caffeine, an alkaloid with four nitrogen atoms in every molecule. Tea and cocoa contain it too."),
+                ThingInside.Molecule("caffeine"), L10n("看咖啡因分子", "See the caffeine molecule"),
+            ),
+            // PEP 九年级下册 第十单元（酸和碱；常见物质的 pH）; PubChem CID 311 (citric acid)
+            EverydayThing(
+                "lemon", listOf("H"), L10n("柠檬", "Lemon"),
+                L10n("柠檬的酸来自柠檬酸。酸在水里会放出氢离子（H⁺），酸味就是氢离子的味道。柠檬汁的 pH 大约在 2 到 3 之间。", "A lemon is sour because of citric acid. In water an acid releases hydrogen ions (H⁺), and sourness is the taste of those ions. Lemon juice has a pH between about 2 and 3."),
+                ThingInside.Molecule("citric"), L10n("看柠檬酸分子", "See the citric acid molecule"),
+            ),
+            // PEP 必修第二册 第八章 第二节（化学品的合理使用：阿司匹林）
+            EverydayThing(
+                "pill", listOf("C"), L10n("阿司匹林药片", "Aspirin tablet"),
+                L10n("阿司匹林是乙酰水杨酸，退烧止痛。它是以碳为骨架的有机分子：一个苯环上连着羧基和酯基。", "Aspirin is acetylsalicylic acid, used against fever and pain. It is an organic molecule on a carbon skeleton: a benzene ring carrying a carboxyl group and an ester group."),
+                ThingInside.Molecule("aspirin"), L10n("看阿司匹林分子", "See the aspirin molecule"),
+                tint = LabColor(0.96f, 0.96f, 0.94f),
+            ),
+            // PEP 九年级下册 第八单元 课题3（防锈：镀铬）; Greenwood & Earnshaw ch. 23 (chromium plating)
+            EverydayThing(
+                "tap", listOf("Cr"), L10n("水龙头", "Tap"),
+                L10n("水龙头表面镀了一层铬。铬很硬、银亮，表面还有一层极薄的氧化膜保护，所以天天碰水也不生锈。", "A tap is plated with chromium: hard, bright and guarded by an extremely thin oxide film, so it does not rust even though it is wet every day."),
+                tint = LabColor(0.84f, 0.87f, 0.92f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 28 (silver: highest electrical and thermal conductivity; Ag₂S tarnish)
+            EverydayThing(
+                "spoon", listOf("Ag"), L10n("银勺", "Silver spoon"),
+                L10n("银是导电、导热最好的金属。银器放久了发黑，是因为和空气里含硫的气体反应，生成了黑色的硫化银。", "Silver conducts electricity and heat better than any other metal. Old silverware turns black because sulfur-containing gases in the air turn its surface into black silver sulfide."),
+                ThingInside.Reaction("ag_2"), L10n("看银和硫的反应", "See silver react with sulfur"),
+                tint = LabColor(0.9f, 0.9f, 0.88f), metal = true,
+            ),
+            // PEP 九年级上册 第四单元（氢气燃烧生成水）; liquid hydrogen / liquid oxygen stages (e.g. 长征五号芯一级)
+            EverydayThing(
+                "rocket", listOf("H", "O"), L10n("火箭", "Rocket"),
+                L10n("有的火箭用液氢做燃料、液氧做助燃剂。氢气和氧气反应放出大量的热，喷出来的只有水蒸气。", "Some rockets burn liquid hydrogen with liquid oxygen. The reaction releases a great deal of heat, and all that comes out of the engine is steam."),
+                ThingInside.Reaction("h2_o2"), L10n("看氢气和氧气的反应", "See hydrogen react with oxygen"),
+            ),
+            // PEP 必修第一册 第二章 第一节（焰色试验：锶洋红色、钡黄绿色）
+            EverydayThing(
+                "firework", listOf("Sr", "Ba"), L10n("烟花", "Firework"),
+                L10n("烟花的颜色来自金属元素：含锶的化合物烧出洋红色，含钡的烧出黄绿色，含钠的是黄色，含铜的是绿色。这叫焰色。", "A firework's colours come from metal elements: strontium compounds burn crimson, barium compounds yellow-green, sodium yellow and copper green. These are flame colours."),
             ),
         )
 

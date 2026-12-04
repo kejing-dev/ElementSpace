@@ -36,4 +36,9 @@ data class EverydayThing(
     /** Gives off light (the bulb is shown switched on). */
     val glows: Boolean = false,
     val action: ThingAction? = null,
+    /** One plain colour for a model that came without a texture (v1.25.0); [metal] makes it bare metal. */
+    val tint: LabColor? = null,
+    val metal: Boolean = false,
+    /** The colour of the light a glowing thing gives off; null is a filament's warm white. */
+    val glow: LabColor? = null,
 )

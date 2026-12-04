@@ -18,7 +18,7 @@ class EverydayThingsTest {
     @Test
     fun `every thing has a model, a size entry, both languages and real elements`() {
         val index = File(models, "index.json").readText()
-        assertTrue(EverydayThings.ALL.size >= 17)
+        assertTrue(EverydayThings.ALL.size >= 33)
         assertEquals(EverydayThings.ALL.size, EverydayThings.ALL.map { it.id }.toSet().size)
         EverydayThings.ALL.forEach { thing ->
             assertTrue("${thing.id}.glb", File(models, "${thing.id}.glb").length() > 1000)
@@ -50,12 +50,24 @@ class EverydayThingsTest {
     @Test
     fun `things with an action say what it does in both languages`() {
         val acting = EverydayThings.ALL.filter { it.action != null }
-        assertTrue(acting.map { it.id }.containsAll(listOf("match", "cola", "bulb")))
+        assertTrue(acting.map { it.id }.containsAll(listOf("match", "cola", "bulb", "neon")))
         acting.forEach { t ->
             val a = t.action!!
             assertTrue(t.id, a.on.zh.isNotBlank() && a.on.en.isNotBlank() && a.off.zh.isNotBlank() && a.off.en.isNotBlank())
             // A switch works the thing's own light; anything else must show something.
             assertTrue(t.id, if (a.switch) t.glows && a.effects.isEmpty() else a.effects.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `a plain colour is only for a model that came without a texture`() {
+        // The GLB's JSON chunk names an image when the model carries its own texture.
+        EverydayThings.ALL.forEach { thing ->
+            val textured = File(models, "${thing.id}.glb").readBytes().let { String(it, 0, minOf(it.size, 200_000), Charsets.ISO_8859_1) }.contains("\"images\"")
+            // The magnet's texture is plain grey and is tinted red on purpose.
+            if (thing.tint != null && thing.id != "magnet") assertTrue("${thing.id} is textured, a tint would stain it", !textured)
+            if (thing.metal) assertNotNull(thing.id, thing.tint)
+            if (thing.glow != null) assertTrue(thing.id, thing.glows)
         }
     }
 }

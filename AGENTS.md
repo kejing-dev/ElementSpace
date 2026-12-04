@@ -485,3 +485,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   but-2-ene, L / D lactic acid, L / D alanine, R / S carvone); the card's compare view calls them isomers.
 - The functional group is marked automatically (`marked`): hetero atoms, their H, a carbon double-bonded
   to one; in a hydrocarbon, the carbons of a multiple bond.
+
+## v1.25.0 (branch `next`, 2026-12-04): sixteen more everyday things
+
+- `EverydayThings.ALL` is 33 entries. New: toothpaste (F), neon sign (Ne, switches on), banana (K),
+  seashell (Ca), magnet (Fe, Co → `fe_bcc`), coin (Ni, Cu → `cu_fcc`), mercury thermometer (Hg), phone
+  battery (Li, Co), tyre (S → `isoprene`), coffee (N → `caffeine`), lemon (H → `citric`), aspirin
+  tablet (C → `aspirin`), tap (Cr), silver spoon (Ag → reaction `ag_2`), rocket (H, O → `h2_o2`),
+  firework (Sr, Ba). Each entry has its source in the comment above it.
+- Models: Tripo Smart Mesh, four candidates each, one kept; originals in
+  `~/Downloads/element-space-tripo/things2/es2-<id>.glb`. Ten were textured in Tripo; coin, spoon, tap,
+  pill, tyre and neon came without a texture and get one plain colour in code.
+- `EverydayThing.tint` / `metal`: plain colour for an untextured model (`ThingModels.paint`, the same
+  call the lab uses). Not for a textured model: the base colour multiplies the texture
+  (EverydayThingsTest checks); the one exception is the magnet, whose grey texture is tinted red. `EverydayThing.glow`: colour of the light of a glowing thing (neon is
+  orange-red; null keeps the filament's warm white).
+- After adding a model: `~/.factory-venv/bin/python -I tools/glb_index.py app/src/main/assets/models/things`.

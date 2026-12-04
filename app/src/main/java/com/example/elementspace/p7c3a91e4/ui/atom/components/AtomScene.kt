@@ -12,6 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.OrbitalSample
 import com.example.elementspace.p7c3a91e4.ui.common.ModelBox
 import com.example.elementspace.p7c3a91e4.domain.model.Experiment
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
+import com.example.elementspace.p7c3a91e4.domain.model.LabColor
 import com.example.elementspace.p7c3a91e4.domain.model.LabEffect
 import com.example.elementspace.p7c3a91e4.ui.lab.components.LabScene
 import com.example.elementspace.p7c3a91e4.ui.lab.components.LabSceneSpec
@@ -69,6 +70,10 @@ data class AtomSceneSpec(
     val thingGlass: Boolean = false,
     /** The thing gives off light (a lit bulb): a warm glow and a point light around it. */
     val thingGlows: Boolean = false,
+    /** Plain colour for an untextured model, whether it is bare metal, and the colour of its light (v1.25.0). */
+    val thingTint: LabColor? = null,
+    val thingMetal: Boolean = false,
+    val thingGlowColor: LabColor? = null,
     /** Lab effects playing on the thing (a lit match's flame, an open drink's bubbles). */
     val thingEffects: List<LabEffect> = emptyList(),
 )
@@ -295,6 +300,7 @@ class AtomScene {
         fitted.components[TransformComponent::class.java]?.setScaleVector(Vector3(scale))
         model.components[TransformComponent::class.java]?.setPosition(Vector3(-(box?.cx ?: 0f), -(box?.cy ?: 0f), -(box?.cz ?: 0f)))
         if (spec?.thingGlass == true) ThingModels.glass(model)
+        else spec?.thingTint?.let { ThingModels.paint(model, Color4(it.r, it.g, it.b, 1f), spec?.thingMetal == true) }
         fitted.addChild(model)
         if (spec?.thingFloats == true) fitted.components.set(BobComponent(0.06f, 0.9f))
         holder.addChild(fitted)
@@ -317,8 +323,9 @@ class AtomScene {
             return
         }
         run {
-            val warm = Color4(1f, 0.82f, 0.5f, 1f)
-            ThingModels.lit(fitted, Color4(0.9f, 0.62f, 0.25f, 1f))
+            val own = spec?.thingGlowColor
+            val warm = own?.let { Color4(it.r, it.g, it.b, 1f) } ?: Color4(1f, 0.82f, 0.5f, 1f)
+            ThingModels.lit(fitted, own?.let { Color4(it.r * 0.9f, it.g * 0.9f, it.b * 0.9f, 1f) } ?: Color4(0.9f, 0.62f, 0.25f, 1f))
             val halo = ModelEntity(MeshResource.createPlane(1f, 1f, 0f), UnlitMaterial.create(BlendingMode.ADD).apply { setBaseColor(warm); setBaseColorTexture(TextureResource(LabScene.glowBitmap())) })
             halo.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(0f, 0.18f, 0f))
