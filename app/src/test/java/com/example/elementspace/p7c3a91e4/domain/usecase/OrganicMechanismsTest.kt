@@ -35,9 +35,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `nine mechanisms, in the library, at university level, with both languages and two sources`() {
+    fun `ten mechanisms, in the library, at university level, with both languages and two sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -186,5 +186,9 @@ class OrganicMechanismsTest {
         val chain = poly.last().frame.bonds.filter { b -> listOf(b.a, b.b).all { it.startsWith("c") } }
         assertEquals(5, chain.size)
         assertEquals(setOf("c1a", "c3b"), poly.last().frame.atoms.filter { it.label == "C·" }.map { it.id }.toSet())
+        // Peptide bond: the new C–N bond sits next to C=O, and the water is made of the acid's O–H and the amine's H.
+        val joined = byId.getValue("mech_peptide").steps.last().frame.bonds
+        assertTrue(joined.any { setOf(it.a, it.b) == setOf("c1", "nb") } && joined.any { setOf(it.a, it.b) == setOf("c1", "o1") && it.order == 2 })
+        assertEquals(setOf("ho", "nb2"), joined.filter { it.a == "oh" || it.b == "oh" }.map { if (it.a == "oh") it.b else it.a }.toSet())
     }
 }

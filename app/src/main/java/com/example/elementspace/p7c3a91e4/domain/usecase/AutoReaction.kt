@@ -102,6 +102,7 @@ object AutoReaction {
             ReactionType.ESTERIFICATION to L10n("", ""),
             ReactionType.ELIMINATION to L10n("", ""),
             ReactionType.POLYMERIZATION to L10n("", ""),
+            ReactionType.CONDENSATION to L10n("", ""),
         )
 
     private fun countText(counts: Map<String, Int>): L10n {

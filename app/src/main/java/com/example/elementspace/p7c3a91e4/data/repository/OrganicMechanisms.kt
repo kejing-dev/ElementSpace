@@ -715,5 +715,84 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene()) }
+    // ---- Condensation: 2 H2NCH2COOH → H2NCH2CO–NHCH2COOH + H2O (a peptide bond) -------------------
+
+    /** The two H of an atom whose other two bonds go to [n1] and [n2]: one in front of their plane, one behind. */
+    private fun twoH(centre: Vec3, n1: Vec3, n2: Vec3, length: Float): List<Vec3> {
+        val a = MoleculeBuilder.norm(n1 - centre)
+        val b = MoleculeBuilder.norm(n2 - centre)
+        val away = MoleculeBuilder.norm(a + b) * -1f
+        val out = MoleculeBuilder.norm(MoleculeBuilder.cross(a, b))
+        return listOf(centre + (away * 0.577f + out * 0.816f) * length, centre + (away * 0.577f - out * 0.816f) * length)
+    }
+
+    private fun peptide(): Reaction {
+        val cast =
+            Cast(
+                "na" to "N", "ca" to "C", "c1" to "C", "o1" to "O", "oh" to "O", "ho" to "H", "na1" to "H", "na2" to "H", "ha1" to "H", "ha2" to "H",
+                "nb" to "N", "cb" to "C", "c2" to "C", "o2" to "O", "ob" to "O", "hb" to "H", "nb1" to "H", "nb2" to "H", "hb1" to "H", "hb2" to "H",
+            )
+        // The backbone of the dipeptide, N–C–C–N–C–C, as a zig-zag facing the viewer.
+        val z = MoleculeBuilder.zigzag(8, 1.47f).map { it + Vec3(-4.2f, -0.42f, 0f) }
+        val p = z.subList(1, 7)
+        fun away(i: Int) = MoleculeBuilder.norm(MoleculeBuilder.norm(z[i] - z[i + 1]) + MoleculeBuilder.norm(z[i + 2] - z[i + 1])) * -1f
+        val na = twoH(p[0], z[0], p[1], 1.01f)
+        val ha = twoH(p[1], p[0], p[2], C_H)
+        val hb = twoH(p[4], p[3], p[5], C_H)
+        val outward = MoleculeBuilder.norm(p[5] - p[4])
+        fun turned(v: Vec3, degrees: Float) = Vec3(v.x * cos(rad(degrees)) - v.y * sin(rad(degrees)), v.x * sin(rad(degrees)) + v.y * cos(rad(degrees)), 0f)
+        val ob = p[5] + turned(outward, -60f) * 1.34f
+        val firstHalf =
+            mapOf("na" to p[0], "ca" to p[1], "c1" to p[2], "o1" to p[2] + away(2) * 1.23f, "na1" to na[0], "na2" to na[1], "ha1" to ha[0], "ha2" to ha[1])
+        val secondHalf =
+            mapOf("nb" to p[3], "cb" to p[4], "c2" to p[5], "o2" to p[5] + turned(outward, 60f) * 1.21f, "ob" to ob, "hb" to ob + outward * O_H, "hb1" to hb[0], "hb2" to hb[1])
+        // Before: the second glycine stands a little way off, and the first still has its –OH where the N will go.
+        val off = Vec3(1.6f, 0.9f, 0f)
+        val hydroxyl = p[2] + MoleculeBuilder.norm(p[3] - p[2]) * 1.34f
+        val amine = twoH(p[3] + off, p[2], p[4] + off, 1.01f)
+        val start =
+            firstHalf + secondHalf.mapValues { it.value + off } +
+                mapOf("oh" to hydroxyl, "ho" to hydroxyl + Vec3(0.576f, -0.768f, 0f), "nb1" to amine[0], "nb2" to amine[1])
+        // The water leaves downwards, clear of the new bond.
+        val water = p[2] + Vec3(0.2f, -2.9f, 0f)
+        val done =
+            firstHalf + secondHalf +
+                mapOf("nb1" to p[3] + away(3) * 1.01f, "oh" to water, "ho" to water + Vec3(-0.76f, -0.59f, 0f), "nb2" to water + Vec3(0.76f, -0.59f, 0f))
+        val fixed =
+            listOf(
+                bond("na", "ca"), bond("na", "na1"), bond("na", "na2"), bond("ca", "ha1"), bond("ca", "ha2"), bond("ca", "c1"), bond("c1", "o1", order = 2), bond("oh", "ho"),
+                bond("nb", "cb"), bond("nb", "nb1"), bond("cb", "hb1"), bond("cb", "hb2"), bond("cb", "c2"), bond("c2", "o2", order = 2), bond("c2", "ob"), bond("ob", "hb"),
+            )
+        return reaction(
+            "mech_peptide",
+            listOf(Term(2, "C2H5NO2", "H2NCH2COOH")), listOf(Term(1, "C4H8N2O3", "H2NCH2CONHCH2COOH"), Term(1, "H2O")),
+            null, null, listOf(ReactionType.CONDENSATION),
+            listOf(
+                step("两个甘氨酸分子", "Two glycine molecules",
+                    "甘氨酸是最简单的氨基酸：一头是氨基（—NH₂），一头是羧基（—COOH）。左边这个出羧基，右边这个出氨基。",
+                    "Glycine is the simplest amino acid: an amino group (–NH₂) at one end and a carboxyl group (–COOH) at the other. The left one offers its carboxyl group, the right one its amino group.",
+                    cast.frame(start, fixed + bond("c1", "oh") + bond("nb", "nb2"))),
+                step("氨基的氮去接羧基的碳", "The amino nitrogen reaches for the carboxyl carbon",
+                    "氮上的孤电子对去和羧基的碳成键（金色虚线）；羧基上的 —OH 和氨基上的一个 H 准备离开（红色虚线）。",
+                    "The lone pair on nitrogen bonds to the carboxyl carbon (gold dashes); the –OH of the carboxyl group and one H of the amino group get ready to leave (red dashes).",
+                    cast.frame(start, fixed + bond("c1", "oh", mark = BondMark.BREAK) + bond("nb", "nb2", mark = BondMark.BREAK) + bond("c1", "nb", mark = BondMark.FORMING))),
+                step("肽键和一分子水", "A peptide bond and a molecule of water",
+                    "生成了 C—N 键（金色）：连着 C=O 的这个 C—N 键就是肽键。脱下来的 —OH 和 H 结合成一分子水。产物一头还有氨基、一头还有羧基，可以继续这样接下去：几十到几千个氨基酸连起来，就是蛋白质。",
+                    "A C–N bond has formed (gold): this C–N bond next to C=O is the peptide bond. The –OH and the H that came off make a molecule of water. The product still has an amino group at one end and a carboxyl group at the other, so it can go on joining: tens to thousands of amino acids in a row are a protein.",
+                    cast.frame(done, fixed + bond("c1", "nb", mark = BondMark.NEW) + bond("oh", "nb2", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "缩合反应：两个分子连在一起，同时脱去一个小分子（这里是水）。氨基酸之间这样反应叫成肽；二元酸和二元醇反复这样反应得到聚酯（涤纶），二元酸和二元胺得到聚酰胺（尼龙），这叫缩聚反应。和加聚不同，缩聚除了高分子还有小分子生成。",
+                "Condensation: two molecules join and a small molecule (here water) is lost. Between amino acids this makes a peptide; a diacid and a diol doing it over and over give a polyester, a diacid and a diamine a polyamide (nylon): condensation polymerisation. Unlike addition polymerisation, it gives a small molecule as well as the polymer.",
+            ),
+            L10n(
+                "没有可见的现象。这个反应自己进行得很慢：细胞里由核糖体按基因的顺序一个个接上去，实验室里要先把羧基活化。",
+                "Nothing to see. Left to itself the reaction is very slow: in a cell the ribosome joins the amino acids one by one in the order the gene gives, and in the laboratory the carboxyl group has to be activated first.",
+            ),
+            both(pep("第四章第二节「蛋白质」", "Ch. 4 §2 (Proteins)"), clayden(10, "羰基上的亲核取代", "Nucleophilic substitution at the carbonyl group")),
+            conditionSteps = emptySet(),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide()) }
 }

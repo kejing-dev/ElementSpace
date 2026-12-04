@@ -221,6 +221,7 @@ object OrganicMolecules {
         mapOf(
             "propene" to listOf("mech_markovnikov"),
             "butadiene" to listOf("mech_diels_alder"),
+            "glycine" to listOf("mech_peptide"),
             "chloromethane" to listOf("mech_radical"),
             "acetaldehyde" to listOf("mech_cyanohydrin"),
             "methanol" to listOf("mech_sn2"),

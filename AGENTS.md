@@ -659,3 +659,9 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   zig-zag chain (three steps). The end carbons are radicals ("C·"): the chain goes on growing; the
   initiator is named in the text, not drawn. `ReactionType.POLYMERIZATION`. Linked from ethylene's card.
 - Not done: condensation polymerisation (polyester, nylon, a peptide bond).
+
+## v1.32.0 (branch `next`, 2026-12-04): a peptide bond (condensation)
+
+- `mech_peptide`: two glycine molecules → glycylglycine + water, three steps. `ReactionType.CONDENSATION`.
+  The backbone N–C–C–N–C–C is a zig-zag facing the viewer; `twoH(centre, n1, n2, length)` places the two
+  H of a CH₂ / NH₂. The card says how polyesters and nylon are made the same way. Linked from glycine.
