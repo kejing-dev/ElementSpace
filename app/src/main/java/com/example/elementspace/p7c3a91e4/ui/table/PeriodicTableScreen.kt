@@ -99,6 +99,8 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     DisposableEffect(Unit) {
         InMemorySessionRepository.shared.setTableOpen(true)
         com.example.elementspace.p7c3a91e4.platform.MainThreadWatch.start()
+        com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds.prewarm()
+        com.example.elementspace.p7c3a91e4.platform.Background.start()
         WindowPlacer.tableWindow(navigator)
         onDispose {
             InMemorySessionRepository.shared.setTableOpen(false)

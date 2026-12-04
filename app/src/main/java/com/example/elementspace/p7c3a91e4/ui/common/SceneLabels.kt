@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.common
 
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -49,7 +50,7 @@ class SceneLabels {
      */
     fun label(text: String, at: Vec3, height: Float, lift: Float, style: Style = Style.SYMBOL): Entity {
         val (material, aspect) = materials.getOrPut(text to style) { material(text, style) }
-        val mesh = plane ?: MeshResource.createPlane(1f, 1f, 0f).also { plane = it }
+        val mesh = plane ?: SceneBuilds.stocked(SceneBuilds.PLANE) { MeshResource.createPlane(1f, 1f, 0f) }.also { plane = it }
         val entity = ModelEntity(mesh, material)
         entity.components[TransformComponent::class.java]?.setScaleVector(Vector3(height * aspect, height, height))
         placed += Placed(entity, at, lift)

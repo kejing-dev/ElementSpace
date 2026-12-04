@@ -192,11 +192,11 @@ class AtomScene {
     private fun material(kind: String, color: Color, alpha: Float = 1f, make: () -> Material): Material =
         materials.getOrPut("$kind/${color.value}/$alpha", make)
 
-    private fun sphere(): MeshResource = sphereMesh ?: MeshResource.createSphere(1f).also { sphereMesh = it }
+    private fun sphere(): MeshResource = sphereMesh ?: SceneBuilds.stocked(SceneBuilds.SPHERE) { MeshResource.createSphere(1f) }.also { sphereMesh = it }
 
-    private fun cube(): MeshResource = cubeMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { cubeMesh = it }
+    private fun cube(): MeshResource = cubeMesh ?: SceneBuilds.stocked(SceneBuilds.BOX) { MeshResource.createBox(Vector3(1f, 1f, 1f)) }.also { cubeMesh = it }
 
-    private fun cylinder(): MeshResource = cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }
+    private fun cylinder(): MeshResource = cylinderMesh ?: SceneBuilds.stocked(SceneBuilds.CYLINDER) { MeshResource.createCylinder(1f, 1f) }.also { cylinderMesh = it }
 
     init {
         ensureRegistered()
@@ -230,6 +230,16 @@ class AtomScene {
 
     fun render(newSpec: AtomSceneSpec) {
         if (newSpec == spec) return
+        val started = android.os.SystemClock.uptimeMillis()
+        try {
+            rebuild(newSpec)
+        } finally {
+            val took = android.os.SystemClock.uptimeMillis() - started
+            if (took > 100) android.util.Log.i("ElementSpaceAtom", "scene ${newSpec.view} built in $took ms on the main thread")
+        }
+    }
+
+    private fun rebuild(newSpec: AtomSceneSpec) {
         val before = spec
         // The thing view depends on nothing else in the spec; rebuilding would throw its model away.
         if (newSpec.thing != null && newSpec.thing == spec?.thing) {
@@ -334,7 +344,7 @@ class AtomScene {
             val own = spec?.thingGlowColor
             val warm = own?.let { Color4(it.r, it.g, it.b, 1f) } ?: Color4(1f, 0.82f, 0.5f, 1f)
             ThingModels.lit(fitted, own?.let { Color4(it.r * 0.9f, it.g * 0.9f, it.b * 0.9f, 1f) } ?: Color4(0.9f, 0.62f, 0.25f, 1f))
-            val halo = ModelEntity(MeshResource.createPlane(1f, 1f, 0f), UnlitMaterial.create(BlendingMode.ADD).apply { setBaseColor(warm); setBaseColorTexture(TextureResource(LabScene.glowBitmap())) })
+            val halo = ModelEntity(SceneBuilds.stocked(SceneBuilds.PLANE) { MeshResource.createPlane(1f, 1f, 0f) }, UnlitMaterial.create(BlendingMode.ADD).apply { setBaseColor(warm); setBaseColorTexture(SceneBuilds.stocked("texture/GLOW") { TextureResource(LabScene.glowBitmap()) }) })
             halo.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(0f, 0.18f, 0f))
                 setScaleVector(Vector3(2.6f))
@@ -454,7 +464,7 @@ class AtomScene {
         when (node) {
             is NodalSurface.Plane -> {
                 // A translucent disc, drawn from both sides.
-                val mesh = planeMesh ?: MeshResource.createPlane(1.9f, 1.9f, 0.94f).also { planeMesh = it }
+                val mesh = planeMesh ?: SceneBuilds.stocked("plane/orbital") { MeshResource.createPlane(1.9f, 1.9f, 0.94f) }.also { planeMesh = it }
                 val facing = alignZTo(scene(node.normal))
                 listOf(facing, facing * axisAngle(1f, 0f, 0f, PI.toFloat())).forEach { q ->
                     val disc = ModelEntity(mesh, UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(violet.toColor4(0.16f)) })

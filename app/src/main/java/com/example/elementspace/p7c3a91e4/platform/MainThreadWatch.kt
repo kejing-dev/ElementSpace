@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicLong
 object MainThreadWatch {
     private const val TAG = "ElementSpaceMain"
     private const val REPORT_MS = 700L
+    private const val APP = "com.example.elementspace"
     private val started = AtomicBoolean(false)
 
     fun start() {
@@ -29,7 +30,17 @@ object MainThreadWatch {
                 ran.set(0L)
                 main.post { ran.set(SystemClock.uptimeMillis()) }
                 Thread.sleep(250)
-                while (ran.get() == 0L) Thread.sleep(50)
+                var sampled = false
+                while (ran.get() == 0L) {
+                    Thread.sleep(50)
+                    // Still stuck after REPORT_MS: say where (v1.18.5), once per stall.
+                    if (!sampled && SystemClock.uptimeMillis() - posted > REPORT_MS) {
+                        sampled = true
+                        val frames = Looper.getMainLooper().thread.stackTrace
+                        val app = frames.filter { it.className.startsWith(APP) }.take(6)
+                        Log.w(TAG, "main thread is in: " + (frames.take(4) + app).distinct().joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" })
+                    }
+                }
                 val waited = ran.get() - posted
                 if (waited > REPORT_MS) {
                     worst = maxOf(worst, waited)

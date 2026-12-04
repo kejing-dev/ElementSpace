@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.molecule.components
 
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import com.example.elementspace.p7c3a91e4.ui.common.TOUCH_RADIUS
 import androidx.compose.ui.graphics.Color
 import com.example.elementspace.p7c3a91e4.domain.model.MolBond
@@ -53,9 +54,9 @@ class MoleculeScene {
     private var sphereMesh: MeshResource? = null
     private var cylinderMesh: MeshResource? = null
 
-    private fun sphere() = sphereMesh ?: MeshResource.createSphere(1f).also { sphereMesh = it }
+    private fun sphere() = sphereMesh ?: SceneBuilds.stocked(SceneBuilds.SPHERE) { MeshResource.createSphere(1f) }.also { sphereMesh = it }
 
-    private fun cylinder() = cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }
+    private fun cylinder() = cylinderMesh ?: SceneBuilds.stocked(SceneBuilds.CYLINDER) { MeshResource.createCylinder(1f, 1f) }.also { cylinderMesh = it }
 
     init {
         root.components.set(InteractableComponent())
@@ -83,6 +84,16 @@ class MoleculeScene {
 
     fun render(newSpec: MoleculeSceneSpec) {
         if (newSpec == spec) return
+        val started = android.os.SystemClock.uptimeMillis()
+        try {
+            rebuild(newSpec)
+        } finally {
+            val took = android.os.SystemClock.uptimeMillis() - started
+            if (took > 100) android.util.Log.i("ElementSpaceMol", "scene ${newSpec.molecules.joinToString { it.id }} built in $took ms on the main thread")
+        }
+    }
+
+    private fun rebuild(newSpec: MoleculeSceneSpec) {
         spec = newSpec
         android.util.Log.i("ElementSpaceMol", "RENDER ${newSpec.molecules.joinToString { it.id }} ${newSpec.mode} angles=${newSpec.showAngles} groups=${newSpec.showGroups}")
         content?.destroy(true)
