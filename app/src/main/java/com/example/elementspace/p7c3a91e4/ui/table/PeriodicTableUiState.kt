@@ -129,6 +129,9 @@ sealed interface PeriodicTableEvent {
     /** Opens one topic of 前沿; null goes back to the list. */
     data class FrontierTopicSelected(val id: String?) : PeriodicTableEvent
 
+    /** A 3D structure of a topic: closes 前沿 and shows it in the molecule Volume. */
+    data class FrontierModelOpened(val id: String) : PeriodicTableEvent
+
     /** An element button on a topic: closes 前沿 and opens the atom. */
     data class FrontierElementOpened(val atomicNumber: Int) : PeriodicTableEvent
 

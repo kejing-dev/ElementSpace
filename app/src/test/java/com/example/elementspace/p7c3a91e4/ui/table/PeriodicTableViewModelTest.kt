@@ -239,5 +239,13 @@ class PeriodicTableViewModelTest {
         viewModel.onEvent(PeriodicTableEvent.FrontierElementOpened(30))
         assertFalse(viewModel.state.value.frontierOpen)
         assertEquals(30, viewModel.state.value.windowRequest?.open)
+
+        // A topic's 3D structure closes 前沿 and shows in the molecule Volume.
+        viewModel.onEvent(PeriodicTableEvent.FrontierVisible(true))
+        viewModel.onEvent(PeriodicTableEvent.FrontierTopicSelected("perovskite"))
+        viewModel.onEvent(PeriodicTableEvent.FrontierModelOpened("perovskite"))
+        assertFalse(viewModel.state.value.frontierOpen)
+        assertEquals("perovskite", session.openMolecule.value?.id)
+        assertEquals(AuxWindow.MOLECULE, viewModel.state.value.auxWindow)
     }
 }

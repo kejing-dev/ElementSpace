@@ -171,7 +171,7 @@ class AtomViewModelTest {
     fun `carbon lists its molecules by skeleton and opening one shows it in the molecule Volume`() = runTest {
         val vm = viewModel(6)
         val molecules = vm.state.value.molecules
-        assertEquals(13, molecules.count { it.skeleton != com.example.elementspace.p7c3a91e4.domain.model.Skeleton.INORGANIC || it.id == "co2" }) // every school molecule except water
+        assertEquals(13, molecules.count { it in com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository.LIBRARY }) // every school molecule except water
         assertTrue(molecules.any { it.id == "co" } && molecules.any { it.id == "ccl4" })
         assertTrue(molecules.any { it.id == "benzene" } && molecules.any { it.id == "isobutane" })
         vm.onEvent(AtomEvent.MoleculeOpened("benzene"))
@@ -183,7 +183,7 @@ class AtomViewModelTest {
         val oxygen = viewModel(8).state.value.molecules
         assertTrue(oxygen.isNotEmpty() && oxygen.all { "O" in it.symbols })
         // The school library, then the small inorganic molecules (v1.19.0).
-        assertEquals(setOf("ethanol", "ether", "acetic", "ester", "co2", "water"), oxygen.map { it.id }.toSet() - com.example.elementspace.p7c3a91e4.data.repository.InorganicMolecules.ALL.map { it.id }.toSet())
+        assertEquals(setOf("ethanol", "ether", "acetic", "ester", "co2", "water"), oxygen.map { it.id }.toSet() - (com.example.elementspace.p7c3a91e4.data.repository.InorganicMolecules.ALL + com.example.elementspace.p7c3a91e4.data.repository.Crystals.ALL).map { it.id }.toSet())
         assertTrue(oxygen.any { it.id == "so2" } && oxygen.any { it.id == "h2o2" })
         assertTrue(viewModel(2).state.value.molecules.isEmpty())
     }

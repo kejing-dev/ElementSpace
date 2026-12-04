@@ -144,6 +144,7 @@ object Frontiers {
                 ),
                 elements = listOf(82, 53, 55, 50),
                 papers = listOf(Paper("Kojima, Teshima, Shirai, Miyasaka", "Organometal Halide Perovskites as Visible-Light Sensitizers for Photovoltaic Cells", "J. Am. Chem. Soc. 131, 6050–6051", 2009, "10.1021/ja809598r")),
+                models = listOf("perovskite"),
             ),
             FrontierTopic(
                 id = "graphene",

@@ -42,6 +42,7 @@ object ElementColors {
     val IonPositive = Color(0xFFFF6B5E) // design-style: fixed-sample-color Reaction/cation halo
     val IonNegative = Color(0xFF5A8CFF) // design-style: fixed-sample-color Reaction/anion halo
     val MoleculeBond = Color(0xFFD5D9E0) // design-style: fixed-sample-color Molecule/stick (M2 sample)
+    val CellEdge = Color(0xFF5E7BA8) // design-style: fixed-sample-color Crystal/unit-cell edge
     val BondAngle = Color(0xFF2F6FE0) // design-style: fixed-sample-color Molecule/bond-angle arc (M2 sample)
     val BondBreak = Color(0xFFE0453A) // design-style: fixed-sample-color Reaction/bond about to break (M2 sample)
     val ConditionInk = Color(0xFFB25A00) // design-style: fixed-sample-color Reaction condition chip text (M3 sample)
@@ -79,6 +80,10 @@ object ElementColors {
         "Be" to Color(0xFFC6E86B), // design-style: fixed-sample-color model/Be
         "I" to Color(0xFF7B3FA8), // design-style: fixed-sample-color model/I (violet, CPK convention)
         "Xe" to Color(0xFF4FB3C8), // design-style: fixed-sample-color model/Xe (teal, CPK convention)
+        "Zn" to Color(0xFF7D80B0), // design-style: fixed-sample-color model/Zn (slate blue, CPK convention)
+        "Ca" to Color(0xFF58C74E), // design-style: fixed-sample-color model/Ca (green, CPK convention)
+        "Cs" to Color(0xFF7A3FC0), // design-style: fixed-sample-color model/Cs (violet, CPK convention)
+        "Pb" to Color(0xFF5C5F68), // design-style: fixed-sample-color model/Pb (dark grey, CPK convention)
     )
 
     fun model(symbol: String, category: ElementCategory): Color = MODEL[symbol] ?: category(category)

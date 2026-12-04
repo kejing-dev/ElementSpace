@@ -131,6 +131,10 @@ class PeriodicTableViewModel(
             is PeriodicTableEvent.CollideReactionOpened -> sessionRepository.showReaction(BundledReactionRepository.shared.electronView(event.id)?.id ?: event.id)
             is PeriodicTableEvent.FrontierVisible -> _state.update { it.copy(frontierOpen = event.visible, frontierTopic = null, languageMenuOpen = false) }
             is PeriodicTableEvent.FrontierTopicSelected -> _state.update { it.copy(frontierTopic = event.id?.let(Frontiers::topic)) }
+            is PeriodicTableEvent.FrontierModelOpened -> {
+                sessionRepository.showMolecule(event.id)
+                _state.update { it.copy(frontierOpen = false, frontierTopic = null, auxWindow = AuxWindow.MOLECULE) }
+            }
             is PeriodicTableEvent.FrontierElementOpened -> {
                 _state.update { it.copy(frontierOpen = false, frontierTopic = null, collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
                 openAtom(event.atomicNumber)

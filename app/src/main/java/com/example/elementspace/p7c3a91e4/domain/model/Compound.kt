@@ -22,4 +22,6 @@ data class Compound(
     val note: L10n,
     val source: L10n,
     val moleculeId: String? = null,
+    /** Its unit cell in the crystal library (v1.22.0), when there is one. */
+    val crystalId: String? = null,
 )

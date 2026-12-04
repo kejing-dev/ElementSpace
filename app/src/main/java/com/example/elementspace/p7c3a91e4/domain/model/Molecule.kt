@@ -6,6 +6,7 @@ enum class Skeleton(val zh: String, val en: String) {
     BRANCHED("链状 · 带支链", "Chain · branched"),
     RING("环状", "Ring"),
     INORGANIC("无机小分子", "Small inorganic"),
+    CRYSTAL("晶体结构", "Crystal structure"),
 }
 
 /** One atom of a molecule, position in ångström. [group] marks the functional group / feature. */
@@ -50,6 +51,8 @@ data class Molecule(
     /** Reactions in the reaction library that this molecule takes part in. */
     val reactionIds: List<String> = emptyList(),
     val source: L10n,
+    /** Edges of the unit cell of a crystal, drawn as thin lines (v1.22.0); empty for a molecule. */
+    val outline: List<Pair<Vec3, Vec3>> = emptyList(),
 ) {
     val symbols: Set<String>
         get() = atoms.map { it.symbol }.toSet()

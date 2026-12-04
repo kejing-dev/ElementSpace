@@ -229,11 +229,13 @@
     <string name="frontier_why">Why it matters</string>
     <string name="frontier_open">Still open</string>
     <string name="frontier_papers">Read the original</string>
-    <string name="frontier_elements">Elements involved</string>
+    <string name="frontier_elements">Elements and structures</string>
     <string name="frontier_back">All topics</string>
     <string name="collide_compounds">Together they make</string>
     <string name="collide_compounds_note">Not all of these form when the two elements simply meet; many are made by other routes.</string>
     <string name="collide_see_molecule">See molecule</string>
+    <string name="collide_see_crystal">See crystal</string>
+    <string name="frontier_see_3d">See in 3D: %1$s</string>
     <string name="collide_see">%1$s reactions</string>
     <string name="collide_unknown_line">Textbooks and the usual references list no common direct reaction between these two elements. See what each of them commonly reacts with.</string>
     <string name="ion_remove">Remove an electron</string>

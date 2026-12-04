@@ -20,7 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.elementspace.p7c3a91e4.R
+import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository
 import com.example.elementspace.p7c3a91e4.data.repository.Frontiers
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import com.pico.spatial.ui.design.Icon
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.Element
 import com.example.elementspace.p7c3a91e4.domain.model.FrontierTopic
@@ -98,6 +102,12 @@ private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, lan
             }
             Text(str(R.string.frontier_elements), style = PicoTheme.typography.titleMedium, color = Soft, modifier = Modifier.padding(top = 8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                topic.models.mapNotNull { BundledMoleculeRepository.shared.molecule(it) }.forEach { model ->
+                    Button(onClick = { onEvent(PeriodicTableEvent.FrontierModelOpened(model.id)) }, modifier = NoFocus.height(64.dp)) {
+                        Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(str(R.string.frontier_see_3d, model.name.get(language)), maxLines = 1)
+                    }
+                }
                 topic.elements.mapNotNull { z -> elements.getOrNull(z - 1) }.forEach { element ->
                     Button(onClick = { onEvent(PeriodicTableEvent.FrontierElementOpened(element.atomicNumber)) }, modifier = NoFocus.height(64.dp)) {
                         Text("${element.symbol} ${element.name(language)}", maxLines = 1)

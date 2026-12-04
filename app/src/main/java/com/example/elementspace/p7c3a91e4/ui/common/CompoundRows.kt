@@ -67,10 +67,13 @@ fun CompoundRows(compounds: List<Compound>, language: AppLanguage, onMolecule: (
                     Text(compound.note.get(language), style = PicoTheme.typography.bodyLarge, color = Ink)
                     Text(str(R.string.rx_source, compound.source.get(language)), style = PicoTheme.typography.labelLarge, color = Soft)
                 }
-                compound.moleculeId?.let { id ->
-                    Button(onClick = { onMolecule(id) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
-                        Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(str(R.string.collide_see_molecule), maxLines = 1)
+                // The molecule and, for a solid met as a crystal, its unit cell: both open in the molecule Volume.
+                listOf(compound.moleculeId to R.string.collide_see_molecule, compound.crystalId to R.string.collide_see_crystal).forEach { (id, label) ->
+                    if (id != null) {
+                        Button(onClick = { onMolecule(id) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
+                            Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                            Text(str(label), maxLines = 1)
+                        }
                     }
                 }
             }

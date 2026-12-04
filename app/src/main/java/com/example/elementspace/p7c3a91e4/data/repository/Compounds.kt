@@ -73,13 +73,13 @@ object Compounds {
 
     private class Row(val pair: Set<String>, val compound: Compound)
 
-    private fun row(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, molecule: String? = null) =
-        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule))
+    private fun row(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, molecule: String? = null, crystal: String? = null) =
+        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, crystal))
 
-    private fun ionic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) = row(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source)
+    private fun ionic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, crystal: String? = null) = row(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source, crystal = crystal)
 
-    private fun molecular(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, molecule: String? = null) =
-        row(CompoundKind.MOLECULAR, formula, zh, en, noteZh, noteEn, source, molecule)
+    private fun molecular(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, molecule: String? = null, crystal: String? = null) =
+        row(CompoundKind.MOLECULAR, formula, zh, en, noteZh, noteEn, source, molecule, crystal)
 
     private fun network(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) = row(CompoundKind.NETWORK, formula, zh, en, noteZh, noteEn, source)
 
@@ -115,7 +115,7 @@ object Compounds {
             ionic("CaH2", "氢化钙", "Calcium hydride", "遇水放出氢气，野外用它制氢，实验室用它干燥溶剂。", "Gives hydrogen with water: a field source of hydrogen and a laboratory drying agent.", G_H),
             // ---- oxides of non-metals --------------------------------------------------------------
             molecular("CO", "一氧化碳", "Carbon monoxide", "燃料不完全燃烧的产物，有毒（煤气中毒）；高炉里用它把铁矿石还原成铁。", "Formed when fuel burns incompletely and toxic; in the blast furnace it reduces iron ore to iron.", J_CARBON, "co"),
-            molecular("CO2", "二氧化碳", "Carbon dioxide", "光合作用的原料，也是主要的温室气体；固体叫干冰。", "Raw material of photosynthesis and the main greenhouse gas; the solid is dry ice.", J_CARBON, "co2"),
+            molecular("CO2", "二氧化碳", "Carbon dioxide", "光合作用的原料，也是主要的温室气体；固体叫干冰。", "Raw material of photosynthesis and the main greenhouse gas; the solid is dry ice.", J_CARBON, "co2", crystal = "dryice"),
             molecular("N2O", "一氧化二氮", "Nitrous oxide", "俗称笑气，曾用作麻醉剂。", "\"Laughing gas\", once used as an anaesthetic.", G_N, "n2o"),
             molecular("NO", "一氧化氮", "Nitric oxide", "闪电时氮气和氧气化合的产物；遇空气立刻变成红棕色的 NO₂。", "Formed from nitrogen and oxygen in lightning; turns into red-brown NO₂ at once in air.", H_N, "no"),
             molecular("NO2", "二氧化氮", "Nitrogen dioxide", "红棕色有毒气体；溶于水生成硝酸，是酸雨和光化学烟雾的成因之一。", "A red-brown toxic gas; with water it gives nitric acid, a cause of acid rain and photochemical smog.", H_N, "no2"),
@@ -158,7 +158,7 @@ object Compounds {
             ionic("Ag2O", "氧化银", "Silver oxide", "棕黑色固体，受热分解成银和氧气；纽扣电池的正极。", "A dark brown solid that splits into silver and oxygen on heating; the positive electrode of button cells.", G_CU),
             ionic("UO2", "二氧化铀", "Uranium dioxide", "黑色陶瓷块，核电站燃料棒里装的就是它。", "Black ceramic pellets: the fuel inside the rods of nuclear power stations.", G_AN),
             // ---- halides ---------------------------------------------------------------------------
-            ionic("NaCl", "氯化钠", "Sodium chloride", "食盐。钠原子把 1 个电子给氯原子，Na⁺ 和 Cl⁻ 一个挨一个排成晶体。", "Table salt. Each sodium atom gives one electron to a chlorine atom, and the Na⁺ and Cl⁻ ions stack into a crystal.", both(H_BOND, X_IONIC)),
+            ionic("NaCl", "氯化钠", "Sodium chloride", "食盐。钠原子把 1 个电子给氯原子，Na⁺ 和 Cl⁻ 一个挨一个排成晶体。", "Table salt. Each sodium atom gives one electron to a chlorine atom, and the Na⁺ and Cl⁻ ions stack into a crystal.", both(H_BOND, X_IONIC), crystal = "nacl"),
             ionic("NaF", "氟化钠", "Sodium fluoride", "含氟牙膏里的氟来源之一，能让牙釉质更耐酸。", "One source of the fluoride in toothpaste; it makes tooth enamel more resistant to acid.", G_HAL),
             ionic("NaBr", "溴化钠", "Sodium bromide", "白色晶体；往它的溶液里通氯气，会置换出溴。", "White crystals; chlorine passed into its solution sets bromine free.", H_PERIODIC),
             ionic("NaI", "碘化钠", "Sodium iodide", "白色晶体；掺铊的碘化钠晶体用来探测 γ 射线。", "White crystals; thallium-doped sodium iodide crystals detect gamma rays.", G_HAL),
@@ -166,9 +166,10 @@ object Compounds {
             ionic("KCl", "氯化钾", "Potassium chloride", "最常用的钾肥；低钠盐里用它代替一部分食盐。", "The commonest potash fertiliser; it replaces part of the salt in low-sodium salt.", J_SALT),
             ionic("KBr", "溴化钾", "Potassium bromide", "对红外线透明，红外光谱实验里用它压片装样品。", "Transparent to infrared light: samples for infrared spectra are pressed into discs of it.", G_HAL),
             ionic("KI", "碘化钾", "Potassium iodide", "加碘盐里碘的来源之一；淀粉碘化钾试纸遇氯气变蓝。", "One source of the iodine in iodised salt; starch–iodide paper turns blue in chlorine.", H_PERIODIC),
+            ionic("CsCl", "氯化铯", "Caesium chloride", "和食盐一样是 1:1 的离子化合物，晶体结构却不同：每个离子周围有 8 个带相反电荷的离子。", "A 1:1 ionic compound like salt, yet with a different crystal structure: every ion has eight ions of the opposite charge around it.", X_IONIC, crystal = "cscl"),
             ionic("MgCl2", "氯化镁", "Magnesium chloride", "海水里含量仅次于食盐的盐；电解熔融的氯化镁得到金属镁。点豆腐的卤水主要成分也是它。", "The second most abundant salt in sea water; electrolysing the molten salt gives magnesium. It is also the coagulant used to set tofu.", H_RES),
             ionic("CaCl2", "氯化钙", "Calcium chloride", "极易吸水，用作干燥剂和融雪剂。", "Takes up water very readily: a drying agent and a de-icer for roads.", G_ALKALINE),
-            ionic("CaF2", "氟化钙", "Calcium fluoride", "天然矿物叫萤石，是制氢氟酸的原料；有些萤石在紫外线下会发光（荧光一词由此而来）。", "The mineral fluorite, the raw material for hydrofluoric acid; some fluorite glows under ultraviolet light, which is where the word fluorescence comes from.", both(X_IONIC, G_ALKALINE)),
+            ionic("CaF2", "氟化钙", "Calcium fluoride", "天然矿物叫萤石，是制氢氟酸的原料；有些萤石在紫外线下会发光（荧光一词由此而来）。", "The mineral fluorite, the raw material for hydrofluoric acid; some fluorite glows under ultraviolet light, which is where the word fluorescence comes from.", both(X_IONIC, G_ALKALINE), crystal = "caf2"),
             molecular("AlCl3", "氯化铝", "Aluminium chloride", "虽然是金属和非金属组成的，却是共价化合物：气态时两个分子结合成 Al₂Cl₆，熔融时不导电。", "Although made of a metal and a non-metal it is covalent: in the gas two molecules join as Al₂Cl₆, and the melt does not conduct.", both(H_BOND, G_AL)),
             ionic("FeCl2", "氯化亚铁", "Iron(II) chloride", "溶液浅绿色；铁和盐酸反应得到它。", "Its solution is pale green; formed from iron and hydrochloric acid.", H_FE),
             ionic("FeCl3", "氯化铁", "Iron(III) chloride", "铁在氯气中燃烧的产物；溶液棕黄色，能腐蚀铜，用来刻蚀电路板。带明显的共价性，气态时是 Fe₂Cl₆。", "Formed when iron burns in chlorine; its brown-yellow solution dissolves copper and etches circuit boards. It is markedly covalent: the vapour is Fe₂Cl₆.", H_FE),
@@ -207,7 +208,7 @@ object Compounds {
             ionic("FeS2", "二硫化亚铁", "Iron disulfide", "黄铁矿，金黄色、有金属光泽，俗称「愚人金」；制硫酸的原料。", "Pyrite, brassy yellow with a metallic lustre: \"fool's gold\"; a raw material for sulfuric acid.", H_S),
             ionic("Cu2S", "硫化亚铜", "Copper(I) sulfide", "铜和硫加热生成的黑色固体：硫的氧化性不强，只能把铜氧化到 +1 价。", "The black solid formed on heating copper with sulfur: sulfur is a mild oxidiser and takes copper only to +1.", H_S),
             ionic("CuS", "硫化铜", "Copper(II) sulfide", "黑色沉淀，连稀硫酸、稀盐酸都溶不了它。", "A black precipitate that not even dilute sulfuric or hydrochloric acid dissolves.", G_CU),
-            ionic("ZnS", "硫化锌", "Zinc sulfide", "闪锌矿的主要成分；掺入少量铜或银后受激发会发光，用在荧光屏和夜光材料里。", "The main part of zinc blende; with a trace of copper or silver it glows when excited, as in screens and luminous paint.", G_ZN),
+            ionic("ZnS", "硫化锌", "Zinc sulfide", "闪锌矿的主要成分；掺入少量铜或银后受激发会发光，用在荧光屏和夜光材料里。", "The main part of zinc blende; with a trace of copper or silver it glows when excited, as in screens and luminous paint.", G_ZN, crystal = "zns"),
             ionic("CdS", "硫化镉", "Cadmium sulfide", "黄色固体，颜料「镉黄」；也是光敏电阻的材料。", "A yellow solid, the pigment cadmium yellow; also the material of light-dependent resistors.", G_ZN),
             ionic("CdSe", "硒化镉", "Cadmium selenide", "做成几纳米大的颗粒（量子点）后，颗粒越小发出的光越蓝。量子点获得 2023 年诺贝尔化学奖。", "Made into particles a few nanometres across (quantum dots), the smaller the particle the bluer its light. Quantum dots won the 2023 Nobel Prize in Chemistry.", both(G_SE, L10n("诺贝尔奖委员会 2023 年化学奖公告", "Nobel Committee, Chemistry Prize announcement 2023"))),
             ionic("HgS", "硫化汞", "Mercury(II) sulfide", "红色的叫朱砂，古代的红色颜料和印泥。汞洒了撒硫粉，就是让它变成硫化汞。", "The red form is cinnabar, the red pigment and seal ink of antiquity. Sulfur is sprinkled on spilt mercury to turn it into this.", G_ZN),

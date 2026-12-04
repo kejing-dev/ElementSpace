@@ -133,6 +133,8 @@ class MoleculeScene {
                 }
             }
         }
+        // The unit cell of a crystal: thin lines, so the corner atoms read as the corners of a box.
+        if (m.outline.isNotEmpty()) holder.addChild(BallStick.stickEntity("cell_$index", cylinder(), lit(ElementColors.CellEdge), m.outline.map { BallStick.Stick(it.first, it.second) }, 0.028f))
         if (fill) return holder
 
         val gold = ElementColors.ElectronTransferred

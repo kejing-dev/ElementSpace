@@ -43,17 +43,18 @@ class CompoundsTest {
     @Test
     fun `a linked molecule exists and has the same formula`() {
         Compounds.ALL.values.flatten().forEach { c ->
-            c.moleculeId?.let { id ->
+            listOfNotNull(c.moleculeId, c.crystalId).forEach { id ->
                 val m = molecules[id]
                 assertNotNull("${c.formula} -> $id", m)
                 assertEquals(id, ChemicalFormula.count(c.formula!!), ChemicalFormula.count(m!!.formula))
             }
+            c.crystalId?.let { assertEquals(it, com.example.elementspace.p7c3a91e4.domain.model.Skeleton.CRYSTAL, molecules.getValue(it).skeleton) }
         }
     }
 
     @Test
     fun `every two-element molecule of the library can be reached from its pair`() {
-        val linked = Compounds.ALL.values.flatten().mapNotNull { it.moleculeId }.toSet()
+        val linked = Compounds.ALL.values.flatten().flatMap { listOfNotNull(it.moleculeId, it.crystalId) }.toSet()
         molecules.values.filter { it.symbols.size == 2 && it.id !in setOf("butane", "isobutane", "cyclohexane") }.forEach { m ->
             assertTrue("${m.id} is not linked from Compounds", m.id in linked)
         }

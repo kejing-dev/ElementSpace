@@ -450,3 +450,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   and open the atom). State `frontierOpen` / `frontierTopic`; BACK steps out one level.
 - Debug: `frontier` (list), `frontier <id>` (one topic).
 - Not done yet: 3D models for the topics (MOF-5 cell, C60, perovskite cell), a link from the element card.
+
+## v1.22.0 (branch `next`, 2026-12-04): crystal structures
+
+- `Crystals` (data/repository): nine unit cells as `Molecule`s with `Skeleton.CRYSTAL` (nacl, cscl, zns,
+  caf2, perovskite = CsPbI₃, dryice, cu_fcc, fe_bcc, mg_hcp), built from the structure type and the
+  measured cell edge; `NEAREST` holds the nearest-neighbour distance the tests check. They are part of
+  `BundledMoleculeRepository.EVERYTHING` and open in the molecule Volume (`molecule <id>`).
+- `Molecule.outline`: the edges of the unit cell, drawn as thin lines by `MoleculeScene`.
+- Links: `Compound.crystalId` adds [看晶胞] to a 碰一碰 row (NaCl, CsCl, ZnS, CaF₂, CO₂);
+  `FrontierTopic.models` adds [看 3D：…] to a topic (perovskite). Element cards list them under 晶体结构.
+- A stick in an ionic or metallic cell joins nearest neighbours; the card says it is not a covalent bond.

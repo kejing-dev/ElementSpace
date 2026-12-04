@@ -22,4 +22,6 @@ data class FrontierTopic(
     val open: L10n,
     val elements: List<Int>,
     val papers: List<Paper>,
+    /** Ids in the molecule library of 3D structures that belong to the topic (v1.22.0). */
+    val models: List<String> = emptyList(),
 )

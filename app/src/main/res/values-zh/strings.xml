@@ -229,11 +229,13 @@
     <string name="frontier_why">为什么重要</string>
     <string name="frontier_open">还没解决的</string>
     <string name="frontier_papers">去读原文</string>
-    <string name="frontier_elements">相关元素</string>
+    <string name="frontier_elements">相关元素和结构</string>
     <string name="frontier_back">全部话题</string>
     <string name="collide_compounds">它们能组成</string>
     <string name="collide_compounds_note">不一定是两种单质直接反应得到的，很多要通过别的途径制得。</string>
     <string name="collide_see_molecule">看分子</string>
+    <string name="collide_see_crystal">看晶胞</string>
+    <string name="frontier_see_3d">看 3D：%1$s</string>
     <string name="collide_see">看%1$s的反应</string>
     <string name="collide_unknown_line">课本和常用资料里，这两种单质没有常见的直接反应。可以看看它们各自常见的反应。</string>
     <string name="ion_remove">拿走一个电子</string>
