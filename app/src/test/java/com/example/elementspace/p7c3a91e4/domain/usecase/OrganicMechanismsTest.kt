@@ -35,9 +35,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `eight mechanisms, in the library, at university level, with both languages and two sources`() {
+    fun `nine mechanisms, in the library, at university level, with both languages and two sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -179,5 +179,12 @@ class OrganicMechanismsTest {
         assertEquals(6, ring.size)
         carbons.forEach { c -> assertEquals(c, 2, ring.count { it.a == c || it.b == c }) }
         assertEquals(1, ring.count { it.order == 2 })
+        // Polyethylene: three C=C at the start, none at the end; six carbons in one chain with an open (radical) end each side.
+        val poly = byId.getValue("mech_polyethylene").steps
+        assertEquals(3, poly.first().frame.bonds.count { it.order == 2 })
+        assertEquals(0, poly.last().frame.bonds.count { it.order == 2 })
+        val chain = poly.last().frame.bonds.filter { b -> listOf(b.a, b.b).all { it.startsWith("c") } }
+        assertEquals(5, chain.size)
+        assertEquals(setOf("c1a", "c3b"), poly.last().frame.atoms.filter { it.label == "C·" }.map { it.id }.toSet())
     }
 }

@@ -27,6 +27,7 @@ enum class ReactionType(val zh: String, val en: String) {
     ADDITION("加成反应", "Addition"),
     ESTERIFICATION("酯化反应", "Esterification"),
     ELIMINATION("消去反应", "Elimination"),
+    POLYMERIZATION("聚合反应", "Polymerisation"),
 }
 
 /** How the reaction Volume animates a reaction: electrons moving between Bohr models, or bonds in ball-and-stick molecules. */

@@ -651,5 +651,69 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder()) }
+    // ---- Addition polymerisation: 3 CH2=CH2 → –(CH2–CH2)3– ---------------------------------------
+
+    private fun polyethylene(): Reaction {
+        val units = listOf(1, 2, 3)
+        val cast =
+            Cast(*units.flatMap { k -> listOf("c${k}a" to "C", "c${k}b" to "C", "h${k}a1" to "H", "h${k}a2" to "H", "h${k}b1" to "H", "h${k}b2" to "H") }.toTypedArray())
+        // Three ethylene molecules in a row, flat towards the viewer.
+        val monomers =
+            units.flatMap { k ->
+                val x = (k - 2) * 4.0f
+                listOf(
+                    "c${k}a" to Vec3(x - 0.67f, 0f, 0f), "c${k}b" to Vec3(x + 0.67f, 0f, 0f),
+                    "h${k}a1" to Vec3(x - 1.215f, 0.944f, 0f), "h${k}a2" to Vec3(x - 1.215f, -0.944f, 0f),
+                    "h${k}b1" to Vec3(x + 1.215f, 0.944f, 0f), "h${k}b2" to Vec3(x + 1.215f, -0.944f, 0f),
+                )
+            }.toMap()
+        // The chain: six carbons in a zig-zag, every one tetrahedral; the two H of each stand in front of and behind it.
+        val order = units.flatMap { k -> listOf("c${k}a", "c${k}b") }
+        val zig = MoleculeBuilder.zigzag(8).map { it + Vec3(-4.4f, -0.44f, 0f) }
+        val chain =
+            order.mapIndexed { i, id -> id to zig[i + 1] }.toMap() +
+                order.flatMapIndexed { i, id ->
+                    val carbon = zig[i + 1]
+                    val a = MoleculeBuilder.norm(zig[i] - carbon); val b = MoleculeBuilder.norm(zig[i + 2] - carbon)
+                    val away = MoleculeBuilder.norm(a + b) * -1f
+                    val out = MoleculeBuilder.norm(MoleculeBuilder.cross(a, b))
+                    val h = "h" + id.drop(1)
+                    listOf("${h}1" to carbon + (away * 0.577f + out * 0.816f) * C_H, "${h}2" to carbon + (away * 0.577f - out * 0.816f) * C_H)
+                }
+        val hydrogens = units.flatMap { k -> listOf(bond("c${k}a", "h${k}a1"), bond("c${k}a", "h${k}a2"), bond("c${k}b", "h${k}b1"), bond("c${k}b", "h${k}b2")) }
+        val doubles = units.map { k -> bond("c${k}a", "c${k}b", order = 2) }
+        val links = listOf("c1b" to "c2a", "c2b" to "c3a")
+        val initiator = L10n("引发剂，高温高压", "initiator, heat and pressure")
+        return reaction(
+            "mech_polyethylene",
+            listOf(Term(3, "C2H4", "CH2=CH2")), listOf(Term(1, "C6H12", "–(CH2–CH2)3–")),
+            initiator, ConditionKind.CATALYST, listOf(ReactionType.POLYMERIZATION),
+            listOf(
+                step("三个乙烯分子", "Three ethylene molecules",
+                    "每个乙烯分子有一个 C=C 双键。真实的反应里是成千上万个乙烯分子，这里只画 3 个。",
+                    "Each ethylene molecule has one C=C double bond. The real reaction involves thousands upon thousands of ethylene molecules; three are drawn here.",
+                    cast.frame(monomers, hydrogens + doubles)),
+                step("双键各打开一个键，首尾相接", "Each double bond opens and the molecules join end to end",
+                    "引发剂先让第一个乙烯的双键打开一个键（红色虚线）；它空出来的电子去和下一个乙烯成键（金色虚线），下一个的双键也跟着打开，再去接再下一个。",
+                    "An initiator makes the first ethylene open one bond of its double bond (red dashes); the electron set free bonds to the next ethylene (gold dashes), whose double bond opens in turn and reaches for the one after.",
+                    cast.frame(monomers, hydrogens + doubles.map { it.copy(mark = BondMark.BREAK_ONE) } + links.map { (a, b) -> bond(a, b, mark = BondMark.FORMING) })),
+                step("一条碳链：聚乙烯的一小段", "One carbon chain: a short piece of polyethylene",
+                    "双键都变成了单键，分子之间成了新的 C—C 键（金色），6 个碳连成锯齿形的链。两头的碳各带一个未成对电子（C·），还会继续接下一个乙烯：链就这样长到几千上万节。",
+                    "The double bonds have become single bonds and new C–C bonds (gold) join the molecules: six carbons in a zig-zag chain. The carbon at each end has an unpaired electron (C·) and will go on to add the next ethylene: that is how the chain grows to thousands of units.",
+                    cast.frame(chain, hydrogens + units.map { k -> bond("c${k}a", "c${k}b") } + links.map { (a, b) -> bond(a, b, mark = BondMark.NEW) }, radicals = setOf("c1a", "c3b"))),
+            ),
+            L10n(
+                "加聚反应：含双键的小分子（单体）打开双键，一个接一个连成高分子，没有别的产物。乙烯是单体，—CH₂—CH₂— 是链节，链节的数目 n 叫聚合度。聚氯乙烯、聚丙烯、聚苯乙烯、聚四氟乙烯都是这样来的，只是单体不同。",
+                "Addition polymerisation: small molecules with a double bond (monomers) open it and join one after another into a polymer, with no other product. Ethylene is the monomer, –CH₂–CH₂– the repeat unit, and the number of units n the degree of polymerisation. PVC, polypropylene, polystyrene and PTFE are made the same way from other monomers.",
+            ),
+            L10n(
+                "乙烯气体变成白色蜡状的固体。聚乙烯无毒，做食品袋、保鲜膜和水管；它不容易降解，是「白色污染」的主要来源之一。",
+                "Ethylene gas turns into a white, waxy solid. Polyethylene is non-toxic and is made into food bags, cling film and water pipes; it does not break down easily and is a major part of plastic pollution.",
+            ),
+            both(L10n("人教版高中化学 必修第二册 第七章第二节「乙烯与有机高分子材料」", "PEP High-school Chemistry Book 2, Ch. 7 §2 (Ethylene and polymers)"), clayden(37, "自由基反应", "Radical reactions")),
+            conditionSteps = setOf(1),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene()) }
 }

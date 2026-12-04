@@ -652,3 +652,10 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   the xz plane, ethylene comes down from +y; the product is drawn as the boat it is first formed in.
 - Sources: PEP 必修第二册 7.1 / 选择性必修3 2.2 and Clayden ch. 37 (radical reactions), ch. 34 (cycloadditions).
 - Linked from the cards of methane, chloromethane, butadiene and ethylene.
+
+## v1.31.0 (branch `next`, 2026-12-04): addition polymerisation
+
+- `mech_polyethylene`: three ethylene molecules open their double bonds and join into a six-carbon
+  zig-zag chain (three steps). The end carbons are radicals ("C·"): the chain goes on growing; the
+  initiator is named in the text, not drawn. `ReactionType.POLYMERIZATION`. Linked from ethylene's card.
+- Not done: condensation polymerisation (polyester, nylon, a peptide bond).
