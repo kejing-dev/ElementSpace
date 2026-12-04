@@ -269,7 +269,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     null,
                     L10n("天然气、沼气的主要成分；可燃，完全燃烧生成 CO₂ 和 H₂O；光照下能和 Cl₂ 发生取代反应。", "Main part of natural gas and biogas; burns completely to CO₂ and H₂O; in light it undergoes substitution with Cl₂."),
                     both(S_JUNIOR_FUEL, S_ORG_1),
-                    reactionIds = listOf("ch4_cl2"),
+                    reactionIds = listOf("ch4_cl2", "mech_radical"),
                 ),
                 make(
                     "ethane", L10n("乙烷", "Ethane"), "C2H6", "CH3CH3",
@@ -312,7 +312,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     S_ORG_2,
                     compareWith = "acetylene",
                     compareNote = L10n("C=C 双键 · 平面形", "C=C double bond · flat"),
-                    reactionIds = listOf("c2h4_br2", "mech_e2"),
+                    reactionIds = listOf("c2h4_br2", "mech_e2", "mech_diels_alder"),
                 ),
                 make(
                     "acetylene", L10n("乙炔", "Acetylene"), "C2H2", "CH≡CH", "H — C ≡ C — H",

@@ -94,7 +94,11 @@ object OrganicMechanisms {
             return Vec3(p.x, p.y * cos(t) - p.z * sin(t), p.y * sin(t) + p.z * cos(t))
         }
 
-        fun frame(positions: Map<String, Vec3>, bonds: List<FrameBond>, charges: Map<String, Int> = emptyMap(), partial: Map<String, Int> = emptyMap()): ReactionFrame {
+        fun frame(
+            positions: Map<String, Vec3>, bonds: List<FrameBond>, charges: Map<String, Int> = emptyMap(), partial: Map<String, Int> = emptyMap(),
+            /** Atoms with an unpaired electron (v1.30.0): printed with a dot, e.g. "Cl·". */
+            radicals: Set<String> = emptySet(),
+        ): ReactionFrame {
             require(positions.keys == symbols.keys) { "frame must place every atom: ${symbols.keys - positions.keys} / ${positions.keys - symbols.keys}" }
             return ReactionFrame(
                 atoms =
@@ -108,7 +112,7 @@ object OrganicMechanisms {
                                 (partial[id] ?: 0) < 0 -> ChargeTint.PARTIAL_NEGATIVE
                                 else -> ChargeTint.NONE
                             }
-                        val label = if (charge > 0) "$symbol⁺" else if (charge < 0) "$symbol⁻" else null
+                        val label = if (charge > 0) "$symbol⁺" else if (charge < 0) "$symbol⁻" else if (id in radicals) "$symbol·" else null
                         FrameAtom(id, symbol, tilted(positions.getValue(id)) * SCALE, label = label, tint = tint)
                     },
                 bonds = bonds,
@@ -495,5 +499,157 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin()) }
+    // ---- Radical chain: CH4 + Cl2 → CH3Cl + HCl (drawn with a second Cl2 so that the chain can be seen) ----
+
+    private fun radicalChain(): Reaction {
+        val cast = Cast("c" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "m4" to "H", "a" to "Cl", "b" to "Cl", "x" to "Cl", "y" to "Cl")
+        val c = Vec3.ZERO
+        val others = listOf("m2", "m3", "m4")
+        fun hydrogens(directions: List<Vec3>) = others.mapIndexed { i, id -> id to c + directions[i] * C_H }.toMap()
+        val methane = mapOf("c" to c, "m1" to Vec3(C_H, 0f, 0f)) + hydrogens(tripod(X * -1f))
+        val second = mapOf("x" to Vec3(-3.2f, 0f, 0f), "y" to Vec3(-5.19f, 0f, 0f))
+        val start = methane + second + mapOf("a" to Vec3(3.1f, 0f, 0f), "b" to Vec3(5.09f, 0f, 0f))
+        val split = methane + second + mapOf("a" to Vec3(2.55f, 0f, 0f), "b" to Vec3(4.6f, -1.8f, 0f))
+        val hcl = mapOf("m1" to Vec3(2.0f, 1.6f, 0f), "a" to Vec3(3.27f, 1.6f, 0f), "b" to Vec3(4.6f, -1.8f, 0f))
+        val methyl = mapOf("c" to c) + hydrogens(flat(X)) + hcl + mapOf("x" to Vec3(-2.4f, 0f, 0f), "y" to Vec3(-4.39f, 0f, 0f))
+        val chloromethane = mapOf("c" to c, "x" to Vec3(-1.77f, 0f, 0f)) + hydrogens(tripod(X))
+        val made = chloromethane + hcl + mapOf("y" to Vec3(-4.3f, 0.6f, 0f))
+        val done = chloromethane + mapOf("m1" to Vec3(2.0f, 1.6f, 0f), "a" to Vec3(3.27f, 1.6f, 0f), "b" to Vec3(1.0f, -3.4f, 0f), "y" to Vec3(-0.99f, -3.4f, 0f))
+        val ch3 = listOf(bond("c", "m2"), bond("c", "m3"), bond("c", "m4"))
+        val light = L10n("光照", "light")
+        return reaction(
+            "mech_radical",
+            listOf(Term(1, "CH4"), Term(2, "Cl2")), listOf(Term(1, "CH3Cl"), Term(1, "HCl"), Term(1, "Cl2")),
+            light, ConditionKind.LIGHT, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("甲烷和氯气", "Methane and chlorine",
+                    "这里画了两个氯分子：一个用来开头，一个用来看「链」是怎么传下去的。暗处什么也不发生。",
+                    "Two chlorine molecules are drawn here: one to start things off, one to show how the chain is passed on. In the dark nothing happens.",
+                    cast.frame(start, ch3 + bond("c", "m1") + bond("a", "b") + bond("x", "y"))),
+                step("链引发：光把 Cl—Cl 劈开", "Initiation: light splits Cl–Cl",
+                    "Cl—Cl 键比较弱。吸收一份光的能量后，成键的两个电子一边一个分开（均裂），得到两个各带一个未成对电子的氯原子。",
+                    "The Cl–Cl bond is fairly weak. On absorbing light, its two electrons part, one to each side (homolysis), giving two chlorine atoms with one unpaired electron each.",
+                    cast.frame(start, ch3 + bond("c", "m1") + bond("a", "b", mark = BondMark.BREAK) + bond("x", "y"))),
+                step("链传递 1：氯原子夺走一个氢", "Propagation 1: a chlorine atom takes a hydrogen",
+                    "带未成对电子的氯原子（Cl·，自由基）非常活泼。它从甲烷上连同一个电子夺走一个 H，成 H—Cl 键（金色虚线），C—H 键断开（红色虚线）。",
+                    "A chlorine atom with an unpaired electron (Cl·, a radical) is very reactive. It pulls an H, with one electron, off methane to make an H–Cl bond (gold dashes) as the C–H bond breaks (red dashes).",
+                    cast.frame(split, ch3 + bond("c", "m1", mark = BondMark.BREAK) + bond("a", "m1", mark = BondMark.FORMING) + bond("x", "y"), radicals = setOf("a", "b"))),
+                step("链传递 2：甲基自由基去夺氯", "Propagation 2: the methyl radical takes a chlorine",
+                    "氯化氢生成了，碳上剩下一个未成对电子：甲基自由基（平面形）。它去进攻第二个氯分子，夺一个 Cl（金色虚线），Cl—Cl 键断开（红色虚线）。",
+                    "Hydrogen chloride has formed and the carbon is left with an unpaired electron: a methyl radical (flat). It attacks the second chlorine molecule and takes one Cl (gold dashes), breaking the Cl–Cl bond (red dashes).",
+                    cast.frame(methyl, ch3 + bond("a", "m1", mark = BondMark.NEW) + bond("c", "x", mark = BondMark.FORMING) + bond("x", "y", mark = BondMark.BREAK), radicals = setOf("c", "b"))),
+                step("一氯甲烷生成，又放出一个氯原子", "Chloromethane forms and a chlorine atom is released",
+                    "得到一氯甲烷，同时又放出一个 Cl·。它可以再去夺下一个甲烷分子的氢：一个氯原子能让这个循环转上成千上万次，所以叫链反应。",
+                    "Chloromethane is made, and another Cl· is set free. It can go on to take a hydrogen from the next methane molecule: one chlorine atom can drive this cycle thousands of times, hence a chain reaction.",
+                    cast.frame(made, ch3 + bond("a", "m1", mark = BondMark.NEW) + bond("c", "x", mark = BondMark.NEW), radicals = setOf("b", "y"))),
+                step("链终止：两个自由基相遇", "Termination: two radicals meet",
+                    "两个自由基碰到一起，未成对电子配成一对，生成稳定的分子，这条链就断了。这里是两个 Cl· 结合成 Cl₂；两个甲基相遇则生成乙烷。",
+                    "When two radicals meet, their unpaired electrons pair up into a bond, a stable molecule forms and that chain ends. Here two Cl· combine to Cl₂; two methyl radicals would give ethane.",
+                    cast.frame(done, ch3 + bond("a", "m1", mark = BondMark.NEW) + bond("c", "x", mark = BondMark.NEW) + bond("b", "y", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "自由基链反应三个阶段：链引发（光或热把一个键均裂，产生自由基）、链传递（自由基和分子反应，生成产物和新的自由基，循环往复）、链终止（两个自由基结合）。甲烷的氯代、汽油的燃烧、聚乙烯的生成都是这一类。方程式里两边都有 Cl₂，是因为这里多画了一个氯分子来展示链传递。",
+                "A radical chain reaction has three stages: initiation (light or heat splits a bond evenly into radicals), propagation (a radical reacts with a molecule, giving product and a new radical, round and round) and termination (two radicals combine). The chlorination of methane, the burning of petrol and the making of polyethylene are all of this kind. Cl₂ appears on both sides of the equation because one extra chlorine molecule is drawn to show propagation.",
+            ),
+            L10n(
+                "试管内气体的黄绿色逐渐变浅，内壁出现油状液滴，试管内液面上升。强光直射会爆炸，要用漫射光。",
+                "The yellow-green of the gas in the tube fades, oily drops appear on the wall and the liquid rises in the tube. Direct strong light makes the mixture explode: diffuse light is used.",
+            ),
+            both(L10n("人教版高中化学 必修第二册 第七章第一节「认识有机化合物」", "PEP High-school Chemistry Book 2, Ch. 7 §1 (Organic compounds)"), clayden(37, "自由基反应", "Radical reactions")),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
+    // ---- Diels–Alder: CH2=CH–CH=CH2 + CH2=CH2 → cyclohexene --------------------------------------
+
+    private fun dielsAlder(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "c5" to "C", "c6" to "C",
+                "h1a" to "H", "h1b" to "H", "h2" to "H", "h3" to "H", "h4a" to "H", "h4b" to "H", "h5a" to "H", "h5b" to "H", "h6a" to "H", "h6b" to "H",
+                tilt = VIEW_TILT,
+            )
+        // The diene lies in the xz plane, its two ends towards +z; ethylene comes down onto those ends from +y.
+        val centre = Vec3(0f, -1.1f, -1.2f)
+        fun at(x: Float, y: Float, z: Float) = Vec3(x, y, z) + centre
+        fun diene(): Map<String, Vec3> {
+            val c2 = at(-0.73f, 0f, 0f); val c3 = at(0.73f, 0f, 0f)
+            val c1 = c2 + Vec3(-0.5f, 0f, 0.866f) * 1.34f; val c4 = c3 + Vec3(0.5f, 0f, 0.866f) * 1.34f
+            return mapOf(
+                "c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4,
+                "h2" to c2 + Vec3(-0.5f, 0f, -0.866f) * C_H, "h3" to c3 + Vec3(0.5f, 0f, -0.866f) * C_H,
+                "h1a" to c1 + Vec3(0.5f, 0f, 0.866f) * C_H, "h1b" to c1 + Vec3(-1f, 0f, 0f) * C_H,
+                "h4a" to c4 + Vec3(-0.5f, 0f, 0.866f) * C_H, "h4b" to c4 + Vec3(1f, 0f, 0f) * C_H,
+            )
+        }
+        fun ethylene(height: Float): Map<String, Vec3> {
+            val c5 = at(-0.67f, height, 1.75f); val c6 = at(0.67f, height, 1.75f)
+            return mapOf(
+                "c5" to c5, "c6" to c6,
+                "h5a" to c5 + Vec3(-0.5f, 0f, 0.866f) * C_H, "h5b" to c5 + Vec3(-0.5f, 0f, -0.866f) * C_H,
+                "h6a" to c6 + Vec3(0.5f, 0f, 0.866f) * C_H, "h6b" to c6 + Vec3(0.5f, 0f, -0.866f) * C_H,
+            )
+        }
+        /** The two H of a CH2 whose other bonds go to [n1] and [n2]. */
+        fun pair(carbon: Vec3, n1: Vec3, n2: Vec3): List<Vec3> {
+            val a = MoleculeBuilder.norm(n1 - carbon); val b = MoleculeBuilder.norm(n2 - carbon)
+            val away = MoleculeBuilder.norm(a + b) * -1f
+            val up = MoleculeBuilder.norm(MoleculeBuilder.cross(a, b))
+            return listOf(carbon + (away * 0.577f + up * 0.816f) * C_H, carbon + (away * 0.577f - up * 0.816f) * C_H)
+        }
+        fun ring(): Map<String, Vec3> {
+            // Cyclohexene as it is first formed: a boat, the new CH2–CH2 edge lifted towards where ethylene came from.
+            val c2 = at(-0.67f, 0f, 0f); val c3 = at(0.67f, 0f, 0f)
+            val c1 = c2 + Vec3(-0.5f, 0f, 0.866f) * 1.50f; val c4 = c3 + Vec3(0.5f, 0f, 0.866f) * 1.50f
+            val c5 = at(-0.765f, 0.5f, 2.55f); val c6 = at(0.765f, 0.5f, 2.55f)
+            val h1 = pair(c1, c2, c5); val h4 = pair(c4, c3, c6); val h5 = pair(c5, c1, c6); val h6 = pair(c6, c4, c5)
+            return mapOf(
+                "c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4, "c5" to c5, "c6" to c6,
+                "h2" to c2 + Vec3(-0.5f, 0f, -0.866f) * C_H, "h3" to c3 + Vec3(0.5f, 0f, -0.866f) * C_H,
+                "h1a" to h1[0], "h1b" to h1[1], "h4a" to h4[0], "h4b" to h4[1], "h5a" to h5[0], "h5b" to h5[1], "h6a" to h6[0], "h6b" to h6[1],
+            )
+        }
+        val hydrogens =
+            listOf(bond("c1", "h1a"), bond("c1", "h1b"), bond("c2", "h2"), bond("c3", "h3"), bond("c4", "h4a"), bond("c4", "h4b"), bond("c5", "h5a"), bond("c5", "h5b"), bond("c6", "h6a"), bond("c6", "h6b"))
+        val before = hydrogens + bond("c1", "c2", order = 2) + bond("c2", "c3") + bond("c3", "c4", order = 2) + bond("c5", "c6", order = 2)
+        val moving =
+            hydrogens + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("c2", "c3") + bond("c3", "c4", order = 2, mark = BondMark.BREAK_ONE) +
+                bond("c5", "c6", order = 2, mark = BondMark.BREAK_ONE) + bond("c1", "c5", mark = BondMark.FORMING) + bond("c4", "c6", mark = BondMark.FORMING)
+        val after = hydrogens + bond("c1", "c2") + bond("c2", "c3", order = 2, mark = BondMark.NEW) + bond("c3", "c4") + bond("c5", "c6") + bond("c1", "c5", mark = BondMark.NEW) + bond("c4", "c6", mark = BondMark.NEW)
+        val heat = L10n("加热、加压", "heat and pressure")
+        return reaction(
+            "mech_diels_alder",
+            listOf(Term(1, "C4H6", "CH2=CH–CH=CH2"), Term(1, "C2H4", "CH2=CH2")), listOf(Term(1, "C6H10")),
+            heat, ConditionKind.HEAT, listOf(ReactionType.ADDITION),
+            listOf(
+                step("1,3-丁二烯和乙烯", "Buta-1,3-diene and ethylene",
+                    "丁二烯有两个隔着一个单键的双键（共轭二烯），4 个碳在同一平面，两头朝同一边弯。乙烯平行地靠到它两头的上方。",
+                    "Butadiene has two double bonds separated by one single bond (a conjugated diene); its four carbons lie in one plane with both ends bent the same way. Ethylene comes in parallel, above those two ends.",
+                    cast.frame(diene() + ethylene(3.3f), before)),
+                step("两头同时对上", "Both ends line up at once",
+                    "丁二烯两头的碳和乙烯的两个碳一上一下正好对齐。3 个双键各准备打开一个键（红色虚线），两头各准备成一个新的 C—C 键（金色虚线）。",
+                    "The end carbons of butadiene line up, one below one, with the two carbons of ethylene. Each of the three double bonds is about to open one bond (red dashes) and a new C–C bond is about to form at each end (gold dashes).",
+                    cast.frame(diene() + ethylene(2.6f), moving)),
+                step("过渡态：六个电子转一圈", "Transition state: six electrons go round",
+                    "6 个电子（3 个双键各出 2 个）绕着 6 个碳组成的环同时移动：没有离子，也没有自由基，中间不停留。这叫协同反应。",
+                    "Six electrons (two from each of the three double bonds) move at the same time round the ring of six carbons: no ions, no radicals, no stop on the way. This is a concerted reaction.",
+                    cast.frame(diene() + ethylene(2.2f), moving)),
+                step("环己烯：一步成一个六元环", "Cyclohexene: a six-membered ring in one step",
+                    "3 个双键变成了 2 个新的 C—C 单键和 1 个位置换了的新双键（金色）。一步就搭出一个六元环，还能预先安排好环上各个基团朝哪边，这是它在合成里特别有用的原因。",
+                    "Three double bonds have become two new C–C single bonds and one new double bond in a new place (gold). A six-membered ring is built in one step, with control over which way the groups on it point: that is what makes the reaction so useful in synthesis.",
+                    cast.frame(ring(), after)),
+            ),
+            L10n(
+                "第尔斯–阿尔德反应（[4+2] 环加成）：一个共轭二烯（出 4 个电子）和一个烯（出 2 个电子）一步生成六元环。1928 年发现，1950 年获诺贝尔化学奖。乙烯本身反应很慢；烯上连着吸电子基团（比如马来酸酐）时，室温就能很快反应。",
+                "The Diels–Alder reaction ([4+2] cycloaddition): a conjugated diene (four electrons) and an alkene (two electrons) form a six-membered ring in one step. Discovered in 1928; Nobel Prize in Chemistry 1950. Ethylene itself reacts slowly; an alkene carrying electron-withdrawing groups (maleic anhydride, say) reacts fast even at room temperature.",
+            ),
+            L10n(
+                "气体被消耗，生成无色液体环己烯（沸点 83 ℃）；它能使溴的四氯化碳溶液褪色。",
+                "The gases are used up and colourless liquid cyclohexene (b.p. 83 °C) forms; it decolourises bromine in tetrachloromethane.",
+            ),
+            both(pep("第二章第二节「烯烃 炔烃」", "Ch. 2 §2 (Alkenes and alkynes)"), clayden(34, "周环反应 1：环加成", "Pericyclic reactions 1: cycloadditions")),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder()) }
 }

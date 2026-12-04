@@ -35,15 +35,15 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `six mechanisms, in the library, at university level, with both languages and two sources`() {
+    fun `eight mechanisms, in the library, at university level, with both languages and two sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
             assertTrue(r.id, r.stages.isEmpty() && !r.schematic)
             assertTrue(r.id, ChemicalFormula.balanced(r))
-            assertTrue(r.id, r.steps.size in 3..5)
+            assertTrue(r.id, r.steps.size in 3..6)
             (listOf(r.property, r.phenomenon, r.source) + r.steps.flatMap { listOf(it.title, it.why) }).forEach { assertTrue(r.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
             assertTrue(r.id, r.source.zh.contains("人教版") && r.source.en.contains("Clayden"))
             r.conditionSteps.forEach { assertTrue(r.id, it in r.steps.indices) }
@@ -77,7 +77,9 @@ class OrganicMechanismsTest {
                 if (halfWay(frame)) return@forEachIndexed
                 frame.atoms.forEach { a ->
                     val bonds = frame.bonds.filter { it.a == a.id || it.b == a.id }.sumOf { it.order }
-                    assertEquals("${r.id} step ${s + 1} ${a.id}", expected(a.symbol, charge(frame, a.id)), bonds)
+                    // A radical (printed with a dot) has one bond fewer than usual and no charge.
+                    val radical = a.label?.endsWith("·") == true
+                    assertEquals("${r.id} step ${s + 1} ${a.id}", expected(a.symbol, charge(frame, a.id)) - if (radical) 1 else 0, bonds)
                     // A full charge is shown both ways: the sign on the ball and the glow round it.
                     assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) > 0, a.tint == ChargeTint.POSITIVE)
                     assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) < 0, a.tint == ChargeTint.NEGATIVE)
@@ -161,6 +163,21 @@ class OrganicMechanismsTest {
         val ids = BundledReactionRepository().all().map { it.id }.toSet()
         val linked = BundledMoleculeRepository().all().flatMap { it.reactionIds }.filter { it.startsWith("mech_") }.toSet()
         assertTrue(linked.all { it in ids })
-        assertTrue(linked.containsAll(listOf("mech_sn2", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin")))
+        assertTrue(linked.containsAll(listOf("mech_sn2", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder")))
+    }
+
+    @Test
+    fun `the radical chain keeps one unpaired electron going and the ring closes into six carbons`() {
+        val byId = mechanisms.associateBy { it.id }
+        // Homolysis gives two radicals; each propagation step uses one and makes one; termination pairs the last two.
+        val dots = byId.getValue("mech_radical").steps.map { step -> step.frame.atoms.count { it.label?.endsWith("·") == true } }
+        assertEquals(listOf(0, 0, 2, 2, 2, 0), dots)
+        // Diels–Alder: in the product the six carbons form one ring with exactly one double bond.
+        val product = byId.getValue("mech_diels_alder").steps.last().frame
+        val carbons = product.atoms.filter { it.symbol == "C" }.map { it.id }.toSet()
+        val ring = product.bonds.filter { it.a in carbons && it.b in carbons }
+        assertEquals(6, ring.size)
+        carbons.forEach { c -> assertEquals(c, 2, ring.count { it.a == c || it.b == c }) }
+        assertEquals(1, ring.count { it.order == 2 })
     }
 }

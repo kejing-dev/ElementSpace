@@ -641,3 +641,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   reaction: no crash.
 - Still on the main thread, a frame each: the four or five base meshes of a rebuild, LabScene's meshes
   and sprite textures. A model's parts now appear over a few frames instead of all at once.
+
+## v1.30.0 (branch `next`, 2026-12-04): two more mechanisms
+
+- `mech_radical`: the chlorination of methane as a radical chain, six steps (initiation, two propagation
+  steps, termination). Drawn with a second Cl₂ so that propagation can be seen, hence CH₄ + 2Cl₂ →
+  CH₃Cl + HCl + Cl₂. A radical is printed with a dot (`Cast.frame(radicals = …)` → "Cl·", "C·") and has
+  one bond fewer than usual; the test counts the dots per step (0, 0, 2, 2, 2, 0).
+- `mech_diels_alder`: buta-1,3-diene + ethylene → cyclohexene, four steps, concerted. The diene lies in
+  the xz plane, ethylene comes down from +y; the product is drawn as the boat it is first formed in.
+- Sources: PEP 必修第二册 7.1 / 选择性必修3 2.2 and Clayden ch. 37 (radical reactions), ch. 34 (cycloadditions).
+- Linked from the cards of methane, chloromethane, butadiene and ethylene.

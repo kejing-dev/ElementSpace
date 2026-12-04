@@ -220,6 +220,8 @@ object OrganicMolecules {
     private val MECHANISMS =
         mapOf(
             "propene" to listOf("mech_markovnikov"),
+            "butadiene" to listOf("mech_diels_alder"),
+            "chloromethane" to listOf("mech_radical"),
             "acetaldehyde" to listOf("mech_cyanohydrin"),
             "methanol" to listOf("mech_sn2"),
             "l_lactic" to listOf("mech_cyanohydrin"),
