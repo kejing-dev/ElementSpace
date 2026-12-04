@@ -442,3 +442,26 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   `ElementSpaceMain` whenever a ping took more than 700 ms; `ElementSpaceRx` logs how long each tree took.
 - Not converted: `AtomScene`, `MoleculeScene` and `LabScene` still build on the main thread in one go
   (AtomScene with shared materials). Convert them the same way before adding more to those scenes.
+
+## v1.18.5 (2026-12-04): QA round 5, q5-1 (a parked atom window rebuilding held the main thread)
+
+- QA's trace: when the reaction window opened, the atom window that was moved aside rebuilt its scene,
+  and the main thread sat in `AtomScene.instancedEntity → MeshInstancesResource.create` (18.6 s on an
+  emulator rendering 12 frames a second or fewer). v1.18.4 had only moved the reaction window's
+  resources off the main thread.
+- Measured with the new debug command `bench` (`platform/SceneBench.kt`, log tag `ElementSpaceBench`) at
+  60 frames a second: an entity, a transform, a material, a collision shape take 0.1–2 ms; a mesh, a
+  texture and an instance set take one frame each (15–25 ms) on whichever thread asks, the main thread
+  included; sixteen asked from eight threads take 40–50 ms in all. An atom or molecule window made
+  45–65 of them one after another on the main thread: 0.7–1.05 s at 60 frames a second, in proportion
+  more when the frame rate drops.
+- `SceneBuilds` has eight build threads. `SceneBuilds.instances(entity, name, instances)` returns at
+  once: the model entity is hidden, its instance set is made on a build thread, and the entity shows
+  when it has it. Used by `AtomScene.instancedEntity` and `BallStick.sphereEntity` / `stickEntity`
+  (atoms, lattices, molecules, reaction bonds). `SceneLabels.label` makes its material see-through and
+  gives it its texture from a build thread (`SceneBuilds.later`). `SdkState.alive` (Java: the SDK's
+  `isValid()` is not visible from Kotlin) is checked before a late result is handed over.
+- `ReactionScene.instanced()` and `label()` start their frame-bound part as child jobs of the build and
+  `build()` waits for them together: 0.2–0.8 s per step instead of 1.0–1.5 s at 60 frames a second.
+- Still one frame each on the main thread: the four or five base meshes of a rebuild, and LabScene's
+  meshes and sprite textures. A reaction window shows nothing in 3D until its first tree is complete.

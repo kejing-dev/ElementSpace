@@ -11,6 +11,10 @@ import com.example.elementspace.p7c3a91e4.domain.model.ConditionVisual
 import com.example.elementspace.p7c3a91e4.domain.usecase.AtomLabelText
 import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -198,6 +202,15 @@ class ReactionScene {
     private var buildLabels = SceneLabels()
     private var buildFlights = ArrayList<FlightComponent>()
 
+    /**
+     * The tree being built starts its frame-bound resources here and goes on (v1.27.0): the instances of a
+     * model and the texture of a label are made on the build threads side by side, a handful per frame,
+     * instead of one per frame in the order the tree is written.
+     */
+    private var jobs: CoroutineScope? = null
+    private val labelJobs = HashMap<Pair<String, SceneLabels.Style>, Deferred<Unit>>()
+    private var resources = 0
+
     /** One material per look within a tree: every resource made costs a frame of waiting (QA q4-1). */
     private val materials = HashMap<String, Material>()
 
@@ -279,7 +292,7 @@ class ReactionScene {
                     val built = build(target, previous)
                     spec = target
                     show(built)
-                    android.util.Log.i("ElementSpaceRx", "RENDER ${target.reactionId} step ${target.step + 1} glideFrom=${previous != null} built in ${android.os.SystemClock.uptimeMillis() - asked} ms, ${materials.size} materials")
+                    android.util.Log.i("ElementSpaceRx", "RENDER ${target.reactionId} step ${target.step + 1} glideFrom=${previous != null} built in ${android.os.SystemClock.uptimeMillis() - asked} ms, ${materials.size} materials, $resources frame-bound resources")
                 }
             } finally {
                 busy = false
@@ -313,12 +326,21 @@ class ReactionScene {
         cubeMesh = null
         cylinderMesh = null
         coneMesh = null
+        labelJobs.clear()
+        resources = 0
         val next = Entity()
         try {
-            fill(next, newSpec, previous)
+            // Everything fill() starts (instanced meshes, label textures) is waited for here, all at once.
+            coroutineScope {
+                jobs = this
+                listOf(async { sphere() }, async { buildLabels.preparePlane() }).awaitAll()
+                fill(next, newSpec, previous)
+            }
         } catch (e: kotlinx.coroutines.CancellationException) {
             runCatching { next.destroy(true) }
             throw e
+        } finally {
+            jobs = null
         }
         return Built(next, buildFlights, buildLabels)
     }
@@ -605,19 +627,33 @@ class ReactionScene {
 
     private suspend fun bead(name: String, color: Color, size: Float): Entity = instanced(name, sphere(), beadMaterial(color), listOf(Vec3.ZERO), size)
 
-    /** A label whose texture and plane are made through SceneBuilds first, so that placing it never waits. */
-    private suspend fun label(text: String, at: Vec3, height: Float, lift: Float, style: SceneLabels.Style = SceneLabels.Style.SYMBOL): Entity {
-        buildLabels.prepare(text, style)
-        return buildLabels.label(text, at, height, lift, style)
+    /**
+     * A place for a label, filled in once its texture has been made on a build thread: the same text is
+     * drawn once per tree, and placing it never waits on the main thread.
+     */
+    private fun label(text: String, at: Vec3, height: Float, lift: Float, style: SceneLabels.Style = SceneLabels.Style.SYMBOL): Entity {
+        val holder = Entity()
+        val scope = jobs ?: return holder
+        val labels = buildLabels
+        val ready = labelJobs.getOrPut(text to style) { resources++; scope.async { labels.prepare(text, style) } }
+        scope.launch {
+            ready.await()
+            holder.addChild(labels.label(text, at, height, lift, style))
+        }
+        return holder
     }
 
-    private suspend fun instanced(name: String, mesh: MeshResource, material: Material, points: List<Vec3>, scale: Float): Entity {
+    /** The model is returned at once; its instances arrive from a build thread before the tree is shown. */
+    private fun instanced(name: String, mesh: MeshResource, material: Material, points: List<Vec3>, scale: Float): Entity {
         val size = Vector3(scale)
         val identity = Quat.identity()
         val instances = points.mapIndexed { i, p -> MeshInstancesResource.Instance("${name}_$i", Transform(p.v3(), identity, size)) }
-        val resource = SceneBuilds.resource { MeshInstancesResource.create(name, instances) }
         val entity = ModelEntity(mesh, material)
-        entity.components[ModelComponent::class.java]?.meshInstances = resource
+        resources++
+        jobs?.launch {
+            val resource = SceneBuilds.resource { MeshInstancesResource.create(name, instances) }
+            entity.components[ModelComponent::class.java]?.meshInstances = resource
+        }
         return entity
     }
 

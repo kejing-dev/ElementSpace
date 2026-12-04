@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.atom.components
 
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import com.example.elementspace.p7c3a91e4.ui.common.TOUCH_RADIUS
 import androidx.compose.ui.graphics.Color
 import com.example.elementspace.p7c3a91e4.domain.model.AtomViewMode
@@ -539,7 +540,7 @@ class AtomScene {
 
     private fun instancedEntity(name: String, mesh: MeshResource, material: Material, instances: List<MeshInstancesResource.Instance>): Entity {
         val entity = ModelEntity(mesh, material)
-        entity.components[ModelComponent::class.java]?.meshInstances = MeshInstancesResource.create(name, instances)
+        SceneBuilds.instances(entity, name, instances)
         return entity
     }
 

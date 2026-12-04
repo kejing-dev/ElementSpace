@@ -1,11 +1,19 @@
 package com.example.elementspace.p7c3a91e4.ui.common
 
 import android.util.Log
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.ModelComponent
+import com.pico.spatial.core.ecs.resource.MeshInstancesResource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Makes 3D resources without holding the main thread (v1.18.4, QA q4-1).
@@ -22,11 +30,54 @@ import java.util.concurrent.Executors
  */
 object SceneBuilds {
     private const val TAG = "ElementSpaceBuild"
-    private val dispatcher = Executors.newSingleThreadExecutor { work -> Thread(work, "scene-build") }.asCoroutineDispatcher()
+    private const val THREADS = 8
+    /**
+     * Several threads (v1.27.0): a mesh or a texture waits for the next frame on whichever thread asks for it
+     * (16 ms each at 60 frames a second, measured with SceneBench), and requests from different threads wait
+     * for the same frame. A scene that asks for its resources all at once is therefore ready in a few frames
+     * instead of one frame per resource, which is what counts when the frame rate is low.
+     */
+    private val threads = AtomicInteger(0)
+    private val dispatcher =
+        Executors.newFixedThreadPool(THREADS) { work -> Thread(work, "scene-build-${threads.incrementAndGet()}").apply { isDaemon = true } }.asCoroutineDispatcher()
 
     /** Cleared the first time the SDK refuses to make a resource off the main thread. */
     @Volatile
     private var offMain = true
+
+    private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Runs [block] on the main thread as its own job; for work that fills something in a few frames later. */
+    fun later(block: suspend () -> Unit) {
+        main.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "a deferred resource was not made: ${e.javaClass.simpleName} ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Gives the model [entity] its instances without making the caller wait a frame for them (v1.29.0): the
+     * entity is hidden, the instance set is made on a build thread, and the entity shows once it has it. A
+     * scene that is built in one go on the main thread (atom, molecule) then holds that thread for a few
+     * milliseconds per model instead of a frame per model. If the entity is destroyed meanwhile, the set is dropped.
+     */
+    fun instances(entity: Entity, name: String, instances: List<MeshInstancesResource.Instance>) {
+        entity.enabled = false
+        later {
+            val made = resource { MeshInstancesResource.create(name, instances) }
+            if (!SdkState.alive(entity)) {
+                runCatching { made.close() }
+                return@later
+            }
+            entity.components[ModelComponent::class.java]?.meshInstances = made
+            entity.enabled = true
+        }
+    }
 
     suspend fun <T> resource(make: () -> T): T {
         if (offMain) {

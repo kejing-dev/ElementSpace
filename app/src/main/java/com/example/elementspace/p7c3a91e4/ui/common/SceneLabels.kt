@@ -62,15 +62,26 @@ class SceneLabels {
      * scene built over several frames never waits for them on the main thread in one go (v1.18.4).
      */
     suspend fun prepare(text: String, style: Style = Style.SYMBOL) {
-        if (plane == null) plane = SceneBuilds.resource { MeshResource.createPlane(1f, 1f, 0f) }
+        preparePlane()
         if (text to style !in materials) {
-            val bitmap = bitmap(text, style)
-            val aspect = bitmap.width.toFloat() / bitmap.height
-            val texture = SceneBuilds.resource { TextureResource(bitmap) }
-            val material = SceneBuilds.resource { UnlitMaterial.create(BlendingMode.TRANSPARENT) }
-            material.setBaseColor(Color4(1f, 1f, 1f, 1f))
-            material.setBaseColorTexture(texture)
-            materials[text to style] = material to aspect
+            // Drawing the text, its texture and its material in one go on a build thread (v1.27.0).
+            val made =
+                SceneBuilds.resource {
+                    val bitmap = bitmap(text, style)
+                    val material = UnlitMaterial.create(BlendingMode.TRANSPARENT)
+                    material.setBaseColor(Color4(1f, 1f, 1f, 1f))
+                    material.setBaseColorTexture(TextureResource(bitmap))
+                    material to bitmap.width.toFloat() / bitmap.height
+                }
+            if (text to style !in materials) materials[text to style] = made
+        }
+    }
+
+    /** The plane every label is drawn on; call once before several [prepare] run side by side. */
+    suspend fun preparePlane() {
+        if (plane == null) {
+            val made = SceneBuilds.resource { MeshResource.createPlane(1f, 1f, 0f) }
+            if (plane == null) plane = made
         }
     }
 
@@ -92,11 +103,18 @@ class SceneLabels {
     private fun material(text: String, style: Style): Pair<UnlitMaterial, Float> {
         val bitmap = bitmap(text, style)
         val aspect = bitmap.width.toFloat() / bitmap.height
-        val material =
-            UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-                setBaseColor(Color4(1f, 1f, 1f, 1f))
-                setBaseColorTexture(TextureResource(bitmap))
+        // The texture costs a frame of waiting: the label is made see-through now and gets its picture from a
+        // build thread a few frames later (v1.29.0), so a scene with many labels does not hold the main thread.
+        val material = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(1f, 1f, 1f, 0f)) }
+        SceneBuilds.later {
+            val texture = SceneBuilds.resource { TextureResource(bitmap) }
+            if (!SdkState.alive(material)) {
+                runCatching { texture.close() }
+                return@later
             }
+            material.setBaseColorTexture(texture)
+            material.setBaseColor(Color4(1f, 1f, 1f, 1f))
+        }
         return material to aspect
     }
 

@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.molecule.components
 
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import com.example.elementspace.p7c3a91e4.domain.model.Vec3
 import com.example.elementspace.p7c3a91e4.domain.usecase.MoleculeBuilder
 import com.pico.spatial.core.ecs.ModelComponent
@@ -109,7 +110,7 @@ object BallStick {
                 )
             }
         val entity = ModelEntity(mesh, material)
-        entity.components[ModelComponent::class.java]?.meshInstances = MeshInstancesResource.create(name, instances)
+        SceneBuilds.instances(entity, name, instances)
         return entity
     }
 
@@ -119,7 +120,7 @@ object BallStick {
         val identity = Quat.identity()
         val instances = points.mapIndexed { i, p -> MeshInstancesResource.Instance("${name}_$i", Transform(p.v3(), identity, size)) }
         val entity = ModelEntity(mesh, material)
-        entity.components[ModelComponent::class.java]?.meshInstances = MeshInstancesResource.create(name, instances)
+        SceneBuilds.instances(entity, name, instances)
         return entity
     }
 
