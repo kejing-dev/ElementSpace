@@ -150,8 +150,15 @@ class LabScene(private val embedded: Boolean = false) {
             val (model, box) = models["${prop.model}#$i"] ?: return@forEachIndexed
             val scale = prop.height / (box?.h ?: 1f).coerceAtLeast(1e-4f)
             val bottom = (box?.cy ?: 0f) - (box?.h ?: 0f) / 2f
+            val top = (box?.cy ?: 0f) + (box?.h ?: 0f) / 2f
             if (prop.glass) ThingModels.glass(model, 0.24f)
-            layer.addChild(fitted(model, scale, Vector3(prop.x - (box?.cx ?: 0f) * scale, BENCH_Y - bottom * scale, prop.z - (box?.cz ?: 0f) * scale)))
+            else prop.tint?.let { ThingModels.paint(model, Color4(it.r, it.g, it.b, 1f), prop.metal) }
+            // Upside down = half a turn in the picture plane, so what was its top now rests at the given height.
+            val holder =
+                if (prop.flip) fitted(model, scale, Vector3(prop.x + (box?.cx ?: 0f) * scale, BENCH_Y + prop.y + top * scale, prop.z - (box?.cz ?: 0f) * scale))
+                    .also { it.components[TransformComponent::class.java]?.setQuaternion(SceneLabels.axisAngle(0f, 0f, 1f, PI.toFloat())) }
+                else fitted(model, scale, Vector3(prop.x - (box?.cx ?: 0f) * scale, BENCH_Y + prop.y - bottom * scale, prop.z - (box?.cz ?: 0f) * scale))
+            layer.addChild(holder)
         }
         stage.addChild(layer)
         propsLayer = layer
@@ -309,7 +316,7 @@ class LabScene(private val embedded: Boolean = false) {
                     flat?.setBaseColor(Color4(c.r, c.g, c.b, c.a))
                 }
                 paint(from)
-                val column = ModelEntity(cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }, material) // gate:allow geometry a liquid filling a round beaker is a plain column; the beaker itself is a Tripo model. gate:allow primitive-hero same reason
+                val column = ModelEntity(cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }, material) // gate:allow geometry a liquid filling round glassware (beaker, flask, funnel, measuring cylinder) is a plain column; the glassware itself is a Tripo model. gate:allow primitive-hero same reason
                 column.components[TransformComponent::class.java]?.apply {
                     setPosition(Vector3(effect.at.x, effect.at.y + effect.height / 2f, effect.at.z))
                     setScaleVector(Vector3(effect.radius, effect.height, effect.radius))

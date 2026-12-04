@@ -29,6 +29,10 @@ object Experiments {
     private val S2_52 = L10n("人教版高中《化学》必修第二册 第五章第二节「氮及其化合物」", "PEP High-school Chemistry Book 2, Ch. 5 §2 (Nitrogen and its compounds)")
     private val S2_81 = L10n("人教版高中《化学》必修第二册 第八章第一节「自然资源的开发利用」", "PEP High-school Chemistry Book 2, Ch. 8 §1 (Using natural resources)")
 
+    private val J11 = L10n("人教版九年级《化学》第十一单元「盐 化肥」", "PEP Chemistry Grade 9, Unit 11 (Salts and fertilisers)")
+    private val S1_23 = L10n("人教版高中《化学》必修第一册 第二章第三节「物质的量」", "PEP High-school Chemistry Book 1, Ch. 2 §3 (Amount of substance)")
+    private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
+
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
     private val WATER = c(0.72f, 0.87f, 1f, 0.32f)
     private val SILVER = c(0.86f, 0.88f, 0.9f)
@@ -79,6 +83,39 @@ object Experiments {
 
     /** The cup of a deflagrating spoon at [x], [y]; its stem is the wire above it. */
     private fun spoonCup(x: Float, y: Float) = LabEffect.Solid(v(x, y), Vec3(0.058f, 0.03f, 0.058f), TOOL, round = true, metal = true)
+
+    // ---- v1.20.0: glassware held on an iron stand ---------------------------------------------------
+
+    private val IRON = c(0.2f, 0.21f, 0.23f)
+    private const val STAND_X = 0.24f
+    private const val STAND_H = 0.8f
+
+    /** Where the stand's ring is: it reaches out to the left of the rod. */
+    private const val RING_X = STAND_X - 0.27f
+    private const val RING_Y = 0.58f
+
+    private fun stand() = LabProp("stand", STAND_X, 0.02f, STAND_H, tint = IRON, metal = true)
+
+    /** A small beaker under the ring, to catch what comes down. */
+    private const val CUP = 0.26f
+    private const val CUP_R = 0.1f
+
+    private fun cup(x: Float = RING_X) = LabProp("beaker", x, 0f, CUP, glass = true)
+
+    private fun inCup(height: Float, color: LabColor, x: Float = RING_X, seconds: Float = 0f) = LabEffect.Liquid(v(x, 0.01f), CUP_R, height, color, seconds)
+
+    /** A glass stirring rod leaning from the upper right down to [x], [y]. */
+    private fun glassRod(x: Float, y: Float, length: Float = 0.32f): LabEffect {
+        val a = Math.toRadians(35.0)
+        return LabEffect.Solid(v(x + (length / 2f * kotlin.math.sin(a)).toFloat(), y + (length / 2f * kotlin.math.cos(a)).toFloat()), Vec3(0.012f, length, 0.012f), GLASS, glass = true, tilt = -35f)
+    }
+
+    private val MUDDY = c(0.6f, 0.5f, 0.36f, 0.8f)
+    private val IODINE_WATER = c(0.82f, 0.56f, 0.16f, 0.6f)
+    private val PALE = c(0.95f, 0.9f, 0.7f, 0.3f)
+    private val CCL4 = c(0.9f, 0.95f, 1f, 0.3f)
+    private val IODINE_CCL4 = c(0.56f, 0.1f, 0.6f, 0.78f)
+    private val PINK = c(0.93f, 0.2f, 0.5f, 0.62f)
 
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
@@ -704,6 +741,144 @@ object Experiments {
                 choiceTitle = L10n("滴哪种溶液", "Which solution"),
                 source = J10,
             ),
+            Experiment(
+                id = "filter",
+                name = L10n("过滤：除去粗盐里的泥沙", "Filtering: taking the grit out of crude salt"),
+                setup = L10n("铁架台的铁圈上放着垫好滤纸的漏斗，下面接一个烧杯；左边烧杯里是粗盐溶成的浑浊盐水。", "A funnel lined with filter paper sits in the ring of an iron stand over a beaker; the beaker on the left holds cloudy water in which crude salt has been dissolved."),
+                props = listOf(stand(), LabProp("funnel", RING_X, 0f, 0.3f, glass = true, y = 0.4f), cup(), cup(-0.46f)),
+                start = listOf(inCup(0.16f, MUDDY, -0.46f)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("沿玻璃棒把盐水倒进漏斗", "Pour the salt water down a glass rod into the funnel"),
+                            L10n("液体顺着漏斗下端流进烧杯，滤液是澄清的。倒的时候液面要低于滤纸边缘，漏斗下端紧靠烧杯内壁。", "Liquid runs from the stem of the funnel into the beaker, and this filtrate is clear. Keep the liquid below the edge of the filter paper and the stem against the wall of the beaker."),
+                            listOf(
+                                inCup(0.07f, MUDDY, -0.46f),
+                                LabEffect.Liquid(v(RING_X, 0.6f), 0.07f, 0.06f, MUDDY),
+                                glassRod(RING_X + 0.01f, 0.64f, 0.26f),
+                                LabEffect.Flakes(v(RING_X, 0.4f), 0.06f, c(0.75f, 0.88f, 1f, 0.8f), 5f, 0.003f),
+                                inCup(0.06f, WATER),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("等液体滤完", "Wait until it has all run through"),
+                            L10n("泥沙留在滤纸上，烧杯里是澄清的食盐水。把滤液蒸发，就得到比较纯的精盐。", "The grit stays on the filter paper and the beaker holds clear salt water. Evaporating this filtrate leaves purer salt."),
+                            listOf(
+                                LabEffect.Solid(v(RING_X, 0.6f), Vec3(0.09f, 0.014f, 0.09f), c(0.5f, 0.4f, 0.28f), round = true),
+                                inCup(0.15f, WATER),
+                            ),
+                        ),
+                    ),
+                source = L10n("${J11.zh} 实验活动 8「粗盐中难溶性杂质的去除」", "${J11.en}, Practical 8 (Removing insoluble impurities from crude salt)"),
+            ),
+            Experiment(
+                id = "extract",
+                name = L10n("萃取：把碘从水里「搬」到四氯化碳里", "Extraction: moving iodine from water into carbon tetrachloride"),
+                setup = L10n("铁架台上架着分液漏斗，里面是棕黄色的碘水，下面接一个烧杯。", "A separating funnel on an iron stand holds brown-yellow iodine water, with a beaker underneath."),
+                props = listOf(stand(), LabProp("sepfunnel", RING_X, 0f, 0.56f, glass = true, y = 0.24f), cup()),
+                start = listOf(LabEffect.Liquid(v(RING_X, 0.52f), 0.055f, 0.14f, IODINE_WATER)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("加入四氯化碳", "Add carbon tetrachloride"),
+                            L10n("四氯化碳不溶于水，密度比水大，沉在下层，是无色的。", "Carbon tetrachloride does not mix with water and is denser, so it sinks to the bottom as a colourless layer."),
+                            listOf(LabEffect.Liquid(v(RING_X, 0.48f), 0.04f, 0.06f, CCL4), LabEffect.Liquid(v(RING_X, 0.54f), 0.06f, 0.14f, IODINE_WATER)),
+                        ),
+                        LabStep(
+                            L10n("塞好塞子，振荡后静置", "Stopper, shake and let it settle"),
+                            L10n("液体分成两层：上层是水，颜色变得很浅；下层是四氯化碳，变成紫红色。碘在四氯化碳里溶解得多，从水里转移过去了。", "The liquid settles into two layers: water on top, now very pale, and carbon tetrachloride below, now violet. Iodine dissolves far better in carbon tetrachloride and has moved across."),
+                            listOf(LabEffect.Liquid(v(RING_X, 0.48f), 0.04f, 0.06f, IODINE_CCL4), LabEffect.Liquid(v(RING_X, 0.54f), 0.06f, 0.14f, PALE)),
+                        ),
+                        LabStep(
+                            L10n("打开活塞，放出下层", "Open the tap and run off the lower layer"),
+                            L10n("紫红色的下层液体从下口流进烧杯；上层的水要从上口倒出。这样就把碘从水里分离出来了。", "The violet lower layer runs out of the bottom into the beaker; the water on top is poured out of the top. The iodine has been separated from the water."),
+                            listOf(LabEffect.Liquid(v(RING_X, 0.5f), 0.055f, 0.12f, PALE), inCup(0.05f, IODINE_CCL4)),
+                        ),
+                    ),
+                source = S1_OLD,
+            ),
+            Experiment(
+                id = "solution",
+                name = L10n("配制 100 mL 1.00 mol/L 氯化钠溶液", "Making 100 mL of 1.00 mol/L sodium chloride solution"),
+                setup = L10n("烧杯里是称好的 5.85 g 氯化钠（0.1 mol），旁边是 100 mL 容量瓶。", "The beaker holds 5.85 g of weighed sodium chloride (0.1 mol); beside it is a 100 mL volumetric flask."),
+                props = listOf(cup(-0.24f), LabProp("volflask", 0.2f, 0f, 0.6f, glass = true)),
+                start = listOf(LabEffect.Solid(v(-0.24f, 0.03f), Vec3(0.1f, 0.03f, 0.1f), WHITE, round = true)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("加水，用玻璃棒搅拌", "Add water and stir with a glass rod"),
+                            L10n("氯化钠在烧杯里用适量蒸馏水溶解，得到无色溶液。不能直接在容量瓶里溶解。", "The salt dissolves in a little distilled water in the beaker, giving a colourless solution. It must not be dissolved in the volumetric flask itself."),
+                            listOf(inCup(0.12f, WATER, -0.24f), glassRod(-0.24f, 0.03f)),
+                        ),
+                        LabStep(
+                            L10n("沿玻璃棒转移到容量瓶", "Pour it down the rod into the flask"),
+                            L10n("溶液沿玻璃棒注入容量瓶。烧杯和玻璃棒要用蒸馏水洗 2～3 次，洗涤液也倒进去，一点溶质都不能丢。", "The solution runs down the rod into the flask. The beaker and rod are rinsed two or three times and the rinsings go in too: no solute may be lost."),
+                            listOf(LabEffect.Liquid(v(0.2f, 0.012f), 0.085f, 0.1f, WATER), glassRod(0.2f, 0.46f, 0.24f)),
+                        ),
+                        LabStep(
+                            L10n("加水到刻度线", "Add water up to the mark"),
+                            L10n("加水到离刻度线 1～2 cm 时，改用胶头滴管一滴一滴加，直到凹液面正好和刻度线相切。眼睛要平视。", "When the level is 1–2 cm below the mark, switch to a dropper and add drop by drop until the bottom of the meniscus just touches the mark, read at eye level."),
+                            listOf(LabEffect.Liquid(v(0.2f, 0.012f), 0.085f, 0.17f, WATER), LabEffect.Liquid(v(0.2f, 0.18f), 0.016f, 0.22f, WATER)),
+                        ),
+                        LabStep(
+                            L10n("盖好瓶塞，颠倒摇匀", "Stopper and invert to mix"),
+                            L10n("得到 100 mL 1.00 mol/L 的氯化钠溶液：0.1 mol 溶质，溶液体积正好 0.1 L。", "The result is 100 mL of 1.00 mol/L sodium chloride: 0.1 mol of solute in exactly 0.1 L of solution."),
+                            listOf(LabEffect.Liquid(v(0.2f, 0.012f), 0.085f, 0.17f, WATER), LabEffect.Liquid(v(0.2f, 0.18f), 0.016f, 0.22f, WATER)),
+                        ),
+                    ),
+                source = L10n("${S1_23.zh} 实验 2-10", "${S1_23.en}, Experiment 2-10"),
+            ),
+            Experiment(
+                id = "fountain",
+                name = L10n("氨的喷泉实验", "The ammonia fountain"),
+                setup = L10n("倒扣的圆底烧瓶里充满干燥的氨气，玻璃管伸进下面滴了酚酞的水里。", "An upturned round-bottomed flask is full of dry ammonia; a glass tube leads down into water containing phenolphthalein."),
+                props = listOf(stand(), LabProp("roundflask", RING_X, 0f, 0.46f, glass = true, y = 0.3f, flip = true), cup()),
+                start = listOf(inCup(0.17f, WATER), LabEffect.Solid(v(RING_X, 0.33f), Vec3(0.012f, 0.6f, 0.012f), GLASS, glass = true)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("挤入少量水，打开止水夹", "Squeeze in a little water and open the clip"),
+                            L10n("烧杯里的水沿玻璃管喷进烧瓶，形成喷泉，烧瓶里的液体呈红色。", "Water from the beaker shoots up the tube into the flask as a fountain, and the liquid in the flask is red."),
+                            listOf(
+                                inCup(0.13f, WATER),
+                                LabEffect.Solid(v(RING_X, 0.33f), Vec3(0.012f, 0.6f, 0.012f), GLASS, glass = true),
+                                LabEffect.Liquid(v(RING_X, 0.52f), 0.07f, 0.05f, PINK, seconds = 2f),
+                                LabEffect.Bubbles(v(RING_X, 0.6f), 0.73f, 34f, 0.03f),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("等喷泉停下", "Wait for the fountain to stop"),
+                            L10n("氨极易溶于水（常温常压下 1 体积水大约能溶解 700 体积氨），烧瓶里的压强一下子变小，水被大气压压了进去。溶液变红，说明氨水显碱性。", "Ammonia is extremely soluble in water (one volume of water dissolves about 700 volumes at room conditions), so the pressure in the flask collapses and the atmosphere pushes the water in. The red colour shows that ammonia solution is alkaline."),
+                            listOf(
+                                inCup(0.05f, WATER),
+                                LabEffect.Solid(v(RING_X, 0.33f), Vec3(0.012f, 0.6f, 0.012f), GLASS, glass = true),
+                                LabEffect.Liquid(v(RING_X, 0.52f), 0.1f, 0.17f, PINK),
+                            ),
+                        ),
+                    ),
+                source = L10n("${S2_52.zh} 实验 5-6", "${S2_52.en}, Experiment 5-6"),
+            ),
+            Experiment(
+                id = "ammonium",
+                name = L10n("铵态氮肥遇碱放出氨气", "Ammonium fertiliser and alkali give off ammonia"),
+                setup = L10n("研钵里是白色的氯化铵晶体，旁边准备了熟石灰粉末和一条湿润的红色石蕊试纸。", "The mortar holds white ammonium chloride crystals; slaked lime powder and a strip of damp red litmus paper are ready."),
+                props = listOf(LabProp("mortar", 0f, 0f, 0.26f, tint = c(0.95f, 0.95f, 0.92f))),
+                start = listOf(LabEffect.Solid(v(-0.02f, 0.1f), Vec3(0.1f, 0.02f, 0.1f), WHITE, round = true), LabEffect.Solid(v(0.24f, 0.004f), Vec3(0.1f, 0.004f, 0.03f), c(0.9f, 0.32f, 0.38f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("加入熟石灰，一起研磨", "Add slaked lime and grind them together"),
+                            L10n("能闻到刺激性气味：放出了氨气。", "A sharp smell is noticed: ammonia is being given off."),
+                            listOf(LabEffect.Solid(v(-0.02f, 0.1f), Vec3(0.12f, 0.022f, 0.12f), c(0.93f, 0.93f, 0.9f), round = true), LabEffect.Solid(v(0.24f, 0.004f), Vec3(0.1f, 0.004f, 0.03f), c(0.9f, 0.32f, 0.38f))),
+                        ),
+                        LabStep(
+                            L10n("把湿润的红色石蕊试纸放到上方", "Hold the damp red litmus paper above it"),
+                            L10n("试纸变蓝：氨气溶于水显碱性。所以铵态氮肥不能和草木灰、熟石灰这些碱性物质混用，否则氮就以氨气跑掉了。", "The paper turns blue: ammonia dissolves in water to give an alkali. This is why ammonium fertilisers must not be mixed with alkaline materials such as plant ash or slaked lime, or the nitrogen escapes as ammonia."),
+                            listOf(LabEffect.Solid(v(-0.02f, 0.1f), Vec3(0.12f, 0.022f, 0.12f), c(0.93f, 0.93f, 0.9f), round = true), LabEffect.Solid(v(0.02f, 0.4f), Vec3(0.03f, 0.1f, 0.004f), c(0.2f, 0.36f, 0.9f))),
+                        ),
+                    ),
+                source = L10n("${J11.zh} 课题 2「化学肥料」", "${J11.en}, Topic 2 (Chemical fertilisers)"),
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -730,6 +905,11 @@ object Experiments {
             "cu_hno3" to listOf("Cu", "N"),
             "metal_acid" to listOf("Mg", "Zn", "Fe", "Cu", "H"),
             "indicator" to listOf("H"),
+            "filter" to listOf("Na", "Cl"),
+            "extract" to listOf("I"),
+            "solution" to listOf("Na", "Cl"),
+            "fountain" to listOf("N"),
+            "ammonium" to listOf("N", "Ca"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -737,7 +917,8 @@ object Experiments {
         listOf(
             L10n("燃烧和火焰", "Burning and flames") to listOf("flame_test", "o2_splint", "mg_burn", "fe_o2", "s_burn", "candle_co2", "thermite"),
             L10n("金属", "Metals") to listOf("metal_acid", "na_water", "zn_h2so4", "fe_cuso4", "cu_agno3", "cu_hno3"),
-            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "caco3_hcl", "limewater_co2", "h2o2"),
+            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 
     fun forSymbol(symbol: String): List<Experiment> = ALL.filter { symbol in ELEMENTS[it.id].orEmpty() }

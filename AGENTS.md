@@ -422,3 +422,20 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - 调试广播新增 `lmicro`（实验台卡片的 [看原子怎样重新组合]）。
 - 截图前先 `pm clear`：跟我学的进度存在 prefs 里，`guide <id>` 会从上次那一步接着走。
 - 没改：k16（镁条方块，停放再回来偶发；试 1 次没复现）。
+
+## v1.19.0 – v1.20.0 (branch `next`, 2026-12-04; not released: v1.18.3 was still in QA)
+
+- 碰一碰 lists what the two elements make together: `Compounds` (about 170 binary compounds and alloys by
+  element pair; kind, one line, source) shown by `ui/common/CompoundRows` under the result, both on the
+  table overlay and on a Volume's card. `CollideOutcome.compounds` / `GuideCollide.compounds`.
+- `InorganicMolecules`: 34 small molecules built from VSEPR shapes with measured bond lengths and angles
+  (`REFERENCE` holds the numbers the tests check). `BundledMoleculeRepository.EVERYTHING` = school library
+  + these; `LIBRARY` is still the 14 school molecules.
+- Lab glassware (assets/models/lab, Tripo Smart Mesh, untextured): flask, roundflask, volflask, sepfunnel,
+  funnel, cylinder, utube, stand, mortar. `tools/glb_index.py <folder>` rewrites `index.json` (trimesh).
+- `LabProp` gained `y` (held above the bench), `flip` (upside down), `tint` + `metal` (one colour for an
+  untextured model that is not glass; `ThingModels.paint`).
+- Five experiments (24 in all): `filter`, `extract`, `solution`, `fountain`, `ammonium`; new group
+  「分离和配制」. The stand's ring hangs upright (the model came out that way), so glassware stands behind it.
+- Emulator: QA used emulator-5560, so this work was checked on emulator-5562. The scratch helpers need
+  `EMU=emulator-55xx` and every adb / pico-cli call names the device.

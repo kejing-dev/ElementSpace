@@ -62,6 +62,22 @@ object ThingModels {
      * and would show as white models; the material is shared with the template, which is fine because a
      * glass object is always glass.
      */
+    /** One plain colour for an untextured model that is not glass: bare [metal], or a matt glazed surface. */
+    fun paint(root: Entity, color: Color4, metal: Boolean) {
+        root.components[ModelComponent::class.java]?.let { model ->
+            runCatching {
+                model.materials.forEach { material ->
+                    if (material is PhysicallyBasedMaterial) {
+                        material.setBaseColor(color)
+                        material.setMetallic(if (metal) 0.85f else 0f)
+                        material.setRoughness(if (metal) 0.42f else 0.3f)
+                    }
+                }
+            }
+        }
+        runCatching { root.getChildren() }.getOrNull()?.forEach { paint(it, color, metal) }
+    }
+
     /** Makes every material give off [color], so a lamp looks switched on. */
     fun lit(root: Entity, color: Color4) {
         root.components[ModelComponent::class.java]?.let { model ->

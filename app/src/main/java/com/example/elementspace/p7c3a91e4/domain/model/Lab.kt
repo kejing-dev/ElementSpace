@@ -10,6 +10,14 @@ data class LabProp(
     val height: Float,
     /** Drawn as clear glass (untextured Tripo glassware). */
     val glass: Boolean = false,
+    /** How far its lowest point is held above the bench top (a funnel in a stand's ring), scene units. */
+    val y: Float = 0f,
+    /** Held upside down (the flask of the fountain experiment). */
+    val flip: Boolean = false,
+    /** One plain colour for an untextured model that is not glass (iron stand, porcelain mortar). */
+    val tint: LabColor? = null,
+    /** With [tint]: bare metal rather than a matt surface. */
+    val metal: Boolean = false,
 )
 
 /** RGB 0..1 with alpha, kept in the domain so experiments stay plain data. */
