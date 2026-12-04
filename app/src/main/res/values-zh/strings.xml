@@ -167,6 +167,7 @@
     <string name="rx_atoms">原子个数 · 反应前 / 反应后</string>
     <string name="rx_legend_break">红虚线：要断的键</string>
     <string name="rx_legend_new">金色：新形成的键</string>
+    <string name="rx_legend_forming">金色虚线：正在形成的键</string>
     <string name="how_to_molecule">看分子</string>
     <string name="how_to_molecule_both">C / H / O 信息卡 → 组成的分子 → ▶</string>
     <string name="tab_structure">结构</string>

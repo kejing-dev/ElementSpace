@@ -100,6 +100,7 @@ object AutoReaction {
             ReactionType.SUBSTITUTION to L10n("", ""),
             ReactionType.ADDITION to L10n("", ""),
             ReactionType.ESTERIFICATION to L10n("", ""),
+            ReactionType.ELIMINATION to L10n("", ""),
         )
 
     private fun countText(counts: Map<String, Int>): L10n {

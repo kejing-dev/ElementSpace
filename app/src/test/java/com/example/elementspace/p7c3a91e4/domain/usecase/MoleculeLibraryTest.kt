@@ -127,7 +127,7 @@ class MoleculeLibraryTest {
 
     // ---- organic reaction frames ----------------------------------------------------------------
 
-    private val organic = BundledReactionRepository().all().filter { it.kind == ReactionKind.BONDS && !it.schematic }
+    private val organic = com.example.elementspace.p7c3a91e4.data.repository.OrganicReactions.ALL
 
     private fun counts(frame: ReactionFrame) = frame.atoms.groupingBy { it.symbol }.eachCount()
 

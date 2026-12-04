@@ -241,6 +241,13 @@ private fun Legend(reaction: Reaction, elements: Map<String, Element>, colors: M
                 Box(Modifier.size(width = 22.dp, height = 5.dp).background(ElementColors.ElectronTransferred))
                 Text(str(R.string.rx_legend_new), style = PicoTheme.typography.bodyLarge, color = PicoTheme.colorScheme.labelSecondary, maxLines = 1)
             }
+            // v1.28.0: a mechanism also shows bonds half made.
+            if (reaction.steps.any { st -> st.frame.bonds.any { it.mark == com.example.elementspace.p7c3a91e4.domain.model.BondMark.FORMING } }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(3) { Box(Modifier.size(width = 6.dp, height = 5.dp).background(ElementColors.ElectronTransferred)) } }
+                    Text(str(R.string.rx_legend_forming), style = PicoTheme.typography.bodyLarge, color = PicoTheme.colorScheme.labelSecondary, maxLines = 1)
+                }
+            }
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

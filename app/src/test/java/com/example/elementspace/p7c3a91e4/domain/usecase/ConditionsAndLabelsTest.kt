@@ -25,6 +25,13 @@ class ConditionsAndLabelsTest {
                 "esterification" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
                 "fe_cuso4" to emptyList(),
                 "c2h4_br2" to emptyList(),
+                // v1.28.0 mechanisms
+                "mech_sn2" to listOf(ConditionKind.NOTE),
+                "mech_sn1" to emptyList(),
+                "mech_e2" to listOf(ConditionKind.HEAT),
+                "mech_markovnikov" to emptyList(),
+                "mech_bromobenzene" to listOf(ConditionKind.CATALYST),
+                "mech_cyanohydrin" to emptyList(),
             )
         library.forEach { r ->
             if (!r.schematic) assertEquals(r.id, expected[r.id], r.visuals.map { it.kind })

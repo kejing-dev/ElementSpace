@@ -312,7 +312,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     S_ORG_2,
                     compareWith = "acetylene",
                     compareNote = L10n("C=C 双键 · 平面形", "C=C double bond · flat"),
-                    reactionIds = listOf("c2h4_br2"),
+                    reactionIds = listOf("c2h4_br2", "mech_e2"),
                 ),
                 make(
                     "acetylene", L10n("乙炔", "Acetylene"), "C2H2", "CH≡CH", "H — C ≡ C — H",
@@ -344,6 +344,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     compareWith = "cyclohexane",
                     compareNote = L10n("平面 · 6 个键相同", "Flat · six equal bonds"),
                     ring = BENZENE.second,
+                    reactionIds = listOf("mech_bromobenzene"),
                 ),
                 make(
                     "ethanol", L10n("乙醇", "Ethanol"), "C2H6O", "CH3CH2OH",

@@ -556,3 +556,28 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   against 1034–1520 ms before.
 - Not done: AtomScene, MoleculeScene and LabScene still build in one go on the main thread; a reaction
   window shows nothing in 3D until its first tree is complete.
+
+## v1.28.0 (branch `next`, 2026-12-04): organic reaction mechanisms
+
+- `OrganicMechanisms.kt`: six mechanisms as ball-and-stick reactions (`ReactionKind.BONDS`), ids
+  `mech_sn2`, `mech_sn1`, `mech_e2`, `mech_markovnikov`, `mech_bromobenzene`, `mech_cyanohydrin`.
+  Three to five steps each; every step holds the same atoms. `stages` is empty, so the element cards
+  list them at the university level only. Sources: the PEP chapter of the reaction and the chapter of
+  Clayden, Greeves & Warren, Organic Chemistry (2nd ed.) for the mechanism.
+- New in the frame model: `FrameAtom.label` ("C⁺", "Br⁻" printed on the ball) and `FrameAtom.tint`
+  (red / blue glow, faint for a partial charge); `BondMark.FORMING` (gold dashes: a bond being made).
+  `Cast.frame(positions, bonds, charges, partial)` sets label and tint from the formal charge.
+  `ReactionType.ELIMINATION`.
+- Geometry is written by hand from bond lengths and ideal angles (`tripod` = the three other
+  directions of a tetrahedral atom, `flat` = three at 120°, `methyl`). A transition state is drawn
+  half-way. OrganicMechanismsTest checks: same atoms as the equation in every step, constant total
+  charge, the bonds each atom's charge allows (C⁺ 3, O⁻ 1, O⁺ 3, Br⁻ 0, H⁺ 0), a dashed gold bond
+  becomes a gold one later, bond lengths, no two unbonded atoms closer than 1.4 Å, everything inside
+  the Volume, and the shapes the cards describe (SN2 inversion, flat carbocation, anti elimination).
+- Reached from molecule cards (`reactionIds`): methanol → SN2, ethylene → E2, propene → Markovnikov,
+  benzene → bromination, acetaldehyde and both lactic acids → cyanohydrin; SN1 from the element
+  cards only (tert-butyl bromide has no card yet).
+- A non-schematic reaction must be listed in ConditionsAndLabelsTest with its condition visuals, and
+  its condition must show on every step between the first and the last.
+- Not done: curved arrows for electron pairs, radical chain steps, Diels–Alder, Grignard, aldol,
+  Wittig, Suzuki, polymerisation.

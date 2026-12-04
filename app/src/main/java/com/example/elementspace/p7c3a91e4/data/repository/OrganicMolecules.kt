@@ -213,6 +213,16 @@ object OrganicMolecules {
                 L10n("(R)-香芹酮的镜像：原子的连接顺序完全一样，空间排列正好相反。", "The mirror image of (R)-carvone: the atoms are joined in exactly the same order, arranged the opposite way in space."),
                 L10n("葛缕子和莳萝的气味。同一个分子式、同样的键，只因为左右手不同，闻起来就是两种东西。", "The smell of caraway and dill. The same formula and the same bonds, yet a different smell, only because the hand is different."), B_CHIRAL,
                 compareWith = "r_carvone", compareNote = L10n("葛缕子味", "Smells of caraway")),
-        )
+        ).map { molecule -> MECHANISMS[molecule.id]?.let { molecule.copy(reactionIds = it) } ?: molecule }
     }
+
+    /** Reaction mechanisms (v1.28.0, OrganicMechanisms) that a molecule's card links to. */
+    private val MECHANISMS =
+        mapOf(
+            "propene" to listOf("mech_markovnikov"),
+            "acetaldehyde" to listOf("mech_cyanohydrin"),
+            "methanol" to listOf("mech_sn2"),
+            "l_lactic" to listOf("mech_cyanohydrin"),
+            "d_lactic" to listOf("mech_cyanohydrin"),
+        )
 }

@@ -404,7 +404,11 @@ class ReactionScene {
             val radius = BallStick.ball(atom.symbol) * s * frame.ballScale
             val holder = Entity()
             holder.addChild(instanced("atom_${atom.id}", sphere(), material, listOf(Vec3.ZERO), radius))
-            if (!atom.faded) holder.addChild(label(atom.symbol, Vec3.ZERO, height = radius * 1.25f, lift = radius * 1.04f))
+            // The glow of a charged atom is a see-through ball round it: the sign is printed in front of that ball.
+            val glowRadius = radius * 1.25f
+            val lift = if (atom.tint == ChargeTint.NONE) radius * 1.04f else (glowRadius + 0.03f) * 1.03f
+            if (!atom.faded) holder.addChild(label(atom.label ?: atom.symbol, Vec3.ZERO, height = radius * 1.25f, lift = lift))
+            tintHalo(atom.tint, glowRadius)?.let { holder.addChild(it) }
             next.addChild(gliding(holder, before[atom.id]?.position ?: atom.position, atom.position))
         }
         val at = frame.atoms.associateBy { it.id }
@@ -416,7 +420,7 @@ class ReactionScene {
                     val a = at.getValue(bond.a).position
                     val b = at.getValue(bond.b).position
                     when (bond.mark) {
-                        BondMark.BREAK -> BallStick.sticks(a, b, bond.order, dashed = true, spread = 0.16f * s)
+                        BondMark.BREAK, BondMark.FORMING -> BallStick.sticks(a, b, bond.order, dashed = true, spread = 0.16f * s)
                         // One stick of a double bond stays, the other is red and dashed.
                         BondMark.BREAK_ONE -> BallStick.sticks(a, b, 2, spread = 0.16f * s).take(1)
                         else -> BallStick.sticks(a, b, bond.order, spread = 0.16f * s)
@@ -431,13 +435,13 @@ class ReactionScene {
             val name = "bonds_${mark.name}_$late"
             val color =
                 when (mark) {
-                    BondMark.NEW -> ElementColors.ElectronTransferred
+                    BondMark.NEW, BondMark.FORMING -> ElementColors.ElectronTransferred
                     BondMark.BREAK -> ElementColors.BondBreak
                     else -> ElementColors.MoleculeBond
                 }
             val radius = BallStick.STICK * s * if (mark == BondMark.NEW) 1.3f else 1f
             val entities = listOfNotNull(
-                sticks.takeIf { it.isNotEmpty() }?.let { BallStick.stickEntity(name, cylinder(), if (mark == BondMark.NEW) glow(color) else lit(color), it, radius) },
+                sticks.takeIf { it.isNotEmpty() }?.let { BallStick.stickEntity(name, cylinder(), if (mark == BondMark.NEW || mark == BondMark.FORMING) glow(color) else lit(color), it, radius) },
                 extra.takeIf { it.isNotEmpty() }?.let { BallStick.stickEntity("${name}_red", cylinder(), lit(ElementColors.BondBreak), it, radius) },
             )
             entities.forEach { entity ->

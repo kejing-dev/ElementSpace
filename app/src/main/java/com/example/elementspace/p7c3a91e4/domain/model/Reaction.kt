@@ -26,6 +26,7 @@ enum class ReactionType(val zh: String, val en: String) {
     SUBSTITUTION("取代反应", "Substitution"),
     ADDITION("加成反应", "Addition"),
     ESTERIFICATION("酯化反应", "Esterification"),
+    ELIMINATION("消去反应", "Elimination"),
 }
 
 /** How the reaction Volume animates a reaction: electrons moving between Bohr models, or bonds in ball-and-stick molecules. */
@@ -90,10 +91,21 @@ enum class BondMark {
     BREAK_ONE,
     /** Formed in this reaction: drawn gold. */
     NEW,
+    /** Being made, in a transition state or just before (v1.28.0): gold and dashed. */
+    FORMING,
 }
 
 /** One atom of a ball-and-stick frame; [id] stays the same across steps so the atom glides. */
-data class FrameAtom(val id: String, val symbol: String, val position: Vec3, val faded: Boolean = false)
+data class FrameAtom(
+    val id: String,
+    val symbol: String,
+    val position: Vec3,
+    val faded: Boolean = false,
+    /** Printed on the ball instead of the symbol, e.g. "C⁺" on a carbocation (v1.28.0). */
+    val label: String? = null,
+    /** A faint glow round a charged or partly charged atom of a mechanism. */
+    val tint: ChargeTint = ChargeTint.NONE,
+)
 
 data class FrameBond(val a: String, val b: String, val order: Int = 1, val mark: BondMark = BondMark.NONE)
 

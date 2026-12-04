@@ -415,7 +415,7 @@ class BundledReactionRepository : ReactionRepository {
             )
 
         /** Hand-made reactions first, then one or more common reactions for every element (M5). */
-        val LIBRARY: List<Reaction> by lazy { listOf(NA_CL2, H2_O2, FE_CUSO4) + OrganicReactions.ALL + ElementReactions.ALL }
+        val LIBRARY: List<Reaction> by lazy { listOf(NA_CL2, H2_O2, FE_CUSO4) + OrganicReactions.ALL + OrganicMechanisms.ALL + ElementReactions.ALL }
 
         /** Junior school first, then senior, then the university reference. */
         private fun Reaction.rank(): Int = when { SchoolStage.JUNIOR in stages -> 0; SchoolStage.SENIOR in stages -> 1; else -> 2 }

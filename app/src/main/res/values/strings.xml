@@ -167,6 +167,7 @@
     <string name="rx_atoms">Atoms · before / after</string>
     <string name="rx_legend_break">Red dashes: bond about to break</string>
     <string name="rx_legend_new">Gold: new bond</string>
+    <string name="rx_legend_forming">Gold dashes: bond being made</string>
     <string name="how_to_molecule">See a molecule</string>
     <string name="how_to_molecule_both">C / H / O info card → Molecules → ▶</string>
     <string name="tab_structure">Structure</string>

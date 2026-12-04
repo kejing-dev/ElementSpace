@@ -1,0 +1,166 @@
+package com.example.elementspace.p7c3a91e4.domain.usecase
+
+import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository
+import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
+import com.example.elementspace.p7c3a91e4.data.repository.OrganicMechanisms
+import com.example.elementspace.p7c3a91e4.data.repository.OrganicReactions
+import com.example.elementspace.p7c3a91e4.domain.model.BondMark
+import com.example.elementspace.p7c3a91e4.domain.model.ChargeTint
+import com.example.elementspace.p7c3a91e4.domain.model.ReactionFrame
+import com.example.elementspace.p7c3a91e4.domain.model.ReactionKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Organic reaction mechanisms (v1.28.0): atoms, charges and valences are kept in every step. */
+class OrganicMechanismsTest {
+    private val mechanisms = OrganicMechanisms.ALL
+
+    private fun charge(frame: ReactionFrame, id: String): Int =
+        frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
+
+    /** A picture with a bond half made: a transition state, or the approach just before one. */
+    private fun halfWay(frame: ReactionFrame) = frame.bonds.any { it.mark == BondMark.FORMING }
+
+    /** Bonds an atom has with this charge: C 4 (3 when charged), N 3, O 2 (1 when −, 3 when +), H 1 (0 as H⁺), halogen 1 (0 as X⁻). */
+    private fun expected(symbol: String, charge: Int): Int =
+        when (symbol) {
+            "C" -> if (charge == 0) 4 else 3
+            "N" -> 3 + charge
+            "O" -> 2 + charge
+            "H" -> if (charge == 1) 0 else 1
+            "Br", "Cl" -> if (charge == -1) 0 else 1
+            else -> error("no valence for $symbol")
+        }
+
+    @Test
+    fun `six mechanisms, in the library, at university level, with both languages and two sources`() {
+        val library = BundledReactionRepository()
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin"), mechanisms.map { it.id })
+        mechanisms.forEach { r ->
+            assertNotNull(r.id, library.reaction(r.id))
+            assertEquals(r.id, ReactionKind.BONDS, r.kind)
+            assertTrue(r.id, r.stages.isEmpty() && !r.schematic)
+            assertTrue(r.id, ChemicalFormula.balanced(r))
+            assertTrue(r.id, r.steps.size in 3..5)
+            (listOf(r.property, r.phenomenon, r.source) + r.steps.flatMap { listOf(it.title, it.why) }).forEach { assertTrue(r.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
+            assertTrue(r.id, r.source.zh.contains("人教版") && r.source.en.contains("Clayden"))
+            r.conditionSteps.forEach { assertTrue(r.id, it in r.steps.indices) }
+        }
+        assertEquals(mechanisms.size, (OrganicReactions.ALL + mechanisms).map { it.id }.toSet().size - OrganicReactions.ALL.size)
+    }
+
+    @Test
+    fun `every step has the same atoms as the equation`() {
+        mechanisms.forEach { r ->
+            val ids = r.steps.first().frame.atoms.map { it.id }
+            assertEquals(r.id, ids.size, ids.toSet().size)
+            r.steps.forEach { step ->
+                assertEquals(r.id, ids, step.frame.atoms.map { it.id })
+                assertEquals(r.id, ChemicalFormula.side(r.reactants), step.frame.atoms.groupingBy { it.symbol }.eachCount())
+                step.frame.bonds.forEach { b -> assertTrue("${r.id} ${b.a}-${b.b}", b.a in ids && b.b in ids && b.a != b.b) }
+                assertEquals(r.id, step.frame.bonds.size, step.frame.bonds.map { setOf(it.a, it.b) }.toSet().size)
+            }
+        }
+    }
+
+    @Test
+    fun `the total charge never changes and every atom has the bonds its charge allows`() {
+        mechanisms.forEach { r ->
+            val total = r.steps.first().frame.atoms.sumOf { charge(r.steps.first().frame, it.id) }
+            r.steps.forEachIndexed { s, step ->
+                val frame = step.frame
+                // A transition state shares its charge out as partial charges; it is checked by eye, not here.
+                if (halfWay(frame) && frame.atoms.none { it.label != null }) return@forEachIndexed
+                assertEquals("${r.id} step ${s + 1} charge", total, frame.atoms.sumOf { charge(frame, it.id) })
+                if (halfWay(frame)) return@forEachIndexed
+                frame.atoms.forEach { a ->
+                    val bonds = frame.bonds.filter { it.a == a.id || it.b == a.id }.sumOf { it.order }
+                    assertEquals("${r.id} step ${s + 1} ${a.id}", expected(a.symbol, charge(frame, a.id)), bonds)
+                    // A full charge is shown both ways: the sign on the ball and the glow round it.
+                    assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) > 0, a.tint == ChargeTint.POSITIVE)
+                    assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) < 0, a.tint == ChargeTint.NEGATIVE)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `reactants have nothing marked, products show what is new, and a dashed gold bond is a new bond later`() {
+        mechanisms.forEach { r ->
+            val first = r.steps.first().frame
+            val last = r.steps.last().frame
+            assertTrue(r.id, first.bonds.all { it.mark == BondMark.NONE })
+            assertTrue(r.id, last.bonds.any { it.mark == BondMark.NEW } && last.bonds.all { it.mark == BondMark.NONE || it.mark == BondMark.NEW })
+            r.steps.forEachIndexed { s, step ->
+                step.frame.bonds.filter { it.mark == BondMark.FORMING }.forEach { forming ->
+                    val pair = setOf(forming.a, forming.b)
+                    assertTrue("${r.id} step ${s + 1} $pair", r.steps.drop(s + 1).any { later -> later.frame.bonds.any { setOf(it.a, it.b) == pair && it.mark == BondMark.NEW } })
+                }
+                step.frame.bonds.filter { it.mark == BondMark.BREAK }.forEach { breaking ->
+                    val pair = setOf(breaking.a, breaking.b)
+                    assertTrue("${r.id} step ${s + 1} $pair", last.bonds.none { setOf(it.a, it.b) == pair })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `bonds have sensible lengths, atoms that are not bonded keep apart, and everything stays inside the Volume`() {
+        mechanisms.forEach { r ->
+            r.steps.forEachIndexed { s, step ->
+                val atoms = step.frame.atoms
+                val at = atoms.associateBy { it.id }
+                val bonded = step.frame.bonds.map { setOf(it.a, it.b) }.toSet()
+                step.frame.bonds.forEach { b ->
+                    val d = at.getValue(b.a).position.distanceTo(at.getValue(b.b).position) / OrganicReactions.SCALE
+                    val range = if (b.mark == BondMark.FORMING || b.mark == BondMark.BREAK) 0.9f..2.9f else 0.9f..2.35f
+                    assertTrue("${r.id} step ${s + 1} ${b.a}-${b.b} ${"%.2f".format(d)} Å", d in range)
+                }
+                for (i in atoms.indices) for (j in i + 1 until atoms.size) {
+                    if (setOf(atoms[i].id, atoms[j].id) in bonded) continue
+                    val d = atoms[i].position.distanceTo(atoms[j].position) / OrganicReactions.SCALE
+                    assertTrue("${r.id} step ${s + 1} ${atoms[i].id}-${atoms[j].id} ${"%.2f".format(d)} Å", d > 1.4f)
+                }
+                atoms.forEach { a -> assertTrue("${r.id} step ${s + 1} ${a.id} ${a.position.length()}", a.position.length() < 0.85f) }
+            }
+        }
+    }
+
+    @Test
+    fun `what the cards say about shape is what the frames show`() {
+        val byId = mechanisms.associateBy { it.id }
+        fun y(frame: ReactionFrame, id: String) = frame.atoms.first { it.id == id }.position
+        // SN2: the three H are on the hydroxide's side before, in one plane at the top, on bromine's side after.
+        byId.getValue("mech_sn2").steps.let { steps ->
+            listOf("h1", "h2", "h3").forEach { h ->
+                assertTrue(y(steps.first().frame, h).x < -0.03f)
+                assertEquals(0f, y(steps[2].frame, h).x, 0.001f)
+                assertTrue(y(steps.last().frame, h).x > 0.03f)
+            }
+        }
+        // SN1: the carbocation is flat.
+        byId.getValue("mech_sn1").steps[2].frame.let { f -> listOf("m1", "m2", "m3").forEach { assertEquals(0f, y(f, it).x, 0.001f) } }
+        // E2: the H that leaves and Br are on opposite sides of the C–C bond, and ethylene ends up flat.
+        byId.getValue("mech_e2").steps.let { steps ->
+            assertTrue(y(steps.first().frame, "br").y > 0.1f && y(steps.first().frame, "hb1").y < -0.1f)
+            // The six atoms of ethylene are in one plane (the picture is tilted, so compare with the plane of three of them).
+            val a = y(steps.last().frame, "ca"); val b = y(steps.last().frame, "cb"); val c = y(steps.last().frame, "ha1")
+            val normal = MoleculeBuilder.norm(MoleculeBuilder.cross(b - a, c - a))
+            listOf("ha2", "hb2", "hb3").forEach { assertEquals(0f, MoleculeBuilder.dot(y(steps.last().frame, it) - a, normal), 0.001f) }
+        }
+        // Markovnikov: bromine ends on the middle carbon, the new hydrogen on the end one.
+        byId.getValue("mech_markovnikov").steps.last().frame.bonds.let { bonds ->
+            assertTrue(bonds.any { setOf(it.a, it.b) == setOf("c2", "br") } && bonds.any { setOf(it.a, it.b) == setOf("c1", "hx") })
+        }
+    }
+
+    @Test
+    fun `molecule cards that link a mechanism name one that exists`() {
+        val ids = BundledReactionRepository().all().map { it.id }.toSet()
+        val linked = BundledMoleculeRepository().all().flatMap { it.reactionIds }.filter { it.startsWith("mech_") }.toSet()
+        assertTrue(linked.all { it in ids })
+        assertTrue(linked.containsAll(listOf("mech_sn2", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin")))
+    }
+}
