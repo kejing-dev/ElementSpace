@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,12 +48,34 @@ private val NoFocus = Modifier.focusProperties { canFocus = false }
 @Composable
 fun CardPage(key: Any, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val scroll = androidx.compose.runtime.key(key) { rememberScrollState() }
-    Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 32.dp).padding(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-        content = content,
-    )
+    // The sections of a page come in one per frame (QA round-6): a page laid out in one pass still held the
+    // main thread 0.7–1.5 s on a slow device. Each CardSection takes a number when it is first composed and
+    // shows once the count has reached it.
+    val reveal = remember(key) { SectionReveal() }
+    LaunchedEffect(key) {
+        while (reveal.shown.intValue <= reveal.sections) {
+            withFrameNanos { }
+            reveal.shown.intValue++
+        }
+        // Every section that was there has had its turn: anything added later shows at once.
+        reveal.shown.intValue = Int.MAX_VALUE
+    }
+    CompositionLocalProvider(LocalSectionReveal provides reveal) {
+        Column(
+            modifier = modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 32.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+            content = content,
+        )
+    }
 }
+
+/** How many sections of the page on show have been let through, and how many it has. */
+private class SectionReveal {
+    var sections = 0
+    val shown = mutableIntStateOf(1)
+}
+
+private val LocalSectionReveal = compositionLocalOf<SectionReveal?> { null }
 
 /**
  * A card with a fixed [header], a row of page tabs and the selected page below. The selected tab
@@ -117,6 +141,9 @@ fun CardTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 
 @Composable
 fun CardSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val reveal = LocalSectionReveal.current
+    val turn = remember(reveal) { reveal?.let { it.sections++ } ?: 0 }
+    if (reveal != null && turn >= reveal.shown.intValue) return
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
         content()

@@ -17,6 +17,10 @@ object MainThreadWatch {
     private const val TAG = "ElementSpaceMain"
     private const val REPORT_MS = 700L
     private const val APP = "com.example.elementspace"
+    private const val FINE_MS = 300L
+
+    /** 700 ms normally; 300 ms after `adb shell setprop log.tag.ElementSpaceMain DEBUG`, to see how much room is left. */
+    private fun threshold(): Long = if (Log.isLoggable(TAG, Log.DEBUG)) FINE_MS else REPORT_MS
     private val started = AtomicBoolean(false)
 
     fun start() {
@@ -34,7 +38,7 @@ object MainThreadWatch {
                 while (ran.get() == 0L) {
                     Thread.sleep(50)
                     // Still stuck after REPORT_MS: say where (v1.18.5), once per stall.
-                    if (!sampled && SystemClock.uptimeMillis() - posted > REPORT_MS) {
+                    if (!sampled && SystemClock.uptimeMillis() - posted > threshold()) {
                         sampled = true
                         val frames = Looper.getMainLooper().thread.stackTrace
                         val app = frames.filter { it.className.startsWith(APP) }.take(6)
@@ -42,7 +46,7 @@ object MainThreadWatch {
                     }
                 }
                 val waited = ran.get() - posted
-                if (waited > REPORT_MS) {
+                if (waited > threshold()) {
                     worst = maxOf(worst, waited)
                     Log.w(TAG, "main thread was busy for $waited ms (worst so far $worst ms)")
                 }
