@@ -48,8 +48,8 @@ private val MinTile = 56.dp
  * empty block above the transition metals holds the category filter or the trend legend.
  */
 
-private const val FIRST_TILES = 4
-private const val TILES_PER_FRAME = 8
+private const val FIRST_TILES = 2
+private const val TILES_PER_FRAME = 6
 
 @Composable
 fun ElementGrid(

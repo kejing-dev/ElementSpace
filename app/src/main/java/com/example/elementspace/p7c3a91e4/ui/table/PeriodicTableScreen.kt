@@ -46,6 +46,8 @@ import com.pico.spatial.ui.design.windows.SnackbarHost
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 
 /** Main window: the periodic table. Opens one atom Volume per selected element. */
+private const val FIRST_RUN_DELAY_MS = 900L
+
 @Composable
 fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     val viewModel: PeriodicTableViewModel = viewModel(factory = PeriodicTableViewModelFactory())
@@ -86,6 +88,8 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         LearningLevel.entries.firstOrNull { it.name == prefs.getString("level", null) }?.let { viewModel.onEvent(PeriodicTableEvent.LevelSelected(it)) }
         if (!prefs.getBoolean("first_run_done", false)) {
             prefs.edit().putBoolean("first_run_done", true).apply()
+            // After the table has been laid out, not in the same frames (QA round-6: the first start held the main thread about 1.2 s).
+            kotlinx.coroutines.delay(FIRST_RUN_DELAY_MS)
             viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
         }
     }
@@ -137,6 +141,8 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
             "lab" -> viewModel.onEvent(PeriodicTableEvent.LabOpened(command.arg))
             "guide" -> if (command.arg == null) viewModel.onEvent(PeriodicTableEvent.GuideListVisible(true)) else viewModel.onEvent(PeriodicTableEvent.GuideStarted(command.arg))
             "gnext" -> viewModel.onEvent(PeriodicTableEvent.GuideNext)
+            // "block 400": holds the main thread that many ms, to check that MainThreadWatch reports it.
+            "block" -> Thread.sleep((command.number ?: 400).toLong().coerceIn(50L, 3000L))
             "bench" -> benchScope.launch { com.example.elementspace.p7c3a91e4.platform.SceneBench.run() }
             "gexit" -> viewModel.onEvent(PeriodicTableEvent.GuideExit)
             "firstrun" -> viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
