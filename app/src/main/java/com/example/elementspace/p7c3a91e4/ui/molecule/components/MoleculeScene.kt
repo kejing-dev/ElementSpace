@@ -4,6 +4,7 @@ import com.example.elementspace.p7c3a91e4.ui.common.TOUCH_RADIUS
 import androidx.compose.ui.graphics.Color
 import com.example.elementspace.p7c3a91e4.domain.model.MolBond
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
+import com.example.elementspace.p7c3a91e4.domain.model.Skeleton
 import com.example.elementspace.p7c3a91e4.domain.model.Vec3
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.BallStick.v3
 import com.example.elementspace.p7c3a91e4.ui.theme.ElementColors
@@ -159,7 +160,9 @@ class MoleculeScene {
                 val at = marked.fold(Vec3.ZERO) { acc, a -> acc + a.position } * (1f / marked.size)
                 val out = at - centre
                 val dir = if (out.length() < 0.6f) Vec3(0f, 1f, 0f) else MoleculeBuilder.norm(out)
-                holder.addChild(labels.label(name, at + dir * 1.35f, height = 0.34f, lift = 0.55f, style = SceneLabels.Style.TAG))
+                // A complex's group is centred on the metal, where the angle label already sits: name it under the molecule.
+                val where = if (m.skeleton == Skeleton.COMPLEX) Vec3(centre.x, m.atoms.minOf { it.position.y } - 0.75f, centre.z) else at + dir * 1.35f
+                holder.addChild(labels.label(name, where, height = 0.34f, lift = 0.55f, style = SceneLabels.Style.TAG))
             }
         }
         if (spec.showAngles) {

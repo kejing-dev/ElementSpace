@@ -84,6 +84,10 @@ object ElementColors {
         "Ca" to Color(0xFF58C74E), // design-style: fixed-sample-color model/Ca (green, CPK convention)
         "Cs" to Color(0xFF7A3FC0), // design-style: fixed-sample-color model/Cs (violet, CPK convention)
         "Pb" to Color(0xFF5C5F68), // design-style: fixed-sample-color model/Pb (dark grey, CPK convention)
+        "Pt" to Color(0xFFD0D0E0), // design-style: fixed-sample-color model/Pt (pale grey, CPK convention)
+        "Ag" to Color(0xFFC0C4CC), // design-style: fixed-sample-color model/Ag (silver, CPK convention)
+        "Co" to Color(0xFFF090A0), // design-style: fixed-sample-color model/Co (pink, CPK convention)
+        "Ni" to Color(0xFF50D050), // design-style: fixed-sample-color model/Ni (green, CPK convention)
     )
 
     fun model(symbol: String, category: ElementCategory): Color = MODEL[symbol] ?: category(category)

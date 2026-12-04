@@ -501,3 +501,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   (EverydayThingsTest checks); the one exception is the magnet, whose grey texture is tinted red. `EverydayThing.glow`: colour of the light of a glowing thing (neon is
   orange-red; null keeps the filament's warm white).
 - After adding a model: `~/.factory-venv/bin/python -I tools/glb_index.py app/src/main/assets/models/things`.
+
+## v1.26.0 (branch `next`, 2026-12-04): coordination complexes
+
+- `Complexes.kt`: nine complexes in the molecule library under the new `Skeleton.COMPLEX` (配合物):
+  [Cu(NH₃)₄]²⁺, [Ag(NH₃)₂]⁺, [Fe(CN)₆]⁴⁻, [Co(NH₃)₆]³⁺, cisplatin / transplatin (an isomer pair,
+  `compareWith`), Ni(CO)₄, Fe(CO)₅ and ferrocene. Ideal shapes, measured metal–ligand distances; each
+  entry names its textbook chapter and the paper the distances come from (DOIs checked on Crossref).
+  `REFERENCE` holds the numbers; ComplexesTest checks lengths, coordination numbers, flat squares, the
+  cis / trans angle and the 18-electron count on the carbonyl cards.
+- `Molecule.formula` of an ion is its atoms only ("CuN4H12"); the charge is in `condensed`
+  ("[Cu(NH3)4]²⁺", superscripts as Unicode so `ChemicalFormula.display` leaves them alone).
+- The metal and its donor atoms are the molecule's "group": the card's highlight switch shows the
+  coordination bonds in gold.
+- Reached from the metal's element card (molecules, group 配合物) and, for the three neutral ones
+  (Ni(CO)₄, Fe(CO)₅, ferrocene), from 碰一碰 → 再加一种元素.
+- Not done: haem, EDTA complexes, [Cu(H₂O)₆]²⁺ (Jahn–Teller), crystal-field splitting, molecular orbitals.

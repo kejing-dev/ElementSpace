@@ -8,6 +8,7 @@ enum class Skeleton(val zh: String, val en: String) {
     DERIVATIVE("烃的衍生物", "Derivatives of hydrocarbons"),
     LIFE("生命和生活里的分子", "Molecules of life and daily life"),
     INORGANIC("无机小分子", "Small inorganic"),
+    COMPLEX("配合物", "Coordination complexes"),
     CRYSTAL("晶体结构", "Crystal structure"),
 }
 
