@@ -183,7 +183,7 @@ class AtomViewModelTest {
         val oxygen = viewModel(8).state.value.molecules
         assertTrue(oxygen.isNotEmpty() && oxygen.all { "O" in it.symbols })
         // The school library, then the small inorganic molecules (v1.19.0).
-        assertEquals(setOf("ethanol", "ether", "acetic", "ester", "co2", "water"), oxygen.map { it.id }.toSet() - (com.example.elementspace.p7c3a91e4.data.repository.InorganicMolecules.ALL + com.example.elementspace.p7c3a91e4.data.repository.Crystals.ALL).map { it.id }.toSet())
+        assertEquals(setOf("ethanol", "ether", "acetic", "ester", "co2", "water"), oxygen.filter { it in com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository.LIBRARY }.map { it.id }.toSet())
         assertTrue(oxygen.any { it.id == "so2" } && oxygen.any { it.id == "h2o2" })
         assertTrue(viewModel(2).state.value.molecules.isEmpty())
     }

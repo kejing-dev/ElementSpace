@@ -55,7 +55,8 @@ class CompoundsTest {
     @Test
     fun `every two-element molecule of the library can be reached from its pair`() {
         val linked = Compounds.ALL.values.flatten().flatMap { listOfNotNull(it.moleculeId, it.crystalId) }.toSet()
-        molecules.values.filter { it.symbols.size == 2 && it.id !in setOf("butane", "isobutane", "cyclohexane") }.forEach { m ->
+        val organic = com.example.elementspace.p7c3a91e4.data.repository.OrganicMolecules.ALL.map { it.id }.toSet()
+        molecules.values.filter { it.symbols.size == 2 && it.id !in setOf("butane", "isobutane", "cyclohexane") && it.id !in organic }.forEach { m ->
             assertTrue("${m.id} is not linked from Compounds", m.id in linked)
         }
     }

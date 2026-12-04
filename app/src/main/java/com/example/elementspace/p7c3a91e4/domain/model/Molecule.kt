@@ -5,6 +5,8 @@ enum class Skeleton(val zh: String, val en: String) {
     CHAIN("链状 · 直链", "Chain · straight"),
     BRANCHED("链状 · 带支链", "Chain · branched"),
     RING("环状", "Ring"),
+    DERIVATIVE("烃的衍生物", "Derivatives of hydrocarbons"),
+    LIFE("生命和生活里的分子", "Molecules of life and daily life"),
     INORGANIC("无机小分子", "Small inorganic"),
     CRYSTAL("晶体结构", "Crystal structure"),
 }
