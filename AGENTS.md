@@ -461,3 +461,13 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Links: `Compound.crystalId` adds [看晶胞] to a 碰一碰 row (NaCl, CsCl, ZnS, CaF₂, CO₂);
   `FrontierTopic.models` adds [看 3D：…] to a topic (perovskite). Element cards list them under 晶体结构.
 - A stick in an ionic or metallic cell joins nearest neighbours; the card says it is not a covalent bond.
+
+## v1.23.0 (branch `next`, 2026-12-04): a third element in 碰一碰
+
+- `Compounds.TERNARY`: about a hundred compounds of exactly three elements (acids, bases, salts, mixed
+  oxides and minerals, everyday organic compounds), keyed by the three symbols; `withThird(a, b)` gives the
+  third elements a pair can take and their compounds. `Compound.shown` writes a formula another way
+  ("CH3COOH", "NH3·H2O", "(C6H10O5)n"); `formula` stays the plain one the tests parse.
+- `CompoundRows(a, b, …)` shows 再加一种元素 under the binary rows: one button per third element, tapping
+  one lists the compounds of the three (local state; debug `third <symbol>` / `third none`).
+- Four-element compounds (NaHCO₃, CuSO₄·5H₂O as such, urea) are not in yet.

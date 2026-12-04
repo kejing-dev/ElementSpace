@@ -267,8 +267,140 @@ object Compounds {
             alloy("Bi", "Sn", "低熔点合金", "Fusible alloy", "含铋的合金熔点很低（有的不到 100 ℃），用在保险丝和自动喷淋头里。", "Alloys with bismuth melt very low (some below 100 °C) and are used in fuses and automatic sprinkler heads.", G_SN),
         )
 
+    // ---- three elements (v1.23.0): acids, bases, salts and everyday organic compounds ----------------------
+
+    private val O3 = pep("高中化学 选择性必修3「有机化学基础」", "Organic Chemistry (Selective Compulsory 3)")
+    private val H_ORG4 = pep("高中化学 必修第二册 第七章第四节「基本营养物质」", "High-school Chemistry Book 2, Ch. 7 §4 (Basic nutrients)")
+    private val J_LIFE = pep("九年级下册 第十二单元「化学与生活」", "Chemistry Grade 9 Vol. 2, Unit 12 (Chemistry and life)")
+
+    private fun three(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null) =
+        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, shown = shown))
+
+    private fun acid(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null) =
+        three(CompoundKind.MOLECULAR, formula, zh, en, noteZh, noteEn, source, shown, molecule)
+
+    private fun salt(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null) = three(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source, shown)
+
+    private val TERNARY_ROWS: List<Row> =
+        listOf(
+            // ---- acids -------------------------------------------------------------------------------
+            acid("H2SO4", "硫酸", "Sulfuric acid", "产量最大的化工产品之一。浓硫酸吸水、脱水、强氧化，稀释时要把酸慢慢倒进水里。", "One of the chemicals made in the greatest quantity. The concentrated acid absorbs water, dehydrates and oxidises; to dilute it, pour the acid slowly into water.", both(J_ACID, H_S)),
+            acid("H2SO3", "亚硫酸", "Sulfurous acid", "二氧化硫溶于水生成的弱酸，不稳定；酸雨里就有它，在空气中会慢慢被氧化成硫酸。", "The weak, unstable acid formed when sulfur dioxide dissolves in water; it is in acid rain and slowly oxidises in air to sulfuric acid.", H_S),
+            acid("HNO3", "硝酸", "Nitric acid", "强酸，氧化性很强，能溶解铜和银。见光会分解，要装在棕色瓶里。", "A strong and strongly oxidising acid that dissolves copper and silver. Light decomposes it, so it is kept in brown bottles.", H_N),
+            acid("HNO2", "亚硝酸", "Nitrous acid", "只存在于冷的稀溶液里的弱酸。它的盐（亚硝酸钠）是肉制品的防腐剂，过量有毒。", "A weak acid that exists only in cold dilute solution. Its salt sodium nitrite preserves cured meat and is toxic in excess.", G_N),
+            acid("H3PO4", "磷酸", "Phosphoric acid", "中强酸，不挥发、不容易被还原。可乐里的酸味来自它；也是磷肥的原料。", "A moderately strong acid, not volatile and not easily reduced. It gives cola its tang and is the starting point for phosphate fertilisers.", G_P),
+            acid("H2CO3", "碳酸", "Carbonic acid", "二氧化碳溶于水生成的弱酸，很不稳定，一加热就分解：汽水打开会冒泡。", "The weak acid formed when carbon dioxide dissolves in water; it is very unstable and decomposes on warming, which is why fizzy drinks bubble when opened.", J_CARBON),
+            acid("HClO", "次氯酸", "Hypochlorous acid", "氯气溶于水生成的弱酸，有强氧化性：氯水能漂白、能消毒靠的就是它。见光分解。", "The weak acid formed when chlorine dissolves in water; it is a strong oxidiser, and it is what makes chlorine water bleach and disinfect. Light decomposes it.", H_CL),
+            acid("HClO4", "高氯酸", "Perchloric acid", "常见的无机含氧酸里最强的一个。", "The strongest of the common inorganic oxoacids.", G_HAL),
+            acid("H2SiO3", "硅酸", "Silicic acid", "不溶于水的弱酸，比碳酸还弱。脱去一部分水就成了硅胶：食品袋里的干燥剂。", "A weak acid, weaker than carbonic acid and insoluble in water. Partly dried it becomes silica gel, the drying agent in food packets.", H_SI),
+            acid("H3BO3", "硼酸", "Boric acid", "很弱的酸，白色片状晶体。皮肤溅上碱液，冲洗后可以涂硼酸溶液。", "A very weak acid forming white flaky crystals. After alkali has been rinsed off the skin, boric acid solution may be applied.", both(J_ACID, G_B)),
+            acid("HCN", "氰化氢", "Hydrogen cyanide", "剧毒，有苦杏仁味；水溶液叫氢氰酸，是很弱的酸。H—C≡N 是直线形分子。", "Extremely toxic, with a smell of bitter almonds; its solution, hydrocyanic acid, is a very weak acid. H–C≡N is a linear molecule.", G_C),
+            // ---- bases -------------------------------------------------------------------------------
+            salt("NaOH", "氢氧化钠", "Sodium hydroxide", "俗称烧碱、火碱、苛性钠。强碱，有强腐蚀性；固体会吸水潮解，溶于水放出大量的热。", "Caustic soda. A strong, very corrosive base; the solid takes up moisture from the air and gives out much heat on dissolving.", both(J_ACID, H_NA)),
+            salt("KOH", "氢氧化钾", "Potassium hydroxide", "强碱；碱性电池里的电解质。", "A strong base; the electrolyte in alkaline batteries.", G_ALKALI),
+            salt("LiOH", "氢氧化锂", "Lithium hydroxide", "飞船和潜艇里用它吸收呼出的二氧化碳：同样质量，它吸收的 CO₂ 比别的碱都多。", "Used in spacecraft and submarines to absorb exhaled carbon dioxide: weight for weight it takes up more CO₂ than any other base.", G_ALKALI),
+            salt("Ca(OH)2", "氢氧化钙", "Calcium hydroxide", "俗称熟石灰、消石灰；微溶于水，溶液就是澄清石灰水。用来砌砖、改良酸性土壤。", "Slaked lime; slightly soluble in water, and the solution is limewater. Used in mortar and to treat acid soil.", J_ACID),
+            salt("Ba(OH)2", "氢氧化钡", "Barium hydroxide", "可溶的强碱。它的晶体和氯化铵混合搅拌，是课本上典型的吸热反应。", "A soluble strong base. Stirring its crystals with ammonium chloride is the textbook example of an endothermic reaction.", pep("高中化学 必修第二册 第六章第一节「化学反应与能量变化」", "High-school Chemistry Book 2, Ch. 6 §1 (Chemical reactions and energy)")),
+            salt("Mg(OH)2", "氢氧化镁", "Magnesium hydroxide", "难溶于水的白色固体；治疗胃酸过多的药物成分之一。", "A white solid, hardly soluble in water; an ingredient of remedies for excess stomach acid.", J_ACID),
+            salt("Al(OH)3", "氢氧化铝", "Aluminium hydroxide", "白色胶状沉淀；既能和酸反应，又能和强碱反应（两性氢氧化物）。也是一种胃药。", "A white gelatinous precipitate that reacts with both acids and strong bases (an amphoteric hydroxide). Also an antacid.", H_ALLOY),
+            salt("Fe(OH)2", "氢氧化亚铁", "Iron(II) hydroxide", "白色沉淀，在空气里迅速变成灰绿色，最后变成红褐色的氢氧化铁。", "A white precipitate that in air quickly turns grey-green and finally red-brown iron(III) hydroxide.", H_FE),
+            salt("Fe(OH)3", "氢氧化铁", "Iron(III) hydroxide", "红褐色沉淀。把饱和氯化铁溶液滴进沸水，得到的是红褐色的氢氧化铁胶体。", "A red-brown precipitate. Dropping saturated iron(III) chloride solution into boiling water gives a red-brown colloid of it.", H_FE),
+            salt("Cu(OH)2", "氢氧化铜", "Copper(II) hydroxide", "蓝色絮状沉淀；加热分解成黑色的氧化铜。新制的氢氧化铜用来检验葡萄糖。", "A blue flocculent precipitate that decomposes to black copper oxide on heating. Freshly made, it is the test for glucose.", J_ACID),
+            acid("NH5O", "一水合氨", "Ammonia solution", "氨气溶于水，大部分结合成一水合氨，其中一小部分电离出 OH⁻，所以氨水显弱碱性。", "Dissolved in water, most ammonia combines as ammonia monohydrate, a little of which ionises to give OH⁻, so the solution is weakly alkaline.", H_N, shown = "NH3·H2O"),
+            // ---- salts of the oxoacids ------------------------------------------------------------------
+            salt("CaCO3", "碳酸钙", "Calcium carbonate", "石灰石、大理石、贝壳、蛋壳的主要成分；高温煅烧成生石灰；也是补钙剂。", "The main part of limestone, marble, shells and eggshell; roasted, it gives quicklime; also a calcium supplement.", J_SALT),
+            salt("Na2CO3", "碳酸钠", "Sodium carbonate", "俗称纯碱、苏打；是盐，但溶液显碱性。用于造玻璃、造纸、洗涤剂。", "Soda ash. It is a salt, yet its solution is alkaline. Used to make glass, paper and detergents.", both(J_SALT, H_NA)),
+            salt("K2CO3", "碳酸钾", "Potassium carbonate", "草木灰的主要成分，是一种钾肥；溶液显碱性，所以不能和铵态氮肥混用。", "The main part of plant ash and a potash fertiliser; its solution is alkaline, so it must not be mixed with ammonium fertilisers.", J_SALT),
+            salt("MgCO3", "碳酸镁", "Magnesium carbonate", "菱镁矿的主要成分；体操运动员手上抹的「镁粉」就是它。", "The main part of magnesite; the chalk gymnasts put on their hands.", G_ALKALINE),
+            salt("BaCO3", "碳酸钡", "Barium carbonate", "不溶于水，却能溶于胃酸放出有毒的 Ba²⁺，所以不能代替硫酸钡做「钡餐」。", "Insoluble in water, yet it dissolves in stomach acid to release toxic Ba²⁺, so it cannot replace barium sulfate in a barium meal.", G_ALKALINE),
+            salt("Na2SO4", "硫酸钠", "Sodium sulfate", "带 10 个结晶水的晶体叫芒硝；用于造纸、玻璃和洗衣粉。", "The crystals with ten molecules of water are Glauber's salt; used in paper, glass and washing powder.", G_S),
+            salt("CaSO4", "硫酸钙", "Calcium sulfate", "带 2 个结晶水的是石膏：加热失去一部分水成熟石膏，加水又凝固，用来做模型、打石膏；点豆腐也用它。", "With two molecules of water it is gypsum: heated, it loses part of the water to give plaster of Paris, which sets again with water for casts and models; it also sets tofu.", H_S),
+            salt("BaSO4", "硫酸钡", "Barium sulfate", "不溶于水也不溶于酸的白色固体；X 射线透不过它，所以做胃肠检查时喝的「钡餐」就是它。", "A white solid insoluble in water and in acids; X-rays do not pass through it, so it is the barium meal swallowed for stomach examinations.", H_S),
+            salt("CuSO4", "硫酸铜", "Copper(II) sulfate", "无水的是白色粉末，遇水变蓝（检验水）；带 5 个结晶水的蓝色晶体叫胆矾。和石灰乳配成波尔多液杀菌。", "Anhydrous it is a white powder that turns blue with water (a test for water); the blue crystals with five molecules of water are blue vitriol. With lime it makes Bordeaux mixture, a fungicide.", both(J_SALT, H_S)),
+            salt("FeSO4", "硫酸亚铁", "Iron(II) sulfate", "带 7 个结晶水的浅绿色晶体叫绿矾；补铁剂的常见成分。", "The pale green crystals with seven molecules of water are green vitriol; a common iron supplement.", H_FE),
+            salt("ZnSO4", "硫酸锌", "Zinc sulfate", "锌和稀硫酸反应的产物；带 7 个结晶水的晶体叫皓矾。", "Formed from zinc and dilute sulfuric acid; the crystals with seven molecules of water are white vitriol.", J_METAL),
+            salt("MgSO4", "硫酸镁", "Magnesium sulfate", "带 7 个结晶水的叫泻盐；医疗上用作泻药，也是镁肥。", "With seven molecules of water it is Epsom salt; a laxative in medicine and a magnesium fertiliser.", G_ALKALINE),
+            salt("Al2(SO4)3", "硫酸铝", "Aluminium sulfate", "溶于水生成氢氧化铝胶体，能吸附水里的悬浮物，用来净水。", "In water it forms colloidal aluminium hydroxide, which carries down suspended matter: used to clarify water.", G_AL),
+            salt("Na2SO3", "亚硫酸钠", "Sodium sulfite", "容易被空气氧化成硫酸钠；食品和造纸里用作漂白剂、防腐剂。", "Easily oxidised by air to the sulfate; a bleach and preservative in food and paper making.", H_S),
+            salt("Na2S2O3", "硫代硫酸钠", "Sodium thiosulfate", "俗称大苏打、海波；冲洗胶卷时用它溶掉没有感光的溴化银，分析化学里用它滴定碘。", "\"Hypo\": it dissolves unexposed silver bromide when film is fixed, and is used to titrate iodine in analysis.", G_S),
+            salt("NaNO3", "硝酸钠", "Sodium nitrate", "智利硝石的主要成分，氮肥。", "The main part of Chile saltpetre; a nitrogen fertiliser.", G_N),
+            salt("KNO3", "硝酸钾", "Potassium nitrate", "同时含钾和氮的复合肥。黑火药的三种成分之一（另两种是硫和木炭）。", "A compound fertiliser carrying both potassium and nitrogen. One of the three ingredients of gunpowder, with sulfur and charcoal.", J_SALT),
+            salt("NaNO2", "亚硝酸钠", "Sodium nitrite", "外观像食盐，有咸味，但有毒：误当食盐吃会中毒。少量用作肉类的防腐和发色剂。", "It looks and tastes like salt but is toxic: mistaking it for salt causes poisoning. Small amounts cure and colour meat.", J_SALT),
+            salt("AgNO3", "硝酸银", "Silver nitrate", "检验氯离子的试剂；见光分解，要装在棕色瓶里。沾到皮肤上会留下黑斑。", "The reagent that tests for chloride ions; light decomposes it, so it is kept in brown bottles. It leaves black stains on skin.", H_CL),
+            salt("Cu(NO3)2", "硝酸铜", "Copper(II) nitrate", "铜溶于硝酸得到的蓝色溶液里就是它。", "It is what the blue solution contains when copper dissolves in nitric acid.", H_N),
+            salt("Pb(NO3)2", "硝酸铅", "Lead(II) nitrate", "少数易溶于水的铅盐之一；和碘化钾溶液混合生成金黄色的碘化铅。", "One of the few lead salts that dissolve readily; with potassium iodide solution it gives golden-yellow lead iodide.", G_SN),
+            salt("N2H4O3", "硝酸铵", "Ammonium nitrate", "含氮量高的氮肥。溶于水吸收大量的热（冰袋）；受热或撞击会爆炸，储存要特别小心。", "A fertiliser rich in nitrogen. It absorbs much heat on dissolving (cold packs); heat or shock can make it explode, so it must be stored with great care.", H_N, shown = "NH4NO3"),
+            salt("NH4Cl", "氯化铵", "Ammonium chloride", "氨气遇氯化氢冒出的白烟就是它。加热分解成氨和氯化氢，冷了又结合。氮肥，也用在干电池里。", "The white smoke formed when ammonia meets hydrogen chloride. Heat splits it into the two gases, which recombine on cooling. A fertiliser, also used in dry cells.", H_N),
+            salt("NaClO", "次氯酸钠", "Sodium hypochlorite", "84 消毒液和漂白水的有效成分。不能和洁厕灵（盐酸）混用，否则放出有毒的氯气。", "The active ingredient of household bleach. It must never be mixed with toilet cleaner (hydrochloric acid): toxic chlorine is released.", H_CL),
+            salt("Ca(ClO)2", "次氯酸钙", "Calcium hypochlorite", "漂白粉、漂粉精的有效成分；游泳池消毒用它。", "The active ingredient of bleaching powder; used to disinfect swimming pools.", H_CL),
+            salt("KClO3", "氯酸钾", "Potassium chlorate", "和二氧化锰一起加热放出氧气，是实验室制氧气的方法之一；火柴头里的氧化剂。", "Heated with manganese dioxide it gives off oxygen, one laboratory way of making the gas; the oxidiser in match heads.", J_O2),
+            salt("KClO4", "高氯酸钾", "Potassium perchlorate", "烟花和信号弹里的氧化剂。", "The oxidiser in fireworks and flares.", G_HAL),
+            salt("KIO3", "碘酸钾", "Potassium iodate", "加碘盐里加的就是它。它比碘化钾稳定，但受热会分解，所以菜快出锅时再放盐。", "This is what iodised salt contains. It is more stable than potassium iodide but decomposes on heating, so salt is best added near the end of cooking.", J_LIFE),
+            salt("KMnO4", "高锰酸钾", "Potassium permanganate", "紫黑色晶体，溶液紫红色；强氧化剂，稀溶液用于消毒。加热分解放出氧气。", "Purple-black crystals giving a purple solution; a strong oxidiser, used dilute as a disinfectant. Heated, it gives off oxygen.", J_O2),
+            salt("K2MnO4", "锰酸钾", "Potassium manganate", "高锰酸钾加热分解后剩下的墨绿色固体里有它。", "It is in the dark green solid left when potassium permanganate is decomposed by heat.", J_O2),
+            salt("K2Cr2O7", "重铬酸钾", "Potassium dichromate", "橙红色晶体，强氧化剂；遇酒精由橙色变成绿色，旧式的酒驾检测仪用的就是这个反应。六价铬有毒。", "Orange-red crystals and a strong oxidiser; alcohol turns it from orange to green, the reaction used in early breath tests. Chromium(VI) is toxic.", both(O3, G_CR)),
+            salt("K2CrO4", "铬酸钾", "Potassium chromate", "黄色晶体；溶液加酸变成橙色的重铬酸根，加碱又变回黄色。", "Yellow crystals; acid turns its solution to orange dichromate and alkali turns it back to yellow.", pep("高中化学 选择性必修1 第二章第二节「化学平衡」", "Principles of Chemical Reactions, Ch. 2 §2 (Chemical equilibrium)")),
+            salt("PbCrO4", "铬酸铅", "Lead chromate", "颜料「铬黄」，从前校车和道路标线的黄色；因为含铅和六价铬，现在已限制使用。", "The pigment chrome yellow, once the yellow of school buses and road markings; containing lead and chromium(VI), it is now restricted.", G_CR),
+            salt("Na2SiO3", "硅酸钠", "Sodium silicate", "水溶液叫水玻璃，又黏又不燃烧，用作黏合剂和木材防火剂。装碱液的瓶子不能用玻璃塞，就是怕生成它把塞子粘住。", "Its solution is water glass, sticky and non-flammable: an adhesive and a fire-proofing for wood. Bottles of alkali must not have glass stoppers because it forms and glues the stopper in.", H_SI),
+            salt("CaSiO3", "硅酸钙", "Calcium silicate", "普通玻璃和水泥里的成分之一；炼铁时石灰石把矿石里的二氧化硅变成它，成为炉渣。", "A component of ordinary glass and of cement; in the blast furnace limestone turns the silica in the ore into it, as slag.", H_SI),
+            salt("Ca3(PO4)2", "磷酸钙", "Calcium phosphate", "磷矿石的主要成分；骨骼和牙齿里的矿物质也主要是钙的磷酸盐。", "The main part of phosphate rock; the mineral of bones and teeth is mostly calcium phosphate too.", G_P),
+            salt("Na2B4O7", "四硼酸钠", "Sodium tetraborate", "带结晶水的叫硼砂；用于造耐热玻璃、陶瓷釉料和焊接时除去金属表面的氧化物。", "With water of crystallisation it is borax; used in heat-resistant glass, ceramic glazes and as a flux in soldering.", G_B),
+            salt("NaAlO2", "偏铝酸钠", "Sodium aluminate", "铝、氧化铝或氢氧化铝溶于氢氧化钠溶液的产物（在溶液里实际是 [Al(OH)₄]⁻）。", "Formed when aluminium, its oxide or its hydroxide dissolves in sodium hydroxide solution (in solution it is really [Al(OH)₄]⁻).", H_ALLOY),
+            salt("Na3AlF6", "六氟铝酸钠", "Sodium hexafluoroaluminate", "冰晶石。氧化铝熔点高达两千多度，溶在熔融的冰晶石里，九百多度就能电解出铝。", "Cryolite. Alumina melts above 2000 °C, but dissolved in molten cryolite it can be electrolysed to aluminium at under 1000 °C.", H_RES),
+            salt("NaCN", "氰化钠", "Sodium cyanide", "剧毒。它的溶液能溶解金，所以用来从矿石里提取黄金。", "Extremely toxic. Its solution dissolves gold, so it is used to extract gold from ore.", G_C),
+            salt("NaBH4", "硼氢化钠", "Sodium borohydride", "有机合成里常用的温和还原剂，能把醛、酮还原成醇。", "A mild reducing agent much used in organic synthesis; it reduces aldehydes and ketones to alcohols.", G_B),
+            salt("LiAlH4", "氢化铝锂", "Lithium aluminium hydride", "很强的还原剂，遇水剧烈反应放出氢气。", "A powerful reducing agent that reacts violently with water, giving hydrogen.", G_AL),
+            // ---- mixed oxides and minerals ----------------------------------------------------------------
+            salt("LiCoO2", "钴酸锂", "Lithium cobalt oxide", "手机电池的正极材料：锂离子在一层层的钴氧骨架之间嵌进、脱出（见「前沿」里的锂离子电池）。", "The positive electrode of phone batteries: lithium ions slip in and out between layers of cobalt and oxygen (see lithium-ion batteries under Frontier).", L10n("Mizushima 等，Mater. Res. Bull. 15, 783–789 (1980)，doi:10.1016/0025-5408(80)90012-4", "Mizushima et al., Mater. Res. Bull. 15, 783–789 (1980), doi:10.1016/0025-5408(80)90012-4")),
+            salt("CaTiO3", "钛酸钙", "Calcium titanate", "矿物「钙钛矿」本尊：钙钛矿型结构就是以它命名的。", "The mineral perovskite itself, after which the perovskite structure is named.", G_TI),
+            salt("BaTiO3", "钛酸钡", "Barium titanate", "钙钛矿型结构；受压会产生电压（压电），是电容器和超声探头里的陶瓷。", "A perovskite; it gives a voltage when squeezed (piezoelectric) and is the ceramic of capacitors and ultrasound probes.", G_TI),
+            salt("CsPbI3", "碘化铅铯", "Caesium lead iodide", "全无机的钙钛矿太阳能电池材料（见「前沿」）。", "An all-inorganic perovskite for solar cells (see Frontier).", L10n("Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008)，doi:10.1016/j.jpcs.2008.05.007", "Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008), doi:10.1016/j.jpcs.2008.05.007")),
+            salt("MgAl2O4", "镁铝尖晶石", "Spinel", "天然晶体是宝石，红色的常被误认作红宝石；也是耐火材料。", "The natural crystal is a gemstone, the red kind long mistaken for ruby; also a refractory.", G_AL),
+            salt("FeTiO3", "钛铁矿", "Ilmenite", "提炼钛和生产钛白粉的主要矿石；月球的岩石里也有不少。", "The main ore for titanium metal and titanium white; lunar rock holds a good deal of it too.", G_TI),
+            salt("FeCr2O4", "铬铁矿", "Chromite", "铬唯一有开采价值的矿石；不锈钢里的铬就来自它。", "The only ore of chromium worth mining; the chromium in stainless steel comes from it.", G_CR),
+            salt("CuFeS2", "黄铜矿", "Chalcopyrite", "最重要的铜矿石，金黄色、有金属光泽。", "The most important copper ore, brass-yellow with a metallic lustre.", H_RES),
+            salt("Mg2SiO4", "镁橄榄石", "Forsterite", "橄榄石的一种；地球上地幔的主要矿物。", "A kind of olivine, the main mineral of the Earth's upper mantle.", G_SI),
+            salt("ZrSiO4", "锆石", "Zircon", "非常耐风化；里面微量的铀会衰变成铅，地质学家靠它测出了地球上最古老岩石的年龄。", "Extremely resistant to weathering; the trace of uranium in it decays to lead, which lets geologists date the oldest rocks on Earth.", G_TI),
+            // ---- small molecules of three elements -----------------------------------------------------------
+            acid("SiHCl3", "三氯氢硅", "Trichlorosilane", "粗硅和氯化氢反应生成它，提纯后用氢气还原，得到做芯片用的高纯硅。", "Made from crude silicon and hydrogen chloride; purified and reduced with hydrogen, it gives the very pure silicon for chips.", H_SI),
+            acid("COCl2", "碳酰氯", "Phosgene", "俗称光气，剧毒，一战时用作毒气；今天是生产聚碳酸酯塑料的原料。", "Phosgene: extremely toxic, a poison gas of the First World War; today a feedstock for polycarbonate plastics.", G_C),
+            acid("SOCl2", "氯化亚砜", "Thionyl chloride", "把羧酸变成酰氯的常用试剂；也用在锂亚硫酰氯电池里。", "The usual reagent for turning carboxylic acids into acid chlorides; also used in lithium–thionyl chloride batteries.", G_S),
+            acid("POCl3", "三氯氧磷", "Phosphoryl chloride", "无色发烟液体；生产阻燃剂和农药的原料。", "A colourless fuming liquid; a feedstock for flame retardants and pesticides.", G_P),
+            acid("CCl2F2", "二氯二氟甲烷", "Dichlorodifluoromethane", "氟利昂-12，从前冰箱里的制冷剂。它在高空被紫外线打出氯原子，破坏臭氧层，已被国际公约禁用。", "Freon-12, once the refrigerant in fridges. High in the atmosphere ultraviolet light frees chlorine atoms from it that destroy ozone; it is banned by international treaty.", O3),
+            // ---- carbon, hydrogen and one more ------------------------------------------------------------------
+            acid("CH4O", "甲醇", "Methanol", "最简单的醇；有毒，喝下少量就会失明。是重要的化工原料和燃料。", "The simplest alcohol; toxic, a small amount can cause blindness. An important feedstock and fuel.", O3, shown = "CH3OH"),
+            acid("C2H6O", "乙醇", "Ethanol", "酒精。粮食发酵而来；医用酒精（体积分数 75%）用于消毒。", "Alcohol. Made by fermenting grain; medical alcohol (75% by volume) is a disinfectant.", H_ORG, shown = "C2H5OH", molecule = "ethanol"),
+            acid("C2H4O2", "乙酸", "Acetic acid", "醋酸，食醋里的酸；比碳酸强，所以醋能除水垢。", "The acid of vinegar; stronger than carbonic acid, which is why vinegar removes limescale.", H_ORG, shown = "CH3COOH", molecule = "acetic"),
+            acid("C4H8O2", "乙酸乙酯", "Ethyl acetate", "乙酸和乙醇生成的酯，有水果香味；指甲油的溶剂。", "The ester of acetic acid and ethanol, with a fruity smell; the solvent of nail varnish.", H_ORG, shown = "CH3COOC2H5", molecule = "ester"),
+            acid("CH2O", "甲醛", "Formaldehyde", "有刺激性气味的气体，水溶液叫福尔马林，用来保存标本。新装修的房子里的主要污染物之一。", "A pungent gas; its solution, formalin, preserves specimens. One of the main pollutants in newly decorated rooms.", O3, shown = "HCHO"),
+            acid("C2H4O", "乙醛", "Acetaldehyde", "乙醇被氧化的第一步产物；喝酒后脸红、头疼，主要是它在体内积累。", "The first product when ethanol is oxidised; flushing and headache after drinking are mostly due to its build-up in the body.", H_ORG, shown = "CH3CHO"),
+            acid("C3H6O", "丙酮", "Acetone", "最简单的酮，易挥发、能和水混溶；卸甲水的主要成分。", "The simplest ketone, volatile and miscible with water; the main part of nail-varnish remover.", O3, shown = "CH3COCH3"),
+            acid("C3H8O3", "丙三醇", "Glycerol", "俗称甘油；油脂水解的产物之一，能吸水保湿，护肤品里常见。", "Glycerine; one product of splitting fats, it holds water and is common in skin creams.", O3),
+            acid("C6H6O", "苯酚", "Phenol", "俗称石炭酸；羟基直接连在苯环上，显很弱的酸性。最早的外科消毒剂。", "Carbolic acid; with –OH directly on the benzene ring it is very weakly acidic. The first surgical antiseptic.", O3, shown = "C6H5OH"),
+            acid("C6H12O6", "葡萄糖", "Glucose", "光合作用的产物，细胞的主要能源；血糖指的就是血液里的葡萄糖。", "The product of photosynthesis and the cell's main fuel; blood sugar means the glucose in blood.", H_ORG4),
+            acid("C12H22O11", "蔗糖", "Sucrose", "白糖、冰糖、红糖的主要成分；水解成一分子葡萄糖和一分子果糖。", "The sugar of the kitchen; it splits into one molecule of glucose and one of fructose.", H_ORG4),
+            acid("C6H10O5", "淀粉和纤维素", "Starch and cellulose", "都是由许多葡萄糖单元连成的高分子，连接方式不同：淀粉我们能消化，纤维素不能。遇碘变蓝的是淀粉。", "Both are polymers of many glucose units joined in different ways: we can digest starch but not cellulose. It is starch that turns blue with iodine.", H_ORG4, shown = "(C6H10O5)n"),
+            acid("C6H8O7", "柠檬酸", "Citric acid", "柠檬、橙子的酸味来源；饮料和糖果里的酸味剂，也能除水垢。", "The sourness of lemons and oranges; the acidulant of drinks and sweets, and a limescale remover.", J_LIFE),
+            acid("C3H6O3", "乳酸", "Lactic acid", "酸奶的酸味来源。聚乳酸是一种能被生物降解的塑料。", "The sourness of yoghurt. Polylactic acid is a biodegradable plastic.", O3),
+            acid("CH5N", "甲胺", "Methylamine", "最简单的胺，有鱼腥味；它的阳离子 CH₃NH₃⁺ 就是钙钛矿太阳能电池里的「A」。", "The simplest amine, with a fishy smell; its cation CH₃NH₃⁺ is the A of perovskite solar cells.", O3, shown = "CH3NH2"),
+            acid("C6H7N", "苯胺", "Aniline", "最重要的芳香胺；1856 年珀金用它偶然合成了第一种人造染料苯胺紫。", "The most important aromatic amine; in 1856 Perkin by chance made from it the first synthetic dye, mauveine.", O3, shown = "C6H5NH2"),
+            acid("CH3Cl", "一氯甲烷", "Chloromethane", "甲烷和氯气在光照下取代反应的第一步产物。", "The first product when methane and chlorine react in light.", H_ORG),
+            acid("CHCl3", "三氯甲烷", "Chloroform", "俗称氯仿；曾用作麻醉剂，现在是常用的有机溶剂。", "Chloroform; once an anaesthetic, now a common organic solvent.", H_ORG),
+            acid("C2H3Cl", "氯乙烯", "Vinyl chloride", "聚合成聚氯乙烯（PVC）：水管、电线外皮和雨衣的材料。", "It polymerises to polyvinyl chloride (PVC), the material of pipes, cable sheathing and raincoats.", H_ORG, shown = "CH2=CHCl"),
+        )
+
     /** Compounds and alloys by the pair of element symbols, in the order written above. */
     val ALL: Map<Set<String>, List<Compound>> = ROWS.groupBy({ it.pair }, { it.compound })
+
+    /** Compounds of exactly three elements, by the three symbols. */
+    val TERNARY: Map<Set<String>, List<Compound>> = TERNARY_ROWS.groupBy({ it.pair }, { it.compound })
+
+    /**
+     * What [a] and [b] make with one more element: the third symbol and the compounds of the three, in
+     * order of first appearance. This is what the result card offers under 再加一种元素.
+     */
+    fun withThird(a: String, b: String): List<Pair<String, List<Compound>>> =
+        TERNARY.filterKeys { a in it && b in it && a != b }.map { (key, list) -> (key - a - b).single() to list }
 
     /** What [a] and [b] make together; empty when the list has nothing for the pair. */
     fun between(a: String, b: String): List<Compound> = ALL[setOf(a, b)].orEmpty()

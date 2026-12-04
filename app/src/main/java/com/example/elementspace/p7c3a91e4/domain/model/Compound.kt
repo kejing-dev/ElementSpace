@@ -24,4 +24,6 @@ data class Compound(
     val moleculeId: String? = null,
     /** Its unit cell in the crystal library (v1.22.0), when there is one. */
     val crystalId: String? = null,
+    /** How the formula is written when that differs from the plain one, e.g. "CH3COOH", "NH3·H2O" (digits become subscripts). */
+    val shown: String? = null,
 )

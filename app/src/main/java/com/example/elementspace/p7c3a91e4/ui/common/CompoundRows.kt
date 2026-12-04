@@ -3,6 +3,8 @@ package com.example.elementspace.p7c3a91e4.ui.common
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -18,6 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.elementspace.p7c3a91e4.R
+import com.example.elementspace.p7c3a91e4.data.repository.BundledElementRepository
+import com.example.elementspace.p7c3a91e4.data.repository.Compounds
+import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.Compound
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
@@ -32,49 +41,76 @@ private val Soft = Color(0xFF5B6370)
 
 /**
  * What the two picked elements make together (v1.19.0): one row per compound or alloy, with its kind,
- * one line about it and its source; [看分子] when the molecule library has its 3D model. Drawn on the
- * light overlay card, so the colours are fixed.
+ * one line about it and its source; [看分子] / [看晶胞] when the library has its 3D model. Under them
+ * (v1.23.0) the elements that can be added as a third, each opening the compounds of the three: acids,
+ * bases, salts, everyday organic compounds. Drawn on the light overlay card, so the colours are fixed.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CompoundRows(compounds: List<Compound>, language: AppLanguage, onMolecule: (String) -> Unit) {
-    if (compounds.isEmpty()) return
+fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppLanguage, onMolecule: (String) -> Unit) {
+    val thirds = remember(a, b) {
+        val order = BundledElementRepository().elements().associate { it.symbol to it }
+        Compounds.withThird(a, b).mapNotNull { (symbol, list) -> order[symbol]?.let { it to list } }.sortedBy { it.first.atomicNumber }
+    }
+    if (compounds.isEmpty() && thirds.isEmpty()) return
+    var third by remember(a, b) { mutableStateOf<String?>(null) }
+    // QA screenshots: "third O" picks the third element, "third none" clears it.
+    DebugBus.Collect { command -> if (command.cmd == "third") third = command.arg?.takeIf { arg -> thirds.any { it.first.symbol == arg } } }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(str(R.string.collide_compounds), style = PicoTheme.typography.titleMedium, color = Soft)
-        Text(str(R.string.collide_compounds_note), style = PicoTheme.typography.bodyLarge, color = Soft)
-        compounds.forEach { compound ->
-            Row(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                // gate:allow button-gap formula, kind, note and source of one row; the only button is the trailing one
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            listOfNotNull(compound.formula?.let(ChemicalFormula::display), compound.name.get(language)).joinToString("  "),
-                            style = PicoTheme.typography.titleMedium,
-                            color = Ink,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        Text(
-                            if (language == AppLanguage.ZH) compound.kind.zh else compound.kind.en,
-                            style = PicoTheme.typography.labelLarge,
-                            color = Soft,
-                            maxLines = 1,
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFE2E5EA)).padding(horizontal = 10.dp, vertical = 2.dp),
-                        )
-                    }
-                    Text(compound.note.get(language), style = PicoTheme.typography.bodyLarge, color = Ink)
-                    Text(str(R.string.rx_source, compound.source.get(language)), style = PicoTheme.typography.labelLarge, color = Soft)
+        if (compounds.isNotEmpty()) {
+            Text(str(R.string.collide_compounds), style = PicoTheme.typography.titleMedium, color = Soft)
+            Text(str(R.string.collide_compounds_note), style = PicoTheme.typography.bodyLarge, color = Soft)
+            compounds.forEach { CompoundRow(it, language, onMolecule) }
+        }
+        if (thirds.isNotEmpty()) {
+            Text(str(R.string.collide_third), style = PicoTheme.typography.titleMedium, color = Soft, modifier = Modifier.padding(top = 8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                thirds.forEach { (element, _) ->
+                    // A plain Button: the design system's unchecked ToggleButton is nearly invisible on this light card.
+                    Button(
+                        onClick = { third = if (third == element.symbol) null else element.symbol },
+                        modifier = Modifier.focusProperties { canFocus = false }.height(64.dp),
+                    ) { Text((if (third == element.symbol) "✓ " else "+ ") + "${element.symbol} ${element.name(language)}", maxLines = 1) }
                 }
-                // The molecule and, for a solid met as a crystal, its unit cell: both open in the molecule Volume.
-                listOf(compound.moleculeId to R.string.collide_see_molecule, compound.crystalId to R.string.collide_see_crystal).forEach { (id, label) ->
-                    if (id != null) {
-                        Button(onClick = { onMolecule(id) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
-                            Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
-                            Text(str(label), maxLines = 1)
-                        }
-                    }
+            }
+            thirds.firstOrNull { it.first.symbol == third }?.second?.forEach { CompoundRow(it, language, onMolecule) }
+        }
+    }
+}
+
+@Composable
+private fun CompoundRow(compound: Compound, language: AppLanguage, onMolecule: (String) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // gate:allow button-gap formula, kind, note and source of one row; the buttons are the trailing ones
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    listOfNotNull((compound.shown ?: compound.formula)?.let(ChemicalFormula::display), compound.name.get(language)).joinToString("  "),
+                    style = PicoTheme.typography.titleMedium,
+                    color = Ink,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Text(
+                    if (language == AppLanguage.ZH) compound.kind.zh else compound.kind.en,
+                    style = PicoTheme.typography.labelLarge,
+                    color = Soft,
+                    maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFE2E5EA)).padding(horizontal = 10.dp, vertical = 2.dp),
+                )
+            }
+            Text(compound.note.get(language), style = PicoTheme.typography.bodyLarge, color = Ink)
+            Text(str(R.string.rx_source, compound.source.get(language)), style = PicoTheme.typography.labelLarge, color = Soft)
+        }
+        // The molecule and, for a solid met as a crystal, its unit cell: both open in the molecule Volume.
+        listOf(compound.moleculeId to R.string.collide_see_molecule, compound.crystalId to R.string.collide_see_crystal).forEach { (id, label) ->
+            if (id != null) {
+                Button(onClick = { onMolecule(id) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
+                    Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(str(label), maxLines = 1)
                 }
             }
         }

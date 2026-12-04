@@ -212,7 +212,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                     Text(reaction.phenomenon.get(language), style = PicoTheme.typography.bodyLarge, color = soft)
                 }
             }
-            CompoundRows(outcome.compounds, language, onMolecule)
+            CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language, onMolecule)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->

@@ -68,6 +68,39 @@ class CompoundsTest {
         assertEquals(CompoundKind.ALLOY, Compounds.between("Zn", "Cu").single().kind)
     }
 
+    // ---- three elements ----------------------------------------------------------------------------
+
+    @Test
+    fun `a three-element compound holds exactly three real elements, with both languages and a source`() {
+        val all = Compounds.TERNARY.values.flatten()
+        assertTrue("only ${all.size}", all.size >= 95)
+        Compounds.TERNARY.forEach { (key, list) ->
+            assertEquals(key.toString(), 3, key.size)
+            assertTrue(key.toString(), symbols.containsAll(key))
+            list.forEach { c ->
+                assertEquals("$key ${c.formula}", key, ChemicalFormula.count(c.formula!!).keys)
+                listOf(c.name, c.note, c.source).forEach { assertTrue(c.formula, it.zh.isNotBlank() && it.en.isNotBlank()) }
+                // A formula written another way still has the same atoms.
+                c.shown?.takeIf { "·" !in it && "=" !in it && ")n" !in it }?.let { assertEquals(c.formula, ChemicalFormula.count(c.formula), ChemicalFormula.count(it)) }
+                c.moleculeId?.let { assertEquals(it, ChemicalFormula.count(c.formula), ChemicalFormula.count(molecules.getValue(it).formula)) }
+            }
+        }
+        assertEquals(all.size, all.map { it.formula }.toSet().size)
+    }
+
+    @Test
+    fun `a pair offers its third elements with their compounds`() {
+        val hs = Compounds.withThird("H", "S").toMap()
+        assertEquals(listOf("H2SO4", "H2SO3"), hs.getValue("O").map { it.formula })
+        val naCl = Compounds.withThird("Cl", "Na").toMap()
+        assertEquals(listOf("NaClO"), naCl.getValue("O").map { it.formula })
+        assertTrue(Compounds.withThird("C", "H").toMap().getValue("O").size >= 10)
+        assertTrue(Compounds.withThird("He", "Ne").isEmpty())
+        // Order does not matter and the third is never one of the pair.
+        assertEquals(Compounds.withThird("O", "H").map { it.first }.toSet(), Compounds.withThird("H", "O").map { it.first }.toSet())
+        assertTrue(Compounds.withThird("H", "O").none { it.first == "H" || it.first == "O" })
+    }
+
     // ---- the small inorganic molecules -----------------------------------------------------------
 
     @Test
