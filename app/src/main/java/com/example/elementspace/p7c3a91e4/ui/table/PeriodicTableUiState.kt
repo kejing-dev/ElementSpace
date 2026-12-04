@@ -25,7 +25,8 @@ data class GuideProgress(val path: GuidePath, val step: Int = 0) {
 }
 
 /** Two picked elements and what happens when they meet. */
-data class CollideOutcome(val a: Element, val b: Element, val result: CollideResult)
+/** [compounds]: what the two make together, whether or not the simple substances react directly (v1.19.0). */
+data class CollideOutcome(val a: Element, val b: Element, val result: CollideResult, val compounds: List<com.example.elementspace.p7c3a91e4.domain.model.Compound> = emptyList())
 
 data class PeriodicTableUiState(
     val elements: List<Element> = emptyList(),
@@ -119,6 +120,9 @@ sealed interface PeriodicTableEvent {
 
     /** ▶ on the result card; the screen opens the reaction Volume. */
     data class CollideReactionOpened(val id: String) : PeriodicTableEvent
+
+    /** [看分子] on a compound of the result card. */
+    data class CollideMoleculeOpened(val id: String) : PeriodicTableEvent
 
     /** "See this element" on the result card: leaves the mode and opens its atom. */
     data class CollideElementOpened(val atomicNumber: Int) : PeriodicTableEvent

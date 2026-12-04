@@ -17,7 +17,7 @@ import kotlin.math.abs
 
 /** Chemistry and geometry checks for the molecule library and the ball-and-stick reaction frames. */
 class MoleculeLibraryTest {
-    private val library = BundledMoleculeRepository().all()
+    private val library = BundledMoleculeRepository.LIBRARY
     private val reactions = BundledReactionRepository().all()
     private val valence = mapOf("C" to 4f, "H" to 1f, "O" to 2f, "Cl" to 1f, "Br" to 1f)
 

@@ -36,11 +36,11 @@ interface MoleculeRepository {
  * check every valence, bond length and angle.
  */
 class BundledMoleculeRepository : MoleculeRepository {
-    override fun all(): List<Molecule> = LIBRARY
+    override fun all(): List<Molecule> = EVERYTHING
 
-    override fun molecule(id: String): Molecule? = LIBRARY.firstOrNull { it.id == id }
+    override fun molecule(id: String): Molecule? = EVERYTHING.firstOrNull { it.id == id }
 
-    override fun forSymbol(symbol: String): List<Molecule> = LIBRARY.filter { symbol in it.symbols }
+    override fun forSymbol(symbol: String): List<Molecule> = EVERYTHING.filter { symbol in it.symbols }
 
     companion object {
         val shared: MoleculeRepository by lazy { BundledMoleculeRepository() }
@@ -405,6 +405,9 @@ class BundledMoleculeRepository : MoleculeRepository {
                     reactionIds = listOf("h2_o2"),
                 ),
             )
+
+        /** The school library above plus the small inorganic molecules (v1.19.0). */
+        val EVERYTHING: List<Molecule> by lazy { LIBRARY + InorganicMolecules.ALL }
 
         /** Building blocks reused by the organic reaction frames (fresh copies each call). */
         fun build(id: String): MoleculeBuilder =

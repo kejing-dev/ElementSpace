@@ -1,0 +1,119 @@
+package com.example.elementspace.p7c3a91e4.domain.usecase
+
+import com.example.elementspace.p7c3a91e4.data.repository.BundledElementRepository
+import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository
+import com.example.elementspace.p7c3a91e4.data.repository.Compounds
+import com.example.elementspace.p7c3a91e4.data.repository.InorganicMolecules
+import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+class CompoundsTest {
+    private val symbols = BundledElementRepository().elements().map { it.symbol }.toSet()
+    private val molecules = BundledMoleculeRepository().all().associateBy { it.id }
+
+    @Test
+    fun `every entry is keyed by two real elements and has both languages and a source`() {
+        assertTrue("only ${Compounds.ALL.values.sumOf { it.size }} entries", Compounds.ALL.values.sumOf { it.size } >= 160)
+        Compounds.ALL.forEach { (pair, list) ->
+            assertEquals(pair.toString(), 2, pair.size)
+            assertTrue(pair.toString(), symbols.containsAll(pair))
+            list.forEach { c ->
+                val what = "$pair ${c.formula ?: c.name.en}"
+                listOf(c.name, c.note, c.source).forEach { assertTrue(what, it.zh.isNotBlank() && it.en.isNotBlank()) }
+            }
+        }
+    }
+
+    @Test
+    fun `a compound's formula holds exactly its two elements and an alloy has no formula`() {
+        Compounds.ALL.forEach { (pair, list) ->
+            list.forEach { c ->
+                if (c.kind == CompoundKind.ALLOY) assertNull("$pair ${c.name.en}", c.formula)
+                else assertEquals("$pair ${c.formula}", pair, ChemicalFormula.count(c.formula!!).keys)
+            }
+            assertEquals("duplicate in $pair", list.size, list.map { it.formula ?: it.name.en }.toSet().size)
+        }
+    }
+
+    @Test
+    fun `a linked molecule exists and has the same formula`() {
+        Compounds.ALL.values.flatten().forEach { c ->
+            c.moleculeId?.let { id ->
+                val m = molecules[id]
+                assertNotNull("${c.formula} -> $id", m)
+                assertEquals(id, ChemicalFormula.count(c.formula!!), ChemicalFormula.count(m!!.formula))
+            }
+        }
+    }
+
+    @Test
+    fun `every two-element molecule of the library can be reached from its pair`() {
+        val linked = Compounds.ALL.values.flatten().mapNotNull { it.moleculeId }.toSet()
+        molecules.values.filter { it.symbols.size == 2 && it.id !in setOf("butane", "isobutane", "cyclohexane") }.forEach { m ->
+            assertTrue("${m.id} is not linked from Compounds", m.id in linked)
+        }
+    }
+
+    @Test
+    fun `lookup works in either order and is empty for a pair with nothing`() {
+        assertEquals(listOf("NaCl"), Compounds.between("Cl", "Na").map { it.formula })
+        assertEquals(listOf("CO", "CO2"), Compounds.between("C", "O").map { it.formula })
+        assertTrue(Compounds.between("He", "O").isEmpty())
+        assertEquals(CompoundKind.ALLOY, Compounds.between("Zn", "Cu").single().kind)
+    }
+
+    // ---- the small inorganic molecules -----------------------------------------------------------
+
+    @Test
+    fun `inorganic molecules have unique ids, both languages and atoms that match the formula`() {
+        val school = BundledMoleculeRepository.LIBRARY.map { it.id }.toSet()
+        assertEquals(InorganicMolecules.ALL.size, InorganicMolecules.ALL.map { it.id }.toSet().size)
+        InorganicMolecules.ALL.forEach { m ->
+            assertTrue(m.id, m.id !in school)
+            listOf(m.name, m.geometry, m.property, m.source).forEach { assertTrue(m.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
+            assertEquals(m.id, ChemicalFormula.count(m.formula), m.atoms.groupingBy { it.symbol }.eachCount())
+        }
+    }
+
+    @Test
+    fun `bond lengths and the labelled angle are the measured ones`() {
+        InorganicMolecules.ALL.forEach { m ->
+            val reference = InorganicMolecules.REFERENCE.getValue(m.id)
+            m.bonds.forEach { b ->
+                val key = listOf(m.atoms[b.a].symbol, m.atoms[b.b].symbol).sorted().joinToString("-")
+                val expected = reference.lengths[key] ?: error("${m.id}: no reference length for $key")
+                assertEquals("${m.id} $key", expected, m.atoms[b.a].position.distanceTo(m.atoms[b.b].position), 0.07f)
+            }
+            if (reference.angle == null) assertTrue(m.id, m.angles.isEmpty())
+            else assertEquals(m.id, reference.angle, m.angles.first().degrees, 0.3f)
+            // What the label says is what the arc spans.
+            m.angles.forEach { a ->
+                val shown = if (a.label == "109°28′") 109.47f else a.label.removeSuffix("°").toFloat()
+                assertEquals("${m.id} ${a.label}", shown, a.degrees, 0.3f)
+            }
+        }
+    }
+
+    @Test
+    fun `atoms that are not bonded keep apart and shapes are what the card says`() {
+        InorganicMolecules.ALL.forEach { m ->
+            val bonded = m.bonds.map { setOf(it.a, it.b) }.toSet()
+            for (i in m.atoms.indices) for (j in i + 1 until m.atoms.size) {
+                if (setOf(i, j) in bonded) continue
+                assertTrue("${m.id} $i-$j", m.atoms[i].position.distanceTo(m.atoms[j].position) > 1.5f)
+            }
+        }
+        val byId = InorganicMolecules.ALL.associateBy { it.id }
+        // Flat: BF3, SO3, XeF4, ClF3. Linear: CS2, BeCl2, XeF2, N2O.
+        listOf("bf3", "so3", "xef4", "clf3").forEach { id -> byId.getValue(id).atoms.forEach { assertEquals(id, 0f, it.position.z, 0.01f) } }
+        listOf("cs2", "becl2", "xef2", "n2o").forEach { id -> byId.getValue(id).atoms.forEach { assertEquals(id, 0f, abs(it.position.y) + abs(it.position.z), 0.01f) } }
+        // Ammonia is a pyramid, not flat; hydrogen peroxide is twisted.
+        assertTrue(byId.getValue("nh3").atoms.map { it.position.y }.let { ys -> ys.max() - ys.min() > 0.3f })
+        assertTrue(byId.getValue("h2o2").atoms.any { abs(it.position.z) > 0.3f })
+    }
+}

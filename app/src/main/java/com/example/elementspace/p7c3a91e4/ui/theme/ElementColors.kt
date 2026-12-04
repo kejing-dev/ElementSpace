@@ -72,6 +72,13 @@ object ElementColors {
         "N" to Color(0xFF4F7BEA), // design-style: fixed-sample-color model/N
         "Mg" to Color(0xFF6FCF6A), // design-style: fixed-sample-color model/Mg
         "Br" to Color(0xFFA0412A), // design-style: fixed-sample-color model/Br (dark red-brown, M2 sample)
+        "F" to Color(0xFFB7E56B), // design-style: fixed-sample-color model/F (pale yellow-green, CPK convention)
+        "P" to Color(0xFFF08A2C), // design-style: fixed-sample-color model/P (orange, CPK convention)
+        "Si" to Color(0xFFD9B48C), // design-style: fixed-sample-color model/Si (tan, CPK convention)
+        "B" to Color(0xFFF2B3A6), // design-style: fixed-sample-color model/B (salmon, CPK convention)
+        "Be" to Color(0xFFC6E86B), // design-style: fixed-sample-color model/Be
+        "I" to Color(0xFF7B3FA8), // design-style: fixed-sample-color model/I (violet, CPK convention)
+        "Xe" to Color(0xFF4FB3C8), // design-style: fixed-sample-color model/Xe (teal, CPK convention)
     )
 
     fun model(symbol: String, category: ElementCategory): Color = MODEL[symbol] ?: category(category)

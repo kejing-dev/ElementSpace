@@ -7,6 +7,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.InMemorySessionReposit
 import com.example.elementspace.p7c3a91e4.data.repository.SessionRepository
 import com.example.elementspace.p7c3a91e4.domain.model.TrendProperty
 import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
+import com.example.elementspace.p7c3a91e4.data.repository.Compounds
 import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
 import com.example.elementspace.p7c3a91e4.data.repository.Experiments
 import com.example.elementspace.p7c3a91e4.data.repository.GuidePaths
@@ -127,6 +128,10 @@ class PeriodicTableViewModel(
             PeriodicTableEvent.CollideDismissed -> _state.update { it.copy(collidePicks = emptyList(), collideOutcome = null) }
             // 碰一碰 always opens the view that shows the electrons (v1.16.0).
             is PeriodicTableEvent.CollideReactionOpened -> sessionRepository.showReaction(BundledReactionRepository.shared.electronView(event.id)?.id ?: event.id)
+            is PeriodicTableEvent.CollideMoleculeOpened -> {
+                sessionRepository.showMolecule(event.id)
+                _state.update { it.copy(auxWindow = AuxWindow.MOLECULE) }
+            }
             is PeriodicTableEvent.CollideElementOpened -> {
                 _state.update { it.copy(collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
                 openAtom(event.atomicNumber)
@@ -198,8 +203,8 @@ class PeriodicTableViewModel(
                 if (a != null && b != null) {
                     // With a Volume in front the table is dimmed and its result card cannot be read (QA q3-1):
                     // the result goes on that Volume's card, under the guide strip that was just pressed.
-                    if (volumeInFront()) sessionRepository.setGuideCollide(GuideCollide(a, b, collide(a, b)))
-                    else _state.update { it.copy(collideMode = true, collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b))) }
+                    if (volumeInFront()) sessionRepository.setGuideCollide(GuideCollide(a, b, collide(a, b), Compounds.between(a.symbol, b.symbol)))
+                    else _state.update { it.copy(collideMode = true, collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b), Compounds.between(a.symbol, b.symbol))) }
                 }
             }
         }
@@ -217,7 +222,7 @@ class PeriodicTableViewModel(
                     val a = elementRepository.element(picks.first())
                     val b = elementRepository.element(atomicNumber)
                     if (a == null || b == null) current
-                    else current.copy(collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b)))
+                    else current.copy(collidePicks = listOf(a.atomicNumber, b.atomicNumber), collideOutcome = CollideOutcome(a, b, collide(a, b), Compounds.between(a.symbol, b.symbol)))
                 }
             }
         }

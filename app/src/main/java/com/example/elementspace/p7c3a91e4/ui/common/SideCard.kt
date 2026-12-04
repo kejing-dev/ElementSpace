@@ -107,6 +107,11 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
                                 session.showReaction(BundledReactionRepository.shared.electronView(id)?.id ?: id)
                                 runCatching { WindowPlacer.open(navigator, WindowIds.REACTION_VOLUME, WindowIds.REACTION_TAG, from = tag) }
                             },
+                            onMolecule = { id ->
+                                session.setGuideCollide(null)
+                                session.showMolecule(id)
+                                runCatching { WindowPlacer.open(navigator, WindowIds.MOLECULE_VOLUME, WindowIds.MOLECULE_TAG, from = tag) }
+                            },
                             onClose = { session.setGuideCollide(null) },
                         )
                     }
@@ -153,7 +158,7 @@ private fun GuideStrip(hint: GuideHint, language: AppLanguage, tableOpen: Boolea
  * It covers the card's own content until it is closed or the next step is taken.
  */
 @Composable
-private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onWatch: (String) -> Unit, onClose: () -> Unit) {
+private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onWatch: (String) -> Unit, onMolecule: (String) -> Unit, onClose: () -> Unit) {
     val ink = Color(0xFF1D2127)
     val soft = Color(0xFF5B6370)
     Column(
@@ -207,6 +212,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                     Text(reaction.phenomenon.get(language), style = PicoTheme.typography.bodyLarge, color = soft)
                 }
             }
+            CompoundRows(outcome.compounds, language, onMolecule)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->

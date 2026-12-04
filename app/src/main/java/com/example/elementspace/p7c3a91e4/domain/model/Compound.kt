@@ -1,0 +1,25 @@
+package com.example.elementspace.p7c3a91e4.domain.model
+
+/** What holds a compound of two elements together; shown as a tag beside its formula. */
+enum class CompoundKind(val zh: String, val en: String) {
+    IONIC("离子化合物", "Ionic"),
+    MOLECULAR("共价化合物 · 分子", "Covalent · molecules"),
+    NETWORK("共价晶体", "Covalent network"),
+    INTERSTITIAL("金属型化合物", "Metallic compound"),
+    INTERMETALLIC("金属间化合物", "Intermetallic"),
+    ALLOY("合金", "Alloy"),
+}
+
+/**
+ * Something two elements make together (v1.19.0, 碰一碰): a compound with its formula, or an alloy
+ * ([formula] is then null: an alloy has no fixed composition). [moleculeId] names its 3D model in the
+ * molecule library when there is one.
+ */
+data class Compound(
+    val formula: String?,
+    val name: L10n,
+    val kind: CompoundKind,
+    val note: L10n,
+    val source: L10n,
+    val moleculeId: String? = null,
+)

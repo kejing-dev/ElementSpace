@@ -195,4 +195,30 @@ class PeriodicTableViewModelTest {
         front.onEvent(PeriodicTableEvent.GuideExit)
         assertNull(session.guideCollide.value)
     }
+
+    @Test
+    fun `a collide result lists what the pair makes and a compound's molecule opens in the molecule volume`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(PeriodicTableEvent.CollideToggled)
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(6))
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(8))
+        val outcome = viewModel.state.value.collideOutcome
+        assertNotNull(outcome)
+        assertEquals(listOf("CO", "CO2"), outcome!!.compounds.map { it.formula })
+
+        viewModel.onEvent(PeriodicTableEvent.CollideMoleculeOpened("co2"))
+        assertEquals("co2", session.openMolecule.value?.id)
+        assertEquals(AuxWindow.MOLECULE, viewModel.state.value.auxWindow)
+    }
+
+    @Test
+    fun `two metals that do not react still show their alloy`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(PeriodicTableEvent.CollideToggled)
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(29))
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(30))
+        val outcome = viewModel.state.value.collideOutcome!!
+        assertTrue(outcome.result is com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult.NoReaction)
+        assertEquals(listOf("Brass"), outcome.compounds.map { it.name.en })
+    }
 }

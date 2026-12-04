@@ -52,7 +52,7 @@ data class GuideHint(val title: L10n, val text: L10n, val button: L10n?, val ste
  * What a guided path's 碰一碰 step found, for the card of the Volume in front (v1.18.3, QA q3-1: on the
  * table window it sat behind that Volume, dimmed and unreadable).
  */
-data class GuideCollide(val a: Element, val b: Element, val result: com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult)
+data class GuideCollide(val a: Element, val b: Element, val result: com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult, val compounds: List<Compound> = emptyList())
 
 /** What a Volume's copy of the guide strip asks the table window to do. */
 enum class GuideRequest { NEXT, EXIT }
