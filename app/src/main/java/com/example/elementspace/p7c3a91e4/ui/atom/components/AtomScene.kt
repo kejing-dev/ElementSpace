@@ -185,6 +185,12 @@ class AtomScene {
     private var cubeMesh: MeshResource? = null
     private var cylinderMesh: MeshResource? = null
 
+    /** One material per look within a rebuild: every resource made costs a frame of waiting (v1.18.4, QA q4-1). */
+    private val materials = HashMap<String, Material>()
+
+    private fun material(kind: String, color: Color, alpha: Float = 1f, make: () -> Material): Material =
+        materials.getOrPut("$kind/${color.value}/$alpha", make)
+
     private fun sphere(): MeshResource = sphereMesh ?: MeshResource.createSphere(1f).also { sphereMesh = it }
 
     private fun cube(): MeshResource = cubeMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { cubeMesh = it }
@@ -234,6 +240,7 @@ class AtomScene {
         spec = newSpec
         content?.destroy(true)
         orbits.clear()
+        materials.clear()
         sphereMesh = null
         cubeMesh = null
         cylinderMesh = null
@@ -544,45 +551,48 @@ class AtomScene {
     }
 
     private fun unlit(color: Color, alpha: Float = 1f): Material =
-        UnlitMaterial.create().apply { setBaseColor(color.toColor4(alpha)) }
+        material("unlit", color, alpha) { UnlitMaterial.create().apply { setBaseColor(color.toColor4(alpha)) } }
 
     /** Soft translucent glow around a point; kept faint and small to limit overdraw. */
     private fun halo(color: Color): Material =
-        UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(color.toColor4(0.28f)) }
+        material("halo", color) { UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(color.toColor4(0.28f)) } }
 
     /**
      * Shaded (PBR) material lit by the room's environment lighting, with a trace of emission so it
      * stays readable in a dim room. Emission is kept low: more flattens the shading that makes the
      * nucleons read as a ball of spheres.
      */
-    private fun lit(color: Color): Material =
+    private fun lit(color: Color): Material = material("lit", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.toColor4())
             setRoughness(0.4f)
             setMetallic(0f)
             setEmissiveColor(Color4(color.red * 0.1f, color.green * 0.1f, color.blue * 0.1f, 1f))
         }
+    }
 
     /**
      * Small metallic bead: a mostly reflective PBR surface with a trace of emission so the bead
      * keeps its colour in a dim room instead of going black.
      */
-    private fun bead(color: Color): Material =
+    private fun bead(color: Color): Material = material("bead", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.toColor4())
             setRoughness(0.2f)
             setMetallic(0.9f)
             setEmissiveColor(Color4(color.red * 0.2f, color.green * 0.2f, color.blue * 0.2f, 1f))
         }
+    }
 
     /** Self-lit PBR point: a bright core that still picks up a highlight from the room. */
-    private fun glow(color: Color): Material =
+    private fun glow(color: Color): Material = material("glow", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.toColor4())
             setRoughness(0.25f)
             setMetallic(0f)
             setEmissiveColor(color.toColor4())
         }
+    }
 
     /** Chemistry axes (z up) to scene axes (y up, viewer on +z). */
     private fun scene(p: Vec3): Vec3 = Vec3(p.x, p.z, -p.y)

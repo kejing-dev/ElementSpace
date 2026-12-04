@@ -423,6 +423,26 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - 截图前先 `pm clear`：跟我学的进度存在 prefs 里，`guide <id>` 会从上次那一步接着走。
 - 没改：k16（镁条方块，停放再回来偶发；试 1 次没复现）。
 
+## v1.18.4 (2026-12-04): QA round 4, q4-1 (ANR when the reaction window opens)
+
+- Cause: making a mesh, material, texture or `MeshInstancesResource` waits for the render thread, about
+  a frame each. `ReactionScene.render` made a few dozen of them in one go on the main thread (from the
+  `SpatialView` update block); with the host busy that passed five seconds and the system showed "not
+  responding", hiding every window of the app.
+- `Entity` must be created on the main thread (the SDK throws `You should call this method in Android
+  Main Thread`), but resources may be made on another thread. So `ReactionScene.render` now only records
+  what is wanted and a coroutine on the main thread builds the tree, going through
+  `SceneBuilds.resource { … }` for every mesh, material, texture and instance list: that runs on one
+  background thread ("scene-build") while the main thread is free, and falls back to `yield()` before
+  each one if the SDK ever refuses. The finished tree replaces the old one in a single step.
+- One material per look within a tree (`material(kind, color, alpha)`), in `ReactionScene` and
+  `AtomScene`: a step of a reaction now makes 3–6 materials instead of one per ball and ring.
+- `SceneLabels.prepare(text, style)` makes a label's plane and texture ahead of `label()`.
+- `MainThreadWatch` (started by the table window) logs `main thread was busy for N ms` under the tag
+  `ElementSpaceMain` whenever a ping took more than 700 ms; `ElementSpaceRx` logs how long each tree took.
+- Not converted: `AtomScene`, `MoleculeScene` and `LabScene` still build on the main thread in one go
+  (AtomScene with shared materials). Convert them the same way before adding more to those scenes.
+
 ## v1.19.0 – v1.20.0 (branch `next`, 2026-12-04; not released: v1.18.3 was still in QA)
 
 - 碰一碰 lists what the two elements make together: `Compounds` (about 170 binary compounds and alloys by
