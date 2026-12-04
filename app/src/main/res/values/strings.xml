@@ -222,6 +222,15 @@
     <string name="collide_watch">Watch the electrons</string>
     <string name="collide_again">Try another pair</string>
     <string name="collide_got_it">Got it</string>
+    <string name="frontier">Frontier</string>
+    <string name="frontier_title">Frontier: where chemistry is going</string>
+    <string name="frontier_line">Fifteen topics from recent research, each with the original paper. Pick one.</string>
+    <string name="frontier_what">What it is</string>
+    <string name="frontier_why">Why it matters</string>
+    <string name="frontier_open">Still open</string>
+    <string name="frontier_papers">Read the original</string>
+    <string name="frontier_elements">Elements involved</string>
+    <string name="frontier_back">All topics</string>
     <string name="collide_compounds">Together they make</string>
     <string name="collide_compounds_note">Not all of these form when the two elements simply meet; many are made by other routes.</string>
     <string name="collide_see_molecule">See molecule</string>

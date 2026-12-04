@@ -156,6 +156,11 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
                 }
             "compare" -> InMemorySessionRepository.shared.compareMolecule(command.arg?.takeIf { it != "none" })
             "settings" -> viewModel.onEvent(PeriodicTableEvent.LanguageMenuVisible(true))
+            // "frontier" opens the list, "frontier mof" one topic.
+            "frontier" -> {
+                viewModel.onEvent(PeriodicTableEvent.FrontierVisible(true))
+                command.arg?.let { viewModel.onEvent(PeriodicTableEvent.FrontierTopicSelected(it)) }
+            }
             "howto" -> viewModel.onEvent(PeriodicTableEvent.HowToVisible(true))
             "exit" -> viewModel.onEvent(PeriodicTableEvent.ExitConfirmVisible(true))
             "lang" -> viewModel.onEvent(PeriodicTableEvent.LanguageSelected(if (command.arg == "en") AppLanguage.EN else AppLanguage.ZH))
@@ -214,6 +219,7 @@ internal fun PeriodicTableContent(
             onLevelSelected = { onEvent(PeriodicTableEvent.LevelSelected(it)) },
             onGuide = { onEvent(PeriodicTableEvent.GuideListVisible(true)) },
             onLab = { onEvent(PeriodicTableEvent.LabOpened()) },
+            onFrontier = { onEvent(PeriodicTableEvent.FrontierVisible(true)) },
             collideMode = state.collideMode,
             onCollideToggle = { onEvent(PeriodicTableEvent.CollideToggled) },
         )
@@ -261,6 +267,7 @@ internal fun PeriodicTableContent(
         }
     }
     if (state.guideListOpen) GuideListOverlay(state.language, state.guideSaved, onEvent)
+    if (state.frontierOpen) com.example.elementspace.p7c3a91e4.ui.table.components.FrontierOverlay(state.frontierTopic, state.elements, state.language, onEvent)
     if (state.firstRunOpen) FirstRunOverlay(onEvent)
     state.collideOutcome?.let { CollideOverlay(it, state.language, onEvent) }
     if (state.howToOpen) HowToOverlay(onClose = { onEvent(PeriodicTableEvent.HowToVisible(false)) })

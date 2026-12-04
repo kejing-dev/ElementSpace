@@ -8,6 +8,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.SessionRepository
 import com.example.elementspace.p7c3a91e4.domain.model.TrendProperty
 import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
 import com.example.elementspace.p7c3a91e4.data.repository.Compounds
+import com.example.elementspace.p7c3a91e4.data.repository.Frontiers
 import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
 import com.example.elementspace.p7c3a91e4.data.repository.Experiments
 import com.example.elementspace.p7c3a91e4.data.repository.GuidePaths
@@ -128,6 +129,12 @@ class PeriodicTableViewModel(
             PeriodicTableEvent.CollideDismissed -> _state.update { it.copy(collidePicks = emptyList(), collideOutcome = null) }
             // 碰一碰 always opens the view that shows the electrons (v1.16.0).
             is PeriodicTableEvent.CollideReactionOpened -> sessionRepository.showReaction(BundledReactionRepository.shared.electronView(event.id)?.id ?: event.id)
+            is PeriodicTableEvent.FrontierVisible -> _state.update { it.copy(frontierOpen = event.visible, frontierTopic = null, languageMenuOpen = false) }
+            is PeriodicTableEvent.FrontierTopicSelected -> _state.update { it.copy(frontierTopic = event.id?.let(Frontiers::topic)) }
+            is PeriodicTableEvent.FrontierElementOpened -> {
+                _state.update { it.copy(frontierOpen = false, frontierTopic = null, collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
+                openAtom(event.atomicNumber)
+            }
             is PeriodicTableEvent.CollideMoleculeOpened -> {
                 sessionRepository.showMolecule(event.id)
                 _state.update { it.copy(auxWindow = AuxWindow.MOLECULE) }
@@ -150,6 +157,8 @@ class PeriodicTableViewModel(
                 _state.update {
                     when {
                         it.firstRunOpen -> it.copy(firstRunOpen = false)
+                        it.frontierTopic != null -> it.copy(frontierTopic = null)
+                        it.frontierOpen -> it.copy(frontierOpen = false)
                         it.guideListOpen -> it.copy(guideListOpen = false)
                         it.collideOutcome != null -> it.copy(collidePicks = emptyList(), collideOutcome = null)
                         it.exitConfirmOpen -> it.copy(exitConfirmOpen = false)

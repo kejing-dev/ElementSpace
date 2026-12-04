@@ -221,4 +221,23 @@ class PeriodicTableViewModelTest {
         assertTrue(outcome.result is com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult.NoReaction)
         assertEquals(listOf("Brass"), outcome.compounds.map { it.name.en })
     }
+
+    @Test
+    fun `frontier opens its list, then a topic, back steps out one level at a time, and an element button opens the atom`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(PeriodicTableEvent.FrontierVisible(true))
+        assertTrue(viewModel.state.value.frontierOpen && viewModel.state.value.frontierTopic == null)
+        viewModel.onEvent(PeriodicTableEvent.FrontierTopicSelected("mof"))
+        assertEquals("mof", viewModel.state.value.frontierTopic?.id)
+        viewModel.onEvent(PeriodicTableEvent.BackPressed)
+        assertTrue(viewModel.state.value.frontierOpen && viewModel.state.value.frontierTopic == null)
+        viewModel.onEvent(PeriodicTableEvent.BackPressed)
+        assertFalse(viewModel.state.value.frontierOpen)
+
+        viewModel.onEvent(PeriodicTableEvent.FrontierVisible(true))
+        viewModel.onEvent(PeriodicTableEvent.FrontierTopicSelected("mof"))
+        viewModel.onEvent(PeriodicTableEvent.FrontierElementOpened(30))
+        assertFalse(viewModel.state.value.frontierOpen)
+        assertEquals(30, viewModel.state.value.windowRequest?.open)
+    }
 }

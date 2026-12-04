@@ -439,3 +439,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   「分离和配制」. The stand's ring hangs upright (the model came out that way), so glassware stands behind it.
 - Emulator: QA used emulator-5560, so this work was checked on emulator-5562. The scratch helpers need
   `EMU=emulator-55xx` and every adb / pico-cli call names the device.
+
+## v1.21.0 (branch `next`, 2026-12-04): 前沿
+
+- `Frontiers` (data/repository): fifteen research topics (`FrontierTopic`: title, tagline, Nobel Prize if
+  any, what / why / still open, elements, papers). Every DOI was resolved against the Crossref API when it
+  was added; do the same for any new one (`https://api.crossref.org/works/<doi>`) and keep to what the
+  paper or the Nobel announcement says. Moving numbers (record efficiencies) are written as "more than".
+- Entry: 前沿 in the table's title bar → `FrontierOverlay` (list, then one topic; element buttons close it
+  and open the atom). State `frontierOpen` / `frontierTopic`; BACK steps out one level.
+- Debug: `frontier` (list), `frontier <id>` (one topic).
+- Not done yet: 3D models for the topics (MOF-5 cell, C60, perovskite cell), a link from the element card.

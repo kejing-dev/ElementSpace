@@ -222,6 +222,15 @@
     <string name="collide_watch">看电子得失</string>
     <string name="collide_again">再碰一次</string>
     <string name="collide_got_it">知道了</string>
+    <string name="frontier">前沿</string>
+    <string name="frontier_title">前沿：化学正在往哪里走</string>
+    <string name="frontier_line">十五个近年的研究方向，每个都附原始论文。选一个看看。</string>
+    <string name="frontier_what">这是什么</string>
+    <string name="frontier_why">为什么重要</string>
+    <string name="frontier_open">还没解决的</string>
+    <string name="frontier_papers">去读原文</string>
+    <string name="frontier_elements">相关元素</string>
+    <string name="frontier_back">全部话题</string>
     <string name="collide_compounds">它们能组成</string>
     <string name="collide_compounds_note">不一定是两种单质直接反应得到的，很多要通过别的途径制得。</string>
     <string name="collide_see_molecule">看分子</string>

@@ -54,6 +54,9 @@ data class PeriodicTableUiState(
     val level: LearningLevel = LearningLevel.BASIC,
     /** 跟我学 (v1.7.0): the list of paths, and the path being followed. */
     val guideListOpen: Boolean = false,
+    /** 前沿 (v1.21.0): the list of topics, and the one being read. */
+    val frontierOpen: Boolean = false,
+    val frontierTopic: com.example.elementspace.p7c3a91e4.domain.model.FrontierTopic? = null,
     val guide: GuideProgress? = null,
     /** Step reached on each path left half-way (v1.18.1): picking it again carries on from there, so leaving or switching loses nothing. */
     val guideSaved: Map<String, Int> = emptyMap(),
@@ -66,7 +69,7 @@ data class PeriodicTableUiState(
         get() = query.isNotBlank() || category != null
 
     val overlayOpen: Boolean
-        get() = howToOpen || exitConfirmOpen || collideOutcome != null || guideListOpen || firstRunOpen
+        get() = howToOpen || exitConfirmOpen || collideOutcome != null || guideListOpen || firstRunOpen || frontierOpen
 
     val noMatch: Boolean
         get() = filtering && matches.isEmpty()
@@ -120,6 +123,14 @@ sealed interface PeriodicTableEvent {
 
     /** ▶ on the result card; the screen opens the reaction Volume. */
     data class CollideReactionOpened(val id: String) : PeriodicTableEvent
+
+    data class FrontierVisible(val visible: Boolean) : PeriodicTableEvent
+
+    /** Opens one topic of 前沿; null goes back to the list. */
+    data class FrontierTopicSelected(val id: String?) : PeriodicTableEvent
+
+    /** An element button on a topic: closes 前沿 and opens the atom. */
+    data class FrontierElementOpened(val atomicNumber: Int) : PeriodicTableEvent
 
     /** [看分子] on a compound of the result card. */
     data class CollideMoleculeOpened(val id: String) : PeriodicTableEvent
