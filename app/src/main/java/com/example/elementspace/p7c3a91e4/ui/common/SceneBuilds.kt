@@ -1,0 +1,45 @@
+package com.example.elementspace.p7c3a91e4.ui.common
+
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import java.util.concurrent.Executors
+
+/**
+ * Makes 3D resources without holding the main thread (v1.18.4, QA q4-1).
+ *
+ * Creating a mesh, material or texture waits for the render thread, about one frame each. A scene made
+ * of a few dozen of them, built in one go on the main thread while the host was busy, kept it blocked
+ * for more than five seconds: the system showed "not responding" and hid every window of the app.
+ *
+ * Entities must be created on the main thread (the SDK throws otherwise), so a scene still builds
+ * there, but as a coroutine that goes through [resource] for every mesh, material and texture: the wait
+ * happens on a background thread when the SDK allows that, and otherwise the main thread at least goes
+ * back to its message queue (input, the next frame) before each one. Scenes also share one material per
+ * look, so there are far fewer of them to make.
+ */
+object SceneBuilds {
+    private const val TAG = "ElementSpaceBuild"
+    private val dispatcher = Executors.newSingleThreadExecutor { work -> Thread(work, "scene-build") }.asCoroutineDispatcher()
+
+    /** Cleared the first time the SDK refuses to make a resource off the main thread. */
+    @Volatile
+    private var offMain = true
+
+    suspend fun <T> resource(make: () -> T): T {
+        if (offMain) {
+            try {
+                return withContext(dispatcher) { make() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                offMain = false
+                Log.w(TAG, "resources cannot be made off the main thread, yielding instead: ${e.message}")
+            }
+        }
+        yield()
+        return make()
+    }
+}

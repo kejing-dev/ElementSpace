@@ -57,6 +57,23 @@ class SceneLabels {
         return entity
     }
 
+    /**
+     * Makes the plane and the texture of [text] ahead of [label], through [SceneBuilds.resource], so that a
+     * scene built over several frames never waits for them on the main thread in one go (v1.18.4).
+     */
+    suspend fun prepare(text: String, style: Style = Style.SYMBOL) {
+        if (plane == null) plane = SceneBuilds.resource { MeshResource.createPlane(1f, 1f, 0f) }
+        if (text to style !in materials) {
+            val bitmap = bitmap(text, style)
+            val aspect = bitmap.width.toFloat() / bitmap.height
+            val texture = SceneBuilds.resource { TextureResource(bitmap) }
+            val material = SceneBuilds.resource { UnlitMaterial.create(BlendingMode.TRANSPARENT) }
+            material.setBaseColor(Color4(1f, 1f, 1f, 1f))
+            material.setBaseColorTexture(texture)
+            materials[text to style] = material to aspect
+        }
+    }
+
     /** The parents' rotation is pitch about x after yaw about y; labels undo it. */
     fun setRotation(yaw: Float, pitch: Float) {
         this.yaw = yaw

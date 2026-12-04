@@ -9,6 +9,12 @@ import com.example.elementspace.p7c3a91e4.domain.model.ChargeTint
 import com.example.elementspace.p7c3a91e4.domain.model.ConditionKind
 import com.example.elementspace.p7c3a91e4.domain.model.ConditionVisual
 import com.example.elementspace.p7c3a91e4.domain.usecase.AtomLabelText
+import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import com.example.elementspace.p7c3a91e4.ui.common.SceneLabels
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.BallStick
 import com.example.elementspace.p7c3a91e4.domain.model.FrameParticle
@@ -173,25 +179,55 @@ class ReactionScene {
     val root: Entity = Entity()
 
     private var content: Entity? = null
+
+    /** What is on show. */
     private var spec: ReactionSceneSpec? = null
+
+    /** What was asked for last; the build loop catches up with it. */
+    private var wanted: ReactionSceneSpec? = null
+    private var busy = false
+    private var destroyed = false
     private var paused = false
-    private val flights = ArrayList<FlightComponent>()
-    private val labels = SceneLabels()
+    private var flights: List<FlightComponent> = emptyList()
+    private var labels = SceneLabels()
+    private var yaw = 0f
+    private var pitch = 0f
+
+    // ---- used while a tree is being built (one at a time, on the main thread; see SceneBuilds) --------
+    private var drawing: ReactionSceneSpec? = null
+    private var buildLabels = SceneLabels()
+    private var buildFlights = ArrayList<FlightComponent>()
+
+    /** One material per look within a tree: every resource made costs a frame of waiting (QA q4-1). */
+    private val materials = HashMap<String, Material>()
+
+    private suspend fun material(kind: String, color: Color, alpha: Float = 1f, make: () -> Material): Material {
+        val key = "$kind/${color.value}/$alpha"
+        return materials[key] ?: SceneBuilds.resource(make).also { materials[key] = it }
+    }
 
     // Created per rebuild, never kept across rebuilds (see AtomScene for the crash this avoids).
     private var sphereMesh: MeshResource? = null
     private var cubeMesh: MeshResource? = null
 
-    private fun sphere() = sphereMesh ?: MeshResource.createSphere(1f).also { sphereMesh = it }
+    private fun newSphere() = MeshResource.createSphere(1f)
 
-    private fun cube() = cubeMesh ?: MeshResource.createBox(Vector3(1f, 1f, 1f)).also { cubeMesh = it }
+    private suspend fun sphere() = sphereMesh ?: SceneBuilds.resource(::newSphere).also { sphereMesh = it }
+
+    private fun newCube() = MeshResource.createBox(Vector3(1f, 1f, 1f))
+
+    private suspend fun cube() = cubeMesh ?: SceneBuilds.resource(::newCube).also { cubeMesh = it }
 
     private var cylinderMesh: MeshResource? = null
     private var coneMesh: MeshResource? = null
 
-    private fun cone() = coneMesh ?: MeshResource.createCone(1f, 1f).also { coneMesh = it }
+    private fun newCone() = MeshResource.createCone(1f, 1f)
 
-    private fun cylinder() = cylinderMesh ?: MeshResource.createCylinder(1f, 1f).also { cylinderMesh = it }
+    private suspend fun cone() = coneMesh ?: SceneBuilds.resource(::newCone).also { coneMesh = it }
+
+    private fun newCylinder() = MeshResource.createCylinder(1f, 1f)
+
+    private suspend fun cylinder() = cylinderMesh ?: SceneBuilds.resource(::newCylinder).also { cylinderMesh = it }
 
     init {
         ensureRegistered()
@@ -211,6 +247,8 @@ class ReactionScene {
             setScaleVector(Vector3(radiusMeters * zoom))
             setQuaternion(axisAngle(1f, 0f, 0f, pitch) * axisAngle(0f, 1f, 0f, yaw))
         }
+        this.yaw = yaw
+        this.pitch = pitch
         labels.setRotation(yaw, pitch)
     }
 
@@ -219,20 +257,73 @@ class ReactionScene {
         flights.forEach { it.paused = value }
     }
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /**
+     * Asks for [newSpec] to be shown. Cheap: the tree is built over the next frames (see SceneBuilds) and
+     * attached when it is complete; asking again meanwhile only changes what is built next.
+     */
     fun render(newSpec: ReactionSceneSpec) {
-        if (newSpec == spec) return
-        // Glide from whatever was drawn last (also when the user jumps steps); a new reaction starts in place.
-        val previous = spec?.takeIf { it.reactionId == newSpec.reactionId }?.frame
-        spec = newSpec
-        android.util.Log.i("ElementSpaceRx", "RENDER ${newSpec.reactionId} step ${newSpec.step + 1} glideFrom=${previous != null}")
+        if (newSpec == wanted) return
+        wanted = newSpec
+        if (busy || destroyed) return
+        busy = true
+        scope.launch {
+            try {
+                while (true) {
+                    val target = wanted ?: break
+                    if (target == spec) break
+                    // Glide from whatever is on show (also when the user jumps steps); a new reaction starts in place.
+                    val previous = spec?.takeIf { it.reactionId == target.reactionId }?.frame
+                    val asked = android.os.SystemClock.uptimeMillis()
+                    val built = build(target, previous)
+                    spec = target
+                    show(built)
+                    android.util.Log.i("ElementSpaceRx", "RENDER ${target.reactionId} step ${target.step + 1} glideFrom=${previous != null} built in ${android.os.SystemClock.uptimeMillis() - asked} ms, ${materials.size} materials")
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    private class Built(val entity: Entity, val flights: List<FlightComponent>, val labels: SceneLabels)
+
+    /** The new tree takes the place of the old one. */
+    private fun show(built: Built) {
         content?.destroy(true)
-        flights.clear()
-        labels.reset()
+        root.addChild(built.entity)
+        content = built.entity
+        flights = built.flights
+        labels = built.labels
+        labels.setRotation(yaw, pitch)
+        setPaused(paused)
+    }
+
+    /**
+     * The whole entity tree of one step, not yet attached to anything. Suspends at every mesh, material and
+     * texture it has to make; when the scene goes away meanwhile, the half-built tree is destroyed.
+     */
+    private suspend fun build(newSpec: ReactionSceneSpec, previous: ReactionFrame?): Built {
+        drawing = newSpec
+        buildLabels = SceneLabels()
+        buildFlights = ArrayList()
+        materials.clear()
         sphereMesh = null
         cubeMesh = null
         cylinderMesh = null
         coneMesh = null
         val next = Entity()
+        try {
+            fill(next, newSpec, previous)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            runCatching { next.destroy(true) }
+            throw e
+        }
+        return Built(next, buildFlights, buildLabels)
+    }
+
+    private suspend fun fill(next: Entity, newSpec: ReactionSceneSpec, previous: ReactionFrame?) {
         if (newSpec.frame.atoms.isNotEmpty()) buildBonds(next, newSpec, previous)
         val frame = newSpec.frame
         val before = previous?.particles?.associateBy { it.id }.orEmpty()
@@ -258,18 +349,17 @@ class ReactionScene {
                 electron.addChild(instanced("flight_halo_${index}_$k", sphere(), halo(ElementColors.ElectronTransferred, 0.35f), listOf(Vec3.ZERO), ELECTRON * 2.6f * frame.scale))
                 electron.components.set(component)
                 electron.components[TransformComponent::class.java]?.setPosition(start.v3())
-                flights.add(component)
+                buildFlights.add(component)
                 next.addChild(electron)
             }
         }
         if (newSpec.conditions.isNotEmpty()) buildConditions(next, newSpec)
-        root.addChild(next)
-        content = next
-        setPaused(paused)
     }
 
     fun destroy() {
-        flights.clear()
+        destroyed = true
+        scope.cancel()
+        flights = emptyList()
         labels.reset()
         root.destroy(true)
     }
@@ -281,7 +371,7 @@ class ReactionScene {
      * frame drawn last; a bond appears at once when neither end moves, otherwise once the atoms
      * have arrived. Red dashed = about to break, gold = newly formed.
      */
-    private fun buildBonds(next: Entity, spec: ReactionSceneSpec, previous: ReactionFrame?) {
+    private suspend fun buildBonds(next: Entity, spec: ReactionSceneSpec, previous: ReactionFrame?) {
         val frame = spec.frame
         val s = frame.atomScale
         val before = previous?.atoms?.associateBy { it.id }.orEmpty()
@@ -292,7 +382,7 @@ class ReactionScene {
             val radius = BallStick.ball(atom.symbol) * s * frame.ballScale
             val holder = Entity()
             holder.addChild(instanced("atom_${atom.id}", sphere(), material, listOf(Vec3.ZERO), radius))
-            if (!atom.faded) holder.addChild(labels.label(atom.symbol, Vec3.ZERO, height = radius * 1.25f, lift = radius * 1.04f))
+            if (!atom.faded) holder.addChild(label(atom.symbol, Vec3.ZERO, height = radius * 1.25f, lift = radius * 1.04f))
             next.addChild(gliding(holder, before[atom.id]?.position ?: atom.position, atom.position))
         }
         val at = frame.atoms.associateBy { it.id }
@@ -345,7 +435,7 @@ class ReactionScene {
         frame.atoms.map { it.position to BallStick.ball(it.symbol) * frame.atomScale * frame.ballScale } +
             frame.particles.map { it.position to ReactionLayout.particleRadius(it) }
 
-    private fun buildConditions(next: Entity, spec: ReactionSceneSpec) {
+    private suspend fun buildConditions(next: Entity, spec: ReactionSceneSpec) {
         val bodies = bodies(spec.frame)
         if (bodies.isEmpty()) return
         val centre = bodies.fold(Vec3.ZERO) { a, (p, _) -> a + p } * (1f / bodies.size)
@@ -369,7 +459,7 @@ class ReactionScene {
                     val side = BallStick.perpendicular(dir * (1f / dir.length())) * 0.05f
                     val rays = listOf(-1f, 0f, 1f).map { k -> BallStick.Stick(sun + dir * 0.14f + side * k, sun + dir * 0.92f + side * (k * 1.6f)) }
                     next.addChild(BallStick.stickEntity("rays", cylinder(), halo(ElementColors.Sun, 0.5f), rays, 0.007f))
-                    next.addChild(labels.label(text, sun + Vec3(0f, -0.14f, 0f), height = 0.07f, lift = 0.02f, style = SceneLabels.Style.TAG))
+                    next.addChild(label(text, sun + Vec3(0f, -0.14f, 0f), height = 0.07f, lift = 0.02f, style = SceneLabels.Style.TAG))
                 }
                 ConditionKind.HEAT -> {
                     val at = Vec3(centre.x, floor - 0.16f, 0f)
@@ -380,7 +470,7 @@ class ReactionScene {
                     }
                     next.addChild(burner)
                     next.addChild(flame(at, 0.13f, 0.055f))
-                    next.addChild(labels.label(text, Vec3(at.x + 0.3f, at.y + 0.04f, 0f), height = 0.07f, lift = 0.05f, style = SceneLabels.Style.TAG))
+                    next.addChild(label(text, Vec3(at.x + 0.3f, at.y + 0.04f, 0f), height = 0.07f, lift = 0.05f, style = SceneLabels.Style.TAG))
                     tagY = at.y - 0.06f
                 }
                 ConditionKind.IGNITE -> {
@@ -393,10 +483,10 @@ class ReactionScene {
                     sparks.addChild(instanced("sparks", sphere(), glow(ElementColors.FlameInner), points, 0.009f))
                     sparks.components.set(SpinComponent(2.4f))
                     next.addChild(sparks)
-                    next.addChild(labels.label(text, Vec3(at.x + 0.24f, at.y + 0.04f, 0.05f), height = 0.07f, lift = 0.05f, style = SceneLabels.Style.TAG))
+                    next.addChild(label(text, Vec3(at.x + 0.24f, at.y + 0.04f, 0.05f), height = 0.07f, lift = 0.05f, style = SceneLabels.Style.TAG))
                 }
                 ConditionKind.CATALYST, ConditionKind.NOTE -> {
-                    next.addChild(labels.label(text, Vec3((centre.x + 0.36f).coerceAtMost(right), tagY, 0f), height = 0.065f, lift = 0.05f, style = SceneLabels.Style.TAG))
+                    next.addChild(label(text, Vec3((centre.x + 0.36f).coerceAtMost(right), tagY, 0f), height = 0.065f, lift = 0.05f, style = SceneLabels.Style.TAG))
                 }
             }
         }
@@ -413,12 +503,12 @@ class ReactionScene {
     }
 
     /** Two nested cones (orange outside, yellow inside) standing on [base], flickering. */
-    private fun flame(base: Vec3, height: Float, radius: Float): Entity {
+    private suspend fun flame(base: Vec3, height: Float, radius: Float): Entity {
         val holder = Entity().also { it.components[TransformComponent::class.java]?.setPosition(base.v3()) }
         listOf(Triple(ElementColors.FlameOuter, 1f, 0.75f), Triple(ElementColors.FlameInner, 0.55f, 0.95f)).forEachIndexed { i, (color, k, alpha) ->
             val h = height * k
             val r = radius * k
-            val cone = ModelEntity(cone(), UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(color.c4(alpha)) })
+            val cone = ModelEntity(cone(), halo(color, alpha))
             cone.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(0f, h / 2f, 0f))
                 setScaleVector(Vector3(r, h, r))
@@ -429,15 +519,16 @@ class ReactionScene {
         return holder
     }
 
-    private fun glow(color: Color): Material =
+    private suspend fun glow(color: Color): Material = material("glow", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.c4())
             setRoughness(0.3f)
             setMetallic(0f)
             setEmissiveColor(Color4(color.red * 0.6f, color.green * 0.6f, color.blue * 0.6f, 1f))
         }
+    }
 
-    private fun particleEntity(particle: FrameParticle, from: Vec3, colors: Map<String, Color>, bonds: List<Float>): Entity {
+    private suspend fun particleEntity(particle: FrameParticle, from: Vec3, colors: Map<String, Color>, bonds: List<Float>): Entity {
         val holder = gliding(Entity(), from, particle.position)
         if (particle.cluster.isNotEmpty()) {
             buildCluster(holder, particle)
@@ -481,20 +572,20 @@ class ReactionScene {
         tintHalo(particle.tint, ReactionLayout.particleRadius(particle))?.let { holder.addChild(it) }
         // An ion's charge halo is a transparent sphere that hides anything inside it: sit in front of it.
         val lift = if (particle.tint == ChargeTint.NONE) NUCLEUS + 0.03f else ReactionLayout.particleRadius(particle) + 0.05f
-        holder.addChild(labels.label(AtomLabelText.particle(particle, spec?.atomicNumbers?.get(particle.symbol)), Vec3.ZERO, height = 0.085f, lift = lift))
+        holder.addChild(label(AtomLabelText.particle(particle, drawing?.atomicNumbers?.get(particle.symbol)), Vec3.ZERO, height = 0.085f, lift = lift))
         return holder
     }
 
-    private fun buildCluster(holder: Entity, particle: FrameParticle) {
+    private suspend fun buildCluster(holder: Entity, particle: FrameParticle) {
         val centre = particle.cluster.first()
         val arms = particle.cluster.drop(1)
         holder.addChild(instanced("cluster_c_${particle.id}", sphere(), lit(ElementColors.clusterCentre(centre)), listOf(Vec3.ZERO), 0.05f))
         holder.addChild(instanced("cluster_a_${particle.id}", sphere(), lit(ElementColors.ClusterArm), ReactionLayout.tetrahedron(0.075f).take(arms.size), 0.036f))
         tintHalo(particle.tint, 0.13f)?.let { holder.addChild(it) }
-        holder.addChild(labels.label(AtomLabelText.particle(particle, null), Vec3(0f, -0.17f, 0f), height = 0.07f, lift = 0.12f))
+        holder.addChild(label(AtomLabelText.particle(particle, null), Vec3(0f, -0.17f, 0f), height = 0.07f, lift = 0.12f))
     }
 
-    private fun tintHalo(tint: ChargeTint, radius: Float): Entity? {
+    private suspend fun tintHalo(tint: ChargeTint, radius: Float): Entity? {
         val (color, alpha) =
             when (tint) {
                 ChargeTint.NONE -> return null
@@ -512,38 +603,49 @@ class ReactionScene {
         return entity
     }
 
-    private fun bead(name: String, color: Color, size: Float): Entity = instanced(name, sphere(), beadMaterial(color), listOf(Vec3.ZERO), size)
+    private suspend fun bead(name: String, color: Color, size: Float): Entity = instanced(name, sphere(), beadMaterial(color), listOf(Vec3.ZERO), size)
 
-    private fun instanced(name: String, mesh: MeshResource, material: Material, points: List<Vec3>, scale: Float): Entity {
+    /** A label whose texture and plane are made through SceneBuilds first, so that placing it never waits. */
+    private suspend fun label(text: String, at: Vec3, height: Float, lift: Float, style: SceneLabels.Style = SceneLabels.Style.SYMBOL): Entity {
+        buildLabels.prepare(text, style)
+        return buildLabels.label(text, at, height, lift, style)
+    }
+
+    private suspend fun instanced(name: String, mesh: MeshResource, material: Material, points: List<Vec3>, scale: Float): Entity {
         val size = Vector3(scale)
         val identity = Quat.identity()
         val instances = points.mapIndexed { i, p -> MeshInstancesResource.Instance("${name}_$i", Transform(p.v3(), identity, size)) }
+        val resource = SceneBuilds.resource { MeshInstancesResource.create(name, instances) }
         val entity = ModelEntity(mesh, material)
-        entity.components[ModelComponent::class.java]?.meshInstances = MeshInstancesResource.create(name, instances)
+        entity.components[ModelComponent::class.java]?.meshInstances = resource
         return entity
     }
 
-    private fun unlit(color: Color, alpha: Float = 1f): Material =
+    private suspend fun unlit(color: Color, alpha: Float = 1f): Material = material("unlit", color, alpha) {
         UnlitMaterial.create(if (alpha < 1f) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE).apply { setBaseColor(color.c4(alpha)) }
+    }
 
-    private fun halo(color: Color, alpha: Float): Material =
+    private suspend fun halo(color: Color, alpha: Float): Material = material("halo", color, alpha) {
         UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(color.c4(alpha)) }
+    }
 
-    private fun lit(color: Color): Material =
+    private suspend fun lit(color: Color): Material = material("lit", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.c4())
             setRoughness(0.4f)
             setMetallic(0f)
             setEmissiveColor(Color4(color.red * 0.15f, color.green * 0.15f, color.blue * 0.15f, 1f))
         }
+    }
 
-    private fun beadMaterial(color: Color): Material =
+    private suspend fun beadMaterial(color: Color): Material = material("bead", color) {
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(color.c4())
             setRoughness(0.25f)
             setMetallic(0.6f)
             setEmissiveColor(Color4(color.red * 0.35f, color.green * 0.35f, color.blue * 0.35f, 1f))
         }
+    }
 
     private companion object {
         const val NUCLEUS = 0.045f
