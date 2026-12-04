@@ -15,6 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,7 +73,14 @@ fun PagedCard(
             header()
             if (tabs.size > 1) CardTabs(tabs, current) { selected = it }
         }
-        CardPage(key = key to current) { page(current) }
+        // The header in the first frame, the page in the next (v1.18.5): laying out a whole card in one pass
+        // held the main thread for 0.7–1.0 s when a window opened.
+        var body by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            body = true
+        }
+        if (body) CardPage(key = key to current) { page(current) }
     }
 }
 

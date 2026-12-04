@@ -474,8 +474,10 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   so order is kept. Unit tests never start it and run inline. Until the first state is ready the atom
   window says 正在打开… (`AtomUiState.loading`).
 - The reaction card shows 正在搭建 3D 画面… until the first tree is on show (`ReactionScene.onBuilding`).
-- `ElementGrid` lays out twelve tiles per frame instead of all 118 at once (the cold start held the main
+- `ElementGrid` lays out eight tiles per frame instead of all 118 at once (the cold start held the main
   thread 1.2–1.9 s in text layout).
+- `PagedCard` lays out its header in one frame and the page in the next (a whole card in one pass took
+  0.7–1.0 s when a window opened).
 - `MainThreadWatch` now also logs where the main thread is when a stall passes 700 ms
   (`main thread is in: …`). Scenes log `built in N ms on the main thread` when a rebuild takes over
   100 ms (tags `ElementSpaceAtom`, `ElementSpaceMol`, `ElementSpaceLab`).
