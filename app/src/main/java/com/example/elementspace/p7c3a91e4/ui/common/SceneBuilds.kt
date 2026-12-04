@@ -1,7 +1,14 @@
 package com.example.elementspace.p7c3a91e4.ui.common
 
 import android.util.Log
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.ModelComponent
+import com.pico.spatial.core.ecs.resource.MeshInstancesResource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -37,6 +44,40 @@ object SceneBuilds {
     /** Cleared the first time the SDK refuses to make a resource off the main thread. */
     @Volatile
     private var offMain = true
+
+    private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Runs [block] on the main thread as its own job; for work that fills something in a few frames later. */
+    fun later(block: suspend () -> Unit) {
+        main.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "a deferred resource was not made: ${e.javaClass.simpleName} ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Gives the model [entity] its instances without making the caller wait a frame for them (v1.29.0): the
+     * entity is hidden, the instance set is made on a build thread, and the entity shows once it has it. A
+     * scene that is built in one go on the main thread (atom, molecule) then holds that thread for a few
+     * milliseconds per model instead of a frame per model. If the entity is destroyed meanwhile, the set is dropped.
+     */
+    fun instances(entity: Entity, name: String, instances: List<MeshInstancesResource.Instance>) {
+        entity.enabled = false
+        later {
+            val made = resource { MeshInstancesResource.create(name, instances) }
+            if (!SdkState.alive(entity)) {
+                runCatching { made.close() }
+                return@later
+            }
+            entity.components[ModelComponent::class.java]?.meshInstances = made
+            entity.enabled = true
+        }
+    }
 
     suspend fun <T> resource(make: () -> T): T {
         if (offMain) {

@@ -581,3 +581,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   its condition must show on every step between the first and the last.
 - Not done: curved arrows for electron pairs, radical chain steps, Diels–Alder, Grignard, aldol,
   Wittig, Suzuki, polymerisation.
+
+## v1.29.0 (branch `next`, 2026-12-04): atom and molecule scenes no longer wait a frame per model
+
+- Measured (`bench`): on the main thread too, a mesh, a texture and an instance set cost one frame each
+  (15–25 ms at 60 frames a second). AtomScene and MoleculeScene build in one go on the main thread and
+  made 45–65 of them per window: 0.7–1.05 s of blocked main thread per window at 60 frames a second,
+  3–5 s on QA's slow emulator (round 5 measured 2.2–5.6 s per atom window).
+- `SceneBuilds.instances(entity, name, instances)`: the model entity is returned hidden, its instance set
+  is made on a build thread and the entity shows when it has it. Used by `BallStick.sphereEntity` /
+  `stickEntity` (molecules, lattices, reaction bonds) and `AtomScene.instancedEntity`.
+- `SceneLabels.label` (the direct path): the material starts see-through and gets its texture from a
+  build thread (`SceneBuilds.later`).
+- `SdkState.alive(entity / resource)` (Java: the SDK's `isValid()` is not visible from Kotlin) is checked
+  before a late result is handed over; if the scene was rebuilt meanwhile the resource is closed.
+- Result on emulator-5562: opening three atoms, the lab and a molecule logged one main-thread stall
+  over 0.7 s (735 ms) where it logged six (709–1054 ms); 23 quick switches of molecule / atom /
+  reaction: no crash.
+- Still on the main thread, a frame each: the four or five base meshes of a rebuild, LabScene's meshes
+  and sprite textures. A model's parts now appear over a few frames instead of all at once.

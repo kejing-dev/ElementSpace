@@ -7,11 +7,14 @@ import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
+import com.pico.spatial.core.ecs.resource.MeshInstancesResource
 import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
 import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
+import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Transform
 import com.pico.spatial.core.math.Vector3
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -51,6 +54,13 @@ object SceneBench {
         timed("main ShapeResource sphere + toGlobal", 1) { ShapeResource.createSphere(0.5f).also { it.toGlobal() } }
         timed("main PhysicsMaterialResource()", 1) { PhysicsMaterialResource() }
         timed("main UnlitMaterial.create", 4) { repeat(4) { UnlitMaterial.create(BlendingMode.OPAQUE) } }
+        // The frame-bound ones, on the main thread, as a scene that builds in one go makes them.
+        timed("main MeshResource.createPlane", 4) { repeat(4) { MeshResource.createPlane(1f, 1f, 0f) } }
+        val small = List(4) { Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888) }
+        timed("main TextureResource(bitmap)", 4) { small.forEach { TextureResource(it) } }
+        val identity = Quat.identity()
+        fun instances(tag: String) = List(8) { i -> MeshInstancesResource.Instance("${tag}_$i", Transform(Vector3(i * 0.01f, 0f, 0f), identity, Vector3(0.01f))) }
+        timed("main MeshInstancesResource.create (8 instances)", N) { repeat(N) { MeshInstancesResource.create("bench_main_$it", instances("m$it")) } }
 
         val one = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
         val many = Executors.newFixedThreadPool(8).asCoroutineDispatcher()
@@ -62,6 +72,8 @@ object SceneBench {
             timed("8 threads MeshResource.createPlane", N) { coroutineScope { List(N) { async(many) { MeshResource.createPlane(1f, 1f, 0f) } }.awaitAll() } }
             timed("1 thread TextureResource(bitmap)", N) { withContext(one) { bitmaps.forEach { TextureResource(it) } } }
             timed("8 threads TextureResource(bitmap)", N) { coroutineScope { bitmaps.map { async(many) { TextureResource(it) } }.awaitAll() } }
+            timed("1 thread MeshInstancesResource.create (8 instances)", N) { withContext(one) { repeat(N) { MeshInstancesResource.create("bench_one_$it", instances("o$it")) } } }
+            timed("8 threads MeshInstancesResource.create (8 instances)", N) { coroutineScope { List(N) { async(many) { MeshInstancesResource.create("bench_many_$it", instances("p$it")) } }.awaitAll() } }
             timed("1 thread material + setBaseColorTexture", 4) {
                 withContext(one) { repeat(4) { i -> UnlitMaterial.create(BlendingMode.TRANSPARENT).setBaseColorTexture(TextureResource(bitmaps[i])) } }
             }
