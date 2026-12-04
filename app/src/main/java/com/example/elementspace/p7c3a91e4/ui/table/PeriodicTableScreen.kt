@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.table
 
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,11 +129,13 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { BackKeys.presses.collect { viewModel.onEvent(PeriodicTableEvent.BackPressed) } }
 
     // QA screenshots: see DebugBus / AGENTS.md.
+    val benchScope = androidx.compose.runtime.rememberCoroutineScope()
     DebugBus.Collect { command ->
         when (command.cmd) {
             "lab" -> viewModel.onEvent(PeriodicTableEvent.LabOpened(command.arg))
             "guide" -> if (command.arg == null) viewModel.onEvent(PeriodicTableEvent.GuideListVisible(true)) else viewModel.onEvent(PeriodicTableEvent.GuideStarted(command.arg))
             "gnext" -> viewModel.onEvent(PeriodicTableEvent.GuideNext)
+            "bench" -> benchScope.launch { com.example.elementspace.p7c3a91e4.platform.SceneBench.run() }
             "gexit" -> viewModel.onEvent(PeriodicTableEvent.GuideExit)
             "firstrun" -> viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
             "level" -> LearningLevel.entries.firstOrNull { it.name.equals(command.arg, ignoreCase = true) }?.let { viewModel.onEvent(PeriodicTableEvent.LevelSelected(it)) }

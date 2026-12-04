@@ -6,6 +6,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Makes 3D resources without holding the main thread (v1.18.4, QA q4-1).
@@ -22,7 +23,16 @@ import java.util.concurrent.Executors
  */
 object SceneBuilds {
     private const val TAG = "ElementSpaceBuild"
-    private val dispatcher = Executors.newSingleThreadExecutor { work -> Thread(work, "scene-build") }.asCoroutineDispatcher()
+    private const val THREADS = 8
+    /**
+     * Several threads (v1.27.0): a mesh or a texture waits for the next frame on whichever thread asks for it
+     * (16 ms each at 60 frames a second, measured with SceneBench), and requests from different threads wait
+     * for the same frame. A scene that asks for its resources all at once is therefore ready in a few frames
+     * instead of one frame per resource, which is what counts when the frame rate is low.
+     */
+    private val threads = AtomicInteger(0)
+    private val dispatcher =
+        Executors.newFixedThreadPool(THREADS) { work -> Thread(work, "scene-build-${threads.incrementAndGet()}").apply { isDaemon = true } }.asCoroutineDispatcher()
 
     /** Cleared the first time the SDK refuses to make a resource off the main thread. */
     @Volatile

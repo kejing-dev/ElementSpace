@@ -537,3 +537,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Reached from the metal's element card (molecules, group 配合物) and, for the three neutral ones
   (Ni(CO)₄, Fe(CO)₅, ferrocene), from 碰一碰 → 再加一种元素.
 - Not done: haem, EDTA complexes, [Cu(H₂O)₆]²⁺ (Jahn–Teller), crystal-field splitting, molecular orbitals.
+
+## v1.27.0 (branch `next`, 2026-12-04): reaction scenes make their resources side by side
+
+- Measured with the new debug command `bench` (`platform/SceneBench.kt`, log tag `ElementSpaceBench`) at
+  60 frames a second: `Entity()`, `ModelEntity`, transforms, `ShapeResource`, a material: 0.1–2 ms, no
+  waiting. A mesh (`MeshResource.create…`) and a texture (`TextureResource(bitmap)`): one frame each
+  (16–18 ms) on the thread that asks, but sixteen asked from eight threads take 40–50 ms in all.
+  So what makes a build slow at a low frame rate is the number of meshes / instance sets / textures
+  made one after another. QA round 5 saw 14–25 s per reaction step on an emulator rendering 12 frames a
+  second or fewer, where the same build took 1.0–1.5 s at 60.
+- `SceneBuilds` now has eight build threads. `ReactionScene.instanced()` and `label()` return their
+  entity at once and start the frame-bound part (the instance set, the label's texture) as a child job
+  of the build (`jobs`); `build()` waits for all of them in one `coroutineScope` before the tree is
+  shown. The same label text is drawn once per tree (`labelJobs`). The log line now ends with the number
+  of frame-bound resources.
+- Result on emulator-5562 (QA's real-tap path, host load 25): 325–571 ms per step for 57–65 resources,
+  against 1034–1520 ms before.
+- Not done: AtomScene, MoleculeScene and LabScene still build in one go on the main thread; a reaction
+  window shows nothing in 3D until its first tree is complete.
