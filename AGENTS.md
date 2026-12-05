@@ -721,6 +721,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   two N–O bonds are really alike. On the benzene card. Sources: PEP Selective Compulsory 3, ch. 2 §3, and Clayden
   ch. 21. Fourteen mechanisms in all. Prototype: scratchpad `nitro.py`.
 
+## v1.38.0 (branch `next`, 2026-12-05): 34 more textbook reactions
+
+- `ElementReactions.ROWS` grew from 348 to 382: electrolysis of water; CO burning and reducing CuO; CO₂ + water; the
+  catalytic oxidation of ammonia, making ammonia in the laboratory, ammonium hydrogencarbonate and nitric acid
+  decomposing; conc. H₂SO₄ + carbon, SO₂ and SO₃ with water, SO₂ + NaOH; bleaching powder made and at work, HClO in
+  light, electrolysis of brine; Na₂O₂ + water, the carbonates with acid and CO₂; molten NaCl, MgCl₂ and Al₂O₃
+  electrolysed; Al₂O₃ + HCl; iron + steam, Fe²⁺ → Fe³⁺ with chlorine, the two iron hydroxides, Fe(OH)₃ heated, rust +
+  acid; the two steps from crude to pure silicon; CuO + H₂SO₄; Br₂ + KI.
+- Two condition keys, `elec` (通电) and `melt` (熔融，通电), and two source keys: Grade 9 Unit 4 and Selective
+  Compulsory 1, ch. 4 §2 (electrolysis of brine is written out there, not in Book 2).
+- Left as it was and worth a look: `al_3` writes the product of Al + NaOH as NaAlO₂; the 2019 PEP Book 1 it cites writes
+  Na[Al(OH)₄]. The formula parser has not been tried on square brackets.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
