@@ -49,7 +49,7 @@ private val MinTile = 56.dp
  */
 
 private const val FIRST_TILES = 2
-private const val TILES_PER_FRAME = 6
+private const val TILES_PER_FRAME = 5
 
 @Composable
 fun ElementGrid(
