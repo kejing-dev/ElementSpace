@@ -17,6 +17,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.Element
 import com.example.elementspace.p7c3a91e4.ui.theme.ElementColors
 import com.example.elementspace.p7c3a91e4.ui.theme.str
 import com.pico.spatial.ui.design.Chip
+import com.example.elementspace.p7c3a91e4.ui.common.heightOnly
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 
@@ -54,6 +55,9 @@ fun StatusRow(
                     },
                 )
             }
+            // Holds the row at the height it has with a chip in it, so the table above does not change size when the
+            // first element is opened (v1.18.7: a change of height re-laid all 118 tiles in one frame).
+            Box(Modifier.heightOnly()) { Chip(label = { Text("H", maxLines = 1) }, onClick = {}) }
         }
         Text(
             text = str(if (noMatch) R.string.no_match else R.string.hint_open),

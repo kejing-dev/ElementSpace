@@ -19,6 +19,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
@@ -66,6 +68,9 @@ fun ElementGrid(
     modifier: Modifier = Modifier,
     /** Elements picked in 碰一碰 mode; drawn raised like an open element. */
     picked: List<Int> = emptyList(),
+    /** Pixels at the bottom of the grid's space that something lies over; the grid is drawn smaller to end above it.
+     *  Read while drawing only, so a change costs one transform and no layout (v1.18.7). */
+    covered: () -> Int = { 0 },
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.TopCenter) {
         val byWidth = (maxWidth - Gap * (COLUMNS - 1)) / COLUMNS
@@ -78,7 +83,16 @@ fun ElementGrid(
         fun x(column: Int): Dp = pitch * (column - 1)
         fun y(row: Int): Dp = if (row <= MAIN_ROWS) pitch * (row - 1) else pitch * (row - 1) + FBlockGap
 
-        Box(modifier = Modifier.size(gridWidth, gridHeight)) {
+        val room = constraints.maxHeight
+        Box(
+            modifier =
+                Modifier.size(gridWidth, gridHeight).graphicsLayer {
+                    val fit = ((room - covered()).toFloat() / size.height).coerceIn(0.5f, 1f)
+                    scaleX = fit
+                    scaleY = fit
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                }
+        ) {
             // Legend or filter in the empty block: columns 3..12 of rows 1..3.
             // Inset on both sides so the chips do not run into the tiles next to the block.
             Box(

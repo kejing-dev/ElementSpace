@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,6 +27,8 @@ import com.example.elementspace.p7c3a91e4.data.repository.InMemorySessionReposit
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.platform.AppExit
 import com.example.elementspace.p7c3a91e4.platform.BackKeys
+import com.example.elementspace.p7c3a91e4.ui.common.frameCount
+import com.example.elementspace.p7c3a91e4.ui.common.placedIf
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
 import com.example.elementspace.p7c3a91e4.ui.navigation.DemoMode
 import com.example.elementspace.p7c3a91e4.ui.table.components.ExitConfirmOverlay
@@ -194,6 +201,9 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     }
 }
 
+private const val ROWS_STAGE = 5
+private const val TABLE_STAGE = 6
+
 @Composable
 internal fun PeriodicTableContent(
     state: PeriodicTableUiState,
@@ -211,9 +221,14 @@ internal fun PeriodicTableContent(
         }
     }
 
+    // The window puts itself on screen a part per frame (v1.18.7, QA round 7: everything in the first frame made that
+    // frame one message of 0.5 s on a quiet host and 2.1–2.5 s on a busy one). 0: the empty bar; 1–4: the bar's parts;
+    // 5: the rows above and below the table; 6: the table, which then adds its tiles a few per frame.
+    val stage = frameCount(TABLE_STAGE)
     Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         TableTitleBar(
+            stage = stage,
             query = state.query,
             onQueryChange = { onEvent(PeriodicTableEvent.QueryChanged(it)) },
             language = state.language,
@@ -229,30 +244,35 @@ internal fun PeriodicTableContent(
             collideMode = state.collideMode,
             onCollideToggle = { onEvent(PeriodicTableEvent.CollideToggled) },
         )
-        // The title bar in the first frame, the rest from the second (v1.18.6, QA round-6: the first start
-        // still held the main thread about 1.2 s). Everything under the bar appears together, so nothing shifts.
-        val under by androidx.compose.runtime.produceState(initialValue = false) {
-            androidx.compose.runtime.withFrameNanos { }
-            value = true
-        }
-        if (under) Column(
-            modifier = Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 24.dp),
+        val statusRowPx = remember { mutableIntStateOf(0) }
+        val guideBarPx = remember { mutableIntStateOf(0) }
+        if (stage >= ROWS_STAGE) Box(modifier = Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 24.dp)) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.collideMode) {
-                val first = state.collidePicks.firstOrNull()?.let { z -> state.elements.getOrNull(z - 1) }
-                Text(
-                    text = if (first == null) str(R.string.collide_hint) else str(R.string.collide_hint_one, "${first.symbol} ${first.name(state.language)}"),
-                    style = PicoTheme.typography.titleMedium,
-                    color = PicoTheme.colorScheme.labelPrimary,
-                )
-            } else {
-                ColourControl(
-                    selected = state.trend,
-                    onSelect = { onEvent(PeriodicTableEvent.TrendSelected(it)) },
-                )
+            // The grid's tile size follows the height left for it. If a row above or below it changed height, all
+            // 118 tiles were measured and drawn again in one frame (v1.18.7, QA round 7: 0.8–1.1 s when a guided
+            // path started). So the rows keep their height: both versions are measured, one is placed.
+            Box {
+                Box(Modifier.placedIf(!state.collideMode)) {
+                    ColourControl(
+                        selected = state.trend,
+                        onSelect = { onEvent(PeriodicTableEvent.TrendSelected(it)) },
+                    )
+                }
+                if (state.collideMode) {
+                    val first = state.collidePicks.firstOrNull()?.let { z -> state.elements.getOrNull(z - 1) }
+                    Text(
+                        text = if (first == null) str(R.string.collide_hint) else str(R.string.collide_hint_one, "${first.symbol} ${first.name(state.language)}"),
+                        style = PicoTheme.typography.titleMedium,
+                        color = PicoTheme.colorScheme.labelPrimary,
+                        modifier = Modifier.align(Alignment.CenterStart),
+                        maxLines = 1,
+                    )
+                }
             }
-            ElementGrid(
+            if (stage < TABLE_STAGE) Spacer(Modifier.weight(1f)) else ElementGrid(
                 elements = state.elements,
                 language = state.language,
                 matches = state.matches,
@@ -264,18 +284,24 @@ internal fun PeriodicTableContent(
                 onCategoryToggle = { onEvent(PeriodicTableEvent.CategoryToggled(it)) },
                 onElementClick = { onEvent(PeriodicTableEvent.ElementSelected(it)) },
                 modifier = Modifier.fillMaxWidth().weight(1f),
+                // The guide bar is taller than the status row it stands on: the grid is scaled to end above it.
+                covered = { (guideBarPx.intValue - statusRowPx.intValue).coerceAtLeast(0) },
                 // Raised tiles would poke through the result card, so they drop back while it is open.
                 picked = if (state.collideOutcome == null) state.collidePicks else emptyList(),
             )
-            state.guide?.let { GuideBar(it, state.language, onEvent) }
-            if (state.guide == null) StatusRow(
+            StatusRow(
                 openElements = state.openAtoms.mapNotNull { z -> state.elements.getOrNull(z - 1) },
                 maxOpen = state.maxOpenAtoms,
                 language = state.language,
                 noMatch = state.noMatch,
                 onOpenElementClick = { onEvent(PeriodicTableEvent.ElementSelected(it)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onSizeChanged { statusRowPx.intValue = it.height }.placedIf(state.guide == null),
             )
+        }
+        state.guide?.let { guide ->
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { guideBarPx.intValue = it.height }) { GuideBar(guide, state.language, onEvent) }
+        }
+        LaunchedEffect(state.guide == null) { if (state.guide == null) guideBarPx.intValue = 0 }
         }
     }
     if (state.guideListOpen) GuideListOverlay(state.language, state.guideSaved, onEvent)

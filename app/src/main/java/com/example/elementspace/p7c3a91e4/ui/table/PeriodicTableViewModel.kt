@@ -31,12 +31,16 @@ class PeriodicTableViewModel(
     private val sessionRepository: SessionRepository,
     private val filterElements: FilterElementsUseCase,
     private val trendScale: TrendScaleUseCase,
-    private val collide: CollideElementsUseCase = CollideElementsUseCase(BundledReactionRepository.shared.all(), ElementReactions.NOTES),
+    /** Null: made from the whole reaction library the first time two elements are put together (v1.18.7: building
+     *  the library with the view model held the first frame of a cold start). Tests pass their own. */
+    collideUseCase: CollideElementsUseCase? = null,
     /** Whether an open atom's Volume stands in front (not parked at the side); the screen layer knows. */
     private val atomInFront: (Int) -> Boolean = { true },
     /** Whether some Volume stands in front of the table window (which the system then dims). */
     private val volumeInFront: () -> Boolean = { false },
 ) : ViewModel() {
+
+    private val collide: CollideElementsUseCase by lazy { collideUseCase ?: CollideElementsUseCase(BundledReactionRepository.shared.all(), ElementReactions.NOTES) }
 
     private val _state = MutableStateFlow(PeriodicTableUiState())
     val state: StateFlow<PeriodicTableUiState> = _state.asStateFlow()
