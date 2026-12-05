@@ -754,6 +754,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   down on screen, and the OH behind and above the next carbon up. In the product C2=C3 is 1.34 Å (the far half of the
   chain moves 0.16 Å closer) and both their hydrogens lie in the plane. Prototype: scratchpad `e1cb.py`.
 
+## v1.41.0 (branch `next`, 2026-12-05): six more frontier topics
+
+- `Frontiers.ALL` has 28 topics. New: `solid_state_battery` (Li₁₀GeP₂S₁₂, Kamaya et al. 2011), `cross_coupling`
+  (Suzuki coupling, Nobel 2010; Miyaura & Suzuki 1995), `water_splitting` (Fujishima & Honda 1972), `afm_bonds`
+  (pentacene seen by AFM, Gross et al. 2009), `cyclocarbon` (C₁₈, Kaiser et al. 2019), `sodium_ion` (Yabuuchi et al.
+  2014). Every DOI was looked up in Crossref (scratchpad `doi.py`) and title, authors, journal, pages and year copied
+  from there.
+- `FrontiersTest` allows papers from 1970 on (was 1980): the photolysis of water is from 1972.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

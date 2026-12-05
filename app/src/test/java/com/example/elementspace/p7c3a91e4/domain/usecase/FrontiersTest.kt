@@ -8,8 +8,8 @@ import org.junit.Test
 class FrontiersTest {
     @Test
     fun `twenty-two topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(22, Frontiers.ALL.size)
-        assertEquals(22, Frontiers.ALL.map { it.id }.toSet().size)
+        assertEquals(28, Frontiers.ALL.size)
+        assertEquals(28, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -17,7 +17,7 @@ class FrontiersTest {
             assertTrue(t.id, t.papers.isNotEmpty())
             t.papers.forEach { p ->
                 assertTrue("${t.id} ${p.doi}", p.doi.matches(Regex("10\\.\\d{4,9}/\\S+")))
-                assertTrue("${t.id} ${p.year}", p.year in 1980..2026 && p.authors.isNotBlank() && p.title.length > 10 && p.journal.isNotBlank())
+                assertTrue("${t.id} ${p.year}", p.year in 1970..2026 && p.authors.isNotBlank() && p.title.length > 10 && p.journal.isNotBlank())
             }
             // The title names the topic before a colon: the list shows only that part.
             assertTrue(t.id, t.title.zh.contains("：") && t.title.en.contains(":"))

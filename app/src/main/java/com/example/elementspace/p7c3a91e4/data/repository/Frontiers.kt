@@ -5,7 +5,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 22 topics since v1.34.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 28 topics since v1.41.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
  * (title, authors, journal, volume, pages, year) on 2026-12-04. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
@@ -482,6 +482,126 @@ object Frontiers {
                 ),
                 elements = listOf(44, 77, 6, 7),
                 papers = listOf(Paper("Nicewicz, MacMillan", "Merging Photoredox Catalysis with Organocatalysis: The Direct Asymmetric Alkylation of Aldehydes", "Science 322, 77–80", 2008, "10.1126/science.1161976")),
+            ),
+            FrontierTopic(
+                id = "solid_state_battery",
+                title = L10n("固态电池：把会着火的电解液换成固体", "Solid-state batteries: a solid in place of the flammable liquid"),
+                tagline = L10n("锂离子在一种晶体里跑得和在液体里一样快。", "Lithium ions move through a crystal as fast as through a liquid."),
+                prize = null,
+                what = L10n(
+                    "锂离子电池里，锂离子靠有机电解液在两极之间来回移动，这种液体容易燃烧。2011 年东京工业大学的研究组报道了 Li₁₀GeP₂S₁₂：一种硫化物晶体，晶格里有一条条供锂离子通过的通道，室温下的离子电导率约 12 mS/cm，赶上了液体电解液。",
+                    "In a lithium-ion battery the ions travel between the electrodes through an organic liquid that burns easily. In 2011 a group at Tokyo Institute of Technology reported Li₁₀GeP₂S₁₂, a sulfide crystal with channels in its lattice for lithium ions; its ionic conductivity at room temperature, about 12 mS/cm, matches the liquid electrolytes.",
+                ),
+                why = L10n(
+                    "固体电解质不会漏、不易燃，电池更安全。它还有望让负极直接用金属锂，同样大小的电池能存更多的电。这是电动汽车下一代电池的主要方向之一。",
+                    "A solid electrolyte does not leak and does not catch fire easily, so the battery is safer. It may also allow lithium metal itself as the negative electrode, storing more energy in the same space. It is one of the main routes to the next generation of batteries for electric cars.",
+                ),
+                open = L10n(
+                    "固体和固体之间接触不紧密，界面电阻大；充放电时电极体积变化，界面会开裂。锂枝晶仍然可能穿过固体造成短路。硫化物遇到水汽会放出有毒的硫化氢，锗又很贵，大规模生产的成本还没降下来。",
+                    "Solid meets solid poorly, so the resistance at the interface is high, and the electrodes change volume on cycling and crack it. Lithium dendrites can still grow through the solid and short the cell. Sulfides give off toxic hydrogen sulfide in moist air, germanium is costly, and the cost of mass production has yet to come down.",
+                ),
+                elements = listOf(3, 32, 15, 16),
+                papers = listOf(Paper("Kamaya, Homma, Yamakawa, Hirayama et al.", "A lithium superionic conductor", "Nature Mater. 10, 682–686", 2011, "10.1038/nmat3066")),
+            ),
+            FrontierTopic(
+                id = "cross_coupling",
+                title = L10n("钯催化偶联：把两块碳骨架接在一起", "Palladium cross-coupling: joining two carbon frameworks"),
+                tagline = L10n("一个带卤素的碳和一个带硼的碳，经钯的手连成 C—C 键。", "A carbon bearing a halogen and a carbon bearing boron are joined into a C–C bond by palladium."),
+                prize = nobel(2010, "Chemistry", "化学", "Richard Heck, Ei-ichi Negishi, Akira Suzuki", "理查德·赫克、根岸英一、铃木章"),
+                what = L10n(
+                    "铃木偶联分三步，钯原子转一圈回到原样：钯先插进 C—X 键（X 是溴或碘）；硼上连着的那个碳基团在碱的帮助下换到钯上；钯上的两个碳基团连在一起离开。只要很少一点钯，就能把两个现成的分子片段准确地接起来。",
+                    "The Suzuki coupling runs in three steps, after which the palladium atom is as it began: palladium inserts into the C–X bond (X is bromine or iodine); the carbon group on boron moves onto palladium with the help of a base; the two carbon groups on palladium join and leave together. A trace of palladium is enough to connect two ready-made fragments exactly where intended.",
+                ),
+                why = L10n(
+                    "碳碳键是有机分子的骨架，而造碳碳键一直是合成里最难的事。这类反应条件温和，硼试剂稳定、毒性低、不怕水，很快成了药物、农药和显示屏发光材料生产中最常用的反应之一。",
+                    "Carbon–carbon bonds are the skeleton of organic molecules, and making them has always been the hard part of synthesis. These reactions run under mild conditions, and boron reagents are stable, of low toxicity and tolerant of water; they quickly became some of the most used reactions in making medicines, crop-protection chemicals and the light-emitting materials of displays.",
+                ),
+                open = L10n(
+                    "钯又贵又稀少，药品里残留的钯必须除到极低。人们在试用便宜的镍、铁、铜代替它，也在设法让更便宜但更难断开的 C—Cl 键和 C—O 键参加反应。",
+                    "Palladium is costly and scarce, and what remains in a medicine must be removed to very low levels. Cheap nickel, iron and copper are being tried in its place, and ways are sought to bring in the cheaper but harder-to-break C–Cl and C–O bonds.",
+                ),
+                elements = listOf(46, 5, 6),
+                papers = listOf(Paper("Miyaura, Suzuki", "Palladium-Catalyzed Cross-Coupling Reactions of Organoboron Compounds", "Chem. Rev. 95, 2457–2483", 1995, "10.1021/cr00039a007")),
+            ),
+            FrontierTopic(
+                id = "water_splitting",
+                title = L10n("光解水：用阳光把水变成氢气", "Photocatalytic water splitting: hydrogen from water and sunlight"),
+                tagline = L10n("半导体吸收一个光子，放出的电子和空穴把水拆成氢气和氧气。", "A semiconductor absorbs a photon; the electron and hole it frees split water into hydrogen and oxygen."),
+                prize = null,
+                what = L10n(
+                    "1972 年藤岛昭和本多健一把一块二氧化钛晶体和一根铂丝浸在水里连成回路，用紫外光照二氧化钛：二氧化钛一边冒出氧气，铂一边冒出氢气。光子把二氧化钛里的电子打到高能级，留下的空穴夺走水的电子生成 O₂，电子流到铂上把 H⁺ 还原成 H₂。",
+                    "In 1972 Fujishima and Honda dipped a crystal of titanium dioxide and a platinum wire in water, joined them in a circuit and shone ultraviolet light on the titanium dioxide: oxygen bubbled from it and hydrogen from the platinum. A photon lifts an electron in titanium dioxide to a high level; the hole left behind takes electrons from water, giving O₂, and the electron flows to the platinum and reduces H⁺ to H₂.",
+                ),
+                why = L10n(
+                    "氢气燃烧只生成水，但现在的氢气大多由天然气制得，同时放出二氧化碳。如果能直接用阳光和水制氢，就有了一种不排碳、又能储存的燃料。",
+                    "Hydrogen burns to water alone, but most hydrogen today is made from natural gas, with carbon dioxide released as well. Making it directly from sunlight and water would give a fuel that emits no carbon and can be stored.",
+                ),
+                open = L10n(
+                    "二氧化钛只吸收紫外光，而紫外光只占阳光能量的百分之几；能吸收可见光的材料又往往不耐用。目前大面积示范装置把太阳能变成氢能的效率还不到 1%，催化剂的寿命、氢气和氧气的安全分离也都没有解决。",
+                    "Titanium dioxide absorbs only ultraviolet light, a few per cent of the energy of sunlight, and materials that absorb visible light tend not to last. Large demonstration panels so far turn under 1% of the solar energy into hydrogen, and the lifetime of the catalysts and the safe separation of hydrogen from oxygen are unsolved too.",
+                ),
+                elements = listOf(22, 8, 1, 78),
+                papers = listOf(Paper("Fujishima, Honda", "Electrochemical Photolysis of Water at a Semiconductor Electrode", "Nature 238, 37–38", 1972, "10.1038/238037a0")),
+            ),
+            FrontierTopic(
+                id = "afm_bonds",
+                title = L10n("看见化学键：用针尖摸出一个分子的形状", "Seeing bonds: feeling out the shape of one molecule with a tip"),
+                tagline = L10n("针尖上粘一个 CO 分子，就能分辨出分子里的每一个环。", "With a single CO molecule on the tip, every ring in a molecule can be told apart."),
+                prize = null,
+                what = L10n(
+                    "原子力显微镜用一根极细的针尖在样品上方扫描，测量针尖受到的力。2009 年 IBM 苏黎世实验室的研究者在针尖顶端粘上一个一氧化碳分子，在超高真空和 5 K（约 −268 ℃）下贴近一个并五苯分子：图像里清楚地出现了五个并排的六元环，连 C—H 键的位置都看得出。",
+                    "An atomic force microscope scans a very fine tip above a sample and measures the force on it. In 2009 researchers at IBM Zurich put one carbon monoxide molecule on the end of the tip and, in ultra-high vacuum at 5 K (about −268 °C), brought it close to a pentacene molecule: the image showed its five fused six-membered rings plainly, and even where the C–H bonds are.",
+                ),
+                why = L10n(
+                    "以前分子的结构是从谱图和衍射数据里推出来的，这是第一次直接看到单个分子的骨架。后来人们用它分辨单键和双键，给反应的中间体拍照，辨认原油和陨石里结构未知的分子。",
+                    "Molecular structures used to be deduced from spectra and diffraction data; this was the first direct view of the skeleton of a single molecule. It has since been used to tell single bonds from double ones, to photograph reaction intermediates, and to identify molecules of unknown structure in crude oil and meteorites.",
+                ),
+                open = L10n(
+                    "它只能看吸附在平整表面上、差不多是平面的分子，要极低的温度和超高真空，一次只能看一个分子。立体的、柔软的分子，以及室温下、溶液里的分子，还看不了。",
+                    "It works only for nearly flat molecules lying on a smooth surface, needs very low temperature and ultra-high vacuum, and looks at one molecule at a time. Three-dimensional and floppy molecules, and molecules at room temperature or in solution, are still out of reach.",
+                ),
+                elements = listOf(6, 1, 8),
+                papers = listOf(Paper("Gross, Mohn, Moll, Liljeroth, Meyer", "The Chemical Structure of a Molecule Resolved by Atomic Force Microscopy", "Science 325, 1110–1114", 2009, "10.1126/science.1176210")),
+            ),
+            FrontierTopic(
+                id = "cyclocarbon",
+                title = L10n("环碳 C₁₈：只由碳原子连成的一个环", "Cyclo[18]carbon: a ring made of carbon atoms alone"),
+                tagline = L10n("18 个碳原子首尾相连，是金刚石、石墨、富勒烯之外的又一种碳。", "Eighteen carbon atoms joined end to end: another form of carbon beside diamond, graphite and the fullerenes."),
+                prize = null,
+                what = L10n(
+                    "每个碳原子只和左右两个碳相连的环状分子，化学家设想了几十年，但它太活泼，一直分离不出来。2019 年牛津大学和 IBM 的研究者把一个含 C₁₈ 环、外面挂着 6 个 CO 的分子放在低温的氯化钠薄层上，用显微镜针尖的电压脉冲把 CO 一对一对打掉，剩下光秃秃的 C₁₈ 环。图像显示环上是单键和三键交替排列。",
+                    "A ring molecule in which each carbon is bonded only to its two neighbours had been imagined for decades, but it is too reactive to isolate. In 2019 researchers at Oxford and IBM placed a molecule containing a C₁₈ ring with six CO groups attached on a thin film of sodium chloride at low temperature and knocked the CO groups off two at a time with voltage pulses from a microscope tip, leaving the bare C₁₈ ring. The images show single and triple bonds alternating round the ring.",
+                ),
+                why = L10n(
+                    "这是一种全新的碳单质：金刚石里每个碳连四个原子，石墨和富勒烯里连三个，这里只连两个。它证明了可以用针尖一个原子一个原子地“做”分子，后来又用同样的办法做出了 C₁₀、C₁₄、C₁₆ 等更小的碳环。",
+                    "It is a new form of the element: each carbon is bonded to four atoms in diamond, to three in graphite and the fullerenes, and here to two. It showed that a molecule can be made atom by atom with a tip, and the same approach has since given the smaller rings C₁₀, C₁₄ and C₁₆.",
+                ),
+                open = L10n(
+                    "它只能在极低温的惰性表面上一个一个地存在，两个环一碰就会连在一起。能不能成批制备、它能不能像预言的那样做成分子尺度的电子元件，都还不知道。",
+                    "It exists only one molecule at a time on an inert surface at very low temperature; two rings that touch fuse together. Whether it can be made in quantity, and whether it can serve as a molecular-scale electronic component as predicted, is not yet known.",
+                ),
+                elements = listOf(6, 8, 11, 17),
+                papers = listOf(Paper("Kaiser, Scriven, Schulz, Gawel, Gross, Anderson", "An sp-hybridized molecular carbon allotrope, cyclo[18]carbon", "Science 365, 1299–1301", 2019, "10.1126/science.aay1914")),
+            ),
+            FrontierTopic(
+                id = "sodium_ion",
+                title = L10n("钠离子电池：用食盐里的钠代替锂", "Sodium-ion batteries: the sodium of table salt in place of lithium"),
+                tagline = L10n("原理和锂离子电池一样，来回跑的换成了 Na⁺。", "The same principle as a lithium-ion battery, with Na⁺ doing the travelling."),
+                prize = null,
+                what = L10n(
+                    "充电时 Na⁺ 从正极出来，穿过电解液嵌进负极，放电时再回去。正极可以用含铁、锰的层状氧化物或普鲁士蓝一类的化合物。Na⁺ 嵌不进石墨的层间，负极改用结构杂乱的硬碳。",
+                    "On charging, Na⁺ leaves the positive electrode, crosses the electrolyte and enters the negative one; on discharge it goes back. The positive electrode can be a layered oxide containing iron and manganese, or a compound of the Prussian blue family. Na⁺ does not fit between the layers of graphite, so the negative electrode is hard carbon, whose structure is disordered.",
+                ),
+                why = L10n(
+                    "钠在地壳里的含量是锂的上千倍，海水里更是取之不尽，不必担心资源集中在少数几个地方。正极可以不用钴和镍，负极的集流体可以用铝箔代替铜箔，成本更低。它在低温下的表现也比锂离子电池好，已经开始用在储能电站和小型电动车上。",
+                    "Sodium is over a thousand times more abundant in the Earth's crust than lithium, and limitless in sea water, so supply does not hang on a few places. The positive electrode needs no cobalt or nickel, and the negative current collector can be aluminium foil instead of copper, which lowers the cost. It also works better in the cold than lithium-ion cells, and has begun to be used in grid storage and small electric vehicles.",
+                ),
+                open = L10n(
+                    "Na⁺ 比 Li⁺ 重，也大，同样重量的电池存的电比锂离子电池少。硬碳负极第一次充电时要白白消耗一部分钠，寿命和成本也还要改进。",
+                    "Na⁺ is heavier and larger than Li⁺, so a battery of the same weight stores less energy than a lithium-ion one. The hard-carbon negative electrode uses up some sodium for good on the first charge, and lifetime and cost still need work.",
+                ),
+                elements = listOf(11, 6, 26, 25),
+                papers = listOf(Paper("Yabuuchi, Kubota, Dahbi, Komaba", "Research Development on Sodium-Ion Batteries", "Chem. Rev. 114, 11636–11682", 2014, "10.1021/cr500192f")),
             ),
         )
 
