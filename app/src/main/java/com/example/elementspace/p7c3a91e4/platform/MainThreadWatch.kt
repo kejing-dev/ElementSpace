@@ -22,6 +22,7 @@ object MainThreadWatch {
     private const val REPORT_MS = 700L
     private const val APP = "com.example.elementspace"
     private const val FINE_MS = 300L
+    private const val FINEST_MS = 80L
     private const val PING_MS = 20L
 
     /** A single message this long is written out with its handler when the fine log is on. */
@@ -42,7 +43,10 @@ object MainThreadWatch {
     }
 
     /** 700 ms normally; 300 ms after `adb shell setprop log.tag.ElementSpaceMain DEBUG`, to see how much room is left. */
-    private fun threshold(): Long = if (Log.isLoggable(TAG, Log.DEBUG)) FINE_MS else REPORT_MS
+    private fun threshold(): Long = if (finest) FINEST_MS else if (Log.isLoggable(TAG, Log.DEBUG)) FINE_MS else REPORT_MS
+
+    /** `setprop log.tag.ElementSpaceMain VERBOSE`: stalls from 80 ms, messages from 50 ms, samples from 30 ms (v1.18.8). */
+    private val finest: Boolean get() = Log.isLoggable(TAG, Log.VERBOSE)
     private val started = AtomicBoolean(false)
 
     fun start() {
@@ -65,7 +69,7 @@ object MainThreadWatch {
                     if (ran.get() != 0L) break
                     val held = SystemClock.uptimeMillis() - posted
                     // Fine log: a sample of where the main thread is every PING_MS once it has been held 100 ms.
-                    if (fine && held > PROFILE_FROM_MS) {
+                    if (fine && held > (if (finest) 30L else PROFILE_FROM_MS)) {
                         val frames = Looper.getMainLooper().thread.stackTrace
                         val key = place(frames)
                         profile.merge(key, 1, Int::plus)
@@ -111,7 +115,7 @@ object MainThreadWatch {
                 what = line
             } else if (began != 0L) {
                 val took = SystemClock.uptimeMillis() - began
-                if (took > MESSAGE_MS) Log.w(TAG, "one message took $took ms: " + what.removePrefix(">>>>> Dispatching to ").take(160))
+                if (took > (if (finest) 50L else MESSAGE_MS)) Log.w(TAG, "one message took $took ms: " + what.removePrefix(">>>>> Dispatching to ").take(160))
                 began = 0L
             }
         }
