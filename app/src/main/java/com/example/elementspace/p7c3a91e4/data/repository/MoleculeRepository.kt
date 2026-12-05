@@ -344,7 +344,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     compareWith = "cyclohexane",
                     compareNote = L10n("平面 · 6 个键相同", "Flat · six equal bonds"),
                     ring = BENZENE.second,
-                    reactionIds = listOf("mech_bromobenzene"),
+                    reactionIds = listOf("mech_bromobenzene", "mech_nitrobenzene"),
                 ),
                 make(
                     "ethanol", L10n("乙醇", "Ethanol"), "C2H6O", "CH3CH2OH",

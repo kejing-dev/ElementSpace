@@ -1110,5 +1110,86 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol()) }
+    // ---- Electrophilic aromatic substitution: C6H6 + NO2⁺ → C6H5NO2 + H⁺ (nitration, v1.37.0) --------
+
+    private fun nitrobenzene(): Reaction {
+        val cast =
+            Cast(
+                "r0" to "C", "r1" to "C", "r2" to "C", "r3" to "C", "r4" to "C", "r5" to "C",
+                "q0" to "H", "q1" to "H", "q2" to "H", "q3" to "H", "q4" to "H", "q5" to "H", "n" to "N", "o1" to "O", "o2" to "O",
+            )
+        // The ring is tilted back so that both its face and what comes down onto it can be seen (as in the bromination).
+        val n = Vec3(0f, 0.766f, 0.643f)
+        val u = X
+        val v = MoleculeBuilder.cross(n, u)
+        fun spoke(k: Int) = u * cos(rad(60f * k)) + v * sin(rad(60f * k))
+        val shiftDown = n * -1.3f
+        val ring = (0 until 6).associate { k -> "r$k" to spoke(k) * 1.39f + shiftDown }
+        val hydrogens = (0 until 6).associate { k -> "q$k" to spoke(k) * 2.48f + shiftDown }
+        val r0 = ring.getValue("r0")
+        val out = spoke(0)
+        val benzene = ring + hydrogens
+        // NO2⁺ is linear, O=N=O, and comes down flat over the carbon.
+        fun nitronium(nitrogen: Vec3) = mapOf("n" to nitrogen, "o1" to nitrogen + u * 1.15f, "o2" to nitrogen - u * 1.15f)
+        val start = benzene + nitronium(r0 + n * 3.0f)
+        val near = benzene + nitronium(r0 + n * 2.35f)
+        val up = out * 0.578f + n * 0.816f
+        val down = out * 0.578f - n * 0.816f
+        val side = MoleculeBuilder.norm(MoleculeBuilder.cross(up, v))
+        val onRing = r0 + up * 1.48f
+        val sigma =
+            benzene + mapOf(
+                "n" to onRing, "o1" to onRing + MoleculeBuilder.norm(up * 0.5f - side * 0.866f) * 1.22f, "o2" to onRing + MoleculeBuilder.norm(up * 0.5f + side * 0.866f) * 1.22f,
+                "q0" to r0 + down * 1.10f,
+            )
+        // In nitrobenzene the nitro group lies in the plane of the ring.
+        val inRing = r0 + out * 1.47f
+        val done =
+            benzene + mapOf(
+                "n" to inRing, "o1" to inRing + MoleculeBuilder.norm(out * 0.5f + v * 0.866f) * 1.22f, "o2" to inRing + MoleculeBuilder.norm(out * 0.5f - v * 0.866f) * 1.22f,
+                // H⁺ leaves downwards, far enough to stand clear of the nitro group and of the ring's own hydrogens on screen.
+                "q0" to r0 + down * 3.6f,
+            )
+        val ch = (1 until 6).map { bond("r$it", "q$it") }
+        val aromatic = (0 until 6).map { k -> bond("r$k", "r${(k + 1) % 6}", order = if (k % 2 == 0) 2 else 1) }
+        // In the σ complex r0 is tetrahedral: r0–r1 and r5–r0 are single, r2=r3 and r4=r5 stay double, r1 carries the charge.
+        val open = aromatic.mark("r0", "r1", BondMark.NONE, order = 1)
+        // The nitro group is drawn the usual way: N⁺ with one N=O and one N–O⁻.
+        val nitro = listOf(bond("n", "o1", order = 2), bond("n", "o2"))
+        return reaction(
+            "mech_nitrobenzene",
+            listOf(Term(1, "C6H6"), Term(1, "NO2", "NO₂⁺")), listOf(Term(1, "C6H5NO2"), Term(1, "H", "H⁺")),
+            L10n("浓硫酸，50～60 ℃ 水浴", "conc. H₂SO₄, water bath at 50–60 °C"), ConditionKind.HEAT, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("苯和 NO₂⁺", "Benzene and NO₂⁺",
+                    "浓硝酸本身进攻不了稳定的苯环。浓硫酸比硝酸酸性更强，逼着硝酸脱去一分子水，剩下 NO₂⁺：直线形，氮上带正电，是很强的亲电试剂。",
+                    "Concentrated nitric acid alone cannot attack the stable benzene ring. Sulfuric acid is the stronger acid and forces nitric acid to lose a molecule of water, which leaves NO₂⁺: linear, with a positive nitrogen, a very strong electrophile.",
+                    cast.frame(start, aromatic + ch + bond("r0", "q0") + bond("n", "o1", order = 2) + bond("n", "o2", order = 2), charges = mapOf("n" to 1))),
+                step("苯环的一对电子去接氮", "A pair of the ring's electrons reaches for nitrogen",
+                    "苯环用一对 π 电子进攻带正电的氮（金色虚线）；氮接受这对电子的同时，一个 N=O 的一对电子退到氧上（红色虚线）。",
+                    "The ring attacks the positive nitrogen with a pair of its π electrons (gold dashes); as nitrogen accepts them, a pair of one N=O moves back onto oxygen (red dashes).",
+                    cast.frame(near, aromatic.mark("r0", "r1", BondMark.BREAK_ONE) + ch + bond("r0", "q0") + bond("n", "o1", order = 2) + bond("n", "o2", order = 2, mark = BondMark.BREAK_ONE) + bond("r0", "n", mark = BondMark.FORMING), charges = mapOf("n" to 1))),
+                step("中间体：环上少了一对电子", "The intermediate: a ring one pair short",
+                    "硝基接到一个碳上，这个碳同时连着 H 和 NO₂，变成四面体，不再属于共轭的环。环上剩 4 个电子、带一个正电荷，分散在邻位和对位 3 个碳上（图里只标了一个）。这个碳上的 C—H 键就要断开（红色虚线）。",
+                    "The nitro group has bonded to one carbon, which now holds both H and NO₂, is tetrahedral and no longer part of the conjugated ring. Four electrons and one positive charge remain in the ring, spread over the two ortho and the para carbons (only one is marked). The C–H bond of that carbon is about to break (red dashes).",
+                    cast.frame(sigma, open + ch + nitro + bond("r0", "q0", mark = BondMark.BREAK) + bond("r0", "n", mark = BondMark.NEW), charges = mapOf("r1" to 1, "n" to 1, "o2" to -1))),
+                step("丢掉 H⁺：硝基苯", "H⁺ is lost: nitrobenzene",
+                    "溶液里的 HSO₄⁻ 或水把这个碳上的 H⁺ 带走，C—H 键的电子回到环里，6 个电子的稳定结构又回来了。硝基转到和苯环同一个平面上。苯环上一个 H 换成了 —NO₂，是取代反应。",
+                    "HSO₄⁻ or water in the solution takes the H⁺ from that carbon, the electrons of the C–H bond return to the ring and the stable six-electron system is back. The nitro group turns into the plane of the ring. One H of the ring has been replaced by –NO₂: a substitution.",
+                    cast.frame(done, aromatic + ch + nitro + bond("r0", "n", mark = BondMark.NEW), charges = mapOf("n" to 1, "o2" to -1, "q0" to 1))),
+            ),
+            L10n(
+                "苯的硝化和溴代是同一种反应（芳香亲电取代），只是亲电试剂换成了 NO₂⁺。浓硫酸在这里是催化剂，也吸收生成的水。硝基里氮带正电、一个氧带负电，两个 N—O 键其实一样长，负电荷由两个氧分担。温度超过 60 ℃ 会生成二硝基苯等副产物，所以用水浴控温。",
+                "Nitration of benzene is the same kind of reaction as its bromination (electrophilic aromatic substitution) with NO₂⁺ as the electrophile. Sulfuric acid is the catalyst here and also takes up the water formed. In a nitro group nitrogen is positive and one oxygen negative; the two N–O bonds are really the same length and the negative charge is shared by both oxygens. Above 60 °C by-products such as dinitrobenzene form, hence the water bath.",
+            ),
+            L10n(
+                "把反应后的混合物倒进水里，烧杯底部沉下淡黄色的油状液体：硝基苯。纯的硝基苯无色，有苦杏仁气味，密度比水大，有毒。",
+                "Poured into water, the mixture leaves a pale yellow oil at the bottom of the beaker: nitrobenzene. Pure nitrobenzene is colourless, smells of bitter almonds, is denser than water and is poisonous.",
+            ),
+            both(pep("第二章第三节「芳香烃」", "Ch. 2 §3 (Aromatic hydrocarbons)"), clayden(21, "芳香亲电取代", "Electrophilic aromatic substitution")),
+            conditionSteps = setOf(1, 2),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), nitrobenzene()) }
 }

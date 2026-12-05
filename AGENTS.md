@@ -713,6 +713,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   place below and in front of the molecule in the step between, so that it does not glide through the molecule.
 - Prototype: scratchpad `aldol.py`.
 
+## v1.37.0 (branch `next`, 2026-12-05): nitration of benzene
+
+- `OrganicMechanisms.nitrobenzene()` (`mech_nitrobenzene`, 4 steps): linear NO₂⁺ comes down onto the ring, the σ
+  complex, loss of H⁺. Laid out like the bromination (ring tilted back, no `Cast` tilt). The nitro group is drawn as
+  N⁺ with one N=O and one N–O⁻, which is what the valence test expects of nitrogen with four bonds; the card says the
+  two N–O bonds are really alike. On the benzene card. Sources: PEP Selective Compulsory 3, ch. 2 §3, and Clayden
+  ch. 21. Fourteen mechanisms in all. Prototype: scratchpad `nitro.py`.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
