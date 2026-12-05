@@ -734,6 +734,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was and worth a look: `al_3` writes the product of Al + NaOH as NaAlO₂; the 2019 PEP Book 1 it cites writes
   Na[Al(OH)₄]. The formula parser has not been tried on square brackets.
 
+## v1.39.0 (branch `next`, 2026-12-05): aluminium and alkali as the current textbook writes it
+
+- `al_3` is now `2Al + 2NaOH + 6H2O = 2Na[Al(OH)4] + 3H2` and `al_13` is `Al2O3 + 2NaOH + 3H2O = 2Na[Al(OH)4]`, as in
+  the 2019 PEP Book 1 they cite (it no longer writes NaAlO₂). The NaAlO₂ card among the three-element compounds stays:
+  its note already says the ion in solution is [Al(OH)₄]⁻.
+- `ChemicalFormula.count` treats square brackets as groups. `AutoReaction.atoms` marks what is written outside the
+  brackets of a complex ion as `loose`: it is placed beside the centre like any neighbour but no bond is drawn to it
+  (Na⁺ beside [Al(OH)₄]⁻). A number after `]` is refused; add it when a formula needs it.
+- 383 rows in `ElementReactions`.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

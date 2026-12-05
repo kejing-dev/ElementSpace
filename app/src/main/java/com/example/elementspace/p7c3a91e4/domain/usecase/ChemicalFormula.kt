@@ -22,15 +22,16 @@ object ChemicalFormula {
             while (index < formula.length) {
                 val c = formula[index]
                 when {
-                    c == '(' -> {
+                    // Square brackets group like round ones: Na[Al(OH)4] (v1.39.0).
+                    c == '(' || c == '[' -> {
                         index++
                         val inner = group()
-                        require(index < formula.length && formula[index] == ')') { "Unclosed ( in $formula" }
+                        require(index < formula.length && formula[index] == (if (c == '(') ')' else ']')) { "Unclosed $c in $formula" }
                         index++
                         val times = number()
                         inner.forEach { (k, v) -> out[k] = (out[k] ?: 0) + v * times }
                     }
-                    c == ')' -> return out
+                    c == ')' || c == ']' -> return out
                     c.isUpperCase() -> {
                         val start = index++
                         while (index < formula.length && formula[index].isLowerCase()) index++

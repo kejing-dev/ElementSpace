@@ -112,7 +112,8 @@ object AutoReaction {
 
     // ---- layout ----------------------------------------------------------------------------
 
-    private class Atom(val symbol: String, val group: Int, var p: Vec3 = Vec3.ZERO)
+    /** [loose]: an ion written outside the square brackets of a complex ion (Na in Na[Al(OH)4]); it stands beside the complex, with no bond drawn. */
+    private class Atom(val symbol: String, val group: Int, var p: Vec3 = Vec3.ZERO, val loose: Boolean = false)
 
     private class Unit(val atoms: List<Atom>, val bonds: List<Pair<Int, Int>>) {
         /** Half the room it needs each way, including step 3 where it spreads by APART: a box, so flat molecules stack closely. */
@@ -142,6 +143,9 @@ object AutoReaction {
         val out = ArrayList<Atom>()
         var group = 0
         var i = 0
+        // Square brackets set a complex ion off (Na[Al(OH)4]); what is outside them is a loose ion. A number after "]" is not handled.
+        val complex = '[' in formula
+        var inside = false
         fun number(): Int {
             val start = i
             while (i < formula.length && formula[i].isDigit()) i++
@@ -153,18 +157,27 @@ object AutoReaction {
             return formula.substring(start, i)
         }
         while (i < formula.length) {
-            if (formula[i] == '(') {
-                i++
-                val inner = ArrayList<Pair<String, Int>>()
-                while (formula[i] != ')') inner += symbol() to number()
-                i++
-                repeat(number()) {
-                    group++
-                    inner.forEach { (s, n) -> repeat(n) { out += Atom(s, group) } }
+            when (formula[i]) {
+                '[' -> { inside = true; i++ }
+                ']' -> {
+                    inside = false
+                    i++
+                    require(i >= formula.length || !formula[i].isDigit()) { "a multiplied [...] group is not drawn: $formula" }
                 }
-            } else {
-                val s = symbol()
-                repeat(number()) { out += Atom(s, 0) }
+                '(' -> {
+                    i++
+                    val inner = ArrayList<Pair<String, Int>>()
+                    while (formula[i] != ')') inner += symbol() to number()
+                    i++
+                    repeat(number()) {
+                        group++
+                        inner.forEach { (s, n) -> repeat(n) { out += Atom(s, group) } }
+                    }
+                }
+                else -> {
+                    val s = symbol()
+                    repeat(number()) { out += Atom(s, 0, loose = complex && !inside) }
+                }
             }
         }
         return out
@@ -200,7 +213,7 @@ object AutoReaction {
                     // A full circle starts on the x axis (CO₂ lies flat); a half fan is centred on its direction.
                     val t = start + spread * (k + if (spread > 6f) 0f else 0.5f) / around.size
                     a.p = origin + Vec3(cos(t), sin(t), 0f) * (if (a.symbol == "H") BOND_H else BOND)
-                    bonds += idx(centre) to idx(a)
+                    if (!a.loose) bonds += idx(centre) to idx(a)
                 }
                 if (hOnCentre) return
             } else if (ring.isNotEmpty()) {
