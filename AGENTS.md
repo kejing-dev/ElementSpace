@@ -706,3 +706,39 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Measure before handing over: scratchpad `measure.py <apk> <rounds> <out.md>` clears the app's data
   each round, runs ten actions one at a time and writes the longest stall per action with the host
   load and the app's frame rate.
+
+## v1.18.7 (2026-12-04): QA round 7, q7-1 (stalls of 0.7–1.1 s; the first frame of a cold start 2.1–2.5 s)
+
+- How a stall is counted changed: QA goes by the system's own log (`adb shell setprop log.looper.<uid>.main.slow 300`,
+  restart the app: `W/Looper: Slow dispatch took Nms main …` is one message, `Slow delivery took Nms` is how long a
+  message waited for its turn) and by Choreographer's `Skipped N frames`. `ElementSpaceMain` is a help for finding
+  the place, not the measure: until v1.18.6 it pinged every 250 ms and wrote a stall up to 250 ms short.
+- `MainThreadWatch` now starts in `SpatialApplication.onCreate` (the first frame was not being watched) and pings
+  every 20 ms. Fine log (`setprop log.tag.ElementSpaceMain DEBUG`): `one message took N ms: <handler>` for each
+  message over 120 ms, and after a stall `of N samples: …` (where the main thread was, sampled every 20 ms) and
+  `stack of N×: …` (whole stacks of the three commonest places).
+- The table re-laid all 118 tiles in one frame whenever the height left for the grid changed: the guide bar taking
+  the place of the status row (QA: 0.8–1.1 s when a guided path starts), the status row growing when the first
+  element is opened, the hint replacing the colour control in 碰一碰 mode. Now the rows keep their height
+  (`Modifier.placedIf`: both versions measured, one placed; `Modifier.heightOnly`: an unseen chip holds the status
+  row at chip height), the guide bar lies over the bottom of the column, and `ElementGrid(covered = …)` draws the
+  grid scaled to end above it (`graphicsLayer`, read while drawing: one transform, no layout). Do not put anything
+  of variable height in that column again.
+- Cold start: the window puts itself on screen a part per frame (`frameCount`, `ui/common/Layouts.kt`): the empty
+  bar, its title, Settings, the search field, the three buttons (from the right, so nothing moves), the rows above
+  and below the table, then the table and its tiles. The reaction library is built on a thread of its own from
+  `SpatialApplication` (`warm-library`); `PeriodicTableViewModel` makes its `CollideElementsUseCase` on first use.
+  On a quiet host the longest message of a cold start went from 450–480 ms to about 200 ms; what is left is the
+  SDK's start-up inside `bindApplication`.
+- `WindowPlacer.open`: with a Volume in front to move aside, that one is closed and opened at the side at once and
+  the new one is asked for 0.6 s later (`FRONT_DELAY_MS`, by the table window), not in the same call. Two windows
+  made at once put their messages back to back (QA: one waited 733 ms when the lab bench opened). The new one must
+  be the last to open: the other way round (new one first, the moved one later) left the moved one as the window the
+  system treats as active, and `pico-cli interact` then no longer saw the new one's buttons. With nothing in front,
+  or the table window closed, the new one is asked for at once.
+- Measuring: scratchpad `qa7like.py <apk> <r-runs> <w-runs> <out.md>` repeats QA round 7's two flows under QA's
+  conditions (real taps, a logcat stream of all buffers, the system's slow-message log; `SLOW=100` to see smaller
+  ones) and `cold.py` lists every message over 60 ms of a cold start. The same build measured 3–7 times slower in
+  QA's round 7 than before and after it on the same emulator; eight busy loops on the host made a cold start only
+  1.4 times slower, so it was not plain CPU load. QA now measures only with the runtime's idle frame rate at 55 or
+  more, host load under 6 and no video encoding running.

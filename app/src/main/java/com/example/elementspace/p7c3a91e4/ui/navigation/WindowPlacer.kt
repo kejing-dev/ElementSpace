@@ -1,6 +1,8 @@
 package com.example.elementspace.p7c3a91e4.ui.navigation
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,7 +29,10 @@ import com.pico.spatial.ui.platform.containers.SpatialNavigator
 object WindowPlacer {
     private const val TAG = "ElementSpacePlace"
 
-    private class Window(val id: String, val bundle: Bundle?, var slot: Int, var token: Int = 0, var moving: Boolean = false)
+    /** How long after the Volume in front is moved aside the new one is asked for. */
+    private const val FRONT_DELAY_MS = 600L
+
+    private class Window(val id: String, val bundle: Bundle?, var slot: Int, var token: Int = 0, var moving: Boolean = false, var asked: Int = 0)
 
     /** Open Volumes by tag. Slot 0 = straight ahead; 1, 3, 5… = parked to the right; 2, 4, 6… = to the left. */
     private val windows = LinkedHashMap<String, Window>()
@@ -84,9 +89,25 @@ object WindowPlacer {
                 navigator.openWindowContainer(WindowIds.side(parked.id), tag = front.key, bundle = parked.bundle)
             }
         }
-        if (current == null) windows[tag] = Window(id, bundle, 0) else current.slot = 0
+        val window = current ?: Window(id, bundle, 0).also { windows[tag] = it }
+        window.slot = 0
+        val ask = ++window.asked
         Log.i(TAG, "front $tag; open: " + windows.entries.joinToString { "${it.key}=${it.value.slot}" })
-        navigator.openWindowContainer(id, tag = tag, bundle = bundle)
+        // With a Volume to move aside first, the new one is asked for a little later, not in the same breath
+        // (v1.18.7, QA round 7): two windows being made at once put their messages on the main thread back to
+        // back, and one of them waited 0.7 s for its turn. The moved one goes first so that the new one is the
+        // last to open and is the one the system treats as in front. Later it is the table window that asks:
+        // the window that asks now may be the very one that was moved, and gone by then.
+        val table = tableNavigator
+        if (front == null || table == null) navigator.openWindowContainer(id, tag = tag, bundle = bundle)
+        else Handler(Looper.getMainLooper()).postDelayed({ openFront(table, id, tag, bundle, window, ask) }, FRONT_DELAY_MS)
+    }
+
+    /** Second half of [open]: unless the Volume was closed, moved aside or asked for again meanwhile. */
+    @Synchronized
+    private fun openFront(navigator: SpatialNavigator, id: String, tag: String, bundle: Bundle?, window: Window, ask: Int) {
+        if (windows[tag] !== window || window.slot != 0 || window.asked != ask) return
+        runCatching { (tableNavigator ?: navigator).openWindowContainer(id, tag = tag, bundle = bundle) }
     }
 
     /** The container id [tag] is open under (for closing it). */

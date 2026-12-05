@@ -44,11 +44,14 @@ fun TableTitleBar(
     onGuide: () -> Unit = {},
     onLab: () -> Unit = {},
     onFrontier: () -> Unit = {},
+    /** How far the bar has got in putting itself on screen: the title at 1, then from the right Settings (2), the
+     *  search field (3) and the four buttons (4), a frame each (v1.18.7). Nothing moves: the row is filled from its end. */
+    stage: Int = Int.MAX_VALUE,
 ) {
     TitleBar(
         modifier = modifier,
         title = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (stage >= 1) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_atom),
                     contentDescription = null,
@@ -58,20 +61,22 @@ fun TableTitleBar(
             }
         },
         trailingActions = {
-            Button(onClick = onGuide, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.guide), maxLines = 1) }
-            Button(onClick = onLab, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.lab), maxLines = 1) }
-            Button(onClick = onFrontier, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.frontier), maxLines = 1) }
-            ToggleButton(checked = collideMode, onCheckedChange = { onCollideToggle() }, modifier = Modifier.focusProperties { canFocus = false }) {
-                Text(str(R.string.collide), maxLines = 1)
+            if (stage >= 4) {
+                Button(onClick = onGuide, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.guide), maxLines = 1) }
+                Button(onClick = onLab, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.lab), maxLines = 1) }
+                Button(onClick = onFrontier, modifier = Modifier.focusProperties { canFocus = false }) { Text(str(R.string.frontier), maxLines = 1) }
+                ToggleButton(checked = collideMode, onCheckedChange = { onCollideToggle() }, modifier = Modifier.focusProperties { canFocus = false }) {
+                    Text(str(R.string.collide), maxLines = 1)
+                }
             }
-            SearchField(
+            if (stage >= 3) SearchField(
                 value = query,
                 onValueChange = onQueryChange,
                 onSearch = onQueryChange,
                 modifier = Modifier.width(260.dp),
                 placeholder = { Text(str(R.string.search_placeholder), style = PicoTheme.typography.bodyLarge, maxLines = 1) },
             )
-            SettingsMenu(
+            if (stage >= 2) SettingsMenu(
                 language = language,
                 open = languageMenuOpen,
                 onVisible = onLanguageMenuVisible,
