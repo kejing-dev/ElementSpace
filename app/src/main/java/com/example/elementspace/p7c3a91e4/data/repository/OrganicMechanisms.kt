@@ -1191,5 +1191,93 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), nitrobenzene()) }
+    // ---- Aldol condensation, second stage: CH3CH(OH)CH2CHO + OH⁻ → CH3CH=CHCHO + H2O + OH⁻ (v1.40.0) ----
+
+    private fun aldolDehydration(): Reaction {
+        // The carbon chain zigzags in the xy plane, facing the viewer; a small tilt brings the H that is taken (below, in
+        // front) and the OH that leaves (above, behind) clear of the chain on screen.
+        val cast =
+            Cast(
+                "c1" to "C", "o1" to "O", "h1" to "H", "c2" to "C", "a1" to "H", "a2" to "H", "c3" to "C", "b1" to "H", "o3" to "O", "h3" to "H",
+                "c4" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "ox" to "O", "hx" to "H", tilt = 20f,
+            )
+        fun turned(v: Vec3, degrees: Float) = Vec3(v.x * cos(rad(degrees)) - v.y * sin(rad(degrees)), v.x * sin(rad(degrees)) + v.y * cos(rad(degrees)), 0f)
+        fun front(pair: List<Vec3>) = if (pair[0].z > pair[1].z) pair[0] else pair[1]
+        fun back(pair: List<Vec3>) = if (pair[0].z > pair[1].z) pair[1] else pair[0]
+        val c1 = Vec3(1.95f, 0.38f, 0f)
+        val c2 = Vec3(0.65f, -0.37f, 0f)
+        val c3 = Vec3(-0.65f, 0.38f, 0f)
+        val c4 = Vec3(-1.95f, -0.37f, 0f)
+        val along = MoleculeBuilder.norm(c2 - c1)
+        val aldehyde = mapOf("c1" to c1, "c2" to c2, "o1" to c1 + turned(along, -120f) * 1.21f, "h1" to c1 + turned(along, 120f) * 1.10f)
+        val below = twoH(c2, c1, c3, C_H)
+        val above = twoH(c3, c2, c4, C_H)
+        val taken = front(below)
+        val reach = MoleculeBuilder.norm(taken - c2)
+        val hydroxyl = c3 + MoleculeBuilder.norm(back(above) - c3) * 1.43f
+        val leaving = MoleculeBuilder.norm(Vec3(-0.5f, 0.6f, -0.6f)) * O_H
+        val aldol =
+            aldehyde + mapOf("c3" to c3, "c4" to c4, "a2" to back(below), "b1" to front(above), "o3" to hydroxyl, "h3" to hydroxyl + leaving) +
+                methyl(listOf("m1", "m2", "m3"), c4, c3)
+        val lean = MoleculeBuilder.norm(Vec3(0.6f, -0.7f, 0.4f)) * O_H
+        fun hydroxide(o: Vec3) = mapOf("ox" to o, "hx" to o + lean)
+        val waterO = c2 + reach * 3.3f + Vec3(0.9f, -0.6f, 0f)
+        val water = mapOf("ox" to waterO, "hx" to waterO + lean, "a1" to waterO + MoleculeBuilder.norm(Vec3(-0.9f, 0.1f, 0.4f)) * O_H)
+        val start = aldol + mapOf("a1" to taken) + hydroxide(c2 + reach * 3.2f)
+        val taking = aldol + mapOf("a1" to c2 + reach * 1.28f) + hydroxide(c2 + reach * 2.55f)
+        val enolate = aldol + water
+        // But-2-enal: C2=C3 is a double bond (1.34 Å), and what is on those two carbons lies in the plane of the chain.
+        val closer = MoleculeBuilder.norm(c2 - c3) * 0.16f
+        val d3 = c3 + closer
+        val d4 = c4 + closer
+        val goneO = c3 + Vec3(-0.4f, 2.3f, -1.7f)
+        val done =
+            aldehyde + water + methyl(listOf("m1", "m2", "m3"), d4, d3) +
+                mapOf(
+                    "c3" to d3, "c4" to d4,
+                    "a2" to c2 + MoleculeBuilder.norm((MoleculeBuilder.norm(c1 - c2) + MoleculeBuilder.norm(d3 - c2)) * -1f) * C_H,
+                    "b1" to d3 + MoleculeBuilder.norm((MoleculeBuilder.norm(c2 - d3) + MoleculeBuilder.norm(d4 - d3)) * -1f) * C_H,
+                    "o3" to goneO, "h3" to goneO + leaving,
+                )
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c3", "c4"), bond("c1", "o1", order = 2), bond("c1", "h1"), bond("c4", "m1"), bond("c4", "m2"), bond("c4", "m3"),
+                bond("c2", "a2"), bond("c3", "b1"), bond("o3", "h3"), bond("ox", "hx"),
+            )
+        return reaction(
+            "mech_aldol_dehydration",
+            listOf(Term(1, "C4H8O2", "CH3CH(OH)CH2CHO"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C4H6O", "CH3CH=CHCHO"), Term(1, "H2O"), Term(1, "OH", "OH⁻")),
+            L10n("稀 NaOH 溶液，加热", "dilute NaOH, heat"), ConditionKind.HEAT, listOf(ReactionType.ELIMINATION),
+            listOf(
+                step("3-羟基丁醛和 OH⁻", "3-Hydroxybutanal and OH⁻",
+                    "羟醛加成的产物里，醛基旁边的 α-碳上还有氢，隔壁的碳上连着羟基。加热时它会再脱去一分子水。",
+                    "In the product of the aldol addition the α-carbon next to the aldehyde group still has hydrogens, and the carbon beside it holds a hydroxyl group. On heating it goes on to lose a molecule of water.",
+                    cast.frame(start, base + bond("c2", "c3") + bond("c2", "a1") + bond("c3", "o3"), charges = mapOf("ox" to -1))),
+                step("OH⁻ 先夺走一个 α-H", "Hydroxide first takes an α-H",
+                    "和加成那一步一样，OH⁻ 的氧去接 α-H（金色虚线），C—H 键就要断开（红色虚线）。",
+                    "As in the addition, the oxygen of OH⁻ reaches for an α-H (gold dashes) and the C–H bond is about to break (red dashes).",
+                    cast.frame(taking, base + bond("c2", "c3") + bond("c2", "a1", mark = BondMark.BREAK) + bond("ox", "a1", mark = BondMark.FORMING) + bond("c3", "o3"), charges = mapOf("ox" to -1))),
+                step("负电荷把隔壁的 OH⁻ 挤走", "The negative charge pushes out the OH⁻ next door",
+                    "得到水和带负电的中间体（这里画成负电荷在 α-碳上）。α-碳上的这对电子转去和隔壁的碳形成第二个键，那个碳就得放开羟基：C—OH 键就要断开（红色虚线）。先脱 H、后脱 OH，和卤代烃那种一步完成的消去不一样。",
+                    "This gives water and a negatively charged intermediate (drawn here with the charge on the α-carbon). That pair of electrons turns to make a second bond to the carbon next door, which must then let go of its hydroxyl group: the C–OH bond is about to break (red dashes). H goes first and OH afterwards, unlike the one-step elimination of a haloalkane.",
+                    cast.frame(enolate, base + bond("c2", "c3") + bond("ox", "a1", mark = BondMark.NEW) + bond("c3", "o3", mark = BondMark.BREAK), charges = mapOf("c2" to -1))),
+                step("生成碳碳双键：2-丁烯醛", "The C=C bond is made: but-2-enal",
+                    "新的 C=C 双键和 C=O 双键只隔一个单键，电子可以在四个原子上连成一片（共轭），所以这个产物比较稳定，脱水容易发生。OH⁻ 又回来了，它仍然只是催化剂。",
+                    "The new C=C double bond is one single bond away from the C=O double bond, so their electrons can spread over four atoms (conjugation); the product is stabilised by this and the dehydration goes easily. OH⁻ is back again: still only the catalyst.",
+                    cast.frame(done, base + bond("c2", "c3", order = 2, mark = BondMark.NEW) + bond("ox", "a1", mark = BondMark.NEW), charges = mapOf("o3" to -1))),
+            ),
+            L10n(
+                "羟醛缩合的第二步（消去）：β-羟基醛受热脱水，生成 α,β-不饱和醛。加成和脱水合起来，两个乙醛变成一个 2-丁烯醛和一分子水，这才叫「缩合」。工业上用这个办法由乙醛制 2-丁烯醛，再加氢得到正丁醇。",
+                "The second stage of the aldol condensation, the elimination: a β-hydroxy aldehyde loses water on heating and gives an α,β-unsaturated aldehyde. Addition and dehydration together turn two acetaldehyde molecules into one but-2-enal and one water, which is what makes it a condensation. Industry uses it to make but-2-enal from acetaldehyde and, by hydrogenation, butan-1-ol.",
+            ),
+            L10n(
+                "没有明显的现象。生成的 2-丁烯醛是无色液体，有刺激性气味。",
+                "Nothing obvious to see. The but-2-enal formed is a colourless liquid with a pungent smell.",
+            ),
+            both(pep("第三章第五节「有机合成」", "Ch. 3 §5 (Organic synthesis)"), clayden(26, "烯醇负离子和羰基化合物的反应：羟醛反应和克莱森反应", "Reactions of enolates with carbonyl compounds: the aldol and Claisen reactions")),
+            conditionSteps = setOf(1, 2),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
 }

@@ -39,6 +39,7 @@ class ConditionsAndLabelsTest {
                 "mech_saponification" to listOf(ConditionKind.HEAT),
                 "mech_esterification" to listOf(ConditionKind.HEAT),
                 "mech_aldol" to listOf(ConditionKind.NOTE),
+                "mech_aldol_dehydration" to listOf(ConditionKind.HEAT),
                 "mech_nitrobenzene" to listOf(ConditionKind.HEAT),
             )
         library.forEach { r ->

@@ -744,6 +744,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   (Na⁺ beside [Al(OH)₄]⁻). A number after `]` is refused; add it when a formula needs it.
 - 383 rows in `ElementReactions`.
 
+## v1.40.0 (branch `next`, 2026-12-05): the aldol condensation's second stage
+
+- `OrganicMechanisms.aldolDehydration()` (`mech_aldol_dehydration`, 4 steps): OH⁻ takes an α-H of 3-hydroxybutanal,
+  the carbanion pushes out the OH⁻ on the next carbon, but-2-enal with its conjugated C=C. H first, OH second; the
+  card says how that differs from the one-step elimination of a haloalkane. On the acetaldehyde card, after the
+  addition. Sources: PEP Selective Compulsory 3, ch. 3 §5, and Clayden ch. 26. Fifteen mechanisms in all.
+- The chain zigzags in the xy plane with `Cast(tilt = 20f)`: enough to bring the H in front of and below the α-carbon
+  down on screen, and the OH behind and above the next carbon up. In the product C2=C3 is 1.34 Å (the far half of the
+  chain moves 0.16 Å closer) and both their hydrogens lie in the plane. Prototype: scratchpad `e1cb.py`.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
