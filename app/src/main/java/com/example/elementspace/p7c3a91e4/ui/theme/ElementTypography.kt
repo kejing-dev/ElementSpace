@@ -4,10 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Typography
@@ -17,32 +14,9 @@ import com.pico.spatial.ui.design.Typography
  *
  * Both are variable fonts bundled under assets/fonts (SIL Open Font License, texts alongside).
  * One file serves every weight. If a file is missing the system font is used, so the app still
- * runs. A new language picks its file here.
+ * runs. A new language picks its file in [AppFonts], which reads the file once and off the main thread.
  */
-private const val LATIN_FONT = "NotoSans-VF.ttf"
-private const val CHINESE_FONT = "NotoSansSC-VF.ttf"
-
-private val WEIGHTS = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
-
-private fun Context.notoFontFamily(language: AppLanguage): FontFamily? {
-    val file =
-        when (language) {
-            AppLanguage.ZH -> CHINESE_FONT
-            AppLanguage.EN -> LATIN_FONT
-        }
-    val bundled = runCatching { assets.list("fonts")?.toSet() }.getOrNull().orEmpty()
-    if (file !in bundled) return null
-    return FontFamily(
-        WEIGHTS.map { weight ->
-            Font(
-                path = "fonts/$file",
-                assetManager = assets,
-                weight = weight,
-                variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-            )
-        }
-    )
-}
+private fun Context.notoFontFamily(language: AppLanguage): FontFamily? = AppFonts.family(this, language)
 
 /**
  * Re-provides the native SpatialUI type scale with only the font family swapped. Call it inside

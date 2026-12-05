@@ -29,8 +29,11 @@ import com.pico.spatial.ui.platform.containers.SpatialNavigator
 object WindowPlacer {
     private const val TAG = "ElementSpacePlace"
 
-    /** How long after the Volume in front is moved aside the new one is asked for. */
-    private const val FRONT_DELAY_MS = 600L
+    /** How long after the new Volume is on screen the one behind it is moved aside; and after that one is up, the new one asked for again. */
+    private const val HAND_OVER_SETTLE_MS = 400L
+
+    /** The one behind is moved aside after this long even if the new one never said it was up. */
+    private const val HAND_OVER_LIMIT_MS = 4000L
 
     private class Window(val id: String, val bundle: Bundle?, var slot: Int, var token: Int = 0, var moving: Boolean = false, var asked: Int = 0)
 
@@ -41,6 +44,15 @@ object WindowPlacer {
     private val opening = HashMap<String, String>()
 
     private var lastAnchor: ContainerProxy? = null
+
+    private class HandOver(val newTag: String, val parkedTag: String, val parked: Window)
+
+    /** The Volume still in front although a new one has been asked for; it moves aside when that one is up. */
+    private var handOver: HandOver? = null
+
+    /** Parked tag to front tag: when the parked copy is up, the front one is asked for again. */
+    private var refocus: Pair<String, String>? = null
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private var tokens = 0
 
     /**
@@ -63,9 +75,11 @@ object WindowPlacer {
     @Synchronized
     fun anyFront(): Boolean = !covered && windows.values.any { it.slot == 0 }
 
-    /** Opens (or brings to the front) the Volume [id] / [tag], first moving whatever stands there aside. */
+    /** Opens (or brings to the front) the Volume [id] / [tag]; whatever stands there is moved aside once the new one is up. */
     @Synchronized
     fun open(caller: SpatialNavigator, id: String, tag: String, bundle: Bundle? = null, from: String? = null) {
+        // A hand-over still under way is finished first, so that there is never more than one to keep track of.
+        handOver?.let { moveAside(it) }
         // Asked from the card of a parked Volume, the new one opened on top of that Volume, at the side
         // (QA k19): the table window asks instead, so it opens straight ahead like every other.
         val navigator = if (from != null && (windows[from]?.slot ?: 0) > 0) tableNavigator ?: caller else caller
@@ -78,36 +92,55 @@ object WindowPlacer {
             current.moving = true
             current.slot = -1
         }
+        val table = tableNavigator
         if (front != null) {
             val parked = front.value
             parked.slot = generateSequence(1) { it + 1 }.first { slot -> windows.values.none { it.slot == slot } }
             parked.moving = true
-            opening[WindowIds.side(parked.id)] = front.key
             Log.i(TAG, "park ${front.key} in slot ${parked.slot}")
-            runCatching {
-                navigator.closeWindowContainer(parked.id, front.key)
-                navigator.openWindowContainer(WindowIds.side(parked.id), tag = front.key, bundle = parked.bundle)
+            if (table == null) {
+                // No table window to ask later: move it at once, as before v1.18.7.
+                opening[WindowIds.side(parked.id)] = front.key
+                runCatching {
+                    navigator.closeWindowContainer(parked.id, front.key)
+                    navigator.openWindowContainer(WindowIds.side(parked.id), tag = front.key, bundle = parked.bundle)
+                }
+            } else {
+                // The one in front stays where it is until the new one is on screen, then goes to its parking
+                // place (v1.18.8). v1.18.7 moved it first and asked for the new one 0.6 s later, which kept
+                // two windows from being made in the same breath but left nothing in front for 2.5–3 s (QA
+                // round 8). This order keeps both: one window made at a time, and never an empty front.
+                val pending = HandOver(tag, front.key, parked)
+                handOver = pending
+                main.postDelayed({ synchronized(this) { if (handOver === pending) moveAside(pending) } }, HAND_OVER_LIMIT_MS)
             }
         }
-        val window = current ?: Window(id, bundle, 0).also { windows[tag] = it }
-        window.slot = 0
-        val ask = ++window.asked
+        if (current == null) windows[tag] = Window(id, bundle, 0) else current.slot = 0
         Log.i(TAG, "front $tag; open: " + windows.entries.joinToString { "${it.key}=${it.value.slot}" })
-        // With a Volume to move aside first, the new one is asked for a little later, not in the same breath
-        // (v1.18.7, QA round 7): two windows being made at once put their messages on the main thread back to
-        // back, and one of them waited 0.7 s for its turn. The moved one goes first so that the new one is the
-        // last to open and is the one the system treats as in front. Later it is the table window that asks:
-        // the window that asks now may be the very one that was moved, and gone by then.
-        val table = tableNavigator
-        if (front == null || table == null) navigator.openWindowContainer(id, tag = tag, bundle = bundle)
-        else Handler(Looper.getMainLooper()).postDelayed({ openFront(table, id, tag, bundle, window, ask) }, FRONT_DELAY_MS)
+        navigator.openWindowContainer(id, tag = tag, bundle = bundle)
     }
 
-    /** Second half of [open]: unless the Volume was closed, moved aside or asked for again meanwhile. */
-    @Synchronized
-    private fun openFront(navigator: SpatialNavigator, id: String, tag: String, bundle: Bundle?, window: Window, ask: Int) {
-        if (windows[tag] !== window || window.slot != 0 || window.asked != ask) return
-        runCatching { (tableNavigator ?: navigator).openWindowContainer(id, tag = tag, bundle = bundle) }
+    /** Second half of a hand-over: the Volume that was in front goes to its parking place. Call with the lock held. */
+    private fun moveAside(pending: HandOver) {
+        handOver = null
+        val parked = pending.parked
+        val navigator = tableNavigator
+        if (windows[pending.parkedTag] !== parked || parked.slot <= 0 || navigator == null) return
+        opening[WindowIds.side(parked.id)] = pending.parkedTag
+        refocus = pending.parkedTag to pending.newTag
+        runCatching {
+            navigator.closeWindowContainer(parked.id, pending.parkedTag)
+            navigator.openWindowContainer(WindowIds.side(parked.id), tag = pending.parkedTag, bundle = parked.bundle)
+        }
+    }
+
+    /** The parked copy opened last, so the system took it for the active window: ask for the one in front once more. */
+    private fun frontAgain(tag: String) {
+        val window = windows[tag] ?: return
+        val navigator = tableNavigator ?: return
+        if (window.slot != 0 || covered) return
+        Log.i(TAG, "front again $tag")
+        runCatching { navigator.openWindowContainer(window.id, tag = tag, bundle = window.bundle) }
     }
 
     /** The container id [tag] is open under (for closing it). */
@@ -151,6 +184,13 @@ object WindowPlacer {
         val window = windows.getOrPut(tag) { Window("", null, 0) }
         window.moving = false
         window.token = ++tokens
+        handOver?.takeIf { it.newTag == tag }?.let { pending ->
+            main.postDelayed({ synchronized(this) { if (handOver === pending) moveAside(pending) } }, HAND_OVER_SETTLE_MS)
+        }
+        refocus?.takeIf { it.first == tag }?.let { (_, front) ->
+            refocus = null
+            main.postDelayed({ synchronized(this) { frontAgain(front) } }, HAND_OVER_SETTLE_MS)
+        }
         return window.token
     }
 
@@ -158,8 +198,20 @@ object WindowPlacer {
     @Synchronized
     private fun leave(tag: String, token: Int): Boolean {
         val window = windows[tag] ?: return true
+        handOver?.takeIf { it.parkedTag == tag && window.token == token }?.let {
+            // Closed by the user while it was waiting to be moved aside: it is gone, there is nothing to move.
+            handOver = null
+            windows.remove(tag)
+            return true
+        }
         if (window.moving || window.token != token) return false
         windows.remove(tag)
+        handOver?.takeIf { it.newTag == tag }?.let { pending ->
+            // Closed before the one behind it had been moved: that one simply stays in front.
+            handOver = null
+            pending.parked.slot = 0
+            pending.parked.moving = false
+        }
         return true
     }
 
