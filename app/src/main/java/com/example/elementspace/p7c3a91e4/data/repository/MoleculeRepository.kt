@@ -377,7 +377,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     L10n("羧基 —COOH", "Carboxyl –COOH"),
                     L10n("俗称醋酸，食醋的主要成分；弱酸，酸性比碳酸强；和乙醇发生酯化反应。", "The acid in vinegar; a weak acid, stronger than carbonic acid; forms an ester with ethanol."),
                     S_ORG_3,
-                    reactionIds = listOf("esterification"),
+                    reactionIds = listOf("esterification", "mech_esterification"),
                 ),
                 make(
                     "ester", L10n("乙酸乙酯", "Ethyl acetate"), "C4H8O2", "CH3COOCH2CH3", null,
@@ -386,7 +386,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     L10n("酯基 —COO—", "Ester group –COO–"),
                     L10n("无色、有香味的液体，难溶于水，密度比水小。", "Colourless, fragrant liquid; barely soluble in water and less dense than water."),
                     S_ORG_3,
-                    reactionIds = listOf("esterification"),
+                    reactionIds = listOf("esterification", "mech_esterification", "mech_saponification"),
                 ),
                 make(
                     "co2", L10n("二氧化碳", "Carbon dioxide"), "CO2", "O=C=O", "O = C = O",

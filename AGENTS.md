@@ -685,6 +685,23 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   visible-light photoredox catalysis. One paper each; the seven DOIs were checked against Crossref
   (title, authors, journal, volume, pages, year) on 2026-12-04.
 
+## v1.35.0 (branch `next`, 2026-12-05): two mechanisms at the carbonyl group
+
+- `OrganicMechanisms.saponification()` (`mech_saponification`, 5 steps): ethyl acetate + OH⁻ → acetate + ethanol through
+  the tetrahedral intermediate, ending with the proton transfer that makes hydrolysis in base irreversible.
+  `esterificationMechanism()` (`mech_esterification`, 6 steps): acetic acid + ethanol + H⁺ → ethyl acetate + H₃O⁺, the
+  protonated carbonyl, the tetrahedral intermediate, the proton moving to the acid's own OH, water leaving. Both are on
+  the ethyl acetate card; the second is on the acetic acid card too. Sources: PEP Selective Compulsory 3, ch. 3 §4, and
+  Clayden ch. 10. Twelve mechanisms in all.
+- `Cast(flip = true)` mirrors a picture front to back. The tetrahedral carbon is laid out with `tripod(-X)`, whose
+  second direction points straight away from the viewer once the picture is tilted; mirrored, the group in that place
+  (the one that leaves) comes towards the viewer instead of hiding behind the carbon.
+- After the group has left, what remains is flat again and is turned to face the viewer: its in-plane direction is
+  `(0, 0.819, 0.574)` before the mirror and tilt, which is straight up on screen. The leaving group goes along
+  `(0.50, -0.36, -0.80)`: down, to the right and towards the viewer, clear of the methyl group. Check a new mechanism
+  the same way: prototype the frames (scratchpad `sapon2.py`, `fischer2.py` print bond lengths and the closest
+  non-bonded pairs), then look at every step on the emulator.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

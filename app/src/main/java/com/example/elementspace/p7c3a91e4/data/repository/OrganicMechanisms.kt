@@ -85,13 +85,18 @@ object OrganicMechanisms {
         tripod(carbon - parent, phase).mapIndexed { i, d -> ids[i] to carbon + d * C_H }.toMap()
 
     /** The atoms of one mechanism, in drawing order, and what turns positions into a frame. */
-    private class Cast(vararg atoms: Pair<String, String>, private val tilt: Float = 0f) {
+    private class Cast(
+        vararg atoms: Pair<String, String>, private val tilt: Float = 0f,
+        /** Mirrors the picture front to back (v1.35.0): what was laid out pointing away from the viewer comes towards them. */
+        private val flip: Boolean = false,
+    ) {
         val symbols = linkedMapOf(*atoms)
 
         /** Turns the picture about the x axis: a molecule lying flat in the xz plane is then seen from above, not edge-on. */
         private fun tilted(p: Vec3): Vec3 {
             val t = tilt * PI.toFloat() / 180f
-            return Vec3(p.x, p.y * cos(t) - p.z * sin(t), p.y * sin(t) + p.z * cos(t))
+            val z = if (flip) -p.z else p.z
+            return Vec3(p.x, p.y * cos(t) - z * sin(t), p.y * sin(t) + z * cos(t))
         }
 
         fun frame(
@@ -794,5 +799,225 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide()) }
+    // ---- Substitution at C=O: CH3COOC2H5 + OH⁻ → CH3COO⁻ + C2H5OH (ester hydrolysis in base, v1.35.0) ----
+
+    private fun saponification(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "oe" to "O", "c3" to "C", "e1" to "H", "e2" to "H",
+                "c4" to "C", "f1" to "H", "f2" to "H", "f3" to "H", "oh" to "O", "hh" to "H", tilt = VIEW_TILT, flip = true,
+            )
+        val acyl = listOf("m1", "m2", "m3")
+        val c1 = Vec3.ZERO
+
+        /** A direction [degrees] away from [from], in the plane of [from] and [towards]. */
+        fun bent(from: Vec3, towards: Vec3, degrees: Float): Vec3 {
+            val a = MoleculeBuilder.norm(from)
+            val h = MoleculeBuilder.norm(towards - a * MoleculeBuilder.dot(towards, a))
+            return a * cos(rad(degrees)) + h * sin(rad(degrees))
+        }
+
+        /** The –CH2–CH3 on the ester oxygen at [oe]: C–O–C bent 116° on the carbonyl-oxygen side, the chain zigzagging away. */
+        fun ethyl(oe: Vec3): Map<String, Vec3> {
+            val c3 = oe + bent(c1 - oe, X, 116f) * 1.45f
+            val c4 = c3 + bent(oe - c3, c3 - c1, 109.5f) * 1.52f
+            val hs = twoH(c3, oe, c4, C_H)
+            return mapOf("oe" to oe, "c3" to c3, "c4" to c4, "e1" to hs[0], "e2" to hs[1]) + methyl(listOf("f1", "f2", "f3"), c4, c3)
+        }
+        // The ester group lies flat in the xz plane with C=O to the right; hydroxide comes down from +y.
+        val flatC2 = Vec3(-0.5f, 0f, 0.866f) * 1.50f
+        val ester = mapOf("c1" to c1, "o" to Vec3(1.21f, 0f, 0f), "c2" to flatC2) + methyl(acyl, flatC2, c1) + ethyl(Vec3(-0.5f, 0f, -0.866f) * 1.34f)
+        fun hydroxide(o: Vec3) = mapOf("oh" to o, "hh" to o + Vec3(-0.317f, 0.948f, 0f) * O_H)
+        val start = ester + hydroxide(Vec3(-0.4f, 3.1f, 0f))
+        val near = ester + hydroxide(Vec3(-0.45f, 2.3f, 0f))
+        // Tetrahedral carbon: O⁻ stays on +x, OH is the one on top, the ester oxygen and the methyl group go below.
+        val around = tripod(X * -1f)
+        val tetraC2 = around[2] * 1.54f
+        val tetraOh = around[0] * 1.43f
+        val tetra =
+            mapOf("c1" to c1, "o" to Vec3(1.38f, 0f, 0f), "c2" to tetraC2, "oh" to tetraOh, "hh" to tetraOh + MoleculeBuilder.norm(around[0] + Vec3(-0.6f, 0.3f, 0f)) * O_H) +
+                methyl(acyl, tetraC2, c1) + ethyl(around[1] * 1.43f)
+        // What is left when the ethoxy group has gone is flat again.
+        // The flat molecule faces the viewer (the picture is mirrored and tilted by VIEW_TILT); what leaves goes down, to the
+        // right and towards the viewer, clear of the methyl group.
+        val inPlane = MoleculeBuilder.norm(Vec3(0f, 0.819f, 0.574f))
+        val away = MoleculeBuilder.norm(Vec3(0.50f, -0.36f, -0.80f))
+        fun acid(carbonyl: Float, hydroxyl: Float, carbon: Float): Map<String, Vec3> {
+            val c2 = Vec3(-0.5f, 0f, 0f) * carbon - inPlane * (0.866f * carbon)
+            return mapOf("c1" to c1, "o" to Vec3(carbonyl, 0f, 0f), "oh" to Vec3(-0.5f, 0f, 0f) * hydroxyl + inPlane * (0.866f * hydroxyl), "c2" to c2) + methyl(acyl, c2, c1)
+        }
+        val goneOe = away * 2.9f
+        val aceticAcid = acid(1.21f, 1.34f, 1.50f)
+        val acidOh = aceticAcid.getValue("oh")
+        val left = aceticAcid + ethyl(goneOe) + mapOf("hh" to acidOh + bent(c1 - acidOh, goneOe - acidOh, 110f) * 0.97f)
+        val acetate = acid(1.26f, 1.26f, 1.52f)
+        val farOe = away * 3.1f
+        val done = acetate + ethyl(farOe) + mapOf("hh" to farOe + MoleculeBuilder.norm(acetate.getValue("oh") - farOe) * O_H)
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"), bond("oe", "c3"), bond("c3", "c4"),
+                bond("c3", "e1"), bond("c3", "e2"), bond("c4", "f1"), bond("c4", "f2"), bond("c4", "f3"),
+            )
+        return reaction(
+            "mech_saponification",
+            listOf(Term(1, "C4H8O2", "CH3COOC2H5"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C2H3O2", "CH3COO⁻"), Term(1, "C2H6O", "C2H5OH")),
+            L10n("NaOH 水溶液，加热", "aqueous NaOH, heat"), ConditionKind.HEAT, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("乙酸乙酯和氢氧根", "Ethyl acetate and hydroxide",
+                    "酯基 —COO— 里，C=O 的电子偏向氧，羰基碳带一点正电。带负电的 OH⁻ 是亲核试剂，会来进攻这个碳。",
+                    "In the ester group –COO– the electrons of C=O lean towards oxygen, so the carbonyl carbon is slightly positive. Negatively charged OH⁻ is a nucleophile and will attack that carbon.",
+                    cast.frame(start, base + bond("c1", "o", order = 2) + bond("c1", "oe") + bond("oh", "hh"), charges = mapOf("oh" to -1), partial = mapOf("c1" to 1, "o" to -1))),
+                step("OH⁻ 从酯基平面的上方进攻", "Hydroxide attacks from above the plane of the ester group",
+                    "OH⁻ 用氧上的孤电子对接近羰基碳（金色虚线），C=O 的一对电子同时退到氧上（红色虚线）。它不是从背面把乙氧基顶走：平面的羰基碳上下两面都是敞开的，先加上去更容易。",
+                    "Hydroxide brings a lone pair on its oxygen towards the carbonyl carbon (gold dashes) while one pair of the C=O electrons moves back onto oxygen (red dashes). It does not push the ethoxy group out from behind: a flat carbonyl carbon is open above and below, and adding to it first is easier.",
+                    cast.frame(near, base + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("c1", "oe") + bond("oh", "hh") + bond("oh", "c1", mark = BondMark.FORMING), charges = mapOf("oh" to -1))),
+                step("四面体中间体", "The tetrahedral intermediate",
+                    "新的 C—O 键形成。原来平面的羰基碳现在连着四个基团：CH₃、O⁻、OH 和 OC₂H₅，成了四面体；负电荷到了原来羰基的氧上。",
+                    "The new C–O bond is made. The carbon that was flat now holds four groups, CH₃, O⁻, OH and OC₂H₅, and is tetrahedral; the negative charge is on what was the carbonyl oxygen.",
+                    cast.frame(tetra, base + bond("c1", "o") + bond("c1", "oe") + bond("oh", "hh") + bond("oh", "c1", mark = BondMark.NEW), charges = mapOf("o" to -1))),
+                step("C=O 重新形成，乙氧基离开", "C=O forms again and the ethoxy group leaves",
+                    "氧上的一对电子回来重新形成 C=O，碳就得放开一个基团：C—OC₂H₅ 键断开，乙氧基带着这对电子离开，成为 C₂H₅O⁻。断的是羰基碳和氧之间的键，不是氧和乙基之间的键。这时得到的是乙酸。",
+                    "A pair of electrons on oxygen comes back to re-form C=O, so the carbon must let one group go: the C–OC₂H₅ bond breaks and the ethoxy group leaves with that pair as C₂H₅O⁻. The bond that breaks is the one between the carbonyl carbon and oxygen, not the one between oxygen and the ethyl group. What is left is acetic acid.",
+                    cast.frame(left, base + bond("c1", "o", order = 2) + bond("oh", "hh") + bond("oh", "c1", mark = BondMark.NEW), charges = mapOf("oe" to -1))),
+                step("乙酸把 H⁺ 交给乙氧负离子", "Acetic acid hands H⁺ to ethoxide",
+                    "乙酸的酸性比乙醇强得多，C₂H₅O⁻ 马上夺走乙酸的 H⁺：得到乙酸根和乙醇。乙酸根的负电荷由两个氧平均分担（两个 C—O 键一样长），它不再受亲核试剂进攻，所以酯在碱里的水解能进行到底。",
+                    "Acetic acid is a far stronger acid than ethanol, so C₂H₅O⁻ takes its H⁺ at once: acetate and ethanol. The negative charge of acetate is shared equally by its two oxygens (the two C–O bonds are the same length) and it is no longer attacked by nucleophiles, which is why hydrolysis of an ester in base goes to completion.",
+                    cast.frame(done, base + bond("c1", "o", order = 2) + bond("oh", "c1", mark = BondMark.NEW) + bond("oe", "hh", mark = BondMark.NEW), charges = mapOf("oh" to -1))),
+            ),
+            L10n(
+                "酯的水解是羰基上的亲核取代，分两步走：先加成得到四面体中间体，再消去一个基团。在酸里它是可逆的（酯化反应的逆反应）；在碱里生成的羧酸变成羧酸根，反应不可逆。油脂在碱里的水解就是这个反应，产物是甘油和高级脂肪酸钠（肥皂），所以叫皂化反应。",
+                "Hydrolysis of an ester is a nucleophilic substitution at the carbonyl group in two stages: addition to give a tetrahedral intermediate, then loss of one group. In acid it is reversible (esterification run backwards); in base the acid formed becomes a carboxylate and the reaction cannot go back. Hydrolysis of fats in base is this reaction: it gives glycerol and the sodium salts of fatty acids (soap), hence the name saponification.",
+            ),
+            L10n(
+                "乙酸乙酯难溶于水，浮在 NaOH 溶液上面；水浴加热并振荡，油层逐渐变薄、消失，酯的香味也消失。",
+                "Ethyl acetate barely dissolves in water and floats on the NaOH solution; warmed in a water bath and shaken, the oily layer thins and disappears, and so does the fruity smell.",
+            ),
+            both(pep("第三章第四节「羧酸 羧酸衍生物」", "Ch. 3 §4 (Carboxylic acids and their derivatives)"), clayden(10, "羰基上的亲核取代", "Nucleophilic substitution at the carbonyl group")),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    // ---- Acid-catalysed esterification: CH3COOH + C2H5OH + H⁺ → CH3COOC2H5 + H3O⁺ (v1.35.0) ----------
+
+    private fun esterificationMechanism(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "hp" to "H", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "oh" to "O", "hh" to "H",
+                "oe" to "O", "he" to "H", "c3" to "C", "e1" to "H", "e2" to "H", "c4" to "C", "f1" to "H", "f2" to "H", "f3" to "H", tilt = VIEW_TILT, flip = true,
+            )
+        val acyl = listOf("m1", "m2", "m3")
+        val c1 = Vec3.ZERO
+        val up = Vec3(0f, 1f, 0f)
+        val left = X * -1f
+
+        /** A direction [degrees] away from [from], in the plane of [from] and [towards]. */
+        fun bent(from: Vec3, towards: Vec3, degrees: Float): Vec3 {
+            val a = MoleculeBuilder.norm(from)
+            val h = MoleculeBuilder.norm(towards - a * MoleculeBuilder.dot(towards, a))
+            return a * cos(rad(degrees)) + h * sin(rad(degrees))
+        }
+
+        /** The –CH2–CH3 on the oxygen at [oe]: C–O–C bent 116° on the carbonyl-oxygen side, the chain zigzagging away. */
+        fun ethyl(oe: Vec3): Map<String, Vec3> {
+            val c3 = oe + bent(c1 - oe, X, 116f) * 1.45f
+            val c4 = c3 + bent(oe - c3, c3 - c1, 109.5f) * 1.52f
+            val hs = twoH(c3, oe, c4, C_H)
+            return mapOf("oe" to oe, "c3" to c3, "c4" to c4, "e1" to hs[0], "e2" to hs[1]) + methyl(listOf("f1", "f2", "f3"), c4, c3)
+        }
+
+        /** The third bond of a pyramidal atom at [centre] that is already bonded to [n1] and [n2]. */
+        fun third(centre: Vec3, n1: Vec3, n2: Vec3, length: Float): Vec3 {
+            val a = MoleculeBuilder.norm(n1 - centre)
+            val b = MoleculeBuilder.norm(n2 - centre)
+            return centre + MoleculeBuilder.norm((a + b) * -0.55f + MoleculeBuilder.norm(MoleculeBuilder.cross(a, b)) * 0.83f) * length
+        }
+        fun onCarbonyl(o: Vec3, degrees: Float = 115f, length: Float = 0.98f) = o + bent(c1 - o, up, degrees) * length
+        fun ethanol(oe: Vec3) = ethyl(oe) + mapOf("he" to oe + bent(c1 - oe, left, 108f) * O_H)
+        // Acetic acid lies flat in the xz plane with C=O to the right; ethanol comes down from +y.
+        val flatC2 = Vec3(-0.5f, 0f, 0.866f) * 1.50f
+        val flatOh = Vec3(-0.5f, 0f, -0.866f) * 1.34f
+        val acid = mapOf("c1" to c1, "c2" to flatC2, "oh" to flatOh, "hh" to flatOh + bent(c1 - flatOh, left, 110f) * 0.97f) + methyl(acyl, flatC2, c1)
+        val start = acid + mapOf("o" to Vec3(1.21f, 0f, 0f), "hp" to Vec3(2.6f, 1.5f, 0f)) + ethanol(Vec3(-0.5f, 3.3f, 0f))
+        val protonatedO = Vec3(1.27f, 0f, 0f)
+        val near = acid + mapOf("o" to protonatedO, "hp" to onCarbonyl(protonatedO)) + ethanol(Vec3(-0.5f, 2.35f, 0f))
+        // Tetrahedral carbon: the old carbonyl oxygen stays on +x, ethanol's oxygen is the one on top, the acid's own
+        // OH and the methyl group go below.
+        val around = tripod(left)
+        val tetraC2 = around[2] * 1.54f
+        val tetraO = Vec3(1.40f, 0f, 0f)
+        val skeleton = mapOf("c1" to c1, "c2" to tetraC2, "o" to tetraO, "hp" to onCarbonyl(tetraO, 110f, 0.97f)) + methyl(acyl, tetraC2, c1)
+        val oxoniumOe = around[0] * 1.50f
+        val oxoniumEthyl = ethyl(oxoniumOe)
+        val tetraOh = around[1] * 1.43f
+        val tetra =
+            skeleton + oxoniumEthyl +
+                mapOf("oh" to tetraOh, "hh" to tetraOh + bent(c1 - tetraOh, left, 109f) * 0.97f, "he" to third(oxoniumOe, c1, oxoniumEthyl.getValue("c3"), 0.98f))
+        val waterToBe = around[1] * 1.50f
+        val onWater = tripod(waterToBe - c1)
+        val moved = skeleton + ethyl(around[0] * 1.43f) + mapOf("oh" to waterToBe, "hh" to waterToBe + onWater[0] * 0.98f, "he" to waterToBe + onWater[1] * 0.98f)
+        // What is left when water has gone is flat again.
+        // The flat molecule faces the viewer (the picture is mirrored and tilted by VIEW_TILT); what leaves goes down, to the
+        // right and towards the viewer, clear of the methyl group.
+        val inPlane = MoleculeBuilder.norm(Vec3(0f, 0.819f, 0.574f))
+        val away = MoleculeBuilder.norm(Vec3(0.50f, -0.36f, -0.80f))
+        fun ester(carbonyl: Float, alkoxy: Float): Map<String, Vec3> {
+            val c2 = Vec3(-0.5f, 0f, 0f) * 1.50f - inPlane * (0.866f * 1.50f)
+            return mapOf("c1" to c1, "o" to Vec3(carbonyl, 0f, 0f), "c2" to c2) + methyl(acyl, c2, c1) + ethyl(Vec3(-0.5f, 0f, 0f) * alkoxy + inPlane * (0.866f * alkoxy))
+        }
+        val goneWater = away * 3.0f
+        val goneH = tripod(goneWater - c1)
+        val protonatedEster = ester(1.27f, 1.30f)
+        val gone = protonatedEster + mapOf("hp" to onCarbonyl(protonatedEster.getValue("o")), "oh" to goneWater, "hh" to goneWater + goneH[0] * O_H, "he" to goneWater + goneH[1] * O_H)
+        val hydronium = away * 3.2f
+        val hydroniumH = tripod(hydronium - c1)
+        val done = ester(1.21f, 1.34f) + mapOf("oh" to hydronium, "hh" to hydronium + hydroniumH[0] * O_H, "he" to hydronium + hydroniumH[1] * O_H, "hp" to hydronium + hydroniumH[2] * 0.98f)
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"), bond("oe", "c3"), bond("c3", "c4"),
+                bond("c3", "e1"), bond("c3", "e2"), bond("c4", "f1"), bond("c4", "f2"), bond("c4", "f3"), bond("oh", "hh"),
+            )
+        return reaction(
+            "mech_esterification",
+            listOf(Term(1, "C2H4O2", "CH3COOH"), Term(1, "C2H6O", "C2H5OH"), Term(1, "H", "H⁺")), listOf(Term(1, "C4H8O2", "CH3COOC2H5"), Term(1, "H3O", "H₃O⁺")),
+            L10n("浓硫酸，加热", "conc. H₂SO₄, heat"), ConditionKind.HEAT, listOf(ReactionType.ESTERIFICATION, ReactionType.SUBSTITUTION),
+            listOf(
+                step("乙酸、乙醇和 H⁺", "Acetic acid, ethanol and H⁺",
+                    "浓硫酸给出 H⁺，它是催化剂。乙醇的氧有孤电子对，但乙醇是很弱的亲核试剂，直接进攻羧基的碳太慢；羰基的氧也有孤电子对，会先接上 H⁺。",
+                    "Concentrated sulfuric acid supplies H⁺, the catalyst. The oxygen of ethanol has lone pairs, but ethanol is a very weak nucleophile and attacks the carboxyl carbon too slowly on its own; the carbonyl oxygen has lone pairs too and takes the H⁺ first.",
+                    cast.frame(start, base + bond("c1", "o", order = 2) + bond("c1", "oh") + bond("oe", "he"), charges = mapOf("hp" to 1), partial = mapOf("c1" to 1, "o" to -1))),
+                step("羰基氧接上 H⁺，乙醇来进攻", "The carbonyl oxygen takes H⁺ and ethanol attacks",
+                    "接上 H⁺ 以后，羰基的碳更缺电子。乙醇用氧上的孤电子对从羧基平面的上方接近它（金色虚线），C=O 的一对电子同时退到氧上（红色虚线）。",
+                    "With H⁺ on its oxygen, the carbonyl carbon is still poorer in electrons. Ethanol brings a lone pair on its oxygen towards it from above the plane of the carboxyl group (gold dashes) while one pair of the C=O electrons moves back onto oxygen (red dashes).",
+                    cast.frame(near, base + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("c1", "oh") + bond("oe", "he") + bond("o", "hp", mark = BondMark.NEW) + bond("oe", "c1", mark = BondMark.FORMING), charges = mapOf("o" to 1))),
+                step("四面体中间体", "The tetrahedral intermediate",
+                    "新的 C—O 键形成，碳连着四个基团：CH₃、两个 OH 和乙醇来的氧。这个氧现在有三个键，带正电，它上面的 H 很容易离开（红色虚线）。",
+                    "The new C–O bond is made and the carbon holds four groups: CH₃, two OH and the oxygen that came with ethanol. That oxygen now has three bonds and a positive charge, and its H leaves easily (red dashes).",
+                    cast.frame(tetra, base + bond("c1", "o") + bond("c1", "oh") + bond("oe", "he", mark = BondMark.BREAK) + bond("o", "hp") + bond("oe", "c1", mark = BondMark.NEW), charges = mapOf("oe" to 1))),
+                step("H⁺ 换到乙酸原来的羟基上", "H⁺ moves to the acid's own hydroxyl group",
+                    "H⁺ 从乙醇来的氧转到乙酸原来的 —OH 上，这个氧变成 —OH₂⁺。水分子是很好的离去基团，C—OH₂ 键就要断开（红色虚线）。",
+                    "H⁺ passes from ethanol's oxygen to the –OH the acid had from the start, which becomes –OH₂⁺. A water molecule leaves easily, and the C–OH₂ bond is about to break (red dashes).",
+                    cast.frame(moved, base + bond("c1", "o") + bond("c1", "oh", mark = BondMark.BREAK) + bond("oh", "he", mark = BondMark.NEW) + bond("o", "hp") + bond("oe", "c1", mark = BondMark.NEW), charges = mapOf("oh" to 1))),
+                step("水离开，C=O 重新形成", "Water leaves and C=O forms again",
+                    "氧上的一对电子回来重新形成 C=O，水带着成键电子离开。离开的水里，氧来自乙酸的羟基，一个 H 来自乙醇的羟基：这就是「酸脱羟基，醇脱氢」。",
+                    "A pair of electrons on oxygen comes back to re-form C=O and water leaves with the bonding pair. In that water the oxygen comes from the acid's hydroxyl group and one H from the alcohol's: the acid loses OH, the alcohol loses H.",
+                    cast.frame(gone, base + bond("c1", "o", order = 2) + bond("oh", "he", mark = BondMark.NEW) + bond("o", "hp", mark = BondMark.BREAK) + bond("oe", "c1", mark = BondMark.NEW), charges = mapOf("o" to 1))),
+                step("交出 H⁺：乙酸乙酯", "H⁺ is handed back: ethyl acetate",
+                    "羰基氧上的 H⁺ 交给水，得到乙酸乙酯和 H₃O⁺。H⁺ 开头用掉一个、最后还回一个，所以它是催化剂。每一步都可逆，整个反应也可逆。",
+                    "The H⁺ on the carbonyl oxygen passes to water: ethyl acetate and H₃O⁺. One H⁺ is used at the start and one is given back at the end, which is what makes it a catalyst. Every step can run backwards, and so can the whole reaction.",
+                    cast.frame(done, base + bond("c1", "o", order = 2) + bond("oh", "he", mark = BondMark.NEW) + bond("oh", "hp", mark = BondMark.NEW) + bond("oe", "c1", mark = BondMark.NEW), charges = mapOf("oh" to 1))),
+            ),
+            L10n(
+                "酯化反应是羰基上的亲核取代：先加成得到四面体中间体，再消去水。用含 ¹⁸O 的乙醇做实验，¹⁸O 全部留在酯里、不在水里，证明断的是羧酸的 C—OH 键和醇的 O—H 键。反应可逆；浓硫酸既是催化剂又吸水，吸走水使平衡向生成酯的方向移动。",
+                "Esterification is a nucleophilic substitution at the carbonyl group: addition to give a tetrahedral intermediate, then loss of water. With ethanol labelled with ¹⁸O, all the ¹⁸O ends up in the ester and none in the water, which shows that the bonds broken are the acid's C–OH and the alcohol's O–H. The reaction is reversible; concentrated sulfuric acid is the catalyst and also takes up water, which shifts the equilibrium towards the ester.",
+            ),
+            L10n(
+                "把蒸气导到饱和碳酸钠溶液的液面上，液面上得到一层无色、有香味的油状液体，这就是乙酸乙酯。",
+                "The vapour is led onto the surface of saturated sodium carbonate solution, where a colourless, fragrant, oily layer collects: ethyl acetate.",
+            ),
+            both(pep("第三章第四节「羧酸 羧酸衍生物」", "Ch. 3 §4 (Carboxylic acids and their derivatives)"), clayden(10, "羰基上的亲核取代", "Nucleophilic substitution at the carbonyl group")),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism()) }
 }
