@@ -684,3 +684,25 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   2018), plastic-eating enzymes, electroreduction of CO₂, green ammonia, olefin metathesis (Nobel 2005),
   visible-light photoredox catalysis. One paper each; the seven DOIs were checked against Crossref
   (title, authors, journal, volume, pages, year) on 2026-12-04.
+
+## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
+
+- QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
+  or the whole table laid out in one frame when a window opened.
+- `CardSection` inside a `PagedCard`: one section more per frame (`SectionReveal` in `CardKit.kt`).
+  A section that is not yet due composes nothing, so a card never lays out more than one section in a
+  frame. Sections outside a `PagedCard` are unchanged.
+- `SideCard` fills its content two frames after its window is up (`CARD_DELAY_FRAMES`), so the window
+  call and the first card layout are not in the same frame.
+- `PeriodicTableScreen`: the title bar comes first, everything under it one frame later; `ElementGrid`
+  starts with two tiles and adds five per frame (was four, then eight). The first-run card waits
+  900 ms (`FIRST_RUN_DELAY_MS`) so it does not open on top of the table's own first frames.
+- `MoleculeScene` takes its lit / glow / halo materials from `SceneBuilds.stocked` (one of QA's samples
+  was in material creation).
+- `MainThreadWatch` logs from 300 ms instead of 700 ms when
+  `adb shell setprop log.tag.ElementSpaceMain DEBUG` is set. The release bar stays 700 ms; the lower
+  line is for measuring with room to spare, because the same APK is slower on a loaded emulator.
+- Debug command `block <ms>` holds the main thread on purpose, to check that the watch reports it.
+- Measure before handing over: scratchpad `measure.py <apk> <rounds> <out.md>` clears the app's data
+  each round, runs ten actions one at a time and writes the longest stall per action with the host
+  load and the app's frame rate.

@@ -70,6 +70,8 @@ private val CardGap = 24.dp
  */
 const val SIDE_CARD_TURN_DEGREES = -20f
 
+private const val CARD_DELAY_FRAMES = 2
+
 /**
  * The info card beside a Volume's model: close to the model, turned towards the viewer and
  * following the viewer to whichever side of the Volume they walk to.
@@ -93,7 +95,13 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
             val tableOpen by session.tableOpen.collectAsStateWithLifecycle()
             hint?.let { AppLocale(language) { GuideStrip(it, language, tableOpen, session::sendGuideRequest) } }
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                content()
+                // The window and its 3D scene first, the card two frames later (v1.18.6, QA round-6): opening a
+                // window laid out its whole card in the same frame as everything else.
+                val filled by androidx.compose.runtime.produceState(initialValue = false) {
+                    repeat(CARD_DELAY_FRAMES) { androidx.compose.runtime.withFrameNanos { } }
+                    value = true
+                }
+                if (filled) content()
                 // What the path's 碰一碰 step found goes here, right under the button that was pressed (v1.18.3, QA q3-1).
                 val collide by session.guideCollide.collectAsStateWithLifecycle()
                 val navigator = LocalSpatialNavigator.current

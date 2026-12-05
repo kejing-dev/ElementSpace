@@ -191,7 +191,14 @@ class MoleculeScene {
         return holder
     }
 
-    private fun lit(color: Color): Material =
+    // Materials come from the stock too (v1.18.6): QA round-6 caught the main thread making them when a molecule opened.
+    private fun lit(color: Color): Material = SceneBuilds.stocked("molecule/lit/${color.value}") { newLit(color) }
+
+    private fun glow(color: Color): Material = SceneBuilds.stocked("molecule/glow/${color.value}") { newGlow(color) }
+
+    private fun halo(color: Color, alpha: Float): Material = SceneBuilds.stocked("molecule/halo/${color.value}/$alpha") { newHalo(color, alpha) }
+
+    private fun newLit(color: Color): Material =
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(Color4(color.red, color.green, color.blue, 1f))
             setRoughness(0.35f)
@@ -199,7 +206,7 @@ class MoleculeScene {
             setEmissiveColor(Color4(color.red * 0.18f, color.green * 0.18f, color.blue * 0.18f, 1f))
         }
 
-    private fun glow(color: Color): Material =
+    private fun newGlow(color: Color): Material =
         PhysicallyBasedMaterial.create().apply {
             setBaseColor(Color4(color.red, color.green, color.blue, 1f))
             setRoughness(0.3f)
@@ -207,6 +214,6 @@ class MoleculeScene {
             setEmissiveColor(Color4(color.red * 0.6f, color.green * 0.6f, color.blue * 0.6f, 1f))
         }
 
-    private fun halo(color: Color, alpha: Float): Material =
+    private fun newHalo(color: Color, alpha: Float): Material =
         UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(color.red, color.green, color.blue, alpha)) }
 }

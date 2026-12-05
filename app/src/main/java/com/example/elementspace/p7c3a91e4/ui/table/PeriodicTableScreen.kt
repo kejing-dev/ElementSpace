@@ -235,7 +235,13 @@ internal fun PeriodicTableContent(
             collideMode = state.collideMode,
             onCollideToggle = { onEvent(PeriodicTableEvent.CollideToggled) },
         )
-        Column(
+        // The title bar in the first frame, the rest from the second (v1.18.6, QA round-6: the first start
+        // still held the main thread about 1.2 s). Everything under the bar appears together, so nothing shifts.
+        val under by androidx.compose.runtime.produceState(initialValue = false) {
+            androidx.compose.runtime.withFrameNanos { }
+            value = true
+        }
+        if (under) Column(
             modifier = Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
