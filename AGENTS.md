@@ -702,6 +702,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   the same way: prototype the frames (scratchpad `sapon2.py`, `fischer2.py` print bond lengths and the closest
   non-bonded pairs), then look at every step on the emulator.
 
+## v1.36.0 (branch `next`, 2026-12-05): the aldol addition
+
+- `OrganicMechanisms.aldol()` (`mech_aldol`, 5 steps): OH⁻ takes an α-H of one acetaldehyde, the enolate (drawn with
+  the charge on carbon; the card says it is shared with oxygen) attacks the carbonyl carbon of a second one, the
+  alkoxide takes H⁺ back from water: 3-hydroxybutanal, with OH⁻ returned. On the acetaldehyde card. Sources: PEP
+  Selective Compulsory 3, ch. 3 §5, and Clayden ch. 26. Thirteen mechanisms in all.
+- OH⁻ is on both sides of the equation: it is the catalyst, and the frames have to hold the same atoms throughout.
+- The water that is made has to get from where the H was taken (left) to the alkoxide oxygen (right). It is given a
+  place below and in front of the molecule in the step between, so that it does not glide through the molecule.
+- Prototype: scratchpad `aldol.py`.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

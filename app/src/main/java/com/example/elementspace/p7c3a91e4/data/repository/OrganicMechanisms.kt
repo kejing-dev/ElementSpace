@@ -1019,5 +1019,96 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism()) }
+    // ---- Aldol addition: 2 CH3CHO → CH3CH(OH)CH2CHO, with OH⁻ as the catalyst (v1.36.0) ---------------
+
+    private fun aldol(): Reaction {
+        val cast =
+            Cast(
+                "ca1" to "C", "oa" to "O", "ha" to "H", "ca2" to "C", "a1" to "H", "a2" to "H", "a3" to "H",
+                "cb1" to "C", "ob" to "O", "hb" to "H", "cb2" to "C", "b1" to "H", "b2" to "H", "b3" to "H", "ox" to "O", "hx" to "H", tilt = VIEW_TILT,
+            )
+        val cb1 = Vec3.ZERO
+        val up = Vec3(0f, 1f, 0f)
+
+        /** [v] turned by [degrees] in the xy plane. */
+        fun turned(v: Vec3, degrees: Float) = Vec3(v.x * cos(rad(degrees)) - v.y * sin(rad(degrees)), v.x * sin(rad(degrees)) + v.y * cos(rad(degrees)), 0f)
+
+        // The aldehyde that is attacked lies flat in the xz plane with C=O to the right, like the one in the cyanohydrin picture.
+        val flatMethyl = Vec3(-0.5f, 0f, 0.866f) * 1.50f
+        val attacked = mapOf("cb1" to cb1, "ob" to Vec3(1.21f, 0f, 0f), "cb2" to flatMethyl, "hb" to Vec3(-0.5f, 0f, -0.866f) * 1.10f) + methyl(listOf("b1", "b2", "b3"), flatMethyl, cb1)
+
+        /** The other aldehyde without the α-hydrogen that goes: its α-carbon at [alpha], its carbonyl carbon along [towards]. Second: where that hydrogen points. */
+        fun donor(alpha: Vec3, towards: Vec3 = Vec3(-0.866f, 0.5f, 0f)): Pair<Map<String, Vec3>, Vec3> {
+            val carbonyl = alpha + towards * 1.50f
+            val hs = tripod(alpha - carbonyl, 180f)
+            return mapOf(
+                "ca2" to alpha, "ca1" to carbonyl, "oa" to carbonyl + turned(towards * -1f, 120f) * 1.21f, "ha" to carbonyl + turned(towards * -1f, -120f) * 1.10f,
+                "a2" to alpha + hs[1] * C_H, "a3" to alpha + hs[2] * C_H,
+            ) to hs[0]
+        }
+        fun hydroxide(o: Vec3, lean: Vec3 = Vec3(-0.8f, -0.6f, 0f)) = mapOf("ox" to o, "hx" to o + MoleculeBuilder.norm(lean) * O_H)
+        fun water(o: Vec3, first: Vec3, second: Vec3) = mapOf("ox" to o, "hx" to o + MoleculeBuilder.norm(first) * O_H, "a1" to o + MoleculeBuilder.norm(second) * O_H)
+
+        val far = Vec3(-2.3f, 2.7f, 0f)
+        val (apart, down) = donor(far)
+        val start = attacked + apart + mapOf("a1" to far + down * C_H) + hydroxide(far + down * 3.1f)
+        val taking = attacked + apart + mapOf("a1" to far + down * 1.28f) + hydroxide(far + down * 2.55f)
+        val over = Vec3(-0.45f, 2.45f, 0f)
+        val attack = attacked + donor(over).first + water(Vec3(-3.0f, -2.3f, 1.7f), Vec3(-0.8f, -0.6f, 0f), Vec3(0.3f, 0.9f, 0.3f))
+        // Tetrahedral carbon: O stays on +x, the new C–C bond is the one on top, the methyl group comes forward, H goes back.
+        val around = tripod(X * -1f)
+        val tetraMethyl = around[2] * 1.54f
+        val joined = mapOf("cb1" to cb1, "cb2" to tetraMethyl, "hb" to around[1] * 1.10f) + methyl(listOf("b1", "b2", "b3"), tetraMethyl, cb1) + donor(around[0] * 1.54f, X * -1f).first
+        val beside = MoleculeBuilder.norm(Vec3(0.34f, -0.9f, 0.27f))
+        val alkoxideO = Vec3(1.40f, 0f, 0f)
+        val waterO = alkoxideO + beside * 2.7f
+        val alkoxide = joined + mapOf("ob" to alkoxideO) + water(waterO, Vec3(0.8f, -0.6f, 0f), alkoxideO - waterO)
+        val hydroxylO = Vec3(1.43f, 0f, 0f)
+        val leftO = hydroxylO + beside * 2.75f
+        val done = joined + mapOf("ob" to hydroxylO, "a1" to hydroxylO + beside * 0.97f) + hydroxide(leftO, Vec3(0.8f, -0.6f, 0f))
+        val base =
+            listOf(
+                bond("cb1", "cb2"), bond("cb1", "hb"), bond("cb2", "b1"), bond("cb2", "b2"), bond("cb2", "b3"),
+                bond("ca1", "ca2"), bond("ca1", "oa", order = 2), bond("ca1", "ha"), bond("ca2", "a2"), bond("ca2", "a3"), bond("ox", "hx"),
+            )
+        return reaction(
+            "mech_aldol",
+            listOf(Term(2, "C2H4O", "CH3CHO"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C4H8O2", "CH3CH(OH)CH2CHO"), Term(1, "OH", "OH⁻")),
+            L10n("稀 NaOH 溶液", "dilute NaOH"), ConditionKind.NOTE, listOf(ReactionType.ADDITION),
+            listOf(
+                step("两个乙醛分子和 OH⁻", "Two acetaldehyde molecules and OH⁻",
+                    "醛基旁边那个碳叫 α-碳。羰基把电子拉向自己，所以 α-碳上的氢（α-H）比一般 C—H 键上的氢活泼，能被碱夺走。",
+                    "The carbon next to the aldehyde group is the α-carbon. The carbonyl group pulls electrons towards itself, so the hydrogens on the α-carbon (α-H) are more reactive than those of an ordinary C–H bond and a base can take one.",
+                    cast.frame(start, base + bond("cb1", "ob", order = 2) + bond("ca2", "a1"), charges = mapOf("ox" to -1))),
+                step("OH⁻ 夺走一个 α-H", "Hydroxide takes one α-H",
+                    "OH⁻ 的氧去接 α-H（金色虚线），C—H 键就要断开（红色虚线），成键的一对电子留在碳上。",
+                    "The oxygen of OH⁻ reaches for an α-H (gold dashes); the C–H bond is about to break (red dashes) and its pair of electrons stays on the carbon.",
+                    cast.frame(taking, base + bond("cb1", "ob", order = 2) + bond("ca2", "a1", mark = BondMark.BREAK) + bond("ox", "a1", mark = BondMark.FORMING), charges = mapOf("ox" to -1))),
+                step("带负电的碳进攻另一个乙醛", "The negative carbon attacks the other acetaldehyde",
+                    "得到一分子水和一个带负电的粒子（烯醇负离子）。它的负电荷由 α-碳和羰基的氧分担，这里画成落在碳上的那种写法。这个碳用孤电子对从上方进攻另一个乙醛的羰基碳（金色虚线），那里 C=O 的一对电子退到氧上（红色虚线）。",
+                    "This gives a water molecule and a negatively charged particle, the enolate. Its charge is shared by the α-carbon and the carbonyl oxygen; it is drawn here in the form with the charge on carbon. That carbon attacks the carbonyl carbon of the other acetaldehyde from above with its lone pair (gold dashes), while a pair of that C=O moves back onto oxygen (red dashes).",
+                    cast.frame(attack, base + bond("cb1", "ob", order = 2, mark = BondMark.BREAK_ONE) + bond("ox", "a1", mark = BondMark.NEW) + bond("ca2", "cb1", mark = BondMark.FORMING), charges = mapOf("ca2" to -1))),
+                step("新的 C—C 键形成", "The new C–C bond is made",
+                    "两个分子连成了四个碳的链。被进攻的羰基碳从平面三角形变成四面体，它的氧只剩一个键、带负电，会从水里取回一个 H⁺（红色虚线是水里就要断开的 O—H 键）。",
+                    "The two molecules are now one chain of four carbons. The carbonyl carbon that was attacked has gone from flat to tetrahedral; its oxygen is left with one bond and a negative charge and will take an H⁺ back from water (the red dashes are the O–H bond of water about to break).",
+                    cast.frame(alkoxide, base + bond("cb1", "ob") + bond("ox", "a1", mark = BondMark.BREAK) + bond("ca2", "cb1", mark = BondMark.NEW), charges = mapOf("ob" to -1))),
+                step("氧接上 H⁺：3-羟基丁醛", "Oxygen takes H⁺: 3-hydroxybutanal",
+                    "带负电的氧从水里接上 H⁺，成为羟基；OH⁻ 又回来了，所以它只是催化剂。产物一头是羟基、一头是醛基，叫 β-羟基醛。",
+                    "The negative oxygen takes H⁺ from water and becomes a hydroxyl group; OH⁻ is back, so it was only the catalyst. The product has a hydroxyl group at one end and an aldehyde group at the other: a β-hydroxy aldehyde.",
+                    cast.frame(done, base + bond("cb1", "ob") + bond("ob", "a1", mark = BondMark.NEW) + bond("ca2", "cb1", mark = BondMark.NEW), charges = mapOf("ox" to -1))),
+            ),
+            L10n(
+                "羟醛缩合的第一步（加成）：有 α-H 的醛在稀碱作用下，一个分子的 α-碳加到另一个分子的羰基碳上，生成 β-羟基醛，碳链增长一倍。加热时 β-羟基醛容易脱去一分子水，生成碳碳双键和醛基相连的 2-丁烯醛。这是有机合成里增长碳链的重要方法。",
+                "The first stage of the aldol condensation, the addition: with dilute base, the α-carbon of one aldehyde molecule that has an α-H adds to the carbonyl carbon of another, giving a β-hydroxy aldehyde and doubling the chain. On heating the β-hydroxy aldehyde readily loses water to give but-2-enal, with a C=C bond next to the aldehyde group. It is one of the main ways of building carbon chains in synthesis.",
+            ),
+            L10n(
+                "没有明显的现象。3-羟基丁醛是无色黏稠的液体；加热脱水后得到的 2-丁烯醛有刺激性气味。",
+                "Nothing obvious to see. 3-Hydroxybutanal is a colourless, viscous liquid; the but-2-enal formed when it is heated and loses water has a pungent smell.",
+            ),
+            both(pep("第三章第五节「有机合成」", "Ch. 3 §5 (Organic synthesis)"), clayden(26, "烯醇负离子和羰基化合物的反应：羟醛反应和克莱森反应", "Reactions of enolates with carbonyl compounds: the aldol and Claisen reactions")),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol()) }
 }
