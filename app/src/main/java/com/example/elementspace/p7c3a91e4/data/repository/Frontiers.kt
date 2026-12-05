@@ -5,7 +5,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0): fifteen topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 22 topics since v1.34.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
  * (title, authors, journal, volume, pages, year) on 2026-12-04. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
@@ -341,6 +341,147 @@ object Frontiers {
                 ),
                 elements = listOf(15, 7, 6),
                 papers = listOf(Paper("Jinek, Chylinski, Fonfara, Hauer, Doudna, Charpentier", "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity", "Science 337, 816–821", 2012, "10.1126/science.1225829")),
+            ),
+            // ---- v1.34.0: seven more (DOIs checked against Crossref, 2026-12-04) ----
+            FrontierTopic(
+                id = "cof",
+                title = L10n("共价有机框架：只用轻元素搭的多孔晶体", "Covalent organic frameworks: porous crystals built from light elements only"),
+                tagline = L10n("不用金属，靠 B—O、C—N 这样的共价键把有机分子拼成整齐的网。", "No metal: covalent bonds such as B–O and C–N join organic molecules into a regular net."),
+                prize = null,
+                what = L10n(
+                    "金属有机框架用金属离子当接头；共价有机框架连接头也是共价键。2005 年的第一批用的是含硼酸基的苯环分子：它们彼此脱水，硼和氧连成六元环，把分子拼成一层层蜂窝状的网，层与层叠起来就留下笔直的孔道。整块材料只有硼、碳、氧、氢。",
+                    "A metal–organic framework uses metal ions as joints; in a covalent organic framework even the joints are covalent bonds. The first ones, in 2005, were made from benzene molecules carrying boronic acid groups: they lose water to each other, boron and oxygen close into six-membered rings and the molecules are stitched into honeycomb sheets, which stack to leave straight channels. The whole material is boron, carbon, oxygen and hydrogen.",
+                ),
+                why = L10n(
+                    "全是轻原子，所以很轻；全是强的共价键，所以比较耐热。孔的大小和内壁的基团都可以在设计分子时定下来，可以用来分离气体、储存气体、做催化剂的骨架和电池的电极材料。",
+                    "Made only of light atoms, it is very light; held only by strong covalent bonds, it stands heat fairly well. The size of the pores and the groups lining them are set when the molecules are designed, for separating and storing gases, as a scaffold for catalysts and as electrode material for batteries.",
+                ),
+                open = L10n(
+                    "共价键一旦形成就不容易拆开重来，所以很难长出大块的单晶，多数是细小的粉末。最早用的硼氧环遇水会分解，后来换成更耐水的 C=N 等连接方式。怎样大量、便宜地做出结晶好的材料，还在摸索。",
+                    "A covalent bond, once made, is not easily undone and remade, so large single crystals are hard to grow and most samples are fine powders. The boron–oxygen rings of the first ones are broken by water; later linkages such as C=N resist it better. Making well-crystallised material cheaply and in bulk is still being worked out.",
+                ),
+                elements = listOf(5, 6, 8),
+                papers = listOf(Paper("Côté, Benin, Ockwig, O'Keeffe, Matzger, Yaghi", "Porous, Crystalline, Covalent Organic Frameworks", "Science 310, 1166–1170", 2005, "10.1126/science.1120411")),
+            ),
+            FrontierTopic(
+                id = "directed_evolution",
+                title = L10n("酶的定向进化：在试管里重演自然选择", "Directed evolution of enzymes: natural selection replayed in a test tube"),
+                tagline = L10n("不去算怎么改，而是随机改、挑最好的、再改，一轮一轮往上爬。", "Do not calculate what to change: change at random, keep the best, change again, and climb round by round."),
+                prize = nobel(2018, "Chemistry", "化学", "Frances Arnold (with George Smith and Gregory Winter)", "弗朗西丝·阿诺德（与乔治·史密斯、格雷戈里·温特分享）"),
+                what = L10n(
+                    "酶是蛋白质做的催化剂，在水里、常温下工作，但人需要的反应条件往往不是这样。做法是：给酶的基因引入随机突变，得到成千上万个略有不同的酶，测出其中表现最好的几个，以它们为起点再来一轮。1993 年的这篇论文让一种蛋白酶经过几轮之后，在很浓的有机溶剂里的活性提高了两百多倍。",
+                    "Enzymes are catalysts made of protein that work in water at ordinary temperatures, which is often not what a chemist needs. The method: put random mutations into the gene of an enzyme to get thousands of slightly different enzymes, find the few that perform best, and start the next round from them. In this 1993 paper a few rounds raised the activity of a protease in concentrated organic solvent more than two hundredfold.",
+                ),
+                why = L10n(
+                    "这样改出来的酶已经在工厂里用：洗衣粉里耐碱耐热的酶，生产糖尿病药西格列汀的酶，把植物原料变成燃料和化学品的酶。它们代替了要用重金属、高压或有毒溶剂的步骤。",
+                    "Enzymes improved this way are at work in factories: alkali- and heat-proof enzymes in washing powder, the enzyme that makes the diabetes drug sitagliptin, enzymes that turn plant material into fuels and chemicals. They replace steps that needed heavy metals, high pressure or toxic solvents.",
+                ),
+                open = L10n(
+                    "每一轮都要造出并测试大量变体，很费时间。现在人们用机器学习预测哪些突变值得试，也在教酶催化自然界根本没有的反应，比如形成碳—硅键。",
+                    "Every round means making and testing a great many variants, which takes time. Machine learning is now used to predict which mutations are worth trying, and enzymes are being taught reactions that do not exist in nature, such as forming carbon–silicon bonds.",
+                ),
+                elements = listOf(6, 7, 8, 16),
+                papers = listOf(Paper("Chen, Arnold", "Tuning the activity of an enzyme for unusual environments: sequential random mutagenesis of subtilisin E for catalysis in dimethylformamide", "Proc. Natl. Acad. Sci. USA 90, 5618–5622", 1993, "10.1073/pnas.90.12.5618")),
+            ),
+            FrontierTopic(
+                id = "petase",
+                title = L10n("吃塑料的酶：让饮料瓶回到原料", "Plastic-eating enzymes: turning bottles back into their raw materials"),
+                tagline = L10n("一种细菌长出了能切开聚酯的酶，人们正把它改得更快。", "A bacterium evolved an enzyme that cuts polyester, and people are making it faster."),
+                prize = null,
+                what = L10n(
+                    "饮料瓶的塑料 PET 是聚酯：对苯二甲酸和乙二醇一个接一个用酯基连起来。2016 年，日本的研究者在一个回收塑料瓶的地方找到一种细菌，它分泌两种酶，把酯基一个个水解开，最后得到的正是对苯二甲酸和乙二醇，细菌拿它们当食物。",
+                    "PET, the plastic of drink bottles, is a polyester: terephthalic acid and ethylene glycol joined one after another through ester groups. In 2016 researchers in Japan found, at a bottle-recycling site, a bacterium that secretes two enzymes which hydrolyse those ester groups one by one, ending with terephthalic acid and ethylene glycol, which the bacterium uses as food.",
+                ),
+                why = L10n(
+                    "现在回收塑料瓶大多是熔了重做，每做一次质量就差一点。用酶把它拆回两种原料，再聚合，得到的和新的一样，可以一直循环下去。",
+                    "Most bottle recycling today melts the plastic and reshapes it, and the quality drops a little each time. Taking it apart with enzymes into its two raw materials and polymerising again gives plastic as good as new, round and round.",
+                ),
+                open = L10n(
+                    "天然的酶很慢：一片薄膜要几个星期。瓶身里排列整齐（结晶）的部分尤其难啃。经过改造的酶已经快了很多，开始有工厂在试。更难的是聚乙烯、聚丙烯：它们的链上只有 C—C 键，没有可以水解的酯基。",
+                    "The natural enzyme is slow: weeks for a thin film. The orderly (crystalline) part of a bottle is especially hard to attack. Engineered enzymes are far faster and are being tried in pilot plants. Much harder are polyethylene and polypropylene, whose chains are all C–C bonds with no ester group to hydrolyse.",
+                ),
+                elements = listOf(6, 8, 1),
+                papers = listOf(Paper("Yoshida, Hiraga, Takehana, Taniguchi, Yamaji, Maeda, Toyohara, Miyamoto, Kimura, Oda", "A bacterium that degrades and assimilates poly(ethylene terephthalate)", "Science 351, 1196–1199", 2016, "10.1126/science.aad6359")),
+            ),
+            FrontierTopic(
+                id = "co2_reduction",
+                title = L10n("电还原二氧化碳：用电把废气变回燃料", "Electroreduction of carbon dioxide: electricity turns a waste gas back into fuel"),
+                tagline = L10n("同样通电，金电极出一氧化碳，铜电极却能出甲烷和乙烯。", "With the same current a gold electrode gives carbon monoxide, but a copper one gives methane and ethylene."),
+                prize = null,
+                what = L10n(
+                    "把二氧化碳通进水溶液，在电极上给它电子，它就被还原。1985 年堀善夫比较了多种金属电极：金、银主要出一氧化碳，锡、铅主要出甲酸根，只有铜能把碳一直加氢，得到甲烷，后来还发现乙烯和乙醇。为什么偏偏是铜，至今仍在研究。",
+                    "Bubble carbon dioxide into a water solution, give it electrons at an electrode, and it is reduced. In 1985 Yoshio Hori compared many metal electrodes: gold and silver give mainly carbon monoxide, tin and lead mainly formate, and only copper carries the carbon on to methane, and, as found later, ethylene and ethanol. Why copper alone does this is still being studied.",
+                ),
+                why = L10n(
+                    "如果电来自太阳能和风能，这就是把排出去的二氧化碳重新变成燃料和化工原料，也是把多余的电存进化学键里的一种办法。",
+                    "If the electricity comes from sun and wind, this turns emitted carbon dioxide back into fuels and chemical feedstocks, and is also a way of storing surplus electricity in chemical bonds.",
+                ),
+                open = L10n(
+                    "铜一次会出十几种产物，很难只要其中一种；水自己被还原出氢气，会抢走电子；一大部分二氧化碳和碱反应变成碳酸盐，白白损失。要让它在经济上划算，还差得远。",
+                    "Copper gives a dozen products at once, and getting just one is hard; water is itself reduced to hydrogen, stealing electrons; a large share of the carbon dioxide reacts with alkali to carbonate and is lost. It is still far from paying its way.",
+                ),
+                elements = listOf(29, 6, 8, 79, 47),
+                papers = listOf(Paper("Hori, Kikuchi, Suzuki", "Production of CO and CH4 in electrochemical reduction of CO2 at metal electrodes in aqueous hydrogencarbonate solution", "Chem. Lett. 14, 1695–1698", 1985, "10.1246/cl.1985.1695")),
+            ),
+            FrontierTopic(
+                id = "green_ammonia",
+                title = L10n("绿色合成氨：不烧天然气，能不能做出化肥", "Green ammonia: can fertiliser be made without burning natural gas"),
+                tagline = L10n("N≡N 三键是最牢的化学键之一，一百多年来只有高温高压这一条路。", "The N≡N triple bond is one of the strongest there is, and for over a century heat and pressure have been the only way through."),
+                prize = null,
+                what = L10n(
+                    "哈伯法在四五百摄氏度、一两百个大气压下让氮气和氢气在铁催化剂上化合成氨，氢气来自天然气或煤。全世界一半人口的粮食靠它做的化肥。新的想法是在常温常压下用电直接把氮气还原成氨。这篇 2019 年的论文先做了一件基础的事：很多「成功」的报道其实测到的是杂质里的氨，作者给出了用氮-15 标记来验证的严格办法，并确认用锂做媒介的那条路线确实能把氮气变成氨。",
+                    "The Haber process combines nitrogen and hydrogen into ammonia over an iron catalyst at four to five hundred degrees Celsius and one to two hundred atmospheres, with the hydrogen taken from natural gas or coal. Half the world's food depends on the fertiliser it makes. The new idea is to reduce nitrogen straight to ammonia with electricity at room temperature and pressure. This 2019 paper did something basic first: many reported successes had in fact measured ammonia from impurities, and the authors set out a strict test using nitrogen-15 labelling, confirming that the route mediated by lithium really does turn nitrogen into ammonia.",
+                ),
+                why = L10n(
+                    "合成氨用掉全世界能源的百分之一到二，排放的二氧化碳也是这个量级。如果能用可再生的电在田边小规模地做，化肥就不必依赖化石燃料和大工厂；氨本身也可以当不含碳的燃料。",
+                    "Ammonia synthesis uses one to two per cent of the world's energy and emits carbon dioxide on the same scale. If it could be done on a small scale beside the fields with renewable electricity, fertiliser would no longer depend on fossil fuel and giant plants; ammonia itself can also serve as a carbon-free fuel.",
+                ),
+                open = L10n(
+                    "现在电还原的速度和效率离实用还差几个数量级：大部分电子都跑去生成氢气了。另一条更现实的路是仍然用哈伯法，但氢气改由电解水来制。",
+                    "The rate and efficiency of electroreduction are still orders of magnitude short of practical: most of the electrons go to making hydrogen. A nearer-term route keeps the Haber process but makes its hydrogen by electrolysing water.",
+                ),
+                elements = listOf(7, 1, 3, 26),
+                papers = listOf(Paper("Andersen, Čolić, Yang, Schwalbe, Nielander, McEnaney, … Chorkendorff", "A rigorous electrochemical ammonia synthesis protocol with quantitative isotope measurements", "Nature 570, 504–508", 2019, "10.1038/s41586-019-1260-x")),
+            ),
+            FrontierTopic(
+                id = "metathesis",
+                title = L10n("烯烃复分解：让碳碳双键交换舞伴", "Olefin metathesis: carbon–carbon double bonds change partners"),
+                tagline = L10n("两个 C=C 双键各自断开，再交叉着重新接上。", "Two C=C double bonds each break and join up again crosswise."),
+                prize = nobel(2005, "Chemistry", "化学", "Yves Chauvin, Robert Grubbs, Richard Schrock", "伊夫·肖万、罗伯特·格拉布、理查德·施罗克"),
+                what = L10n(
+                    "催化剂是一个金属原子和碳之间的双键（金属卡宾）。它和烯烃的 C=C 并排靠拢，先合成一个含金属的四元环，再从另一个方向裂开：结果是金属换了一个碳伙伴，烯烃也换了一半。如此往复，双键两头的基团就被重新搭配。这篇 1999 年的论文报道了第二代钌催化剂：活性高，又不怕空气和水。",
+                    "The catalyst is a double bond between a metal atom and carbon (a metal carbene). It lines up beside the C=C of an alkene, the two close into a four-membered ring containing the metal, and the ring opens the other way: the metal has a new carbon partner and so has half the alkene. Repeated, this reshuffles the groups on the two ends of double bonds. This 1999 paper reported the second-generation ruthenium catalyst: highly active, and unharmed by air and water.",
+                ),
+                why = L10n(
+                    "碳碳键是有机分子的骨架，而它恰恰最难随意拆装。有了这个反应，可以把长链两端的双键接起来关成大环（很多药物是大环），可以把环状烯烃打开连成高分子，也可以把植物油改造成化工原料。",
+                    "Carbon–carbon bonds are the skeleton of organic molecules, and exactly the bonds hardest to take apart and remake at will. With this reaction the double bonds at two ends of a chain can be joined to close a large ring (many drugs are large rings), cyclic alkenes can be opened into polymers, and plant oils turned into chemical feedstocks.",
+                ),
+                open = L10n(
+                    "新生成的双键有顺、反两种排法，怎样只要其中一种，仍是难题。钌很贵，人们想用铁这样便宜的金属做同样的事，还没有成功。",
+                    "The new double bond can form cis or trans, and getting only one of them is still hard. Ruthenium is expensive; doing the same with a cheap metal such as iron has not yet succeeded.",
+                ),
+                elements = listOf(44, 6, 42),
+                papers = listOf(Paper("Scholl, Ding, Lee, Grubbs", "Synthesis and Activity of a New Generation of Ruthenium-Based Olefin Metathesis Catalysts Coordinated with 1,3-Dimesityl-4,5-dihydroimidazol-2-ylidene Ligands", "Org. Lett. 1, 953–956", 1999, "10.1021/ol990909q")),
+            ),
+            FrontierTopic(
+                id = "photoredox",
+                title = L10n("可见光催化：用一盏灯推动化学反应", "Visible-light photoredox catalysis: a lamp drives the chemistry"),
+                tagline = L10n("催化剂吸收一个光子，变成既能给电子、又能拿电子的活泼状态。", "The catalyst absorbs a photon and becomes a reactive state that can both give and take an electron."),
+                prize = null,
+                what = L10n(
+                    "多数有机分子不吸收可见光。加一点会吸光的催化剂，比如钌和联吡啶的配合物：它吸收蓝光后，一个电子被抬到高能级，这时它既容易丢掉这个电子，又容易再接一个。它和反应物之间一次只转移一个电子，于是在室温下温和地产生出自由基。2008 年的这篇论文把它和有机小分子催化合在一起，做出了以前很难的不对称反应。",
+                    "Most organic molecules do not absorb visible light. Add a little catalyst that does, such as a complex of ruthenium with bipyridine: on absorbing blue light one of its electrons is lifted to a high level, and it can now easily lose that electron or accept another. It passes single electrons to and from the reactants, gently making radicals at room temperature. This 2008 paper combined it with a small organic catalyst to do an asymmetric reaction that had been very hard.",
+                ),
+                why = L10n(
+                    "自由基能做很多离子做不到的事，但以前产生它们要用有毒的试剂或高温。现在一盏 LED 灯就够了。制药公司用它在快做好的复杂分子上直接换一个基团，省去从头合成。",
+                    "Radicals can do much that ions cannot, but making them used to need toxic reagents or heat. Now an LED lamp is enough. Drug companies use it to swap a single group on a nearly finished complex molecule, saving a synthesis from scratch.",
+                ),
+                open = L10n(
+                    "光照不进大反应釜的深处，放大生产要改用细管子里流动的做法。常用的催化剂含钌、铱，又贵又稀少，人们在找能代替它们的有机染料和铜、铁的配合物。",
+                    "Light does not reach deep into a large vessel, so scaling up means running the reaction as a flow through thin tubes. The usual catalysts contain ruthenium and iridium, costly and scarce; organic dyes and complexes of copper and iron are being sought to replace them.",
+                ),
+                elements = listOf(44, 77, 6, 7),
+                papers = listOf(Paper("Nicewicz, MacMillan", "Merging Photoredox Catalysis with Organocatalysis: The Direct Asymmetric Alkylation of Aldehydes", "Science 322, 77–80", 2008, "10.1126/science.1161976")),
             ),
         )
 

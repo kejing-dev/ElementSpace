@@ -677,3 +677,10 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left out: perchloric acid (PubChem has no conformer) and nitrous acid (its computed N=O is 0.16 Å
   too long).
 - Linked from 碰一碰 → 再加一种元素 (the six acid rows) and from the element cards' molecule lists.
+
+## v1.34.0 (branch `next`, 2026-12-04): seven more frontier topics
+
+- `Frontiers.ALL` is 22 topics. New: covalent organic frameworks, directed evolution of enzymes (Nobel
+  2018), plastic-eating enzymes, electroreduction of CO₂, green ammonia, olefin metathesis (Nobel 2005),
+  visible-light photoredox catalysis. One paper each; the seven DOIs were checked against Crossref
+  (title, authors, journal, volume, pages, year) on 2026-12-04.
