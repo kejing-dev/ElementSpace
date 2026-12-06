@@ -776,6 +776,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Always look at a few of a new batch on the emulator: the unit tests check atom counts, fit and overlap, not whether
   the atoms are joined the right way.
 
+## v1.43.0 (branch `next`, 2026-12-05): three more bench experiments
+
+- `fecl3_naoh` (red-brown Fe(OH)₃), `feso4_naoh` (white Fe(OH)₂ turning grey-green, then red-brown) and `agcl_agi`
+  (AgCl white → AgI yellow → Ag₂S black). 27 experiments. All three use the beaker and the effects of `cuso4_naoh`
+  (`liquid`, `LabEffect.Flakes`, a low round `LabEffect.Solid` for the settled precipitate): no new models.
+- Sources: PEP Book 1, ch. 3 §1, Experiment 3-1, and Selective Compulsory 1, ch. 3 §4, Experiment 3-4. Each is tied to
+  its reaction (`fe_11`, `fe_12`, `ag_7`) and listed in `ExperimentsTest`'s table of reactants.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

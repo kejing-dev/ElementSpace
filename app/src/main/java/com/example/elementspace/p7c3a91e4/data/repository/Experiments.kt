@@ -30,6 +30,8 @@ object Experiments {
     private val S2_81 = L10n("人教版高中《化学》必修第二册 第八章第一节「自然资源的开发利用」", "PEP High-school Chemistry Book 2, Ch. 8 §1 (Using natural resources)")
 
     private val J11 = L10n("人教版九年级《化学》第十一单元「盐 化肥」", "PEP Chemistry Grade 9, Unit 11 (Salts and fertilisers)")
+    private val S1_31 = L10n("人教版高中《化学》必修第一册 第三章第一节「铁及其化合物」", "PEP High-school Chemistry Book 1, Ch. 3 §1 (Iron and its compounds)")
+    private val X1_34 = L10n("人教版高中《化学》选择性必修1 第三章第四节「沉淀溶解平衡」", "PEP High-school Chemistry Selective Compulsory 1, Ch. 3 §4 (Solubility equilibria)")
     private val S1_23 = L10n("人教版高中《化学》必修第一册 第二章第三节「物质的量」", "PEP High-school Chemistry Book 1, Ch. 2 §3 (Amount of substance)")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
@@ -879,6 +881,107 @@ object Experiments {
                     ),
                 source = L10n("${J11.zh} 课题 2「化学肥料」", "${J11.en}, Topic 2 (Chemical fertilisers)"),
             ),
+            Experiment(
+                id = "fecl3_naoh",
+                name = L10n("氯化铁和氢氧化钠：红褐色沉淀", "Iron(III) chloride and sodium hydroxide: a red-brown precipitate"),
+                setup = L10n("烧杯里是棕黄色的氯化铁溶液。", "A beaker of yellow-brown iron(III) chloride solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.86f, 0.6f, 0.14f, 0.5f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氢氧化钠溶液", "Add sodium hydroxide solution"),
+                            L10n("立刻生成红褐色沉淀。", "A red-brown precipitate forms at once."),
+                            listOf(
+                                liquid(c(0.9f, 0.76f, 0.5f, 0.4f), seconds = 10f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.56f, 0.22f, 0.1f, 0.9f), 22f, 0.13f),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("静置一会儿", "Let it stand"),
+                            L10n("沉淀沉到杯底，是氢氧化铁 Fe(OH)₃；上层溶液几乎无色。FeCl₃ + 3NaOH = Fe(OH)₃↓ + 3NaCl。", "The precipitate, iron(III) hydroxide Fe(OH)₃, settles; the liquid above is almost colourless. FeCl₃ + 3NaOH = Fe(OH)₃↓ + 3NaCl."),
+                            listOf(
+                                liquid(c(0.95f, 0.93f, 0.88f, 0.3f), seconds = 4f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.56f, 0.22f, 0.1f), round = true),
+                            ),
+                        ),
+                    ),
+                reactionId = "fe_11",
+                source = L10n("${S1_31.zh} 实验 3-1", "${S1_31.en}, Experiment 3-1"),
+            ),
+            Experiment(
+                id = "feso4_naoh",
+                name = L10n("硫酸亚铁和氢氧化钠：白色变灰绿再变红褐", "Iron(II) sulfate and sodium hydroxide: white, then grey-green, then red-brown"),
+                setup = L10n("烧杯里是浅绿色的硫酸亚铁溶液。", "A beaker of pale green iron(II) sulfate solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.62f, 0.86f, 0.62f, 0.42f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氢氧化钠溶液", "Add sodium hydroxide solution"),
+                            L10n("先生成白色絮状沉淀，是氢氧化亚铁 Fe(OH)₂。FeSO₄ + 2NaOH = Fe(OH)₂↓ + Na₂SO₄。", "A white, fluffy precipitate forms first: iron(II) hydroxide Fe(OH)₂. FeSO₄ + 2NaOH = Fe(OH)₂↓ + Na₂SO₄."),
+                            listOf(
+                                liquid(c(0.82f, 0.92f, 0.82f, 0.36f), seconds = 8f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.95f, 0.96f, 0.93f, 0.9f), 22f, 0.13f),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("在空气里放一会儿", "Leave it in the air for a moment"),
+                            L10n("白色沉淀很快变成灰绿色：氢氧化亚铁被溶在水里的氧气氧化。", "The white precipitate quickly turns grey-green: iron(II) hydroxide is being oxidised by the oxygen dissolved in the water."),
+                            listOf(
+                                liquid(c(0.86f, 0.92f, 0.86f, 0.32f), seconds = 4f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.5f, 0.62f, 0.5f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("再放一会儿", "Leave it longer"),
+                            L10n("最后变成红褐色的氢氧化铁。4Fe(OH)₂ + O₂ + 2H₂O = 4Fe(OH)₃。要看到白色的氢氧化亚铁，得用煮沸过的水配溶液，并把滴管伸到液面以下。", "In the end it is red-brown iron(III) hydroxide. 4Fe(OH)₂ + O₂ + 2H₂O = 4Fe(OH)₃. To see the white iron(II) hydroxide, the solutions are made with boiled water and the dropper is dipped below the surface."),
+                            listOf(
+                                liquid(c(0.93f, 0.92f, 0.88f, 0.3f), seconds = 4f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.56f, 0.22f, 0.1f), round = true),
+                            ),
+                        ),
+                    ),
+                reactionId = "fe_12",
+                source = L10n("${S1_31.zh} 实验 3-1", "${S1_31.en}, Experiment 3-1"),
+            ),
+            Experiment(
+                id = "agcl_agi",
+                name = L10n("沉淀的转化：白色变黄色再变黑色", "One precipitate into another: white, then yellow, then black"),
+                setup = L10n("烧杯里是无色的氯化钠溶液。", "A beaker of colourless sodium chloride solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.9f, 0.95f, 1f, 0.26f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加硝酸银溶液", "Add silver nitrate solution"),
+                            L10n("生成白色沉淀，是氯化银 AgCl。", "A white precipitate forms: silver chloride AgCl."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f), seconds = 6f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.97f, 0.97f, 0.97f, 0.9f), 22f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.03f, 0.3f), c(0.96f, 0.96f, 0.96f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("滴加碘化钾溶液", "Add potassium iodide solution"),
+                            L10n("白色沉淀变成黄色的碘化银：AgCl + KI = AgI + KCl。碘化银比氯化银更难溶，溶液里的 Ag⁺ 被 I⁻ 抢走，氯化银就不断溶解、转化。", "The white precipitate turns into yellow silver iodide: AgCl + KI = AgI + KCl. Silver iodide is even less soluble than silver chloride; I⁻ takes the Ag⁺ out of the solution, and silver chloride keeps dissolving and changing over."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f), seconds = 4f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.03f, 0.3f), c(0.95f, 0.86f, 0.3f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("再滴加硫化钠溶液", "Then add sodium sulfide solution"),
+                            L10n("黄色沉淀变成黑色的硫化银 Ag₂S，它比碘化银还要难溶。沉淀总是向更难溶的方向转化。", "The yellow precipitate turns into black silver sulfide Ag₂S, which is less soluble still. A precipitate changes into one that is less soluble."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f), seconds = 4f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.03f, 0.3f), c(0.12f, 0.12f, 0.13f), round = true),
+                            ),
+                        ),
+                    ),
+                reactionId = "ag_7",
+                source = L10n("${X1_34.zh} 实验 3-4", "${X1_34.en}, Experiment 3-4"),
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -910,6 +1013,9 @@ object Experiments {
             "solution" to listOf("Na", "Cl"),
             "fountain" to listOf("N"),
             "ammonium" to listOf("N", "Ca"),
+            "fecl3_naoh" to listOf("Fe"),
+            "feso4_naoh" to listOf("Fe"),
+            "agcl_agi" to listOf("Ag", "I"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -917,7 +1023,7 @@ object Experiments {
         listOf(
             L10n("燃烧和火焰", "Burning and flames") to listOf("flame_test", "o2_splint", "mg_burn", "fe_o2", "s_burn", "candle_co2", "thermite"),
             L10n("金属", "Metals") to listOf("metal_acid", "na_water", "zn_h2so4", "fe_cuso4", "cu_agno3", "cu_hno3"),
-            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "agcl_agi", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
             L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 
