@@ -5,7 +5,7 @@ Volumetric window per opened element showing a rotatable 3D model of the atom.
 
 - Package / applicationId: `com.example.elementspace.p7c3a91e4` (generated demo identity)
 - PICO Spatial SDK BOM 6.1.9, created with `pico-cli project create --template planar`
-- Product spec (PRD): https://claude.ai/code/artifact/80fe5287-0f8c-4cae-a8ba-9a70e389893c
+- Product spec (PRD): kept in the factory repository (not public)
 - Design (Figma): https://www.figma.com/design/43ZtRRrS5nDNWaCAuuPLyQ
 
 ## Windows
