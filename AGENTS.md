@@ -723,7 +723,7 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 
 ## v1.38.0 (branch `next`, 2026-12-05): 34 more textbook reactions
 
-- `ElementReactions.ROWS` grew from 348 to 382: electrolysis of water; CO burning and reducing CuO; CO₂ + water; the
+- `ElementReactions.ROWS` grew from 347 to 381: electrolysis of water; CO burning and reducing CuO; CO₂ + water; the
   catalytic oxidation of ammonia, making ammonia in the laboratory, ammonium hydrogencarbonate and nitric acid
   decomposing; conc. H₂SO₄ + carbon, SO₂ and SO₃ with water, SO₂ + NaOH; bleaching powder made and at work, HClO in
   light, electrolysis of brine; Na₂O₂ + water, the carbonates with acid and CO₂; molten NaCl, MgCl₂ and Al₂O₃
@@ -742,7 +742,7 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - `ChemicalFormula.count` treats square brackets as groups. `AutoReaction.atoms` marks what is written outside the
   brackets of a complex ion as `loose`: it is placed beside the centre like any neighbour but no bond is drawn to it
   (Na⁺ beside [Al(OH)₄]⁻). A number after `]` is refused; add it when a formula needs it.
-- 383 rows in `ElementReactions`.
+- 382 rows in `ElementReactions`.
 
 ## v1.40.0 (branch `next`, 2026-12-05): the aldol condensation's second stage
 
@@ -762,6 +762,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   2014). Every DOI was looked up in Crossref (scratchpad `doi.py`) and title, authors, journal, pages and year copied
   from there.
 - `FrontiersTest` allows papers from 1970 on (was 1980): the photolysis of water is from 1972.
+
+## v1.42.0 (branch `next`, 2026-12-05): 20 more textbook reactions
+
+- `ElementReactions.ROWS` has 402 rows (the counts in the two sections above were one too high and are corrected). New: sodium oxide with water and CO₂; the neutralisations (NaOH + HCl, NaOH +
+  H₂SO₄, Ca(OH)₂ + HCl), NaOH + CO₂, Na₂CO₃ + Ca(OH)₂; Fe + H₂SO₄; H₂CO₃ decomposing; coal gasification; Mg + hot
+  water; NH₄Cl heated, an ammonium salt with alkali, 2NO₂ ⇌ N₂O₄, copper with dilute nitric acid; H₂SO₃ oxidised in
+  acid rain; and from Selective Compulsory 1: steel taking up oxygen as it corrodes, CuCl₂ electrolysed, AgCl turning
+  into AgI, the alkaline zinc–manganese cell.
+- Two rows were written and taken out again after looking at them: FeCl₃ + 3KSCN and Na₂S₂O₃ + H₂SO₄. The auto
+  layout drew thiocyanate with sulfur in the middle (it is S–C≡N) and thiosulfate as a ring. A picture with the wrong
+  connectivity is worse than no row: teach `AutoReaction.centreOf` these ions first, or draw them by hand.
+- Always look at a few of a new batch on the emulator: the unit tests check atom counts, fit and overlap, not whether
+  the atoms are joined the right way.
 
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
