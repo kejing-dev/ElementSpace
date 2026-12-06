@@ -982,6 +982,36 @@ object Experiments {
                 reactionId = "ag_7",
                 source = L10n("${X1_34.zh} 实验 3-4", "${X1_34.en}, Experiment 3-4"),
             ),
+            Experiment(
+                id = "fe_ions",
+                name = L10n("Fe³⁺ 和 Fe²⁺ 的检验与转化", "Telling Fe³⁺ from Fe²⁺, and turning one into the other"),
+                setup = L10n("烧杯里是棕黄色的氯化铁溶液。", "A beaker of yellow-brown iron(III) chloride solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.86f, 0.6f, 0.14f, 0.5f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴入几滴 KSCN 溶液", "Add a few drops of KSCN solution"),
+                            L10n("溶液立刻变成红色。这是检验 Fe³⁺ 的方法：Fe²⁺ 遇到 KSCN 不变色。", "The solution turns red at once. This is the test for Fe³⁺: Fe²⁺ gives no colour with KSCN."),
+                            listOf(liquid(c(0.78f, 0.08f, 0.08f, 0.62f), seconds = 3f)),
+                        ),
+                        LabStep(
+                            L10n("加入过量铁粉，振荡", "Add an excess of iron powder and shake"),
+                            L10n("红色褪去，溶液变成浅绿色：铁把 Fe³⁺ 还原成了 Fe²⁺。2FeCl₃ + Fe = 3FeCl₂。杯底是没反应完的铁粉。", "The red fades and the solution turns pale green: iron has reduced Fe³⁺ to Fe²⁺. 2FeCl₃ + Fe = 3FeCl₂. The iron powder left over lies at the bottom."),
+                            listOf(
+                                liquid(c(0.66f, 0.88f, 0.66f, 0.4f), seconds = 8f),
+                                LabEffect.Solid(v(0f, 0.016f), Vec3(0.22f, 0.02f, 0.22f), c(0.32f, 0.32f, 0.34f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("取上层清液，滴入氯水", "Take the clear liquid and add chlorine water"),
+                            L10n("溶液又变红：氯气把 Fe²⁺ 氧化回 Fe³⁺，Fe³⁺ 又和 KSCN 显色。2FeCl₂ + Cl₂ = 2FeCl₃。Fe³⁺ 有氧化性，Fe²⁺ 有还原性，两者可以互相转化。", "The solution turns red again: chlorine oxidises Fe²⁺ back to Fe³⁺, which gives its colour with KSCN once more. 2FeCl₂ + Cl₂ = 2FeCl₃. Fe³⁺ is an oxidising agent and Fe²⁺ a reducing agent, and each can be turned into the other."),
+                            listOf(liquid(c(0.78f, 0.08f, 0.08f, 0.62f), seconds = 4f)),
+                        ),
+                    ),
+                reactionId = "fe_4",
+                source = L10n("${S1_31.zh} 实验 3-2、3-3", "${S1_31.en}, Experiments 3-2 and 3-3"),
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1016,6 +1046,7 @@ object Experiments {
             "fecl3_naoh" to listOf("Fe"),
             "feso4_naoh" to listOf("Fe"),
             "agcl_agi" to listOf("Ag", "I"),
+            "fe_ions" to listOf("Fe"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1023,7 +1054,7 @@ object Experiments {
         listOf(
             L10n("燃烧和火焰", "Burning and flames") to listOf("flame_test", "o2_splint", "mg_burn", "fe_o2", "s_burn", "candle_co2", "thermite"),
             L10n("金属", "Metals") to listOf("metal_acid", "na_water", "zn_h2so4", "fe_cuso4", "cu_agno3", "cu_hno3"),
-            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "agcl_agi", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "agcl_agi", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
             L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 

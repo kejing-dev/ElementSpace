@@ -784,6 +784,13 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Sources: PEP Book 1, ch. 3 §1, Experiment 3-1, and Selective Compulsory 1, ch. 3 §4, Experiment 3-4. Each is tied to
   its reaction (`fe_11`, `fe_12`, `ag_7`) and listed in `ExperimentsTest`'s table of reactants.
 
+## v1.44.0 (branch `next`, 2026-12-05): Fe³⁺ and Fe²⁺ on the bench
+
+- `fe_ions`: KSCN turns iron(III) chloride solution red, iron powder takes the colour away (2FeCl₃ + Fe = 3FeCl₂),
+  chlorine water brings it back (2FeCl₂ + Cl₂ = 2FeCl₃). 28 experiments. Beaker and `liquid` colours only, plus a low
+  grey `LabEffect.Solid` for the iron powder left over. Source: PEP Book 1, ch. 3 §1, Experiments 3-2 and 3-3; tied
+  to reaction `fe_4`.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
