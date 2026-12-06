@@ -812,6 +812,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Checked on the emulator from the front (Na, Na⁺, Fe, U, Cl⁻ shells; Na cloud; 3s and 3d orbitals): nothing on the
   card. Not checked on the headset.
 
+## v1.47.0 (branch `next`, 2026-12-06): three more bench experiments
+
+- 31 experiments. `so4_test`: dilute sulfuric acid + BaCl₂, white BaSO₄ that dilute HCl does not dissolve (reaction
+  `ba_1`; 必修第一册 第一章第二节 实验 1-3, which uses Na₂SO₄ — the source line says so). `cl2_ki`: chlorine water into KI,
+  yellow-brown, then blue with starch (`i_1`; 必修第一册 第四章第一节 实验 4-1). `cl2_nabr`: chlorine water into NaBr,
+  orange-yellow, then CCl₄: an orange-red lower layer under almost colourless water (`br_1`; 必修 2, 2007 edition,
+  第一章第一节 实验 1-1, which is where NaBr and CCl₄ are used).
+- Beaker and liquid colours only; the two layers are two `LabEffect.Liquid` columns one on the other (`LOWER`).
+  A new group on the experiment list: 卤素之间的置换.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

@@ -33,6 +33,9 @@ object Experiments {
     private val S1_31 = L10n("人教版高中《化学》必修第一册 第三章第一节「铁及其化合物」", "PEP High-school Chemistry Book 1, Ch. 3 §1 (Iron and its compounds)")
     private val X1_34 = L10n("人教版高中《化学》选择性必修1 第三章第四节「沉淀溶解平衡」", "PEP High-school Chemistry Selective Compulsory 1, Ch. 3 §4 (Solubility equilibria)")
     private val S1_23 = L10n("人教版高中《化学》必修第一册 第二章第三节「物质的量」", "PEP High-school Chemistry Book 1, Ch. 2 §3 (Amount of substance)")
+    private val S1_12 = L10n("人教版高中《化学》必修第一册 第一章第二节「离子反应」", "PEP High-school Chemistry Book 1, Ch. 1 §2 (Ionic reactions)")
+    private val S1_41 = L10n("人教版高中《化学》必修第一册 第四章第一节「原子结构与元素周期表」", "PEP High-school Chemistry Book 1, Ch. 4 §1 (Atomic structure and the periodic table)")
+    private val S2_OLD_11 = L10n("人教版高中《化学》必修 2（2007 年版）第一章第一节「元素周期表」实验 1-1", "PEP High-school Chemistry Book 2 (2007 edition), Ch. 1 §1 (The periodic table), Experiment 1-1")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
@@ -118,6 +121,13 @@ object Experiments {
     private val CCL4 = c(0.9f, 0.95f, 1f, 0.3f)
     private val IODINE_CCL4 = c(0.56f, 0.1f, 0.6f, 0.78f)
     private val PINK = c(0.93f, 0.2f, 0.5f, 0.62f)
+    private val COLOURLESS = c(0.9f, 0.95f, 1f, 0.26f)
+    private val BROMINE_WATER = c(0.96f, 0.7f, 0.18f, 0.5f)
+    private val BROMINE_CCL4 = c(0.86f, 0.33f, 0.06f, 0.78f)
+    private val STARCH_BLUE = c(0.08f, 0.13f, 0.5f, 0.82f)
+
+    /** How deep the carbon tetrachloride lies under the water in the beaker. */
+    private const val LOWER = 0.07f
 
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
@@ -1012,6 +1022,82 @@ object Experiments {
                 reactionId = "fe_4",
                 source = L10n("${S1_31.zh} 实验 3-2、3-3", "${S1_31.en}, Experiments 3-2 and 3-3"),
             ),
+            Experiment(
+                id = "so4_test",
+                name = L10n("硫酸根的检验：不溶于酸的白色沉淀", "Testing for sulfate: a white precipitate that acid does not dissolve"),
+                setup = L10n("烧杯里是无色的稀硫酸。", "A beaker of colourless dilute sulfuric acid."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氯化钡溶液", "Add barium chloride solution"),
+                            L10n("立刻生成白色沉淀，是硫酸钡 BaSO₄。BaCl₂ + H₂SO₄ = BaSO₄↓ + 2HCl，实质是 Ba²⁺ + SO₄²⁻ = BaSO₄↓。", "A white precipitate forms at once: barium sulfate BaSO₄. BaCl₂ + H₂SO₄ = BaSO₄↓ + 2HCl; what really happens is Ba²⁺ + SO₄²⁻ = BaSO₄↓."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f), seconds = 6f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.97f, 0.97f, 0.97f, 0.9f), 22f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.03f, 0.3f), c(0.96f, 0.96f, 0.96f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("再加稀盐酸", "Then add dilute hydrochloric acid"),
+                            L10n("沉淀不溶解。碳酸钡也是白色沉淀，但遇酸会溶解并冒气泡；所以检验 SO₄²⁻ 时要先加稀盐酸酸化，再加氯化钡溶液。", "The precipitate does not dissolve. Barium carbonate is a white precipitate too, but it dissolves in acid with bubbles; so to test for SO₄²⁻ the sample is first made acidic with dilute hydrochloric acid and barium chloride solution is added afterwards."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f)),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.96f, 0.96f, 0.96f), round = true),
+                            ),
+                        ),
+                    ),
+                reactionId = "ba_1",
+                source = L10n("${S1_12.zh} 实验 1-3（课本用硫酸钠溶液，离子反应相同）", "${S1_12.en}, Experiment 1-3 (the textbook uses sodium sulfate solution; the ionic reaction is the same)"),
+            ),
+            Experiment(
+                id = "cl2_ki",
+                name = L10n("氯水和碘化钾：置换出碘，淀粉变蓝", "Chlorine water and potassium iodide: iodine set free, starch turns blue"),
+                setup = L10n("烧杯里是无色的碘化钾溶液。", "A beaker of colourless potassium iodide solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氯水", "Add chlorine water"),
+                            L10n("溶液变成棕黄色：氯气把 I⁻ 氧化成了碘单质。Cl₂ + 2KI = 2KCl + I₂。", "The solution turns yellow-brown: chlorine has oxidised I⁻ to iodine. Cl₂ + 2KI = 2KCl + I₂."),
+                            listOf(liquid(IODINE_WATER, seconds = 5f)),
+                        ),
+                        LabStep(
+                            L10n("滴入淀粉溶液", "Add starch solution"),
+                            L10n("溶液变成蓝色：淀粉遇到碘单质变蓝，证明生成了 I₂。氯能把碘从它的盐里置换出来，说明氯气的氧化性比碘强。", "The solution turns blue: starch goes blue with iodine, which shows that I₂ has formed. Chlorine displaces iodine from its salt, so chlorine is the stronger oxidising agent."),
+                            listOf(liquid(STARCH_BLUE, seconds = 3f)),
+                        ),
+                    ),
+                reactionId = "i_1",
+                source = L10n("${S1_41.zh} 实验 4-1；淀粉遇碘变蓝见必修第二册 第七章第四节「基本营养物质」", "${S1_41.en}, Experiment 4-1; starch turning blue with iodine is in Book 2, Ch. 7 §4 (Basic nutrients)"),
+            ),
+            Experiment(
+                id = "cl2_nabr",
+                name = L10n("氯水和溴化钠：置换出溴，再用四氯化碳萃取", "Chlorine water and sodium bromide: bromine set free, then extracted"),
+                setup = L10n("烧杯里是无色的溴化钠溶液。", "A beaker of colourless sodium bromide solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氯水", "Add chlorine water"),
+                            L10n("溶液变成橙黄色：氯气把 Br⁻ 氧化成了溴单质。Cl₂ + 2NaBr = 2NaCl + Br₂。", "The solution turns orange-yellow: chlorine has oxidised Br⁻ to bromine. Cl₂ + 2NaBr = 2NaCl + Br₂."),
+                            listOf(liquid(BROMINE_WATER, seconds = 5f)),
+                        ),
+                        LabStep(
+                            L10n("加入四氯化碳，振荡后静置", "Add carbon tetrachloride, shake and let it settle"),
+                            L10n("液体分成两层：下层是四氯化碳，变成橙红色，溴转移到了里面；上层的水几乎无色。和碘化钾的实验合起来看，氧化性 Cl₂ > Br₂ > I₂，同一族从上到下非金属性减弱。", "The liquid settles into two layers: carbon tetrachloride below, now orange-red with the bromine that has moved into it, and water above, almost colourless. Taken together with the potassium iodide experiment, the oxidising power runs Cl₂ > Br₂ > I₂: down the group the non-metallic character weakens."),
+                            listOf(
+                                LabEffect.Liquid(v(0f, 0.012f), BEAKER_R, LOWER, BROMINE_CCL4),
+                                LabEffect.Liquid(v(0f, 0.012f + LOWER), BEAKER_R, LEVEL - LOWER, PALE),
+                            ),
+                        ),
+                    ),
+                reactionId = "br_1",
+                source = S2_OLD_11,
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1047,6 +1133,9 @@ object Experiments {
             "feso4_naoh" to listOf("Fe"),
             "agcl_agi" to listOf("Ag", "I"),
             "fe_ions" to listOf("Fe"),
+            "so4_test" to listOf("Ba", "S"),
+            "cl2_ki" to listOf("Cl", "I"),
+            "cl2_nabr" to listOf("Cl", "Br"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1054,7 +1143,8 @@ object Experiments {
         listOf(
             L10n("燃烧和火焰", "Burning and flames") to listOf("flame_test", "o2_splint", "mg_burn", "fe_o2", "s_burn", "candle_co2", "thermite"),
             L10n("金属", "Metals") to listOf("metal_acid", "na_water", "zn_h2so4", "fe_cuso4", "cu_agno3", "cu_hno3"),
-            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "agcl_agi", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "agcl_agi", "so4_test", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("卤素之间的置换", "Halogens displacing one another") to listOf("cl2_ki", "cl2_nabr"),
             L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 
