@@ -791,6 +791,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   grey `LabEffect.Solid` for the iron powder left over. Source: PEP Book 1, ch. 3 §1, Experiments 3-2 and 3-3; tied
   to reaction `fe_4`.
 
+## v1.45.0 (branch `next`, 2026-12-06): eight more frontier topics
+
+- `Frontiers.ALL` has 36 topics. New: `conducting_polymers` (iodine-doped polyacetylene, Nobel 2000; Shirakawa et al.
+  1977), `femtochemistry` (Nobel 1999; Zewail's Nobel lecture, 2000), `blue_led` (GaN, Nobel Physics 2014; Nakamura et
+  al. 1994), `cuprates` (Nobel Physics 1987; Bednorz & Müller 1986, Wu et al. 1987), `pfas` (Trang et al. 2022),
+  `robot_chemist` (Burger et al. 2020), `mxene` (Naguib et al. 2011), `skeletal_editing` (Dherange et al. 2021).
+  Every DOI was looked up in Crossref on 2026-12-06. Figures quoted from the Nobel announcements (ten million times for
+  doped polyacetylene; 16 / 70 / 300 lm per watt and a quarter of the world's electricity for lighting) say so in the text.
+- Written while QA round 9 had the emulator: not built or run until QA gave it back.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

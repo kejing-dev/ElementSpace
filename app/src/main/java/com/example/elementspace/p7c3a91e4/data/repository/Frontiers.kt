@@ -5,9 +5,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 28 topics since v1.41.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 36 topics since v1.45.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06). Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -602,6 +602,170 @@ object Frontiers {
                 ),
                 elements = listOf(11, 6, 26, 25),
                 papers = listOf(Paper("Yabuuchi, Kubota, Dahbi, Komaba", "Research Development on Sodium-Ion Batteries", "Chem. Rev. 114, 11636–11682", 2014, "10.1021/cr500192f")),
+            ),
+            FrontierTopic(
+                id = "conducting_polymers",
+                title = L10n("导电塑料：让塑料像金属一样导电", "Conducting polymers: plastics that carry current like metals"),
+                tagline = L10n("单双键交替的长链，再「掺」一点碘，电子就能沿着链跑。", "A long chain of alternating single and double bonds, a little iodine, and electrons can run along it."),
+                prize = nobel(2000, "Chemistry", "化学", "Alan Heeger, Alan MacDiarmid, Hideki Shirakawa", "艾伦·黑格、艾伦·麦克迪尔米德、白川英树"),
+                what = L10n(
+                    "聚乙炔是乙炔一个接一个连成的长链，碳原子之间单键、双键交替排列。它本身几乎不导电。1977 年，三位科学家把聚乙炔薄膜放进碘蒸气里：碘从链上拿走一些电子，留下的空位可以沿着链移动，薄膜的导电能力一下子提高了大约一千万倍（诺贝尔奖公告的说法）。这种做法借用了半导体的说法，叫「掺杂」。",
+                    "Polyacetylene is a long chain of acetylene units joined end to end, with single and double bonds alternating between the carbon atoms. By itself it hardly conducts. In 1977 three scientists exposed a polyacetylene film to iodine vapour: iodine takes some electrons from the chain, the gaps left behind can move along it, and the film's conductivity rose about ten million times (the figure given in the Nobel announcement). Borrowing a word from semiconductors, this is called doping.",
+                ),
+                why = L10n(
+                    "塑料轻、软、便宜，能像墨水一样涂开或印出来。导电的塑料让这些好处进了电子产品：手机和电视的 OLED 屏幕、防静电涂层、可以弯折的电路和有机太阳能电池，都从这里起步。",
+                    "Plastics are light, flexible and cheap, and can be spread or printed like ink. Conducting ones brought those advantages into electronics: the OLED screens of phones and televisions, antistatic coatings, circuits that bend and organic solar cells all started here.",
+                ),
+                open = L10n(
+                    "聚乙炔在空气里很快变质，实际使用的是更稳定的聚噻吩、聚苯胺一类材料。有机半导体里电荷跑得还是比硅慢，寿命也短；人们正在把它们做成贴在皮肤上、甚至能和神经细胞交流的柔性器件。",
+                    "Polyacetylene spoils quickly in air; what is used in practice are more stable materials such as polythiophenes and polyaniline. Charges still move more slowly in organic semiconductors than in silicon, and the materials age sooner; they are now being made into soft devices worn on the skin, or even talking to nerve cells.",
+                ),
+                elements = listOf(6, 1, 53),
+                papers = listOf(Paper("Shirakawa, Louis, MacDiarmid, Chiang, Heeger", "Synthesis of electrically conducting organic polymers: halogen derivatives of polyacetylene, (CH)x", "J. Chem. Soc., Chem. Commun. 1977, 578", 1977, "10.1039/C39770000578")),
+            ),
+            FrontierTopic(
+                id = "femtochemistry",
+                title = L10n("飞秒化学：给正在断开的化学键拍「慢动作」", "Femtochemistry: slow-motion film of a bond as it breaks"),
+                tagline = L10n("1 飞秒是 10⁻¹⁵ 秒；化学键断开只要几十到几百飞秒。", "A femtosecond is 10⁻¹⁵ s; a bond breaks in tens to hundreds of them."),
+                prize = nobel(1999, "Chemistry", "化学", "Ahmed Zewail", "艾哈迈德·泽维尔"),
+                what = L10n(
+                    "分子里的原子振动一次只要 10–100 飞秒，反应中旧键断开、新键生成也就在这么短的时间里。泽维尔用两束极短的激光脉冲来「拍摄」：第一束让反应开始，第二束隔一小段时间去探测分子走到了哪一步；一点点改变间隔，就得到一帧帧画面。1987 年他们看到碘化氰 ICN 的 I–C 键从拉长到断开，全程大约 200 飞秒。",
+                    "The atoms of a molecule take only 10–100 femtoseconds for one vibration, and old bonds break and new ones form in a reaction in about that time. Zewail filmed it with two very short laser pulses: the first starts the reaction, the second arrives a little later and probes how far the molecule has got; changing the delay step by step gives the frames. In 1987 they watched the I–C bond of cyanogen iodide, ICN, stretch and break, about 200 femtoseconds in all.",
+                ),
+                why = L10n(
+                    "课本里说反应要经过一个「过渡态」，以前它只是推理出来的；飞秒化学第一次直接看到了它。在碘化钠 NaI 的实验里，还能看到分子在「共价」和「离子」两种状态之间来回摆动好几次才散开。知道了每一步用多长时间，才谈得上用光去控制反应往哪边走。",
+                    "Textbooks say a reaction passes through a transition state, which used to be something inferred; femtochemistry saw it directly for the first time. In the experiment on sodium iodide, NaI, the molecule can be seen swinging several times between a covalent and an ionic state before it comes apart. Only when the time of each step is known can one think of steering a reaction with light.",
+                ),
+                open = L10n(
+                    "原子动起来用飞秒，电子动起来还要快一千倍，要用阿秒（10⁻¹⁸ 秒）的光脉冲去看——2023 年诺贝尔物理学奖给了产生阿秒脉冲的方法。把这些手段用到溶液和蛋白质这样复杂的体系里，仍然很难。",
+                    "Atoms move in femtoseconds; electrons move a thousand times faster and need pulses of attoseconds (10⁻¹⁸ s) — the 2023 Nobel Prize in Physics went to the methods that make them. Applying these tools to systems as crowded as solutions and proteins is still hard.",
+                ),
+                elements = listOf(53, 11, 6, 7),
+                papers = listOf(Paper("Zewail", "Femtochemistry: Atomic-Scale Dynamics of the Chemical Bond", "J. Phys. Chem. A 104, 5660–5694", 2000, "10.1021/jp001460h")),
+            ),
+            FrontierTopic(
+                id = "blue_led",
+                title = L10n("蓝光 LED：补上白光缺的那一种颜色", "Blue LEDs: the colour that white light was missing"),
+                tagline = L10n("氮化镓晶体通电发蓝光，再加一层荧光粉就是白光。", "Gallium nitride glows blue under a current; add a phosphor and the light is white."),
+                prize = nobel(2014, "Physics", "物理学", "Isamu Akasaki, Hiroshi Amano, Shuji Nakamura", "赤崎勇、天野浩、中村修二"),
+                what = L10n(
+                    "发光二极管（LED）是两层半导体叠在一起：一层电子多，一层空位多，通电后两者在交界处相遇，把能量变成光，颜色由材料决定。红光和绿光的 LED 早就有了，蓝光的却难了三十年：合适的材料是氮化镓 GaN，可是长不出质量好的晶体，也做不出「空位多」的那一层。1990 年前后，三位科学家先后解决了这两个问题（空位多的一层靠掺镁），做出了明亮的蓝光 LED。",
+                    "A light-emitting diode is two layers of semiconductor, one with extra electrons and one with extra holes; under a current they meet at the junction and turn their energy into light, whose colour depends on the material. Red and green LEDs had long existed, but blue ones resisted for three decades: the right material is gallium nitride, GaN, yet good crystals could not be grown and the layer rich in holes could not be made. Around 1990 the three laureates solved both problems (the hole-rich layer by adding magnesium) and made bright blue LEDs.",
+                ),
+                why = L10n(
+                    "有了蓝光，红、绿、蓝才能合成白光；更常用的做法是让蓝光 LED 照在黄色荧光粉上。按 2014 年诺贝尔奖公告的数字，照明用掉全世界大约四分之一的电，白炽灯每瓦发光约 16 流明，荧光灯接近 70，LED 的纪录已超过 300。手机和电视屏幕的背光、蓝光光盘用的激光也都来自氮化镓。",
+                    "With blue, red and green can be added up to white; more often a blue LED simply shines on a yellow phosphor. By the figures of the 2014 Nobel announcement, lighting takes about a quarter of the world's electricity; a filament bulb gives about 16 lumens per watt, a fluorescent lamp nearly 70, and the LED record was already above 300. The backlights of phone and television screens and the laser of Blu-ray discs also come from gallium nitride.",
+                ),
+                open = L10n(
+                    "电流一大，LED 的效率就往下掉；绿光波段的效率比蓝光和红光都低。能杀菌的深紫外 LED（氮化铝镓）效率还很低。把 LED 缩到几微米、一个像素一颗的 micro-LED 屏幕，是眼镜式显示器想要的。",
+                    "At high current an LED's efficiency droops, and in the green it is lower than in the blue or the red. Deep-ultraviolet LEDs (aluminium gallium nitride), which can disinfect, are still inefficient. Micro-LED screens, with one LED a few micrometres across for every pixel, are what head-worn displays are waiting for.",
+                ),
+                elements = listOf(31, 7, 49, 13, 12),
+                papers = listOf(Paper("Nakamura, Mukai, Senoh", "Candela-class high-brightness InGaN/AlGaN double-heterostructure blue-light-emitting diodes", "Appl. Phys. Lett. 64, 1687–1689", 1994, "10.1063/1.111832")),
+            ),
+            FrontierTopic(
+                id = "cuprates",
+                title = L10n("铜氧化物高温超导：一块陶瓷，液氮里电阻为零", "Cuprate superconductors: a ceramic with no resistance in liquid nitrogen"),
+                tagline = L10n("1986 年的意外发现，机理到今天还没有定论。", "A surprise of 1986 whose mechanism is still not settled."),
+                prize = nobel(1987, "Physics", "物理学", "J. Georg Bednorz, K. Alexander Müller", "约翰内斯·贝德诺尔茨、亚历山大·米勒"),
+                what = L10n(
+                    "超导体冷到某个温度以下，电阻完全消失。1986 年以前，这个温度最高只有 23 K 左右，而且都是金属和合金。贝德诺尔茨和米勒却在一种含镧、钡、铜的氧化物陶瓷里看到了 30 K 上下开始的超导迹象。第二年，吴茂昆、朱经武等人把镧换成钇，得到的钇钡铜氧 YBa₂Cu₃O₇ 在 93 K 超导——高过了液氮的沸点 77 K。",
+                    "Below a certain temperature a superconductor loses its electrical resistance completely. Before 1986 the highest such temperature was about 23 K, and only in metals and alloys. Bednorz and Müller saw signs of superconductivity beginning around 30 K in an oxide ceramic containing lanthanum, barium and copper. The next year Wu, Chu and co-workers put yttrium in place of lanthanum: yttrium barium copper oxide, YBa₂Cu₃O₇, superconducts at 93 K — above the boiling point of liquid nitrogen, 77 K.",
+                ),
+                why = L10n(
+                    "液氮比液氦便宜得多，也好保存，超导从此不必依赖液氦。这类材料的晶体里都有一层层铜和氧组成的平面，超导就发生在这些平面上。它们已经被做成带材，用在输电电缆、强磁体和核聚变装置的线圈上。",
+                    "Liquid nitrogen is far cheaper than liquid helium and easier to keep, so superconductivity no longer depended on helium. The crystals of these materials all contain planes of copper and oxygen, and the superconductivity happens in those planes. They are now made into tapes for power cables, strong magnets and the coils of fusion machines.",
+                ),
+                open = L10n(
+                    "电子在铜氧平面里为什么会结成对，至今没有公认的理论。常压下的最高纪录是汞钡钙铜氧的 130 多 K（1993 年），三十多年没有被铜氧化物打破。陶瓷又脆又难加工，做成长导线成本很高。",
+                    "Why electrons pair up in the copper–oxygen planes still has no agreed theory. The record at ordinary pressure, a little above 130 K in a mercury barium calcium copper oxide (1993), has not been beaten by a cuprate in over thirty years. Ceramics are brittle and hard to work, and long wires are costly to make.",
+                ),
+                elements = listOf(29, 8, 57, 56, 39),
+                papers =
+                    listOf(
+                        Paper("Bednorz, Müller", "Possible high Tc superconductivity in the Ba−La−Cu−O system", "Z. Phys. B 64, 189–193", 1986, "10.1007/BF01303701"),
+                        Paper("Wu, Ashburn, Torng, Hor et al.", "Superconductivity at 93 K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure", "Phys. Rev. Lett. 58, 908–910", 1987, "10.1103/PhysRevLett.58.908"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "pfas",
+                title = L10n("「永久化学品」PFAS：怎样拆掉最牢的碳氟键", "PFAS, the “forever chemicals”: undoing the toughest carbon–fluorine bonds"),
+                tagline = L10n("不粘、防水、耐高温的好处，换来了几乎不降解的麻烦。", "Non-stick, waterproof and heat-proof, at the price of almost never breaking down."),
+                prize = null,
+                what = L10n(
+                    "PFAS 是一大类分子，碳链上的氢几乎全换成了氟。C–F 键是碳能形成的最强的单键之一，所以它们不怕热、不沾水也不沾油，被用在不粘锅涂层、防水衣料和灭火泡沫里。同样的原因，它们在自然界里几乎不分解，会随水流走，在生物体内越积越多。",
+                    "PFAS are a large family of molecules in which nearly every hydrogen on the carbon chain has been replaced by fluorine. The C–F bond is one of the strongest single bonds carbon can form, so they shrug off heat, water and oil, and are used in non-stick coatings, waterproof fabrics and firefighting foams. For the same reason they hardly break down in nature, travel with water and build up in living things.",
+                ),
+                why = L10n(
+                    "世界各地的雨水、饮用水和人的血液里都能测到 PFAS。其中的全氟辛酸 PFOA 在 2023 年被国际癌症研究机构列为对人类致癌。过去销毁它们要靠上千度的焚烧。2022 年的一项研究发现，一端带羧基的那一类 PFAS，在二甲基亚砜和水的混合液里加氢氧化钠、加热到 80–120 ℃，羧基先脱掉，剩下的碳链随后一段段断开，大部分氟变成无害的氟离子。",
+                    "PFAS can be measured in rain, drinking water and human blood all over the world. One of them, perfluorooctanoic acid (PFOA), was classed as carcinogenic to humans by the International Agency for Research on Cancer in 2023. Destroying them used to mean burning at around a thousand degrees. A study in 2022 found that those PFAS ending in a carboxylic acid group, heated to 80–120 °C with sodium hydroxide in a mixture of dimethyl sulfoxide and water, first lose that group; the rest of the chain then comes apart piece by piece and most of the fluorine ends up as harmless fluoride ions.",
+                ),
+                open = L10n(
+                    "这个办法对另一大类——一端是磺酸基的 PFAS（如 PFOS）——不起作用。先得把水里极稀的 PFAS 浓缩出来才谈得上处理；更根本的是找到不含氟、性能又够用的替代品。",
+                    "The method does not work on the other large class, PFAS that end in a sulfonic acid group (such as PFOS). PFAS must first be concentrated out of water, where they are extremely dilute, before anything can be done to them; more fundamentally, fluorine-free substitutes that perform well enough are needed.",
+                ),
+                elements = listOf(9, 6),
+                papers = listOf(Paper("Trang, Li, Xue, Ateia et al.", "Low-temperature mineralization of perfluorocarboxylic acids", "Science 377, 839–845", 2022, "10.1126/science.abm8868")),
+            ),
+            FrontierTopic(
+                id = "robot_chemist",
+                title = L10n("机器人化学家：实验室自己做实验、自己挑下一个", "Robot chemists: a laboratory that runs its own experiments and picks the next one"),
+                tagline = L10n("8 天做了 688 个实验，找到活性高 6 倍的催化剂配方。", "688 experiments in 8 days, and a catalyst recipe six times more active."),
+                prize = null,
+                what = L10n(
+                    "2020 年，利物浦大学的一台带机械臂的移动机器人在普通实验室里来回走动，自己称固体、加液体、把样品送去光照和检测。做什么实验由一个算法决定：它根据已有的结果，估计哪些配方最值得试，再安排下一批。机器人连续工作 8 天，在 10 个可调变量里做了 688 个实验，目标是找到在光照下从水里放出氢气更快的催化剂配方。",
+                    "In 2020 a mobile robot with an arm, at the University of Liverpool, moved about an ordinary laboratory weighing solids, adding liquids and carrying samples to the lamp and the instruments by itself. Which experiments to do was decided by an algorithm that uses the results so far to judge which recipes are most worth trying and plans the next batch. The robot worked for 8 days without a break and did 688 experiments across 10 variables, looking for catalyst recipes that release hydrogen from water faster under light.",
+                ),
+                why = L10n(
+                    "它找到的配方比起始配方活性高 6 倍。变量一多，可能的组合就多到人试不过来；机器不累、不偏心，记录又完整，适合做这种大范围的搜索。同样的思路正被用在电池材料、药物分子和合金的筛选上。",
+                    "The recipe it found was six times more active than the one it started from. With many variables the possible combinations are more than people can try; a machine does not tire, has no favourites and records everything, which suits a wide search. The same idea is now being used to screen battery materials, drug molecules and alloys.",
+                ),
+                open = L10n(
+                    "机器人只是在人划定的范围里搜索，提不出新的想法，也解释不了为什么。怎样让它用上化学知识和已发表的文献、怎样核实它「发现」的东西确实是新的，都还在摸索。",
+                    "The robot only searches inside a space that people marked out; it proposes no new ideas and cannot say why something works. How to give it chemical knowledge and the published literature, and how to check that what it “discovers” is really new, are still being worked out.",
+                ),
+                elements = listOf(1, 8),
+                papers = listOf(Paper("Burger, Maffettone, Gusev, Aitchison et al.", "A mobile robotic chemist", "Nature 583, 237–241", 2020, "10.1038/s41586-020-2442-2")),
+            ),
+            FrontierTopic(
+                id = "mxene",
+                title = L10n("MXene：用酸「抽掉」一层原子得到的二维材料", "MXenes: two-dimensional sheets made by etching one layer of atoms away"),
+                tagline = L10n("几个原子厚的金属碳化物薄片，导电，又亲水。", "Metal carbide sheets a few atoms thick that conduct and take to water."),
+                prize = null,
+                what = L10n(
+                    "有一类层状陶瓷，比如 Ti₃AlC₂，是钛和碳组成的薄层与铝原子层交替叠起来的。2011 年，研究者把它泡进氢氟酸：铝层被溶掉，剩下的 Ti₃C₂ 薄层一片片散开，表面挂上了 –OH、–F 等基团。换不同的金属，把碳换成氮，就得到一大家子，统称 MXene。",
+                    "There is a class of layered ceramics, Ti₃AlC₂ for example, in which thin layers of titanium and carbon alternate with layers of aluminium atoms. In 2011 researchers put it in hydrofluoric acid: the aluminium layers dissolve and the Ti₃C₂ layers that remain come apart sheet by sheet, their surfaces now carrying groups such as –OH and –F. Change the metal, or put nitrogen in place of carbon, and a whole family results, known together as MXenes.",
+                ),
+                why = L10n(
+                    "石墨烯导电但不亲水；MXene 既像金属一样导电，又能分散在水里，像墨水一样涂成膜。离子可以很快地进出片层之间，所以它被用来做充放电极快的超级电容器电极，也能做成很薄的电磁屏蔽膜。",
+                    "Graphene conducts but does not mix with water; MXenes conduct like metals and also disperse in water, so they can be spread into films like ink. Ions move quickly in and out between the sheets, which makes them electrodes for supercapacitors that charge and discharge very fast, and very thin films that shield against electromagnetic waves.",
+                ),
+                open = L10n(
+                    "薄片在水和空气里会慢慢氧化成二氧化钛。氢氟酸危险，人们在找不用它的制法。理论上预测的 MXene 很多，真正做出来的还只是一部分。",
+                    "The sheets slowly oxidise to titanium dioxide in water and air. Hydrofluoric acid is dangerous, and routes that avoid it are being sought. Many MXenes have been predicted in theory; only some have actually been made.",
+                ),
+                elements = listOf(22, 6, 13, 9),
+                papers = listOf(Paper("Naguib, Kurtoglu, Presser, Lu et al.", "Two-Dimensional Nanocrystals Produced by Exfoliation of Ti3AlC2", "Adv. Mater. 23, 4248–4253", 2011, "10.1002/adma.201102306")),
+            ),
+            FrontierTopic(
+                id = "skeletal_editing",
+                title = L10n("骨架编辑：往分子的环里插进一个原子", "Skeletal editing: slipping one atom into a molecule's ring"),
+                tagline = L10n("不从头合成，直接把五元环改成六元环。", "No starting over: a five-membered ring is turned straight into a six-membered one."),
+                prize = null,
+                what = L10n(
+                    "药物分子大多以碳和氮组成的环为骨架。以往要把骨架里的一个原子换掉或多加一个，只能回到起点重新合成。骨架编辑想做的是在做好的分子上直接改环。2021 年的一个例子：用一种叫氯代双吖丙啶的试剂，加热时它放出氮气，生成一个很活泼的「卡宾」碳，这个碳加到吡咯（含一个氮的五元环）上，环被撑开，变成六元的吡啶环；同样的办法把吲哚变成喹啉。",
+                    "Most drug molecules are built on rings of carbon and nitrogen. Until recently, swapping one atom of that skeleton or adding one meant going back to the start and making the molecule again. Skeletal editing aims to alter the ring on the finished molecule. An example from 2021: a reagent called a chlorodiazirine gives off nitrogen gas when heated and leaves a very reactive carbene carbon; this adds to pyrrole (a five-membered ring with one nitrogen), the ring opens out and becomes the six-membered ring of pyridine. The same method turns indole into quinoline.",
+                ),
+                why = L10n(
+                    "找新药时，化学家要做出几百个骨架略有不同的分子来比较。如果能在最后一步改骨架，一个现成的分子就能变出一串近亲，省下大量重复的合成。类似的反应还有从环里删掉一个氮原子、把碳原子换成氮原子。",
+                    "In looking for a new drug, chemists make hundreds of molecules whose skeletons differ slightly and compare them. If the skeleton can be changed in the last step, one finished molecule yields a string of close relatives and much repeated synthesis is saved. Related reactions delete a nitrogen atom from a ring, or put a nitrogen atom in place of a carbon.",
+                ),
+                open = L10n(
+                    "现在每种编辑只对少数几类环有效，分子上别的基团也常常受不了反应条件。目标是凑齐一套「工具」，能在任意位置插入、删除或替换单个原子。",
+                    "Each kind of edit so far works on only a few types of ring, and other groups on the molecule often do not survive the conditions. The goal is a full set of tools that insert, delete or swap a single atom at any chosen position.",
+                ),
+                elements = listOf(6, 7, 17),
+                papers = listOf(Paper("Dherange, Kelly, Liles, Sigman, Levin", "Carbon Atom Insertion into Pyrroles and Indoles Promoted by Chlorodiazirines", "J. Am. Chem. Soc. 143, 11337–11344", 2021, "10.1021/jacs.1c06287")),
             ),
         )
 

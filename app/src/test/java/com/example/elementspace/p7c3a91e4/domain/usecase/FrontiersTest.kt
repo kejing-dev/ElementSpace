@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `twenty-two topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(28, Frontiers.ALL.size)
-        assertEquals(28, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `thirty-six topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(36, Frontiers.ALL.size)
+        assertEquals(36, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
