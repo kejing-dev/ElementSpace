@@ -848,3 +848,28 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   QA's round 7 than before and after it on the same emulator; eight busy loops on the host made a cold start only
   1.4 times slower, so it was not plain CPU load. QA now measures only with the runtime's idle frame rate at 55 or
   more, host load under 6 and no video encoding running.
+
+## v1.18.8 (2026-12-05): QA round 8, q8-1 (one cold start whose "bind application" message took 1640 ms)
+
+- Why the same build measured 3–8 times slower at some hours: macOS was running the emulator in its throttled
+  background band (every qemu thread at priority 4; the same CPU loop on the host takes 0.35 s at normal priority and
+  1.43 s there). It happened whenever the user had been away from the machine for a while. The emulator app now has
+  `NSAppSleepDisabled` set (the user's decision) and QA checks before measuring: `ps -M -p <qemu pid>` must show
+  priorities in the 30s–40s, or a loop of 400 000 iterations in `adb shell` must take about half a second, not two.
+  Notes: shared folder `emulator-throttled-by-macos.md`.
+- What that one message is made of, from `ElementSpaceStart` (one line per start, new): process start to the app's
+  first line, the app's own lines in `SpatialApplication.onCreate` (about 10 ms), and the SDK's `launch(::mainApp)`,
+  which loads `libspatial_client.so` out of the runtime service's APK. The app cannot shorten the first or the third.
+- Fonts: the Chinese font is 17.8 MB and stored compressed in the APK. Compose loaded it on the main thread the first
+  time a text needed it, once per weight. `AppFonts` (ui/theme) reads the file once on a thread started first thing in
+  `onCreate`, makes the four weights from the one buffer, and hands Compose ready typefaces (`ReadyFont`, an
+  `AndroidFont` with nothing to load, equal by file and weight so the caches hit). The atom card is pixel for pixel
+  what it was. Giving Compose a single typeface with a four-font family instead rendered every weight lighter: do not.
+- `WindowPlacer.open` is a hand-over now. The new Volume is asked for at once; the one in front stays until the new
+  one's content is up (`enter(tag)`) plus 0.4 s, then goes to its parking place (asked by the table window); when the
+  parked copy is up, the new one is asked for once more so that it is the active window again (the system brings it
+  forward without making a second one). v1.18.7 moved the old one first and asked for the new one 0.6 s later, which
+  left nothing in front for 2.5–3 s. Still one window made at a time. A hand-over still under way is finished before
+  the next `open` starts; closing the new one early leaves the old one in front; closing the old one early forgets it.
+- `MainThreadWatch`: `setprop log.tag.ElementSpaceMain VERBOSE` logs stalls from 80 ms, messages from 50 ms and samples
+  from 30 ms.
