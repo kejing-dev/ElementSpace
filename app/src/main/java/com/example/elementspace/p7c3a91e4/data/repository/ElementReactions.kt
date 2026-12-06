@@ -12,7 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.AutoReaction
  * GENERATED from spatial-app-factory apps/element-space/polish/M5-reactions-data.py by
  * M5-gen-kotlin.py — edit the data file and regenerate, not this file.
  *
- * Common reactions for every element (M5, v1.5.0): 347 equations, each with its source, drawn
+ * Common reactions for every element (M5, v1.5.0): 347 equations at first, 412 since v1.48.0 (rows after M5 were added here by hand), each with its source, drawn
  * by [AutoReaction] as atoms regrouping. Elements with no common reaction get a note instead.
  */
 object ElementReactions {
@@ -49,6 +49,9 @@ object ElementReactions {
             "S2 第五章第一节「硫及其化合物」" to Src(L10n("人教版高中《化学》必修第二册（2019） 第五章第一节「硫及其化合物」", "PEP High-school Chemistry Book 2 (2019), Ch. 5 §1 (Sulfur and its compounds)"), SchoolStage.SENIOR),
             "G 第 17 章「Chlorine」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 17 章「Chlorine」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 17 (Chlorine)"), null),
             "G 第 4 章「Potassium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 4 章「Potassium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 4 (Potassium)"), null),
+            "J 第七单元「燃料及其利用」" to Src(L10n("人教版九年级《化学》（2012） 第七单元「燃料及其利用」", "PEP Chemistry Grade 9 (2012), Unit 7 (Fuels and their use)"), SchoolStage.JUNIOR),
+            "S1旧 第三章第二节「几种重要的金属化合物」" to Src(L10n("人教版高中《化学》必修 1（2007） 第三章第二节「几种重要的金属化合物」", "PEP High-school Chemistry Book 1 (2007), Ch. 3 §2 (Some important compounds of metals)"), SchoolStage.SENIOR),
+            "S1旧 第四章第一节「无机非金属材料的主角——硅」" to Src(L10n("人教版高中《化学》必修 1（2007） 第四章第一节「无机非金属材料的主角——硅」", "PEP High-school Chemistry Book 1 (2007), Ch. 4 §1 (Silicon, the leading inorganic non-metal)"), SchoolStage.SENIOR),
             "J 第十一单元「盐 化肥」" to Src(L10n("人教版九年级《化学》（2012） 第十一单元「盐 化肥」", "PEP Chemistry Grade 9 (2012), Unit 11 (Salts and fertilisers)"), SchoolStage.JUNIOR),
             "X1 第四章第二节「电解池」" to Src(L10n("人教版高中《化学》选择性必修1（2019） 第四章第二节「电解池」", "PEP High-school Chemistry Selective Compulsory 1 (2019), Ch. 4 §2 (Electrolytic cells)"), SchoolStage.SENIOR),
             "S1 第四章第二节「元素周期律」" to Src(L10n("人教版高中《化学》必修第一册（2019） 第四章第二节「元素周期律」", "PEP High-school Chemistry Book 1 (2019), Ch. 4 §2 (The periodic law)"), SchoolStage.SENIOR),
@@ -590,6 +593,16 @@ object ElementReactions {
         Row("si_9", "SiHCl3 + H2 = Si + 3HCl", "high", "sr", "S2 第五章第三节「无机非金属材料」", "制高纯硅的第三步：约 1100 ℃ 用氢气还原", "Third step to pure silicon: reduction with hydrogen at about 1100 °C"),
         Row("cu_10", "CuO + H2SO4 = CuSO4 + H2O", "", "x", "J 第十单元「酸和碱」", "黑色粉末溶解，溶液变蓝", "Black powder dissolves and the solution turns blue"),
         Row("i_4", "Br2 + 2KI = 2KBr + I2", "", "sr", "S1 第四章第一节「原子结构与元素周期表」", "溶液由无色变成棕黄色", "Colourless solution turns yellow-brown"),
+        Row("al_14", "Al(OH)3 + 3HCl = AlCl3 + 3H2O", "", "x", "S1旧 第三章第二节「几种重要的金属化合物」", "白色沉淀溶于酸：氢氧化铝显碱性的一面", "The white precipitate dissolves in acid: aluminium hydroxide acting as a base"),
+        Row("al_15", "Al(OH)3 + NaOH = Na[Al(OH)4]", "", "c", "S1旧 第三章第二节「几种重要的金属化合物」", "白色沉淀也溶于强碱：氢氧化铝是两性氢氧化物（课本把产物写成 NaAlO₂ 和水）", "The white precipitate dissolves in strong base as well: aluminium hydroxide is amphoteric (the textbook writes the product as NaAlO₂ and water)"),
+        Row("al_16", "2Al(OH)3 = Al2O3 + 3H2O", "heat", "d", "S1旧 第三章第二节「几种重要的金属化合物」", "受热分解成氧化铝和水", "Decomposes on heating into aluminium oxide and water"),
+        Row("si_10", "Na2SiO3 + 2HCl = H2SiO3 + 2NaCl", "", "x", "S1旧 第四章第一节「无机非金属材料的主角——硅」", "生成硅酸凝胶：硅酸是比盐酸弱得多的酸，而且不溶于水", "A gel of silicic acid forms: it is a far weaker acid than hydrochloric acid and does not dissolve in water"),
+        Row("c_11", "CO + H2O <=> CO2 + H2", "high", "r", "X1 第二章第二节「化学平衡」", "一氧化碳和水蒸气在高温下生成二氧化碳和氢气，反应可逆", "Carbon monoxide and steam give carbon dioxide and hydrogen at high temperature; the reaction is reversible"),
+        Row("c_12", "CH4 + 2O2 = CO2 + 2H2O", "ign", "r", "J 第七单元「燃料及其利用」", "甲烷燃烧，火焰呈蓝色，放出大量的热", "Methane burns with a blue flame and gives out a great deal of heat"),
+        Row("cu_12", "Cu2S + O2 = 2Cu + SO2", "high", "r", "S2 第八章第一节「自然资源的开发利用」", "火法炼铜：高温下硫化亚铜被氧气还原出铜", "Smelting copper: at high temperature oxygen sets the copper free from copper(I) sulfide"),
+        Row("ag_8", "2Ag2O = 4Ag + O2", "heat", "dr", "S2 第八章第一节「自然资源的开发利用」", "氧化银受热就分解出银：不活泼金属可以用热分解法冶炼", "Silver oxide gives silver simply on heating: unreactive metals can be won by thermal decomposition"),
+        Row("ag_9", "AgNO3 + HCl = AgCl + HNO3", "", "x", "S1 第二章第二节「氯及其化合物」", "白色沉淀，不溶于稀硝酸：检验 Cl⁻", "White precipitate, insoluble in dilute nitric acid: the test for Cl⁻"),
+        Row("na_22", "NaCl + NH3 + CO2 + H2O = NaHCO3 + NH4Cl", "", "x", "S1 第二章第一节「钠及其化合物」", "侯氏制碱法的第一步：溶解度较小的碳酸氢钠先结晶析出", "First step of Hou's soda process: sodium hydrogencarbonate, the less soluble salt, crystallises out"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

@@ -822,6 +822,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Beaker and liquid colours only; the two layers are two `LabEffect.Liquid` columns one on the other (`LOWER`).
   A new group on the experiment list: 卤素之间的置换.
 
+## v1.48.0 (branch `next`, 2026-12-06): ten more textbook reactions
+
+- `ElementReactions` has 412 rows (was 402). New: `al_14`–`al_16` (Al(OH)₃ with HCl, with NaOH, and heated; the 2007
+  必修 1 ch. 3 §2 — the 2019 book no longer treats Al(OH)₃; the NaOH row says the book writes NaAlO₂), `si_10`
+  (Na₂SiO₃ + 2HCl, silicic acid gel; 2007 必修 1 ch. 4 §1), `c_11` (CO + H₂O ⇌ CO₂ + H₂; 选择性必修 1 ch. 2 §2),
+  `c_12` (CH₄ + 2O₂; 九年级 unit 7), `cu_12` (Cu₂S + O₂) and `ag_8` (2Ag₂O) from 必修第二册 ch. 8 §1, `ag_9`
+  (AgNO₃ + HCl, the Cl⁻ test; 必修第一册 ch. 2 §2), `na_22` (Hou's process; 必修第一册 ch. 2 §1).
+- Three new source keys: `J 第七单元`, and two for the 2007 edition (`S1旧 …`).
+- Written and withdrawn: CaCO₃ + CO₂ + H₂O = Ca(HCO₃)₂ and its reverse. The auto layout hangs both Ca and H on the same
+  oxygen of each HCO₃ and draws two very long bonds. Same family of problem as SCN⁻ and S₂O₃²⁻ (see v1.42.0).
+- Every product frame was looked at on the emulator; the generated file's header says rows after M5 are added by hand.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
