@@ -284,7 +284,7 @@ class AtomScene {
         if (before != null && before.thing == null && before.view == AtomViewMode.SHELL && newSpec.view == AtomViewMode.SHELL && before.charge != newSpec.charge) {
             val shells = if (newSpec.charge > before.charge) before.shells else newSpec.shells
             val count = shells.size
-            val outer = if (count <= 1) 0.6f else 0.92f
+            val outer = if (count <= 1) 0.6f else OUTER_SHELL
             val edge = Vec3(outer * 0.7f, outer * 0.7f, 0f)
             val away = Vec3(0.55f, 1.15f, 0.2f)
             val removed = newSpec.charge > before.charge
@@ -388,14 +388,15 @@ class AtomScene {
             // Same colours as the ions of the reaction Volume: red = lost electrons, blue = gained.
             val tint = if (spec.charge > 0) ElementColors.IonPositive else ElementColors.IonNegative
             val halo = ModelEntity(sphere(), UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(tint.toColor4(0.10f)) })
-            halo.components[TransformComponent::class.java]?.setScaleVector(Vector3(0.97f))
+            halo.components[TransformComponent::class.java]?.setScaleVector(Vector3(OUTER_SHELL + 0.05f))
             parent.addChild(halo)
-            spec.ionLabel?.let { parent.addChild(labels.label(it, Vec3(0f, -1.08f, 0f), height = 0.13f, lift = 0.1f, style = SceneLabels.Style.TAG)) }
+            spec.ionLabel?.let { parent.addChild(labels.label(it, Vec3(0f, -(OUTER_SHELL + 0.16f), 0f), height = 0.13f, lift = 0.1f, style = SceneLabels.Style.TAG)) }
         }
         val count = spec.shells.size
         spec.shells.forEachIndexed { index, electrons ->
             if (electrons == 0) return@forEachIndexed
-            val radius = if (count == 1) 0.6f else 0.3f + 0.62f * index / (count - 1)
+            // The outermost shell stops at OUTER_SHELL (v1.46.0): at 0.92 its ring and electrons were drawn across the side card.
+            val radius = if (count == 1) 0.6f else 0.28f + (OUTER_SHELL - 0.28f) * index / (count - 1)
             val valence = index == count - 1
             val shell =
                 orbiting(
@@ -416,6 +417,8 @@ class AtomScene {
 
     private fun buildCloud(parent: Entity, spec: AtomSceneSpec) {
         val spin = orbiting(speed = 0.12f, tiltX = 0f, tiltZ = 0f)
+        // The sampled points reach radius 1; scaled so that the cloud stays left of the side card (v1.46.0).
+        spin.components[TransformComponent::class.java]?.setScaleVector(Vector3(CLOUD_SCALE))
         spin.addChild(instanced("nucleus_dot", sphere(), glow(Color.White), listOf(Vec3.ZERO), 0.018f))
         spec.clouds.forEach { cloud ->
             if (cloud.subshell.label in spec.hiddenSubshells || cloud.points.isEmpty()) return@forEach
@@ -627,8 +630,16 @@ class AtomScene {
     }
 
     private companion object {
-        /** The orbital's 99 % radius fills a little less than the Volume's sphere. */
-        const val ORBITAL_SCALE = 0.86f
+        /**
+         * The side card's near edge is at 0.75 of the model's fitting radius (see TOUCH_RADIUS in SideCard.kt), so
+         * nothing that is drawn by default goes past 0.72 (v1.46.0; QA round 9 saw the outer orbit of Na and Fe on the
+         * card). The user can still zoom in past it.
+         */
+        const val OUTER_SHELL = 0.72f
+        const val CLOUD_SCALE = 0.72f
+
+        /** The orbital's 99 % radius, and its axes (1.05 of it), stay inside 0.72. */
+        const val ORBITAL_SCALE = 0.66f
         var registered = false
 
         fun ensureRegistered() {

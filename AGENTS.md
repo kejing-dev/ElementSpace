@@ -801,6 +801,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   doped polyacetylene; 16 / 70 / 300 lm per watt and a quarter of the world's electricity for lighting) say so in the text.
 - Written while QA round 9 had the emulator: not built or run until QA gave it back.
 
+## v1.46.0 (branch `next`, 2026-12-06): the atom model stays clear of its side card
+
+- QA round 9 noted (not blocking, D20) that the outer orbit and electrons of Na and Fe were drawn across the side card;
+  it had been so since v1.3. The card's near edge is at 0.75 of the model's fitting radius (`TOUCH_RADIUS` in
+  `SideCard.kt` says why), and the outermost shell was at 0.92.
+- `AtomScene`: shells now run from 0.28 to `OUTER_SHELL` = 0.72 (the ion's halo, its tag and the flying electron
+  follow); the whole-atom cloud is scaled by `CLOUD_SCALE` = 0.72; `ORBITAL_SCALE` 0.86 → 0.66 (axes reach 0.69).
+  Nucleus, lattice and everyday-thing views were already inside. Zooming in (up to 1.6×) can still reach the card.
+- Checked on the emulator from the front (Na, Na⁺, Fe, U, Cl⁻ shells; Na cloud; 3s and 3d orbitals): nothing on the
+  card. Not checked on the headset.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
