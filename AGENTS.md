@@ -1012,6 +1012,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   (选择性必修3 第三章第二节「醇 酚」); the phenomena are written from memory of that section.
 - Linked from ethanol (both) and ethylene (`ethanol_dehydration`).
 
+## v1.65.0 (branch `next`, 2026-12-07): six more frontier topics
+
+- `Frontiers.ALL` is 49: `nickelate` (La₃Ni₂O₇, 80 K at 14.0–43.5 GPa; thin films at ambient pressure),
+  `teixobactin` (an antibiotic from uncultured soil bacteria), `attosecond` (Nobel Physics 2023), `cisplatin`
+  (Rosenberg 1965 and 1969; `models = cisplatin`, so the page has a 3D button), `artemisinin` (Nobel Medicine 2015),
+  `mrna` (Nobel Medicine 2023). `FrontiersTest` now accepts papers from 1960 on (the cisplatin papers).
+- Read on 2026-12-07: the Nature abstracts of Sun 2023, Ling 2015, Hentschel 2001, Rosenberg 1965 and 1969; the
+  Science abstract of Paul 2001 (OpenAlex); the Nobel press releases of 2015 and 2023 (medicine) and 2023 (physics).
+  All nine DOIs resolved against Crossref.
+- Not read: Tu 2011 (paywalled) and Karikó 2005 (PubMed asked for a browser check). From general knowledge, not from
+  those sources: C₁₅H₂₂O₅ and the peroxide bridge, iron opening it, resistance in South-East Asia; cisplatin's
+  binding to two neighbouring bases, approval at the end of the 1970s, carboplatin and oxaliplatin, kidney and
+  hearing damage; the modified uridine and lipid particles of the 2020 vaccines; the in-soil chambers and the
+  Gram-negative limit for teixobactin; argon and neon as the gases in the attosecond papers; "about 40 K" for the
+  films is from the title of a second paper (Nature 640, 641), not cited.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

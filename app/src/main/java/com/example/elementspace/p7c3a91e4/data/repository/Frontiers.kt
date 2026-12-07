@@ -5,9 +5,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 43 topics since v1.55.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 49 topics since v1.65.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 on 2026-12-07). Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07). Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -906,6 +906,139 @@ object Frontiers {
                 ),
                 elements = listOf(6, 7, 8, 15),
                 papers = listOf(Paper("Rothemund", "Folding DNA to create nanoscale shapes and patterns", "Nature 440, 297–302", 2006, "10.1038/nature04586")),
+            ),
+            FrontierTopic(
+                id = "nickelate",
+                title = L10n("镍酸盐超导体：铜之外，又一类超过液氮温度的超导体", "Nickelate superconductors: a second family above the temperature of liquid nitrogen"),
+                tagline = L10n("把镧、镍、氧的晶体压到十几万个大气压，80 K 就超导了。", "Squeeze a crystal of lanthanum, nickel and oxygen to over a hundred thousand atmospheres and it superconducts at 80 K."),
+                prize = null,
+                what = L10n(
+                    "三十多年来，在液氮温度（77 K）以上还能整块超导的「非常规」超导体只有铜氧化物一家。2023 年，中山大学王猛小组在 La₃Ni₂O₇ 单晶里看到了超导的迹象：压强在 14.0 到 43.5 GPa 之间（14 GPa 约等于 14 万个大气压），转变温度最高 80 K。它的结构是两层镍氧面叠在一起，中间由一个氧原子把上下两个镍连起来；镍的 3d 轨道和氧的 2p 轨道强烈混合。",
+                    "For more than thirty years the copper oxides were the only unconventional superconductors that superconduct in bulk above the boiling point of liquid nitrogen (77 K). In 2023 Meng Wang's group at Sun Yat-sen University saw signs of superconductivity in single crystals of La₃Ni₂O₇: at pressures between 14.0 and 43.5 GPa (14 GPa is about 140 000 atmospheres), with a transition temperature of up to 80 K. Its structure is a pair of nickel–oxygen layers stacked together, an oxygen atom between them joining the nickel above to the nickel below; nickel's 3d orbitals mix strongly with oxygen's 2p orbitals.",
+                ),
+                why = L10n(
+                    "铜氧化物为什么超导，至今没有公认的解释。镍在周期表里紧挨着铜，现在有了第二类可以对比的材料：哪些地方一样、哪些地方不一样，正好用来检验各种理论。",
+                    "Why the copper oxides superconduct has no accepted explanation to this day. Nickel sits next to copper in the periodic table, and there is now a second family to compare: what the two share and where they differ is just what the theories need to be tested against.",
+                ),
+                open = L10n(
+                    "这么高的压强只能在金刚石对顶砧里实现，样品比芝麻还小。2024 年底起，已有小组报道在衬底上长出的薄膜不加压也出现了超导的迹象，起始温度约 40 K。能不能在常压下做到更高，是大家都在追的目标。",
+                    "Such pressures exist only between the tips of a diamond anvil cell, on samples smaller than a sesame seed. Since late 2024, groups have reported signs of superconductivity without any applied pressure in thin films grown on a substrate, setting in at about 40 K. Whether that can be pushed higher at ambient pressure is what everyone is chasing.",
+                ),
+                elements = listOf(28, 57, 8),
+                papers =
+                    listOf(
+                        Paper("Sun, Huo, Hu, Li et al.", "Signatures of superconductivity near 80 K in a nickelate under high pressure", "Nature 621, 493–498", 2023, "10.1038/s41586-023-06408-7"),
+                        Paper("Ko, Yu, Liu, Bhatt et al.", "Signatures of ambient pressure superconductivity in thin film La3Ni2O7", "Nature 638, 935–940", 2025, "10.1038/s41586-024-08525-3"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "teixobactin",
+                title = L10n("新抗生素：到养不活的细菌里去找", "New antibiotics: looking among the bacteria that will not grow in the lab"),
+                tagline = L10n("土壤里约 99% 的细菌在培养皿里长不出来，它们是一座没开过的矿。", "About 99% of the bacteria in soil will not grow on a dish: a mine nobody had opened."),
+                prize = null,
+                what = L10n(
+                    "大多数抗生素是从土壤微生物里筛出来的，可是能在实验室里养活的那一小部分细菌，到 1960 年代就被筛得差不多了。外界环境里约 99% 的细菌种类养不活。2015 年，刘易斯小组想办法让这些细菌在原来的环境里生长（把它们隔在小室里放回土壤），从中筛到一种新抗生素 teixobactin（泰斯巴汀）。它抓住细菌造细胞壁用的两种原料分子（脂质 II 和脂质 III），细胞壁就造不成了。",
+                    "Most antibiotics were found by screening the microorganisms of soil, but the small share of bacteria that can be grown in the laboratory had been screened almost dry by the 1960s. About 99% of the species in outside environments cannot be cultured. In 2015 Kim Lewis's group found ways to let such bacteria grow in their own surroundings (shut in small chambers and put back in the soil) and from them screened a new antibiotic, teixobactin. It seizes two of the molecules a bacterium builds its cell wall from (lipid II and lipid III), and the wall cannot be made.",
+                ),
+                why = L10n(
+                    "细菌产生耐药性的速度，比新药上市的速度快。论文里，他们没能得到对 teixobactin 耐药的金黄色葡萄球菌或结核分枝杆菌突变株。它结合的不是蛋白质，而是细胞壁的原料分子；细菌靠改一个基因就能改掉蛋白质，要改这些原料却难得多。",
+                    "Bacteria become resistant faster than new drugs arrive. In the paper, no mutants of Staphylococcus aureus or Mycobacterium tuberculosis resistant to teixobactin could be obtained. What it binds is not a protein but the raw material of the cell wall; a bacterium can change a protein by changing one gene, and changing these building blocks is far harder.",
+                ),
+                open = L10n(
+                    "从发现到能用的药还有很长的路，teixobactin 到现在还没有成为药物。同样的办法能不能再找到别的新抗生素，尤其是能对付更难杀的革兰氏阴性菌的，是接下来的问题。",
+                    "From a discovery to a usable drug is a long road, and teixobactin has not become a medicine yet. Whether the same approach will turn up more new antibiotics, above all ones for the Gram-negative bacteria that are harder to kill, is the next question.",
+                ),
+                elements = listOf(6, 7, 8, 1),
+                papers = listOf(Paper("Ling, Schneider, Peoples, Spoering et al.", "A new antibiotic kills pathogens without detectable resistance", "Nature 517, 455–459", 2015, "10.1038/nature14098")),
+            ),
+            FrontierTopic(
+                id = "attosecond",
+                title = L10n("阿秒光脉冲：快到能看见电子在动", "Attosecond pulses: light fast enough to catch electrons moving"),
+                tagline = L10n("1 阿秒是 10⁻¹⁸ 秒。一秒里的阿秒数，和宇宙诞生以来的秒数差不多。", "An attosecond is 10⁻¹⁸ s. There are about as many of them in a second as there have been seconds since the universe began."),
+                prize = nobel(2023, "Physics", "物理学", "Pierre Agostini, Ferenc Krausz, Anne L'Huillier", "皮埃尔·阿戈斯蒂尼、费伦茨·克劳斯、安妮·吕利耶"),
+                what = L10n(
+                    "原子核的运动要用飞秒（10⁻¹⁵ 秒）来计，电子比它还快得多。可见光的一个振动周期就有一个多飞秒，所以用可见光做不出更短的脉冲。1987 年吕利耶发现，红外激光穿过稀有气体时，会产生许多频率是它整数倍的「泛音」光。把这些泛音合适地叠在一起，就能合成极短的脉冲：2001 年阿戈斯蒂尼得到了一串每个只有 250 阿秒的脉冲，克劳斯小组分离出了单独一个 650 阿秒的脉冲。",
+                    "The motion of atomic nuclei is counted in femtoseconds (10⁻¹⁵ s); electrons are far faster still. One cycle of visible light already lasts more than a femtosecond, so visible light cannot make a shorter pulse. In 1987 Anne L'Huillier found that infrared laser light passing through a noble gas gives rise to many overtones, light at whole-number multiples of its frequency. Added together in the right way, the overtones make extremely short pulses: in 2001 Pierre Agostini obtained a train of pulses each lasting only 250 attoseconds, and Ferenc Krausz's group isolated a single pulse of 650 attoseconds.",
+                ),
+                why = L10n(
+                    "化学反应说到底是电子的重新安排。飞秒激光让人看见了键怎样断开和形成时原子的运动；阿秒脉冲再往前一步，可以去量电子从原子里被打出来要花多少时间、电子在分子里怎样挪动。",
+                    "A chemical reaction is in the end a rearrangement of electrons. Femtosecond lasers showed the atoms moving as bonds break and form; attosecond pulses go one step further and can time how long an electron takes to leave an atom and follow how electrons shift inside a molecule.",
+                ),
+                open = L10n(
+                    "阿秒脉冲现在还很弱，装置也大。让它更亮、更短，并真正用它去「拍」分子里电子的运动，是正在做的事；人们也在试着用它识别不同的分子，比如用于医学检测。",
+                    "Attosecond pulses are still weak and the apparatus is large. Making them brighter and shorter, and really filming the electrons moving in a molecule, is work in progress; people are also trying them as a way to tell molecules apart, for instance in medical tests.",
+                ),
+                elements = listOf(18, 10),
+                papers =
+                    listOf(
+                        Paper("Paul, Toma, Breger, Mullot et al.", "Observation of a Train of Attosecond Pulses from High Harmonic Generation", "Science 292, 1689–1692", 2001, "10.1126/science.1059413"),
+                        Paper("Hentschel, Kienberger, Spielmann, Reider et al.", "Attosecond metrology", "Nature 414, 509–513", 2001, "10.1038/35107000"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "cisplatin",
+                title = L10n("顺铂：一次细菌实验里意外发现的抗癌药", "Cisplatin: an anticancer drug found by accident in an experiment on bacteria"),
+                tagline = L10n("本想看电场对细菌的影响，结果是铂电极溶下来的东西在起作用。", "The plan was to see what an electric field does to bacteria; what acted was something dissolving from the platinum electrode."),
+                prize = null,
+                what = L10n(
+                    "1965 年，罗森堡想知道电场会不会影响细菌生长。通电以后，大肠杆菌不再分裂，却还在长，变成比正常长 300 倍的细丝。原因不是电场，而是铂电极在培养液里电解生成的铂化合物，浓度只有百万分之几。其中最有效的是顺铂 cis-[PtCl₂(NH₃)₂]：铂在中间，两个 Cl 和两个 NH₃ 排成平面正方形，两个 Cl 在同一侧。1969 年他们报道，这类铂化合物能抑制小鼠身上的肿瘤。",
+                    "In 1965 Barnett Rosenberg wanted to know whether an electric field affects the growth of bacteria. With the current on, E. coli stopped dividing but kept growing, into filaments up to 300 times the normal length. The cause was not the field but platinum compounds formed by electrolysis from the platinum electrode in the culture medium, at only a few parts per million. The most effective of them was cisplatin, cis-[PtCl₂(NH₃)₂]: platinum at the centre of a flat square of two Cl and two NH₃, with the two Cl on the same side. In 1969 they reported that such platinum compounds inhibit tumours in mice.",
+                ),
+                why = L10n(
+                    "顺铂进了细胞，两个 Cl 被水换下来，铂再和 DNA 上相邻的两个碱基成键，把 DNA 拉弯，细胞就没法复制 DNA 去分裂。两个 Cl 在对面的反铂够不着相邻的两个碱基，就没有这种作用：同样的原子，排列不同，药效完全不同。顺铂在 1970 年代末成为药物，至今仍是治疗睾丸癌、卵巢癌等的常用药。",
+                    "Inside a cell the two Cl of cisplatin are replaced by water, and the platinum then bonds to two neighbouring bases of DNA and bends it, so the cell cannot copy its DNA and divide. Transplatin, with its Cl atoms opposite each other, cannot reach two neighbouring bases and has no such effect: the same atoms, arranged differently, make a completely different drug. Cisplatin became a medicine at the end of the 1970s and is still a standard treatment for testicular, ovarian and other cancers.",
+                ),
+                open = L10n(
+                    "顺铂对肾和听力有损害，肿瘤也会产生耐药。后来的卡铂、奥沙利铂就是为了减轻毒性、扩大适用范围而设计的；怎样让铂只去肿瘤细胞，还在研究。",
+                    "Cisplatin harms the kidneys and hearing, and tumours become resistant to it. Carboplatin and oxaliplatin were designed later to lessen the toxicity and widen the range; how to send the platinum only to tumour cells is still being worked on.",
+                ),
+                elements = listOf(78, 17, 7),
+                papers =
+                    listOf(
+                        Paper("Rosenberg, Van Camp, Krigas", "Inhibition of Cell Division in Escherichia coli by Electrolysis Products from a Platinum Electrode", "Nature 205, 698–699", 1965, "10.1038/205698a0"),
+                        Paper("Rosenberg, VanCamp, Trosko, Mansour", "Platinum Compounds: a New Class of Potent Antitumour Agents", "Nature 222, 385–386", 1969, "10.1038/222385a0"),
+                    ),
+                models = listOf("cisplatin"),
+            ),
+            FrontierTopic(
+                id = "artemisinin",
+                title = L10n("青蒿素：从古医书里找到线索的抗疟药", "Artemisinin: an antimalarial found with a clue from an ancient book"),
+                tagline = L10n("关键是分子里那座「过氧桥」：两个氧原子连在一起。", "The key is the peroxide bridge in the molecule: two oxygen atoms joined to each other."),
+                prize = nobel(2015, "Physiology or Medicine", "生理学或医学", "Tu Youyou (one half; the other half to William Campbell and Satoshi Ōmura)", "屠呦呦（获一半；另一半授予威廉·坎贝尔和大村智）"),
+                what = L10n(
+                    "1960 年代末，疟原虫对奎宁类老药产生了耐药。屠呦呦和同事在感染疟疾的动物身上大规模筛选中草药，黄花蒿（青蒿）的提取物有效，但结果时好时坏。她回头查古代医书，从中得到线索，改进了提取方法，终于稳定地得到有效成分，后来叫青蒿素。它的分子式是 C₁₅H₂₂O₅，只含碳、氢、氧，分子里有一座过氧桥 —O—O—，这在天然药物里很少见。",
+                    "By the late 1960s the malaria parasite had become resistant to the old quinine-type drugs. Tu Youyou and her colleagues screened herbal remedies on a large scale in animals infected with malaria; an extract of the plant Artemisia annua worked, but not reliably. She went back to the ancient medical literature, found a clue there and changed the extraction, and at last obtained the active component consistently. It was later named artemisinin. Its formula is C₁₅H₂₂O₅, only carbon, hydrogen and oxygen, and the molecule contains a peroxide bridge, –O–O–, rare among natural medicines.",
+                ),
+                why = L10n(
+                    "青蒿素是一类全新的抗疟药，能在疟原虫发育的早期就很快把它杀死。今天有疟疾的地方都在用它；和别的药联合使用，估计使疟疾的死亡率总体下降 20% 以上，儿童下降 30% 以上，仅在非洲每年就挽救十万以上的生命。",
+                    "Artemisinin is an entirely new class of antimalarial that kills the parasite quickly, early in its development. It is used wherever there is malaria; in combination with other drugs it is estimated to cut deaths from malaria by more than 20% overall and by more than 30% in children, saving more than 100 000 lives a year in Africa alone.",
+                ),
+                open = L10n(
+                    "一般认为，疟原虫体内的铁使过氧桥断开，生成活泼的自由基去破坏疟原虫，但细节还在研究。东南亚等地已经出现对青蒿素不那么敏感的疟原虫，这是眼下最让人担心的事。",
+                    "The usual view is that iron inside the parasite breaks the peroxide bridge and the reactive radicals so formed damage the parasite, but the details are still being studied. Parasites less sensitive to artemisinin have appeared in South-East Asia and elsewhere, which is the chief worry at present.",
+                ),
+                elements = listOf(8, 6, 1, 26),
+                papers = listOf(Paper("Tu", "The discovery of artemisinin (qinghaosu) and gifts from Chinese medicine", "Nature Medicine 17, 1217–1220", 2011, "10.1038/nm.2471")),
+            ),
+            FrontierTopic(
+                id = "mrna",
+                title = L10n("mRNA 疫苗：给碱基做一点化学修饰", "mRNA vaccines: a small chemical change to one base"),
+                tagline = L10n("人工合成的 mRNA 会被细胞当成入侵者；改掉一个碱基，警报就不响了。", "Cells treat synthetic mRNA as an invader; change one base and the alarm stays silent."),
+                prize = nobel(2023, "Physiology or Medicine", "生理学或医学", "Katalin Karikó, Drew Weissman", "卡塔琳·考里科、德鲁·魏斯曼"),
+                what = L10n(
+                    "mRNA 是细胞里指挥合成蛋白质的「图纸」，由 A、U、G、C 四种碱基连成。把人工合成的 mRNA 送进细胞，本可以让细胞自己生产想要的蛋白质，可是它会引起强烈的炎症反应。考里科和魏斯曼注意到，哺乳动物细胞自己的 RNA 里，碱基常常带有化学修饰，而试管里合成的没有。他们合成了带各种修饰碱基的 mRNA，结果炎症反应几乎消失了。这项工作发表在 2005 年。",
+                    "mRNA is the blueprint from which a cell makes a protein, a chain of four bases: A, U, G and C. Synthetic mRNA delivered into cells could make them produce any protein wanted, but it sets off a strong inflammatory reaction. Katalin Karikó and Drew Weissman noticed that in the RNA of mammalian cells the bases often carry chemical modifications, while RNA made in a test tube has none. They made mRNA with various modified bases, and the inflammatory response almost vanished. The work was published in 2005.",
+                ),
+                why = L10n(
+                    "后来他们又发现，修饰过的 mRNA 做出的蛋白质也多得多。2020 年的新冠 mRNA 疫苗里，尿苷 U 就换成了它的一种修饰形式；mRNA 包在脂质小球里送进细胞，让细胞自己做出病毒表面的一种蛋白，免疫系统由此学会识别病毒。疫苗能在不到一年里做出来，靠的就是这些早已准备好的化学。",
+                    "They later found that modified mRNA also yields far more protein. In the COVID-19 mRNA vaccines of 2020 the uridine, U, is replaced by a modified form of it; wrapped in tiny balls of lipid, the mRNA enters cells and has them make one protein from the surface of the virus, and from it the immune system learns to recognise the virus. That a vaccine could be made in under a year rested on this chemistry, ready long before.",
+                ),
+                open = L10n(
+                    "mRNA 不稳定，疫苗要低温保存；脂质小球进了身体大多去了肝脏，要送到别的器官还很难。人们正在把同样的办法用到流感、癌症疫苗和补充缺失蛋白质的治疗上。",
+                    "mRNA is fragile and the vaccines must be kept cold; the lipid particles mostly end up in the liver, and sending them to other organs is still hard. The same approach is being tried for influenza, for cancer vaccines and for treatments that supply a missing protein.",
+                ),
+                elements = listOf(7, 6, 8, 15),
+                papers = listOf(Paper("Karikó, Buckstein, Ni, Weissman", "Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA", "Immunity 23, 165–175", 2005, "10.1016/j.immuni.2005.06.008")),
             ),
         )
 
