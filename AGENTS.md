@@ -834,6 +834,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   oxygen of each HCO₃ and draws two very long bonds. Same family of problem as SCN⁻ and S₂O₃²⁻ (see v1.42.0).
 - Every product frame was looked at on the emulator; the generated file's header says rows after M5 are added by hand.
 
+## v1.49.0 (branch `next`, 2026-12-06): bracketed oxoanions are drawn bound through one oxygen
+
+- `AutoReaction.unit`: a bracketed group with three or more oxygens round another centre (NO₃, HCO₃ in M(XO₃)ₙ) now
+  stands two bond lengths out with one oxygen turned to the metal and the rest spaced round its centre (`place(…,
+  boundFirst = true)`). It used to be a half fan facing away, tied back by a bond 2.4 times the usual length, and the H
+  of HCO₃ could land on the oxygen that held the metal. No H goes on the bound oxygen.
+- That changes four existing pictures (`n_5`, `n_14`, `cu_2`: Cu(NO₃)₂; `pb_2`: Pb(NO₃)₂) and lets the two rows withdrawn
+  in v1.48.0 back in: `ca_15` CaCO₃ + CO₂ + H₂O = Ca(HCO₃)₂ and `ca_16`, its reverse on heating (九年级 unit 11).
+  414 rows. All six were looked at on the emulator.
+- Still not drawable: SCN⁻ (S–C≡N, no bracket) and S₂O₃²⁻.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

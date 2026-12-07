@@ -12,7 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.AutoReaction
  * GENERATED from spatial-app-factory apps/element-space/polish/M5-reactions-data.py by
  * M5-gen-kotlin.py — edit the data file and regenerate, not this file.
  *
- * Common reactions for every element (M5, v1.5.0): 347 equations at first, 412 since v1.48.0 (rows after M5 were added here by hand), each with its source, drawn
+ * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0 (rows after M5 were added here by hand), each with its source, drawn
  * by [AutoReaction] as atoms regrouping. Elements with no common reaction get a note instead.
  */
 object ElementReactions {
@@ -603,6 +603,8 @@ object ElementReactions {
         Row("ag_8", "2Ag2O = 4Ag + O2", "heat", "dr", "S2 第八章第一节「自然资源的开发利用」", "氧化银受热就分解出银：不活泼金属可以用热分解法冶炼", "Silver oxide gives silver simply on heating: unreactive metals can be won by thermal decomposition"),
         Row("ag_9", "AgNO3 + HCl = AgCl + HNO3", "", "x", "S1 第二章第二节「氯及其化合物」", "白色沉淀，不溶于稀硝酸：检验 Cl⁻", "White precipitate, insoluble in dilute nitric acid: the test for Cl⁻"),
         Row("na_22", "NaCl + NH3 + CO2 + H2O = NaHCO3 + NH4Cl", "", "x", "S1 第二章第一节「钠及其化合物」", "侯氏制碱法的第一步：溶解度较小的碳酸氢钠先结晶析出", "First step of Hou's soda process: sodium hydrogencarbonate, the less soluble salt, crystallises out"),
+        Row("ca_15", "CaCO3 + CO2 + H2O = Ca(HCO3)2", "", "c", "J 第十一单元「盐 化肥」", "溶有二氧化碳的水慢慢溶解石灰岩：溶洞就是这样形成的", "Water carrying carbon dioxide slowly dissolves limestone: this is how caves form"),
+        Row("ca_16", "Ca(HCO3)2 = CaCO3 + H2O + CO2", "heat", "d", "J 第十一单元「盐 化肥」", "受热或压强减小时重新析出碳酸钙：钟乳石、石笋和水垢", "On heating or when the pressure drops calcium carbonate comes out again: stalactites, stalagmites and kettle scale"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

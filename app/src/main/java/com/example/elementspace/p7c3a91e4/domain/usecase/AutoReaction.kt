@@ -199,7 +199,8 @@ object AutoReaction {
         if (atoms.size == 1) return Unit(atoms, bonds)
         fun idx(a: Atom) = atoms.indexOf(a)
 
-        fun place(list: List<Atom>, centre: Atom?, origin: Vec3, start: Float, spread: Float) {
+        /** [boundFirst]: the first oxygen of the ring is the one an oxoanion is bound through (it points at the metal), so no H goes on it. */
+        fun place(list: List<Atom>, centre: Atom?, origin: Vec3, start: Float, spread: Float, boundFirst: Boolean = false) {
             val hs = list.filter { it.symbol == "H" && it != centre }
             val metalsOnO = if (centre != null && list.any { it.symbol == "O" && it != centre }) list.filter { it != centre && it.symbol != "O" && it.symbol != "H" && it.symbol !in NONMETALS } else emptyList()
             val ring = list.filter { it != centre && it.symbol != "H" && it !in metalsOnO }
@@ -241,7 +242,8 @@ object AutoReaction {
             }
             // H on an O if there is one, else on the centre, else on a ring atom; H₂ is a pair.
             // An O that already holds a metal is left alone (NaHCO₃: Na on one O, H on another).
-            val hosts = oxygens.filter { it !in metalHosts }.ifEmpty { oxygens }.ifEmpty { listOfNotNull(centre).ifEmpty { ring } }
+            val bound = oxygens.firstOrNull()?.takeIf { boundFirst }
+            val hosts = oxygens.filter { it !in metalHosts && it !== bound }.ifEmpty { oxygens }.ifEmpty { listOfNotNull(centre).ifEmpty { ring } }
             if (hosts.isEmpty()) {
                 hs.forEachIndexed { k, h -> h.p = origin + Vec3(if (k == 0) -BOND_H / 2 else BOND_H / 2, 0f, 0f) }
                 if (hs.size == 2) bonds += idx(hs[0]) to idx(hs[1])
@@ -271,11 +273,19 @@ object AutoReaction {
             val dir = Vec3(cos(t), sin(t), 0f)
             val anchor = (centre ?: main.minByOrNull { (it.p - dir * 10f).length() })
             val gc = centreOf(g) ?: g.first { it.symbol != "H" }
-            val origin = (anchor?.p ?: Vec3.ZERO) + dir * (BOND * if (g.size > 2) 2.2f else 1.3f)
-            place(g, gc, origin, t - PI.toFloat() / 2f, PI.toFloat())
-            // Oxoanions (NO₃) bind through an oxygen; OH, NH₄ and CO through their centre.
-            val oxo = g.count { it.symbol == "O" } >= 3
-            val via = if (oxo) g.filter { it.symbol == "O" }.minBy { (it.p - (anchor?.p ?: Vec3.ZERO)).length() } else gc
+            // Oxoanions (NO₃, HCO₃) bind through an oxygen; OH, NH₄ and CO through their centre.
+            val oxo = g.count { it.symbol == "O" } >= 3 && gc.symbol != "O"
+            val via =
+                if (oxo) {
+                    // v1.49.0: the anion stands two bonds out with one oxygen turned to the metal, the others spaced round its
+                    // centre. Until then it was a half fan facing away, tied back by a bond over twice the usual length, and
+                    // the H of HCO₃ could land on the oxygen that held the metal (Ca(HCO₃)₂).
+                    place(g, gc, (anchor?.p ?: Vec3.ZERO) + dir * (BOND * 2f), t + PI.toFloat(), 2f * PI.toFloat(), boundFirst = true)
+                    g.first { it.symbol == "O" }
+                } else {
+                    place(g, gc, (anchor?.p ?: Vec3.ZERO) + dir * (BOND * if (g.size > 2) 2.2f else 1.3f), t - PI.toFloat() / 2f, PI.toFloat())
+                    gc
+                }
             if (anchor != null) bonds += idx(anchor) to idx(via)
         }
         // Centre the unit.
