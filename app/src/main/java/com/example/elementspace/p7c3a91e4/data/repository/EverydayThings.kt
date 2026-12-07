@@ -10,7 +10,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.ThingInside
 
 /**
  * Everyday things, each tied to the elements it shows. Facts: PEP 九年级 (units 6, 8, 10, 11) and
- * 必修第一册; tungsten's melting point and the alkaline cell from Greenwood & Earnshaw (ch. 22, 28);
+ * 必修第一册; tungsten's melting point and the alkaline cell from Greenwood & Earnshaw (ch. 23, 29);
  * rusting from 九年级 unit 8, silicon from 必修第二册 ch. 5 §3, the safety match from Greenwood & Earnshaw ch. 12.
  * v1.25.0 (sixteen more): each entry names its own source in the comment above it.
  * Models are Tripo meshes (see AGENTS.md for the asset list). EverydayThingsTest checks every id has

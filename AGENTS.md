@@ -869,6 +869,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - A new group on the experiment list: 胶体和浓硫酸. The red-brown of the colloid is darker than the textbook photo on
   purpose: a lighter one could not be told from the orange bench top.
 
+## v1.52.0 (branch `next`, 2026-12-07): Greenwood & Earnshaw chapter numbers put right
+
+- In `ElementReactions` the source lines of the transition metals gave a chapter one too low (Ti 20, Fe 24, Cu / Ag 27,
+  Zn 28, Pt 26 …): the M5 data file had skipped chapter 19, "Coordination and organometallic compounds". Now Sc–Zn
+  groups are chapters 20–29 (Sc Y La Ac 20, Ti 21, V 22, Cr 23, Mn 24, Fe 25, Co 26, Ni 27, Cu 28, Zn 29); La and Ac,
+  which were under 30 and 31, are in 20 with Sc and Y. 31 source keys, 29 elements + La + Ac. Main-group, lanthanide
+  and actinide numbers were already right. `Complexes.kt` and the thing comments already used the right numbers.
+- Checked against the publisher's contents list for the 2nd edition (shop.elsevier.com, 2026-12-07): the page gives
+  the chapters in order without numbers and merges "Silicon; Germanium, tin and lead" and "Oxygen; Sulfur", so the
+  numbers come from that order plus the main-group chapters the library already had (Sn 10, S 15, halogens 17).
+  Not checked against the printed book. The factory's M5 data file still has the old numbers.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
