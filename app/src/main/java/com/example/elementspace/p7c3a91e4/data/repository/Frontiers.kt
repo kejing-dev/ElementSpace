@@ -870,11 +870,11 @@ object Frontiers {
             FrontierTopic(
                 id = "nanotubes",
                 title = L10n("碳纳米管：把石墨烯卷成一根管子", "Carbon nanotubes: a sheet of graphene rolled into a tube"),
-                tagline = L10n("直径只有几纳米，怎么卷决定它是金属还是半导体。", "A few nanometres across, and how it is rolled decides whether it is a metal or a semiconductor."),
+                tagline = L10n("直径只有几纳米到几十纳米，怎么卷决定它是金属还是半导体。", "A few to a few tens of nanometres across, and how it is rolled decides whether it is a metal or a semiconductor."),
                 prize = null,
                 what = L10n(
-                    "1991 年饭岛澄男在电弧放电产生的炭灰里，用电子显微镜看到了针状的碳管：管壁是碳原子连成的六边形网，像一层石墨烯卷起来，一层套一层。后来又做出了只有一层壁的单壁碳纳米管，直径大约 1 纳米，长度却可以是直径的上百万倍。",
-                    "In 1991 Sumio Iijima, looking with an electron microscope at the soot from an electric arc between carbon rods, saw needle-like tubes of carbon: their walls are a hexagonal net of carbon atoms, like a sheet of graphene rolled up, one tube inside another. Single-walled nanotubes were made later, about 1 nanometre across and up to millions of times longer than they are wide.",
+                    "1991 年饭岛澄男用电子显微镜观察碳棒电弧放电后负极上长出的沉积物，看到了针状的碳管：管壁是碳原子连成的六边形网，像一层石墨烯卷起来，一层套一层。后来又做出了只有一层壁的单壁碳纳米管，直径大约 1 纳米，长度却可以是直径的上百万倍。",
+                    "In 1991 Sumio Iijima, looking with an electron microscope at the deposit grown on the negative electrode of an electric arc between carbon rods, saw needle-like tubes of carbon: their walls are a hexagonal net of carbon atoms, like a sheet of graphene rolled up, one tube inside another. Single-walled nanotubes were made later, about 1 nanometre across and up to millions of times longer than they are wide.",
                 ),
                 why = L10n(
                     "同样是六边形碳网，卷的方向不同，电子的行为就不同：有的管子像金属一样导电，有的是半导体。碳碳键很强，所以纳米管又轻又结实，导热也好。今天它最大的用途是加进锂离子电池的电极里帮助导电，也用来增强塑料和橡胶。",

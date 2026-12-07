@@ -963,6 +963,21 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   untextured, one colour in code; originals in `~/Downloads/element-space-tripo/things6/`.
 - Every element of the first four periods now has a thing except arsenic.
 
+## v1.61.1 (branch `next`, 2026-12-07): frontier texts checked against the papers' abstracts
+
+- Abstracts read on 2026-12-07 (OpenAlex, Crossref, and nature.com in the browser) and compared with the texts:
+  `robot_chemist` (eight days, 688 experiments, ten variables, six times more active), `dna_origami` (7-kilobase
+  scaffold, over 200 staples, about 100 nm), `pfas` (NaOH, polar aprotic solvent, fluoride 78 to ~100 % in 24 h),
+  `mxene` (Ti₃AlC₂ in HF at room temperature), `skeletal_editing` (chlorodiazirines, pyridines and quinolines),
+  `gfp` (E. coli and C. elegans, no cofactor), `quasicrystals` (Al–Mn, icosahedral), `super_resolution` (PALM),
+  `conducting_polymers` (over seven orders of magnitude with iodine), `blue_led`, `cuprates` (Wu et al.: 80–93 K),
+  `ozone` (40–150 years in the atmosphere): all agree with what the app says.
+- Two things were wrong in `nanotubes` and are corrected: Iijima's tubes grew on the negative electrode of the arc
+  (the text said in the soot), and they are a few to a few tens of nanometres across (the tagline said a few).
+- Not checked this way (no abstract to read, or the figure is not in the abstract): the 80–120 °C and DMSO–water of
+  `pfas`, the 238 amino acids of `gfp`, the dates of `quasicrystals`, `cryo_em`, `femtochemistry`, and everything in
+  the topics of v1.21–v1.41.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
