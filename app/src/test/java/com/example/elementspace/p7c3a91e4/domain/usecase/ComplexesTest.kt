@@ -23,10 +23,10 @@ class ComplexesTest {
     }
 
     @Test
-    fun `nine complexes, in the library, with both languages, a source and atoms that match the formula`() {
+    fun `ten complexes, in the library, with both languages, a source and atoms that match the formula`() {
         val library = BundledMoleculeRepository().all().map { it.id }
         val elements = BundledElementRepository().elements().map { it.symbol }.toSet()
-        assertEquals(9, Complexes.ALL.size)
+        assertEquals(10, Complexes.ALL.size)
         assertEquals(library.size, library.toSet().size)
         Complexes.ALL.forEach { m ->
             assertTrue(m.id, m.id in library && m.skeleton == Skeleton.COMPLEX)
@@ -43,8 +43,10 @@ class ComplexesTest {
             val reference = Complexes.REFERENCE.getValue(m.id)
             m.bonds.forEach { b ->
                 val key = listOf(m.atoms[b.a].symbol, m.atoms[b.b].symbol).sorted().joinToString("-")
-                val expected = reference.lengths[key] ?: error("${m.id}: no reference length for $key")
-                assertEquals("${m.id} $key", expected, m.atoms[b.a].position.distanceTo(m.atoms[b.b].position), 0.02f)
+                // A pair may have a second measured length under "<pair> long" (the two distant waters of [Cu(H₂O)₆]²⁺).
+                val expected = listOfNotNull(reference.lengths[key] ?: error("${m.id}: no reference length for $key"), reference.lengths["$key long"])
+                val length = m.atoms[b.a].position.distanceTo(m.atoms[b.b].position)
+                assertTrue("${m.id} $key $length", expected.any { abs(it - length) < 0.02f })
             }
             val bonded = m.bonds.map { setOf(it.a, it.b) }.toSet()
             for (i in m.atoms.indices) for (j in i + 1 until m.atoms.size) {
@@ -60,7 +62,7 @@ class ComplexesTest {
 
     @Test
     fun `coordination numbers and shapes are what the cards say`() {
-        val expected = mapOf("cu_nh3_4" to 4, "ag_nh3_2" to 2, "fe_cn_6" to 6, "co_nh3_6" to 6, "cisplatin" to 4, "transplatin" to 4, "ni_co_4" to 4, "fe_co_5" to 5, "ferrocene" to 10)
+        val expected = mapOf("cu_nh3_4" to 4, "ag_nh3_2" to 2, "fe_cn_6" to 6, "co_nh3_6" to 6, "cisplatin" to 4, "transplatin" to 4, "ni_co_4" to 4, "fe_co_5" to 5, "ferrocene" to 10, "cu_h2o_6" to 6)
         expected.forEach { (id, count) ->
             val m = byId.getValue(id)
             assertEquals(id, count, donors(m).size)

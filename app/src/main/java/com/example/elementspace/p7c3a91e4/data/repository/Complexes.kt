@@ -56,6 +56,25 @@ object Complexes {
         return c
     }
 
+    /** H₂O bonded through O: its two H point away from the metal. */
+    private fun MoleculeBuilder.aqua(metal: Int, direction: Vec3, length: Float): Int {
+        val o = branch(metal, "O", direction, length, group = true)
+        tetraAround(o, metal).take(2).forEach { branch(o, "H", it, MoleculeBuilder.O_H) }
+        return o
+    }
+
+    /** Four water molecules close in the square, two further away above and below (the Jahn–Teller distortion). */
+    private fun hexaaquaCopper() =
+        MoleculeBuilder().apply {
+            val cu = atom("Cu", Vec3.ZERO, group = true)
+            val near = SQUARE.map { aqua(cu, it, CU_O_SHORT) }
+            listOf(Vec3(0f, 0f, 1f), Vec3(0f, 0f, -1f)).forEach { aqua(cu, it, CU_O_LONG) }
+            angle(cu, near[0], near[1], "90°")
+        }
+
+    private const val CU_O_SHORT = 1.95f
+    private const val CU_O_LONG = 2.29f
+
     private fun tetraammineCopper() =
         MoleculeBuilder().apply {
             val cu = atom("Cu", Vec3.ZERO, group = true)
@@ -155,6 +174,15 @@ object Complexes {
                 L10n("向硫酸铜溶液里滴氨水，先出现蓝色沉淀，氨水过量后沉淀溶解，变成深蓝色的透明溶液：深蓝色就是它。再加乙醇，会析出深蓝色晶体 [Cu(NH₃)₄]SO₄·H₂O。", "Add ammonia solution to copper sulfate: first a blue precipitate, then, with excess ammonia, a clear deep-blue solution. That deep blue is this ion. Adding ethanol brings out deep-blue crystals of [Cu(NH₃)₄]SO₄·H₂O."),
                 mapOf("Cu-N" to 2.03f, "H-N" to N_H),
                 src(S_PEP, paper("键长：Morosin, Acta Crystallogr. B 25, 19 (1969)", "10.1107/s0567740869001725")),
+            ),
+            entry(
+                "cu_h2o_6", L10n("六水合铜(II)离子", "Hexaaquacopper(II) ion"), "CuO6H12", "[Cu(H2O)6]²⁺", hexaaquaCopper(),
+                L10n("Cu²⁺ 周围有 6 个水分子，用氧原子对着它，但不是正八面体：同一平面上的 4 个离得近（Cu—O 约 1.95 Å），上下两个离得远（约 2.29 Å），八面体被拉长了。这叫姜–泰勒畸变。", "Six water molecules surround Cu²⁺, each turned oxygen-first, but not as a regular octahedron: the four in one plane are close (Cu–O about 1.95 Å) and the two above and below are further away (about 2.29 Å). The octahedron is stretched: the Jahn–Teller distortion."),
+                L10n("配位键 O→Cu", "Coordinate bonds O→Cu"),
+                L10n("硫酸铜溶液的蓝色就是它的颜色。Cu²⁺ 有 9 个 d 电子，在正八面体里这些电子的排布不对称；把八面体沿一个方向拉长，能量反而更低，所以它自己就「变形」了。往溶液里加氨水，水分子被氨换掉，变成深蓝色的四氨合铜离子。", "The blue of copper sulfate solution is the colour of this ion. Cu²⁺ has nine d electrons, which cannot be arranged evenly in a regular octahedron; stretching the octahedron along one direction lowers the energy, so the ion distorts of its own accord. Add ammonia and the water molecules are replaced: the deep blue tetraamminecopper ion."),
+                mapOf("Cu-O" to CU_O_SHORT, "Cu-O long" to CU_O_LONG, "H-O" to MoleculeBuilder.O_H),
+                src(greenwood(28, "Copper, Silver and Gold"), paper("键长：Persson, Persson, Sandström & Ullström, J. Chem. Soc., Dalton Trans. 2002, 1256", "10.1039/b200698g")),
+                compareWith = "cu_nh3_4", compareNote = L10n("6 个水，拉长的八面体 · 浅蓝", "Six waters, a stretched octahedron · pale blue"),
             ),
             entry(
                 "ag_nh3_2", L10n("二氨合银(I)离子", "Diamminesilver(I) ion"), "AgN2H6", "[Ag(NH3)2]⁺", diammineSilver(),

@@ -1319,7 +1319,7 @@ object Experiments {
             Experiment(
                 id = "titration",
                 name = L10n("酸碱中和滴定：用已知浓度的酸测碱的浓度", "Acid–base titration: finding an alkali's concentration with an acid of known concentration"),
-                setup = L10n("铁架台上夹着一支滴定管，里面是已知浓度的盐酸。下面的锥形瓶里是待测的氢氧化钠溶液，滴了 2 滴酚酞，呈红色。", "A burette clamped on an iron stand holds hydrochloric acid of known concentration. In the conical flask below is the sodium hydroxide solution to be measured, red with two drops of phenolphthalein."),
+                setup = L10n("铁架台上夹着一支滴定管，里面是已知浓度的盐酸（盐酸是无色的，图里画成淡蓝色只是为了看清液面）。下面的锥形瓶里是待测的氢氧化钠溶液，滴了 2 滴酚酞，呈红色。", "A burette clamped on an iron stand holds hydrochloric acid of known concentration (the acid is colourless; it is drawn pale blue only so that its level shows). In the conical flask below is the sodium hydroxide solution to be measured, red with two drops of phenolphthalein."),
                 props = listOf(stand(), LabProp("flask", RING_X, 0f, FLASK, glass = true)),
                 start = burette(0.9f) + inFlask(PINK),
                 steps =

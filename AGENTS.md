@@ -945,6 +945,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   colourless: the tint is only there to show the level).
 - The group 分离和配制 is now 分离、配制和滴定.
 
+## v1.60.0 (branch `next`, 2026-12-07): [Cu(H₂O)₆]²⁺ and its Jahn–Teller distortion
+
+- `Complexes.ALL` has ten: new is `cu_h2o_6`, four waters at 1.95 Å in the square and two at 2.29 Å above and below
+  (`aqua()` puts a water on the metal through O). Compared with `cu_nh3_4` on the card.
+- Lengths: Persson, Persson, Sandström & Ullström, J. Chem. Soc., Dalton Trans. 2002, 1256 (DOI resolved in Crossref:
+  title, authors, journal, year, first page). **The two numbers are from memory of that paper's abstract**: the
+  publisher's page answered 403 to both the fetch tool and the browser, so they were not re-read. Check before release.
+- `ComplexesTest`: a pair of elements may have a second measured length under `"<pair> long"`.
+- The titration's set-up text now says the acid is drawn pale blue only to show its level (v1.59.0 left that unsaid).
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
