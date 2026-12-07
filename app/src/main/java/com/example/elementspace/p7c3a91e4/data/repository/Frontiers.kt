@@ -5,9 +5,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 36 topics since v1.45.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 43 topics since v1.55.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06). Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 on 2026-12-07). Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -766,6 +766,146 @@ object Frontiers {
                 ),
                 elements = listOf(6, 7, 17),
                 papers = listOf(Paper("Dherange, Kelly, Liles, Sigman, Levin", "Carbon Atom Insertion into Pyrroles and Indoles Promoted by Chlorodiazirines", "J. Am. Chem. Soc. 143, 11337–11344", 2021, "10.1021/jacs.1c06287")),
+            ),
+            FrontierTopic(
+                id = "ozone",
+                title = L10n("臭氧层和氟利昂：一个氯原子能毁掉成千上万个臭氧分子", "The ozone layer and CFCs: one chlorine atom destroys thousands of ozone molecules"),
+                tagline = L10n("化学家先在纸上算出了危险，十年后南极上空真的出现了「空洞」。", "Chemists worked the danger out on paper; ten years later a hole really did open over Antarctica."),
+                prize = nobel(1995, "Chemistry", "化学", "Paul Crutzen, Mario Molina, F. Sherwood Rowland", "保罗·克鲁岑、马里奥·莫利纳、舍伍德·罗兰"),
+                what = L10n(
+                    "平流层里的臭氧 O₃ 挡住了太阳光里大部分对生物有害的紫外线。氟利昂（氯氟烃）曾被大量用作制冷剂和喷雾剂，它在低空非常稳定，会慢慢飘到平流层。1974 年莫利纳和罗兰指出：那里的强紫外线会把它的 C—Cl 键打断，放出氯原子；氯原子夺走臭氧的一个氧（Cl + O₃ → ClO + O₂），ClO 再遇到氧原子又变回氯原子（ClO + O → Cl + O₂）。氯原子自己没有被消耗，是催化剂，可以一遍遍重复。",
+                    "Ozone, O₃, in the stratosphere stops most of the ultraviolet light that harms living things. CFCs (chlorofluorocarbons) were once used in huge amounts as refrigerants and spray-can propellants; they are very stable near the ground and drift slowly up to the stratosphere. In 1974 Molina and Rowland pointed out that the strong ultraviolet light there breaks their C–Cl bonds and frees chlorine atoms; a chlorine atom takes one oxygen from ozone (Cl + O₃ → ClO + O₂), and ClO meeting an oxygen atom gives the chlorine atom back (ClO + O → Cl + O₂). The chlorine atom is not used up: it is a catalyst and goes round again and again.",
+                ),
+                why = L10n(
+                    "1985 年，科学家发现南极上空的臭氧每年春天都大幅减少。1987 年各国签订《蒙特利尔议定书》，逐步停用氟利昂。这是科学预警变成全球行动的一个例子：大气里的氯已经在减少，臭氧层正在慢慢恢复。",
+                    "In 1985 scientists found that the ozone over Antarctica thinned drastically every spring. In 1987 the Montreal Protocol was signed and CFCs were phased out. It is a case of a scientific warning turning into worldwide action: chlorine in the atmosphere is already falling and the ozone layer is slowly recovering.",
+                ),
+                open = L10n(
+                    "氟利昂在大气里能存在几十年到上百年，所以恢复很慢，预计要到本世纪中叶前后。替代它的一些含氟气体不破坏臭氧，却是很强的温室气体，也在被逐步限制。",
+                    "CFCs last for decades to more than a century in the air, so recovery is slow and is expected around the middle of this century. Some of the fluorinated gases that replaced them spare the ozone but are powerful greenhouse gases, and they are being restricted in turn.",
+                ),
+                elements = listOf(17, 8, 9, 6),
+                papers = listOf(Paper("Molina, Rowland", "Stratospheric sink for chlorofluoromethanes: chlorine atom-catalysed destruction of ozone", "Nature 249, 810–812", 1974, "10.1038/249810a0")),
+            ),
+            FrontierTopic(
+                id = "gfp",
+                title = L10n("绿色荧光蛋白：让细胞里的蛋白质自己发光", "Green fluorescent protein: making the proteins of a cell light up by themselves"),
+                tagline = L10n("来自水母的一个蛋白质，成了生物学家的「手电筒」。", "A protein from a jellyfish became the biologist's torch."),
+                prize = nobel(2008, "Chemistry", "化学", "Osamu Shimomura, Martin Chalfie, Roger Tsien", "下村脩、马丁·查尔菲、钱永健"),
+                what = L10n(
+                    "1962 年下村脩从一种水母里分离出一个在紫外光下发绿光的蛋白质。它由 238 个氨基酸组成，折叠成一个桶，桶的中心有三个相邻的氨基酸会自己反应，连成一个能发光的小环，只需要氧气，不需要别的酶。1994 年查尔菲把它的基因放进细菌和线虫，这些生物果然发出了绿光。",
+                    "In 1962 Osamu Shimomura isolated from a jellyfish a protein that glows green under ultraviolet light. It is a chain of 238 amino acids folded into a barrel; at the centre three neighbouring amino acids react with one another and close into a small ring that gives off light, needing only oxygen and no other enzyme. In 1994 Martin Chalfie put its gene into bacteria and into a roundworm, and these organisms duly glowed green.",
+                ),
+                why = L10n(
+                    "把绿色荧光蛋白的基因接在想研究的蛋白质的基因后面，这个蛋白质一合成出来就带着一盏「小灯」，在活细胞里走到哪里都看得见。钱永健弄清了它发光的化学原理，又把它改造成蓝、青、黄等颜色，可以同时跟踪几种蛋白质。",
+                    "Join the gene of green fluorescent protein to the gene of the protein one wants to study, and that protein is made with a little lamp attached, visible wherever it goes in a living cell. Roger Tsien worked out the chemistry of the glow and reshaped the protein to give blue, cyan and yellow, so several proteins can be followed at once.",
+                ),
+                open = L10n(
+                    "荧光蛋白个头不小，接上去有时会妨碍原来的蛋白质工作；红光和近红外的荧光蛋白还不够亮，而这些光才能穿透较厚的组织。",
+                    "A fluorescent protein is not small, and attaching it can sometimes get in the way of the protein it labels. Red and near-infrared ones, whose light passes through thicker tissue, are still not bright enough.",
+                ),
+                elements = listOf(6, 7, 8, 1),
+                papers = listOf(Paper("Chalfie, Tu, Euskirchen, Ward, Prasher", "Green Fluorescent Protein as a Marker for Gene Expression", "Science 263, 802–805", 1994, "10.1126/science.8303295")),
+            ),
+            FrontierTopic(
+                id = "quasicrystals",
+                title = L10n("准晶体：有序，却不重复", "Quasicrystals: ordered, yet never repeating"),
+                tagline = L10n("一张「不可能」的衍射图，改写了晶体的定义。", "An “impossible” diffraction pattern rewrote the definition of a crystal."),
+                prize = nobel(2011, "Chemistry", "化学", "Dan Shechtman", "丹·谢赫特曼"),
+                what = L10n(
+                    "晶体里的原子按同一个单元一格一格地重复，所以只能有 2、3、4、6 次旋转对称，不可能有 5 次或 10 次。1982 年谢赫特曼把铝锰合金急速冷却，在电子显微镜下却看到了 10 次对称的衍射斑点。后来人们明白，这种物质里的原子排列有严格的规律，但永远不重复，就像用两种菱形瓷砖铺成的彭罗斯拼图。",
+                    "In a crystal the atoms repeat one unit over and over, so it can only have 2-, 3-, 4- or 6-fold rotational symmetry, never 5- or 10-fold. In 1982 Dan Shechtman cooled an aluminium–manganese alloy very fast and saw, in the electron microscope, diffraction spots with 10-fold symmetry. It was later understood that the atoms of such a material follow a strict rule but never repeat, like a Penrose tiling made of two shapes of tile.",
+                ),
+                why = L10n(
+                    "这个发现起初没人相信，谢赫特曼还因此被请出了研究组。1992 年国际晶体学联合会修改了晶体的定义：只要衍射图是明锐的斑点就算晶体，不再要求周期性。准晶体又硬又滑、导热差，被用在不粘锅涂层和强化钢里；2009 年还在陨石里找到了天然的准晶体。",
+                    "At first nobody believed it, and Shechtman was asked to leave his research group. In 1992 the International Union of Crystallography changed the definition of a crystal: sharp diffraction spots are enough, and periodicity is no longer required. Quasicrystals are hard, slippery and poor conductors of heat, and are used in non-stick coatings and to strengthen steel; in 2009 a natural one was found in a meteorite.",
+                ),
+                open = L10n(
+                    "准晶体里每个原子到底在哪里，至今很难完全定出来；它们为什么能在凝固时长成这种不重复的结构，也还在研究。",
+                    "Exactly where every atom sits in a quasicrystal is still hard to determine in full; why they can grow into such a non-repeating structure as they solidify is also still being studied.",
+                ),
+                elements = listOf(13, 25),
+                papers = listOf(Paper("Shechtman, Blech, Gratias, Cahn", "Metallic Phase with Long-Range Orientational Order and No Translational Symmetry", "Phys. Rev. Lett. 53, 1951–1953", 1984, "10.1103/PhysRevLett.53.1951")),
+            ),
+            FrontierTopic(
+                id = "super_resolution",
+                title = L10n("超分辨荧光显微：用光看清比光波还小的东西", "Super-resolution microscopy: seeing with light what is smaller than its wavelength"),
+                tagline = L10n("让分子一个一个轮流发光，再把它们的位置拼起来。", "Let the molecules light up a few at a time, then put their positions together."),
+                prize = nobel(2014, "Chemistry", "化学", "Eric Betzig, Stefan Hell, William Moerner", "埃里克·贝齐格、斯特凡·黑尔、威廉·莫纳"),
+                what = L10n(
+                    "光学显微镜分不清相距小于约 0.2 微米（光波长的一半）的两个点，这是 1873 年阿贝指出的极限。绕过它靠的是荧光分子的化学性质。一种办法（黑尔）：用一圈环形的激光把周围分子的荧光「熄掉」，只留中心极小的一点发光，再逐点扫描。另一种办法（贝齐格、莫纳）：每次只让少数几个分子亮起来，它们彼此离得远，每个的中心可以定得很准；重复成千上万次，把所有位置叠成一张图。",
+                    "A light microscope cannot separate two points closer than about 0.2 micrometres (half the wavelength of light): the limit Ernst Abbe stated in 1873. The way round it uses the chemistry of fluorescent molecules. One method (Hell): a ring of laser light switches off the fluorescence of the surrounding molecules, leaving only a tiny spot at the centre glowing, and the spot is scanned point by point. The other (Betzig, Moerner): only a few molecules are lit at a time, far enough apart for the centre of each to be fixed very precisely; this is repeated thousands of times and all the positions are laid into one picture.",
+                ),
+                why = L10n(
+                    "电子显微镜看得更细，但样品必须是死的。超分辨荧光显微能在活细胞里看到几十纳米的细节：神经细胞之间的突触、细胞里的骨架、单个蛋白质怎样聚在一起。",
+                    "An electron microscope sees finer detail, but only in dead samples. Super-resolution fluorescence microscopy shows details of tens of nanometres in living cells: the synapses between nerve cells, the skeleton inside a cell, single proteins gathering together.",
+                ),
+                open = L10n(
+                    "看得越细，需要的光越强、时间越长，容易把荧光分子「漂白」，也可能伤到细胞。更亮、更耐用、能反复开关的荧光分子，是化学家正在做的事。",
+                    "The finer the detail, the stronger the light and the longer the time needed, which bleaches the fluorescent molecules and may harm the cell. Brighter, tougher fluorescent molecules that can be switched on and off many times are what chemists are working on.",
+                ),
+                elements = listOf(6, 7, 8),
+                papers = listOf(Paper("Betzig, Patterson, Sougrat, Lindwasser et al.", "Imaging Intracellular Fluorescent Proteins at Nanometer Resolution", "Science 313, 1642–1645", 2006, "10.1126/science.1127344")),
+            ),
+            FrontierTopic(
+                id = "cryo_em",
+                title = L10n("冷冻电镜：把蛋白质「冻」在玻璃一样的冰里拍照", "Cryo-electron microscopy: photographing proteins frozen in glass-like ice"),
+                tagline = L10n("不用结晶，也能看到生物大分子里的每个原子。", "Every atom of a large biological molecule, without growing a crystal."),
+                prize = nobel(2017, "Chemistry", "化学", "Jacques Dubochet, Joachim Frank, Richard Henderson", "雅克·杜博歇、约阿希姆·弗兰克、理查德·亨德森"),
+                what = L10n(
+                    "电子显微镜里是真空，水会蒸发，蛋白质会塌掉；电子束还会把它打坏。杜博歇的办法是把一薄层样品溶液极快地冷却，水来不及结成冰晶，变成像玻璃一样的固体，蛋白质保持着原来的形状。这样拍出的每张照片都很模糊，弗兰克发明了算法，把几十万张不同角度的模糊照片合成一个清晰的三维结构。1990 年亨德森第一次用电子显微镜得到了一个蛋白质的原子级结构。",
+                    "Inside an electron microscope is a vacuum: water evaporates and proteins collapse, and the electron beam damages them as well. Jacques Dubochet's answer was to cool a thin film of the sample solution so fast that the water has no time to form ice crystals and becomes a solid like glass, with the proteins keeping their shape. Each picture taken this way is very blurred; Joachim Frank devised the computation that merges hundreds of thousands of blurred pictures from different angles into one sharp three-dimensional structure. In 1990 Richard Henderson obtained the first atomic-level structure of a protein with an electron microscope.",
+                ),
+                why = L10n(
+                    "很多重要的蛋白质长不出晶体，X 射线衍射对它们无能为力，比如嵌在细胞膜里的蛋白质和巨大的分子机器。2013 年以后有了新的电子探测器，分辨率大幅提高，冷冻电镜成了测定生物大分子结构的主要方法之一，新药的设计也常常从这样的结构出发。",
+                    "Many important proteins will not form crystals, and X-ray diffraction can do nothing with them: proteins set in cell membranes, for instance, and huge molecular machines. With new electron detectors after 2013 the resolution rose sharply, and cryo-EM became one of the main ways of determining the structures of large biological molecules; the design of new drugs often starts from such a structure.",
+                ),
+                open = L10n(
+                    "很小的蛋白质和形状多变的分子仍然难测；仪器昂贵，数据量巨大。人们还想直接在冷冻的细胞切片里看分子，而不是先把它们提纯出来。",
+                    "Very small proteins and molecules that keep changing shape are still hard; the instruments are costly and the data enormous. People also want to see molecules directly in frozen slices of cells, without purifying them first.",
+                ),
+                elements = listOf(1, 8, 6, 7),
+                papers = listOf(Paper("Henderson, Baldwin, Ceska, Zemlin et al.", "Model for the structure of bacteriorhodopsin based on high-resolution electron cryo-microscopy", "J. Mol. Biol. 213, 899–929", 1990, "10.1016/S0022-2836(05)80271-2")),
+            ),
+            FrontierTopic(
+                id = "nanotubes",
+                title = L10n("碳纳米管：把石墨烯卷成一根管子", "Carbon nanotubes: a sheet of graphene rolled into a tube"),
+                tagline = L10n("直径只有几纳米，怎么卷决定它是金属还是半导体。", "A few nanometres across, and how it is rolled decides whether it is a metal or a semiconductor."),
+                prize = null,
+                what = L10n(
+                    "1991 年饭岛澄男在电弧放电产生的炭灰里，用电子显微镜看到了针状的碳管：管壁是碳原子连成的六边形网，像一层石墨烯卷起来，一层套一层。后来又做出了只有一层壁的单壁碳纳米管，直径大约 1 纳米，长度却可以是直径的上百万倍。",
+                    "In 1991 Sumio Iijima, looking with an electron microscope at the soot from an electric arc between carbon rods, saw needle-like tubes of carbon: their walls are a hexagonal net of carbon atoms, like a sheet of graphene rolled up, one tube inside another. Single-walled nanotubes were made later, about 1 nanometre across and up to millions of times longer than they are wide.",
+                ),
+                why = L10n(
+                    "同样是六边形碳网，卷的方向不同，电子的行为就不同：有的管子像金属一样导电，有的是半导体。碳碳键很强，所以纳米管又轻又结实，导热也好。今天它最大的用途是加进锂离子电池的电极里帮助导电，也用来增强塑料和橡胶。",
+                    "The same hexagonal net of carbon behaves differently according to the direction in which it is rolled: some tubes conduct like metals, others are semiconductors. The carbon–carbon bonds are very strong, so nanotubes are light and tough and carry heat well. Their largest use today is in the electrodes of lithium-ion batteries, where they help conduction; they also reinforce plastics and rubber.",
+                ),
+                open = L10n(
+                    "合成出来的总是各种管子的混合物，要得到只有一种卷法的纳米管仍然很难，而做芯片恰恰需要纯的半导体型。把单根管子的强度带到一根看得见的纤维里，也还差得远。",
+                    "What is made is always a mixture of tubes; getting nanotubes of one single kind is still hard, and chips need pure semiconducting ones. Carrying the strength of a single tube over into a fibre large enough to see is also a long way off.",
+                ),
+                elements = listOf(6),
+                papers = listOf(Paper("Iijima", "Helical microtubules of graphitic carbon", "Nature 354, 56–58", 1991, "10.1038/354056a0")),
+            ),
+            FrontierTopic(
+                id = "dna_origami",
+                title = L10n("DNA 折纸：用碱基配对「编程」，折出纳米图案", "DNA origami: programming shapes on the nanometre scale with base pairing"),
+                tagline = L10n("一条长链加两百多条短链，自己折成笑脸和地图。", "One long strand and some two hundred short ones fold themselves into smiley faces and maps."),
+                prize = null,
+                what = L10n(
+                    "DNA 的两条链靠碱基配对结合：A 只配 T，G 只配 C。既然配对规则这么严格，就可以把它当成建筑材料。2006 年罗特蒙德取一条约 7000 个碱基的长单链（来自一种病毒），再设计两百多条短链，每条短链的两段分别和长链上相隔很远的两处配对，把那两处拉到一起，像订书钉一样。把它们混在一起加热再慢慢冷却，长链就自己折成了预先设计的形状，大小约 100 纳米。",
+                    "The two strands of DNA hold together by base pairing: A pairs only with T, and G only with C. Rules as strict as these make DNA a building material. In 2006 Paul Rothemund took one long single strand of about 7000 bases (from a virus) and designed some two hundred short strands, each of which pairs with two stretches of the long strand that lie far apart and pulls them together, like a staple. Mixed, heated and slowly cooled, the long strand folds itself into the shape designed beforehand, about 100 nanometres across.",
+                ),
+                why = L10n(
+                    "这是「自下而上」造东西的一个范例：不用任何工具去摆放原子，结构的信息全写在分子的序列里。折好的 DNA 像一块纳米尺度的面包板，可以在指定的位置精确到几纳米地安放蛋白质、金属颗粒或荧光分子；人们也在用它做能在特定细胞旁打开的药物「盒子」。",
+                    "It is a model of building from the bottom up: no tool places the atoms, and all the information about the structure is written in the sequences of the molecules. The folded DNA works like a breadboard on the nanometre scale, on which proteins, metal particles or fluorescent molecules can be set at chosen places to within a few nanometres; people are also making boxes of it that open beside particular cells to release a drug.",
+                ),
+                open = L10n(
+                    "合成那么多短链并不便宜；DNA 结构在体内会被酶降解，在缺少盐的环境里会散开。怎样做得更大、更结实、更便宜，是这个领域的共同课题。",
+                    "Synthesising so many short strands is not cheap; DNA structures are broken down by enzymes in the body and fall apart where salt is lacking. Making them larger, sturdier and cheaper is the shared task of the field.",
+                ),
+                elements = listOf(6, 7, 8, 15),
+                papers = listOf(Paper("Rothemund", "Folding DNA to create nanoscale shapes and patterns", "Nature 440, 297–302", 2006, "10.1038/nature04586")),
             ),
         )
 

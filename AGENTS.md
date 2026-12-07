@@ -898,6 +898,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Linked from ethanol (with `c2h4_h2o`) and from acetaldehyde.
 - `MoleculeLibraryTest`: the valence table knows Na, and a sodium atom among the reactants may stand alone (0 bonds).
 
+## v1.55.0 (branch `next`, 2026-12-07): seven more frontier topics
+
+- `Frontiers.ALL` has 43 topics. New: `ozone` (CFCs and the ozone layer, Nobel 1995; Molina & Rowland 1974), `gfp`
+  (Nobel 2008; Chalfie et al. 1994), `quasicrystals` (Nobel 2011; Shechtman et al. 1984), `super_resolution` (Nobel
+  2014; Betzig et al. 2006), `cryo_em` (Nobel 2017; Henderson et al. 1990), `nanotubes` (Iijima 1991), `dna_origami`
+  (Rothemund 2006). Every DOI was looked up in Crossref on 2026-12-07.
+- Dates and figures in the texts (1962, 238 amino acids, 1982 / 1992 / 2009 for quasicrystals, 0.2 µm, about 7000 bases
+  and two hundred staples, 1985 and 1987 for the ozone hole and the Montreal Protocol) are from memory of the Nobel
+  announcements and the papers, not re-read for this version.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
