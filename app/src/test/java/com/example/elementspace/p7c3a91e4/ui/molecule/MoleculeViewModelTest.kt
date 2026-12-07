@@ -46,7 +46,7 @@ class MoleculeViewModelTest {
         advanceUntilIdle()
         assertEquals("ethanol", vm.state.value.molecule?.id)
         assertEquals("ether", vm.state.value.partner?.id)
-        assertEquals(listOf("esterification"), vm.state.value.reactions.map { it.id })
+        assertEquals(listOf("ethanol_na", "ethanol_o2", "c2h4_h2o", "esterification"), vm.state.value.reactions.map { it.id })
     }
 
     @Test

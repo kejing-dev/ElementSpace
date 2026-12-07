@@ -356,7 +356,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     both(S_JUNIOR_FUEL, S_ORG_3),
                     compareWith = "ether",
                     compareNote = L10n("有 —OH · 能和钠反应", "Has –OH · reacts with sodium"),
-                    reactionIds = listOf("esterification"),
+                    reactionIds = listOf("ethanol_na", "ethanol_o2", "c2h4_h2o", "esterification"),
                 ),
                 make(
                     "ether", L10n("二甲醚", "Dimethyl ether"), "C2H6O", "CH3OCH3",

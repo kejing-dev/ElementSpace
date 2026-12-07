@@ -19,7 +19,7 @@ import kotlin.math.abs
 class MoleculeLibraryTest {
     private val library = BundledMoleculeRepository.LIBRARY
     private val reactions = BundledReactionRepository().all()
-    private val valence = mapOf("C" to 4f, "H" to 1f, "O" to 2f, "Cl" to 1f, "Br" to 1f)
+    private val valence = mapOf("C" to 4f, "H" to 1f, "O" to 2f, "Cl" to 1f, "Br" to 1f, "Na" to 1f)
 
     /** Textbook bond lengths (Å) by sorted element pair and order. */
     private val lengths =
@@ -141,8 +141,8 @@ class MoleculeLibraryTest {
     }
 
     @Test
-    fun `five organic reactions, balanced, four steps each`() {
-        assertEquals(setOf("ch4_cl2", "c2h4_br2", "c2h4_h2", "c2h4_h2o", "esterification"), organic.map { it.id }.toSet())
+    fun `seven organic reactions, balanced, four steps each`() {
+        assertEquals(setOf("ch4_cl2", "c2h4_br2", "c2h4_h2", "c2h4_h2o", "ethanol_na", "ethanol_o2", "esterification"), organic.map { it.id }.toSet())
         organic.forEach { r ->
             assertTrue(r.id, ChemicalFormula.balanced(r))
             assertEquals(r.id, 4, r.steps.size)
@@ -168,7 +168,11 @@ class MoleculeLibraryTest {
             val last = r.steps.last().frame
             listOf(first, last).forEach { frame ->
                 val v = valences(frame) { true }
-                frame.atoms.forEach { a -> assertEquals("${r.id} ${a.id}", valence.getValue(a.symbol).toInt(), v[a.id] ?: 0) }
+                frame.atoms.forEach { a ->
+                    // A metal atom among the reactants stands alone (the sodium that meets ethanol): no bonds yet.
+                    val free = frame === first && a.symbol == "Na"
+                    assertEquals("${r.id} ${a.id}", if (free) 0 else valence.getValue(a.symbol).toInt(), v[a.id] ?: 0)
+                }
             }
             assertTrue(r.id, first.bonds.none { it.mark == BondMark.NEW })
             assertTrue(r.id, r.steps[1].frame.bonds.any { it.mark == BondMark.BREAK || it.mark == BondMark.BREAK_ONE })

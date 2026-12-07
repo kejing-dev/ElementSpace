@@ -889,6 +889,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Linked from the ethylene molecule (`reactionIds`). The pressure of the hydration is a `ConditionKind.NOTE`: it is on
   the card (equation and chips); the 3D scene draws the flame and the catalyst tag only.
 
+## v1.54.0 (branch `next`, 2026-12-07): ethanol with sodium, ethanol oxidised to acetaldehyde
+
+- `OrganicReactions.ALL` has seven. New, both from 必修第二册 第七章第三节: `ethanol_na` (2CH₃CH₂OH + 2Na →
+  2CH₃CH₂ONa + H₂: the O–H bonds break, Na sits where the H was, 2.1 Å from O, the two H pair up) and `ethanol_o2`
+  (2CH₃CH₂OH + O₂ → 2CH₃CHO + 2H₂O, Cu and heat: each ethanol loses the H of O–H and one H of CH₂, the carbon goes
+  flat with C=O 1.21 Å and 120° angles, each O atom of O₂ takes two H). `twoEthanols` lays out the pair.
+- Linked from ethanol (with `c2h4_h2o`) and from acetaldehyde.
+- `MoleculeLibraryTest`: the valence table knows Na, and a sodium atom among the reactants may stand alone (0 bonds).
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

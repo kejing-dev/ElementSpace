@@ -349,6 +349,158 @@ object OrganicReactions {
         )
     }
 
+    // ---- ethanol with sodium, and ethanol oxidised to acetaldehyde (v1.54.0) ---------------------
+
+    /** Two ethanol molecules, one above the other, mirror images in y, their OH to the right: ids a0..a8 and b0..b8 (0, 1 = C; 2 = O; 3 = H on O; 7, 8 = H of CH₂). */
+    private fun twoEthanols(cast: Cast): Map<String, Vec3> =
+        cast.add("a", BundledMoleculeRepository.build("ethanol"), Vec3(-1.6f, 2.2f, 0f)) +
+            cast.add("b", BundledMoleculeRepository.build("ethanol"), Vec3(-1.6f, -2.2f, 0f)) { Vec3(it.x, -it.y, it.z) }
+
+    private fun ethanolSodium(): Reaction {
+        val cast = Cast()
+        val alcohols = twoEthanols(cast)
+        cast.symbols["n0"] = "Na"
+        cast.symbols["n1"] = "Na"
+        val start = alcohols + mapOf("n0" to Vec3(2.8f, 1.5f, 0f), "n1" to Vec3(2.8f, -1.5f, 0f))
+        val bonds = cast.bonds.toList()
+        val marked = bonds.mark("a2", "a3", BondMark.BREAK).mark("b2", "b3", BondMark.BREAK)
+        val open = bonds.without("a2", "a3").without("b2", "b3")
+        val apart = start + mapOf("a3" to Vec3(1.6f, 0.6f, 0f), "b3" to Vec3(1.6f, -0.6f, 0f), "n0" to Vec3(1.9f, 2.4f, 0f), "n1" to Vec3(1.9f, -2.4f, 0f))
+        // Each sodium takes the place the hydrogen had on its oxygen, 2.1 Å out; the two hydrogens pair up.
+        fun beside(o: String, h: String) = start.getValue(o) + MoleculeBuilder.norm(start.getValue(h) - start.getValue(o)) * 2.1f
+        val done = start + mapOf("n0" to beside("a2", "a3"), "n1" to beside("b2", "b3"), "a3" to Vec3(3.0f, 0.37f, 0f), "b3" to Vec3(3.0f, -0.37f, 0f))
+        val formed = open + FrameBond("a2", "n0", mark = BondMark.NEW) + FrameBond("b2", "n1", mark = BondMark.NEW) + FrameBond("a3", "b3", mark = BondMark.NEW)
+        return Reaction(
+            id = "ethanol_na",
+            reactants = listOf(Term(2, "CH3CH2OH"), Term(2, "Na")),
+            products = listOf(Term(2, "CH3CH2ONa"), Term(1, "H2")),
+            condition = null,
+            types = listOf(ReactionType.DISPLACEMENT),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("乙醇遇到钠", "Ethanol meets sodium",
+                        "两个乙醇分子，各有一个羟基 —OH；右边是两个钠原子。",
+                        "Two ethanol molecules, each with a hydroxyl group, –OH; on the right, two sodium atoms.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "断开的是羟基里的 O—H 键（红虚线）。乙基上的 C—H 键不断，所以每个乙醇分子只有一个 H 能被钠置换。",
+                        "It is the O–H bond of the hydroxyl group that breaks (red dashes). The C–H bonds of the ethyl group do not, so only one H of each ethanol molecule can be displaced by sodium.",
+                        cast.frame(start, marked)),
+                    step("H 离开，钠靠近", "The H leaves, sodium moves in",
+                        "两个 H 原子离开氧，钠原子靠近氧。",
+                        "The two H atoms leave their oxygens, and the sodium atoms move towards the oxygens.",
+                        cast.frame(apart, open)),
+                    step("生成乙醇钠和氢气", "Sodium ethoxide and hydrogen",
+                        "钠接在氧上，得到乙醇钠 CH₃CH₂ONa；两个 H 原子结合成一个氢分子 H₂。",
+                        "Sodium now sits on the oxygen: sodium ethoxide, CH₃CH₂ONa. The two H atoms have joined into one hydrogen molecule, H₂.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙醇羟基上的氢能被钠置换，但不如水里的氢活泼，所以反应比钠和水平缓得多。",
+                "The hydrogen of ethanol's hydroxyl group can be displaced by sodium, but it is less reactive than the hydrogen of water, so the reaction is far gentler than sodium with water.",
+            ),
+            phenomenon = L10n(
+                "钠沉在乙醇底部，表面缓慢地冒出气泡，不熔成小球；放出的气体点燃后火焰呈淡蓝色。",
+                "The sodium sinks to the bottom of the ethanol and bubbles rise slowly from its surface; it does not melt into a ball. The gas burns with a pale blue flame.",
+            ),
+            source = S_ORG_3,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
+    private fun ethanolOxidation(): Reaction {
+        val cast = Cast()
+        val alcohols = twoEthanols(cast)
+        cast.symbols["x0"] = "O"
+        cast.symbols["x1"] = "O"
+        val start = alcohols + mapOf("x0" to Vec3(2.6f, 0.605f, 0f), "x1" to Vec3(2.6f, -0.605f, 0f))
+        val bonds = cast.bonds + FrameBond("x0", "x1", 2)
+        val marked =
+            bonds.mark("a2", "a3", BondMark.BREAK).mark("b2", "b3", BondMark.BREAK)
+                .mark("a1", "a7", BondMark.BREAK).mark("b1", "b7", BondMark.BREAK).mark("x0", "x1", BondMark.BREAK)
+        val open = bonds.without("a2", "a3").without("b2", "b3").without("a1", "a7").without("b1", "b7").without("x0", "x1")
+        val apart =
+            start +
+                mapOf(
+                    "x0" to Vec3(2.6f, 1.3f, 0f), "x1" to Vec3(2.6f, -1.3f, 0f),
+                    "a3" to Vec3(1.5f, 2.1f, 0f), "a7" to Vec3(0.9f, 3.3f, 0.4f),
+                    "b3" to Vec3(1.5f, -2.1f, 0f), "b7" to Vec3(0.9f, -3.3f, 0.4f),
+                )
+        // Each oxygen atom takes two hydrogens: a water molecule (H–O–H 104.5°), the upper one above the lower.
+        val water0 = Vec3(2.6f, 1.5f, 0f)
+        val water1 = Vec3(2.6f, -1.5f, 0f)
+        // The carbon that lost an H is flat now: C, O and H at 120° round it, C=O 1.21 Å.
+        fun aldehyde(p: String): Map<String, Vec3> {
+            val c = start.getValue("${p}1")
+            val u = MoleculeBuilder.norm(start.getValue("${p}0") - c)
+            val toO = start.getValue("${p}2") - c
+            val v = MoleculeBuilder.norm(toO - u * MoleculeBuilder.dot(toO, u))
+            return mapOf(
+                "${p}2" to c + (u * -0.5f + v * 0.866f) * MoleculeBuilder.C_DOUBLE_O,
+                "${p}8" to c + (u * -0.5f - v * 0.866f) * MoleculeBuilder.C_H,
+            )
+        }
+        val done =
+            start + aldehyde("a") + aldehyde("b") +
+                mapOf(
+                    "x0" to water0, "a3" to water0 + Vec3(-0.759f, -0.588f, 0f), "a7" to water0 + Vec3(0.759f, -0.588f, 0f),
+                    "x1" to water1, "b3" to water1 + Vec3(-0.759f, 0.588f, 0f), "b7" to water1 + Vec3(0.759f, 0.588f, 0f),
+                )
+        val formed =
+            open.mark("a1", "a2", BondMark.NEW, order = 2).mark("b1", "b2", BondMark.NEW, order = 2) +
+                FrameBond("x0", "a3", mark = BondMark.NEW) + FrameBond("x0", "a7", mark = BondMark.NEW) +
+                FrameBond("x1", "b3", mark = BondMark.NEW) + FrameBond("x1", "b7", mark = BondMark.NEW)
+        return Reaction(
+            id = "ethanol_o2",
+            reactants = listOf(Term(2, "CH3CH2OH"), Term(1, "O2")),
+            products = listOf(Term(2, "CH3CHO"), Term(2, "H2O")),
+            condition = L10n("Cu、△", "Cu, heat"),
+            visuals =
+                listOf(
+                    ConditionVisual(ConditionKind.HEAT, L10n("加热", "heat")),
+                    ConditionVisual(ConditionKind.CATALYST, L10n("Cu · 催化剂", "Cu · catalyst")),
+                ),
+            types = listOf(ReactionType.REDOX),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("乙醇遇到氧气", "Ethanol meets oxygen",
+                        "两个乙醇分子和一个氧分子 O₂（O=O 双键）。要有铜作催化剂并加热。",
+                        "Two ethanol molecules and one oxygen molecule, O₂ (an O=O double bond). Copper as catalyst and heat are needed.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "每个乙醇断两个键：羟基的 O—H 键，和连着羟基的那个碳上的一个 C—H 键。氧分子的 O=O 也断开。",
+                        "Each ethanol breaks two bonds: the O–H of the hydroxyl group and one C–H on the carbon that carries it. The O=O of the oxygen molecule breaks too.",
+                        cast.frame(start, marked)),
+                    step("脱去两个 H", "Two H come off",
+                        "每个乙醇分子脱下两个 H 原子；氧分子分成两个氧原子，各去接两个 H。",
+                        "Each ethanol molecule gives up two H atoms; the oxygen molecule has split into two atoms, each on its way to two H.",
+                        cast.frame(apart, open)),
+                    step("生成乙醛和水", "Acetaldehyde and water",
+                        "脱了氢的碳和氧之间变成 C=O 双键，这个碳连的三个原子落在同一平面上：乙醇变成了乙醛 CH₃CHO。脱下来的 H 和氧结合成水。",
+                        "The carbon that lost hydrogen now shares a C=O double bond with oxygen, and its three neighbours lie in one plane: ethanol has become acetaldehyde, CH₃CHO. The hydrogens that came off have joined oxygen as water.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙醇的催化氧化：在铜或银催化、加热的条件下，乙醇被氧气氧化成乙醛。有机物「去氢」就是被氧化。",
+                "The catalytic oxidation of ethanol: with copper or silver as catalyst and heat, oxygen oxidises ethanol to acetaldehyde. For an organic molecule, losing hydrogen is being oxidised.",
+            ),
+            phenomenon = L10n(
+                "烧红的铜丝在空气里变黑，趁热插进乙醇又变回红色；反复几次，能闻到刺激性气味（乙醛）。",
+                "A red-hot copper wire turns black in air and red again when plunged, still hot, into ethanol; after a few rounds there is a sharp smell (acetaldehyde).",
+            ),
+            source = S_ORG_3,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
     // ---- CH3COOH + CH3CH2OH <=> CH3COOCH2CH3 + H2O ---------------------------------------------
 
     private fun esterification(): Reaction {
@@ -422,5 +574,5 @@ object OrganicReactions {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), esterification()) }
+    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), ethanolSodium(), ethanolOxidation(), esterification()) }
 }
