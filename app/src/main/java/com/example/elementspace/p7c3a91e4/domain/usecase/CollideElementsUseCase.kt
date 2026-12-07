@@ -63,6 +63,9 @@ class CollideElementsUseCase(
             )
         }
 
+        // Caesium and gold are two metals that do make a compound (CsAu, with Au⁻): do not say "an alloy, no reaction".
+        if (pair == setOf("Cs", "Au")) return CollideResult.NoCommonReaction
+
         if (a.isMetal() && b.isMetal()) {
             return CollideResult.NoReaction(
                 L10n(

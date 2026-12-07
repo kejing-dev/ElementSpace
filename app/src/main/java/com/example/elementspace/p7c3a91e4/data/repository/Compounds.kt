@@ -52,6 +52,7 @@ object Compounds {
     private val G_SN = ge(10, "锗、锡、铅", "Ge, Sn, Pb")
     private val G_N = ge(11, "氮", "Nitrogen")
     private val G_P = ge(12, "磷", "Phosphorus")
+    private val G_AS = ge(13, "砷、锑、铋", "As, Sb, Bi")
     private val G_S = ge(15, "硫", "Sulfur")
     private val G_SE = ge(16, "硒、碲、钋", "Se, Te, Po")
     private val G_HAL = ge(17, "卤素", "The halogens")
@@ -68,6 +69,9 @@ object Compounds {
     private val G_ZN = ge(29, "锌、镉、汞", "Zn, Cd, Hg")
     private val G_LN = ge(30, "镧系元素", "The lanthanides")
     private val G_AN = ge(31, "锕系元素", "The actinides")
+
+    /** Nagamatsu, Nakagawa, Muranaka, Zenitani & Akimitsu, Nature 410, 63–64 (2001), DOI 10.1038/35065039. */
+    private val P_MGB2 = L10n("Nagamatsu 等，《Nature》410 卷 63–64 页（2001），DOI 10.1038/35065039", "Nagamatsu et al., Nature 410, 63–64 (2001), DOI 10.1038/35065039")
 
     private fun both(a: L10n, b: L10n) = L10n("${a.zh}；${b.zh}", "${a.en}; ${b.en}")
 
@@ -265,6 +269,42 @@ object Compounds {
             alloy("Ga", "In", "镓铟合金", "Gallium–indium alloy", "熔点约 16 ℃，常温下是无毒的液态金属；用于柔性电路和散热。", "Melting near 16 °C, it is a non-toxic liquid metal at room temperature, used in flexible circuits and cooling.", G_AL),
             alloy("Co", "Cr", "钴铬合金", "Cobalt–chromium alloy", "耐磨、耐腐蚀，用来做人造关节和牙科修复体。", "Wear- and corrosion-resistant: used for artificial joints and dental restorations.", G_CO),
             alloy("Bi", "Sn", "低熔点合金", "Fusible alloy", "含铋的合金熔点很低（有的不到 100 ℃），用在保险丝和自动喷淋头里。", "Alloys with bismuth melt very low (some below 100 °C) and are used in fuses and automatic sprinkler heads.", G_SN),
+            // ---- v1.69.0: more compounds of the heavier and rarer elements ----------------------------
+            molecular("As2O3", "三氧化二砷", "Arsenic trioxide", "白色粉末，剧毒，古时叫砒霜；现在在医生手里用来治疗一种白血病（急性早幼粒细胞白血病）。", "A white powder and a notorious poison; today, in doctors' hands, it treats one kind of leukaemia (acute promyelocytic leukaemia).", G_AS),
+            molecular("Sb2O3", "三氧化二锑", "Antimony trioxide", "白色粉末，加进塑料和织物里帮助阻燃。", "A white powder added to plastics and fabrics to help make them flame-retardant.", G_AS),
+            molecular("As4S4", "雄黄", "Realgar", "橘红色的矿物，由 As₄S₄ 笼状分子组成；端午节的雄黄酒里放的就是它，有毒。", "An orange-red mineral made of cage-shaped As₄S₄ molecules; the realgar wine of the Dragon Boat Festival contains it. Toxic.", G_AS),
+            network("As2S3", "雌黄", "Orpiment", "柠檬黄色的矿物，古代的黄色颜料；从前用它涂改写错的字，「信口雌黄」由此而来。", "A lemon-yellow mineral and an ancient yellow pigment; in old China it was used to paint over writing mistakes.", G_AS),
+            network("Sb2S3", "三硫化二锑", "Antimony trisulfide", "辉锑矿，炼锑的主要矿石；安全火柴的火柴头里有它，古代也用作画眼线的黑色颜料。", "Stibnite, the main ore of antimony; it is in the heads of safety matches and was the black eye paint of the ancient world.", G_AS),
+            molecular("SbF5", "五氟化锑", "Antimony pentafluoride", "黏稠的无色液体；和氟化氢或氟磺酸混合，得到比纯硫酸还强上亿倍的「超强酸」。", "A viscous colourless liquid; mixed with hydrogen fluoride or fluorosulfuric acid it gives superacids, more than a hundred million times stronger than pure sulfuric acid.", G_AS),
+            network("Bi2Te3", "碲化铋", "Bismuth telluride", "热电材料：通上电流，一面变冷一面变热，用在车载小冰箱和芯片的制冷片里。", "A thermoelectric material: pass a current and one face cools while the other warms; used in portable coolers and chip-cooling modules.", G_AS),
+            molecular("OsO4", "四氧化锇", "Osmium tetroxide", "淡黄色晶体，约 40 ℃ 就熔化，容易挥发，蒸气剧毒、伤眼睛；电子显微镜制样时用它给生物组织染色。", "Pale yellow crystals that melt at about 40 °C and evaporate easily; the vapour is very toxic and attacks the eyes. It stains biological tissue for electron microscopy.", G_FE),
+            ionic("ZrO2", "二氧化锆", "Zirconium dioxide", "又硬又耐高温的白色陶瓷：陶瓷刀、假牙、汽车的氧传感器；立方晶型的还用来仿钻石。", "A hard white ceramic that stands great heat: ceramic knives, dental crowns, the oxygen sensors of cars; its cubic form imitates diamond.", G_TI),
+            ionic("HfO2", "二氧化铪", "Hafnium dioxide", "2007 年起，电脑芯片的晶体管里用它代替二氧化硅做绝缘层，漏电更少。", "Since 2007 it has replaced silicon dioxide as the insulating layer in the transistors of computer chips, where it leaks less current.", G_TI),
+            ionic("Ta2O5", "五氧化二钽", "Tantalum pentoxide", "钽电容里那层极薄的绝缘膜；手机和电脑里有很多这样的小电容。", "The very thin insulating film inside tantalum capacitors, many of which sit in every phone and computer.", G_V),
+            ionic("CeO2", "二氧化铈", "Cerium dioxide", "淡黄色粉末，抛光玻璃和镜片用；在汽车尾气催化转化器里负责储存和释放氧。", "A pale yellow powder used to polish glass and lenses; in a car's catalytic converter it stores and releases oxygen.", G_LN),
+            ionic("Eu2O3", "氧化铕", "Europium oxide", "少量掺进氧化钇里，受激发时发出鲜红的光：彩电和节能灯的红色荧光粉。", "A little of it in yttrium oxide glows bright red when excited: the red phosphor of colour televisions and energy-saving lamps.", G_LN),
+            ionic("Y2O3", "氧化钇", "Yttrium oxide", "红色荧光粉的基质；加进二氧化锆里能把它稳定在立方晶型。", "The host of the red phosphor; added to zirconium dioxide it keeps it in the cubic form.", G_LA),
+            ionic("In2O3", "氧化铟", "Indium oxide", "掺入少量锡就是氧化铟锡（ITO）：既透明又导电，触摸屏和液晶屏的电极都用它。", "With a little tin it is indium tin oxide (ITO): transparent yet conducting, the electrode of touch screens and liquid-crystal displays.", G_AL),
+            network("GeO2", "二氧化锗", "Germanium dioxide", "掺进石英玻璃里能提高折射率，光纤中间传光的纤芯就是这样做的。", "Added to silica glass it raises the refractive index: this is how the light-carrying core of an optical fibre is made.", G_SN),
+            ionic("ThO2", "二氧化钍", "Thorium dioxide", "熔点约 3390 ℃，是熔点最高的氧化物；从前的汽灯纱罩里有它，烧热后发出很亮的白光。", "Melting at about 3390 °C, the highest of any oxide; old gas-lamp mantles contained it and glowed brilliant white when hot.", G_AN),
+            ionic("PuO2", "二氧化钚", "Plutonium dioxide", "钚-238 的二氧化物自己会发热；旅行者号探测器和好奇号火星车靠它发的热来发电。", "The dioxide of plutonium-238 keeps itself hot; the Voyager probes and the Curiosity rover make their electricity from its heat.", G_AN),
+            molecular("N2O4", "四氧化二氮", "Dinitrogen tetroxide", "无色，和红棕色的二氧化氮互相转化（2NO₂ ⇌ N₂O₄）；用作火箭的氧化剂，和肼类燃料一碰就着。", "Colourless, in equilibrium with brown nitrogen dioxide (2NO₂ ⇌ N₂O₄); a rocket oxidiser that ignites on contact with hydrazine fuels.", G_N),
+            molecular("I2O5", "五氧化二碘", "Diiodine pentoxide", "白色固体，常温下就能把一氧化碳定量地氧化成二氧化碳，用来测定空气里的一氧化碳。", "A white solid that oxidises carbon monoxide completely to carbon dioxide at room temperature: used to measure carbon monoxide in air.", G_HAL),
+            molecular("IF7", "七氟化碘", "Iodine heptafluoride", "一个碘原子连着七个氟原子，形状是五角双锥：讲七配位时最常举的例子。", "One iodine atom holding seven fluorines in a pentagonal bipyramid: the standard example of seven-coordination.", G_HAL),
+            molecular("WF6", "六氟化钨", "Tungsten hexafluoride", "无色气体，密度大约是空气的 10 倍，是最重的气体之一；芯片厂用它在硅片上沉积钨。", "A colourless gas about ten times as dense as air, one of the heaviest gases known; chip makers use it to deposit tungsten on silicon wafers.", G_CR),
+            ionic("CoCl2", "氯化钴", "Cobalt(II) chloride", "无水时蓝色，吸了水变粉红色；变色硅胶干燥剂就是靠它指示有没有吸饱水。", "Blue when dry, pink when it has taken up water: it is the indicator in colour-changing silica gel.", G_CO),
+            ionic("PdCl2", "氯化钯", "Palladium(II) chloride", "把乙烯氧化成乙醛的瓦克法用它做催化剂；遇到一氧化碳被还原出黑色的钯，可以检验一氧化碳。", "The catalyst of the Wacker process, which oxidises ethylene to acetaldehyde; carbon monoxide reduces it to black palladium, a test for the gas.", G_NI),
+            ionic("BaCl2", "氯化钡", "Barium chloride", "可溶于水，有毒；它的溶液遇到硫酸根生成不溶于酸的白色沉淀，用来检验 SO₄²⁻。", "Soluble and toxic; its solution gives a white precipitate, insoluble in acid, with sulfate ions: the test for SO₄²⁻.", H_S),
+            ionic("CsI", "碘化铯", "Caesium iodide", "被 X 射线或 γ 射线打中会发出闪光；医院的 X 光平板探测器和粒子探测器里用它。", "It gives a flash of light when struck by X-rays or gamma rays: used in hospital X-ray detectors and particle detectors.", G_ALKALI),
+            ionic("CsAu", "金化铯", "Caesium auride", "两种金属组成的，却不是合金而是离子化合物：金从铯那里得到一个电子，成了 Au⁻。", "Made of two metals, yet not an alloy but an ionic compound: gold takes an electron from caesium and becomes Au⁻.", G_CU),
+            network("HgI2", "碘化汞", "Mercury(II) iodide", "鲜红色固体，加热到 127 ℃ 以上变成黄色，冷却后又慢慢变回红色。", "A scarlet solid that turns yellow above 127 °C and slowly goes back to red on cooling.", G_ZN),
+            network("CdTe", "碲化镉", "Cadmium telluride", "吸光本领很强的半导体，几微米厚的一层就能做成薄膜太阳能电池。", "A semiconductor that absorbs light so strongly that a layer a few micrometres thick makes a thin-film solar cell.", G_ZN),
+            network("AlP", "磷化铝", "Aluminium phosphide", "粮仓熏蒸用的药片：遇到潮气放出剧毒的磷化氢，杀死害虫。", "The tablets used to fumigate grain stores: with moisture they give off very toxic phosphine, which kills the pests.", G_AL),
+            metallic("MgB2", "二硼化镁", "Magnesium diboride", "很早就有的普通试剂，2001 年才发现它在 39 K 以下超导，在当时是铜氧化物以外最高的。", "A long-known ordinary reagent, found only in 2001 to superconduct below 39 K, then the highest temperature for anything but the copper oxides.", P_MGB2),
+            metallic("LaB6", "六硼化镧", "Lanthanum hexaboride", "紫红色晶体，受热时很容易放出电子；电子显微镜里发射电子的阴极常用它。", "Purple-red crystals that give off electrons very readily when hot: the usual electron-emitting cathode of electron microscopes.", G_B),
+            metallic("TaC", "碳化钽", "Tantalum carbide", "熔点接近 3900 ℃，是熔点最高的物质之一；加在硬质合金刀具里。", "Melting near 3900 °C, one of the highest melting points of any substance; added to hard-metal cutting tools.", G_C),
+            metallic("MoSi2", "二硅化钼", "Molybdenum disilicide", "高温电炉的发热体：表面会生成一层二氧化硅保护膜，在空气里能用到 1700 ℃ 左右。", "The heating elements of high-temperature furnaces: a film of silica forms on the surface and protects it, so it works in air up to about 1700 °C.", G_SI),
+            alloy("Os", "Ir", "锇铱合金", "Osmiridium", "天然就有的合金，极硬、耐磨；从前的钢笔尖、唱针和指南针的轴尖用它。", "An alloy found in nature, extremely hard and wear-resistant: once used for fountain-pen tips, gramophone needles and compass pivots.", G_FE),
         )
 
     // ---- three elements (v1.23.0): acids, bases, salts and everyday organic compounds ----------------------

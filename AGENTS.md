@@ -1069,6 +1069,27 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Not checked against the book: chapter numbers are from the contents page (that OF₂ is treated in ch. 14 "Oxygen"
   is from memory), and the phenomena and "about 230 °C" are from memory.
 
+## v1.69.0 (branch `next`, 2026-12-07): 34 more compounds and one alloy for 碰一碰
+
+- `Compounds.ROWS` gains 34 binary compounds and the Os–Ir alloy, mostly for the heavier and rarer elements:
+  As₂O₃, Sb₂O₃, As₄S₄, As₂S₃, Sb₂S₃, SbF₅, Bi₂Te₃, OsO₄, ZrO₂, HfO₂, Ta₂O₅, CeO₂, Eu₂O₃, Y₂O₃, In₂O₃, GeO₂, ThO₂,
+  PuO₂, N₂O₄, I₂O₅, IF₇, WF₆, CoCl₂, PdCl₂, BaCl₂, CsI, CsAu, HgI₂, CdTe, AlP, MgB₂, LaB₆, TaC, MoSi₂.
+- New sources: `G_AS` (Greenwood ch. 13) and `P_MGB2` (Nagamatsu et al., Nature 410, 63–64 (2001), DOI
+  10.1038/35065039; checked on Crossref, and the abstract on nature.com was read: 39 K, "the highest yet determined
+  for a non-copper-oxide bulk superconductor").
+- The kind tags follow what the file already does (ZnS and CuCl₂ "ionic", GaAs and MoS₂ "network", carbides and
+  nitrides "metallic"): chain and layer solids (PdCl₂, As₂S₃, Sb₂S₃, Bi₂Te₃, red HgI₂) have no tag of their own.
+- Not from Greenwood (1997), general knowledge: As₂O₃ for leukaemia, HfO₂ in transistors since 2007, PuO₂ in
+  Voyager and Curiosity, CsI in flat-panel detectors, CdTe solar cells. Figures from memory: 40 °C, 3390 °C, 127 °C,
+  "about ten times as dense as air" (from the molar mass, 298 / 29), "near 3900 °C", "about 1700 °C".
+- The cards have no 3D model for any of the new rows.
+- `CollideElementsUseCase`: Cs + Au now returns `NoCommonReaction` instead of the two-metals text ("no reaction, an
+  alloy"), which contradicted the CsAu card under it. Tried first and withdrawn: a reaction row `Cs + Au = CsAu`.
+  `ElectronView.plan` returns null for two metals and `ElectronViewTest` requires a view for every element pair, so
+  a metal–metal reaction needs the electron view taught about it first.
+- Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
+  two-metals text above their compound card.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

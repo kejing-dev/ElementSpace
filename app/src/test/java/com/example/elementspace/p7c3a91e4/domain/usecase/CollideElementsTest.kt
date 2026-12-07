@@ -34,6 +34,8 @@ class CollideElementsTest {
         assertTrue((hit("Ar", "Na") as CollideResult.NoReaction).why.zh.contains("最外层 8 个电子"))
         assertTrue((hit("Xe", "O") as CollideResult.NoReaction).why.zh.contains("只有氟"))
         assertTrue((hit("Fe", "Cu") as CollideResult.NoReaction).why.zh.contains("合金"))
+        // Caesium and gold make an ionic compound (CsAu): the card must not say "an alloy, no reaction".
+        assertTrue(hit("Cs", "Au") is CollideResult.NoCommonReaction)
         assertTrue(hit("Og", "H") is CollideResult.NoExperiment)
         assertTrue(hit("Xe", "F") is CollideResult.Reacts)
     }
