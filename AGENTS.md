@@ -1039,6 +1039,20 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Sources are textbook sections (必修第二册 7.2; 选择性必修3 3.2 and 3.3) without experiment numbers; procedures and
   phenomena are from memory of those sections.
 
+## v1.67.0 (branch `next`, 2026-12-07): things for seventeen more elements
+
+- `EverydayThings.ALL` is 64 entries: `touchscreen` (In, indium tin oxide), `satellite` (Rb, Cs, atomic clocks and
+  the caesium definition of the second), `bismuth` (Bi, hopper crystal), `pen` (Ir, Os, Ru, nib tipping alloy),
+  `cfl` (Y, Eu, Tb, tri-phosphor lamp), `solarpanel` (Cd, Te, CdTe thin film), `remote` (As, Ga, GaAs infrared
+  LED), `lens` (La, lanthanum glass), `jetengine` (Re, single-crystal nickel superalloy). The id `phone` was
+  already taken by the lithium battery entry, hence `touchscreen`. Tripo Smart Mesh, untextured, one colour in
+  code; originals in `~/Downloads/element-space-tripo/things8/`.
+- Not checked against a book: the Greenwood chapter numbers are from the contents page; the figures in the texts
+  (271 °C, 940 nm, 3186 °C, "a few micrometres", "a few per cent", 30 cm per nanosecond) are from memory, except
+  9 192 631 770, which is the SI definition. "Most modern nibs use ruthenium alloys" is general knowledge, not
+  from a cited source.
+- Elements up to 86 still without a thing: Mo Tc Sb Pr Pm Sm Gd Dy Ho Er Tm Yb Lu Hf Ta Tl Po At Rn.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

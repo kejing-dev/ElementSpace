@@ -341,6 +341,60 @@ object EverydayThings {
                 L10n("有一种烟雾报警器（离子式）里装着不到一微克的镅-241。它放出的 α 粒子把两块电极之间的空气电离，于是有一点很小的电流。烟飘进来，离子附到烟的颗粒上，电流变小，报警器就响了。α 粒子在空气里只能走几厘米，穿不出外壳。", "One kind of smoke detector (the ionisation type) holds less than a microgram of americium-241. Its alpha particles ionise the air between two electrodes, so a tiny current flows. When smoke drifts in, the ions stick to the smoke particles, the current drops and the alarm sounds. Alpha particles travel only a few centimetres in air and cannot get out of the case."),
                 tint = LabColor(0.95f, 0.95f, 0.93f),
             ),
+            // Greenwood & Earnshaw ch. 7 (indium: indium tin oxide, transparent conducting films)
+            EverydayThing(
+                "touchscreen", listOf("In"), L10n("触摸屏", "Touch screen"),
+                L10n("手机屏幕的玻璃上镀着一层氧化铟锡（ITO），是在氧化铟 In₂O₃ 里掺了一点锡。它既透明又导电，这两样很少能同时做到。手指碰到屏幕，会改变那一点的电场，手机就知道你点了哪里。", "The glass of a phone screen carries a thin film of indium tin oxide (ITO): indium oxide, In₂O₃, with a little tin added. It is both transparent and electrically conducting, which few materials manage at once. A fingertip changes the electric field at one spot, and the phone works out where you touched."),
+                tint = LabColor(0.12f, 0.13f, 0.16f),
+            ),
+            // BIPM, The International System of Units (SI Brochure), 9th ed. 2019 (definition of the second); Greenwood & Earnshaw ch. 4 (rubidium, caesium)
+            EverydayThing(
+                "satellite", listOf("Rb", "Cs"), L10n("导航卫星", "Navigation satellite"),
+                L10n("导航卫星上带着铷原子钟或铯原子钟。「秒」就是用铯定义的：铯-133 原子在两个能级之间跃迁，对应的辐射振荡 9 192 631 770 次是一秒。手机靠比较几颗卫星发来的时间算出自己的位置；钟差十亿分之一秒，距离就差大约 30 厘米。", "Navigation satellites carry rubidium or caesium atomic clocks. The second itself is defined by caesium: 9 192 631 770 oscillations of the radiation from a transition between two energy levels of the caesium-133 atom make one second. A phone finds its position by comparing the times sent by several satellites; a clock error of one billionth of a second is about 30 centimetres of distance."),
+                tint = LabColor(0.78f, 0.8f, 0.84f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 13 (bismuth)
+            EverydayThing(
+                "bismuth", listOf("Bi"), L10n("铋晶体", "Bismuth crystal"),
+                L10n("铋是一种很重的金属，却几乎没有毒，271 ℃ 就熔化。把熔化的铋慢慢放凉，晶体的棱边长得比面中间快，于是长成一圈圈像台阶的方形漏斗。表面那层彩虹色不是颜料，是一层很薄的氧化膜，薄厚不同，反射出的颜色也不同。", "Bismuth is a very heavy metal, yet almost non-toxic, and it melts at only 271 °C. When molten bismuth cools slowly, the edges of a crystal grow faster than the middle of its faces, so it builds square, stepped hoppers. The rainbow colours are not a pigment but a very thin oxide film: different thicknesses reflect different colours."),
+                tint = LabColor(0.72f, 0.62f, 0.82f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 25 (ruthenium, osmium), ch. 26 (iridium)
+            EverydayThing(
+                "pen", listOf("Ir", "Os", "Ru"), L10n("钢笔尖", "Fountain-pen nib"),
+                L10n("钢笔尖最前端焊着一粒很小的硬合金，写字时磨纸的就是它。早年用的是锇和铱的天然合金，所以中文把这种笔叫「铱金笔」；现在的笔尖多半改用含钌的合金。铂族金属又硬又不怕墨水腐蚀，一粒可以写上很多年。", "At the very tip of a fountain-pen nib is a tiny bead of hard alloy, and that is what rubs on the paper. Early nibs used a natural alloy of osmium and iridium, which is why such tips are still called \"iridium\"; most modern ones use alloys containing ruthenium. The platinum-group metals are hard and are not attacked by ink, so one bead lasts for many years of writing."),
+                tint = LabColor(0.2f, 0.27f, 0.46f),
+            ),
+            // Greenwood & Earnshaw ch. 30 (lanthanides: phosphors), ch. 20 (yttrium)
+            EverydayThing(
+                "cfl", listOf("Y", "Eu", "Tb"), L10n("节能灯", "Energy-saving lamp"),
+                L10n("节能灯的管子里有一点汞蒸气，通电后发出看不见的紫外线。管壁内侧涂着三种荧光粉，把紫外线变成可见光：红光来自掺铕的氧化钇 Y₂O₃，绿光来自含铽的荧光粉，蓝光来自另一种含铕的荧光粉。红、绿、蓝合在一起，看上去就是白光。", "The tube of an energy-saving lamp holds a little mercury vapour, which gives out invisible ultraviolet light when current flows. Three phosphors coated on the inside of the glass turn it into visible light: red from yttrium oxide, Y₂O₃, with a little europium; green from a phosphor containing terbium; blue from another one containing europium. Red, green and blue together look white."),
+                tint = LabColor(0.96f, 0.96f, 0.94f),
+            ),
+            // Greenwood & Earnshaw ch. 29 (cadmium), ch. 16 (tellurium)
+            EverydayThing(
+                "solarpanel", listOf("Cd", "Te"), L10n("薄膜太阳能板", "Thin-film solar panel"),
+                L10n("有一类太阳能板不用硅，而是在玻璃上镀一层碲化镉 CdTe。它吸收阳光的本领很强，只要几微米厚，比头发丝细得多，就能把照进来的光几乎全部吸收。镉有毒，所以这种板子是密封的，用旧以后要回收。", "One kind of solar panel uses no silicon: a film of cadmium telluride, CdTe, is laid on glass. It absorbs sunlight so strongly that a layer a few micrometres thick, far thinner than a hair, takes in nearly all the light that falls on it. Cadmium is toxic, so the panels are sealed and are recycled at the end of their life."),
+                tint = LabColor(0.14f, 0.18f, 0.3f),
+            ),
+            // Greenwood & Earnshaw ch. 13 (arsenic: gallium arsenide), ch. 7 (gallium)
+            EverydayThing(
+                "remote", listOf("As", "Ga"), L10n("遥控器", "Remote control"),
+                L10n("遥控器前端那颗小灯是砷化镓 GaAs 做的发光二极管。它发出的是波长大约 940 纳米的红外光，人眼看不见，电视上的接收器却能认出来。按一下按键，它就按一定的节奏闪烁，把指令送过去。用手机摄像头对着它看，常常能看到它在闪。", "The small lamp at the front of a remote control is a light-emitting diode made of gallium arsenide, GaAs. It gives out infrared light of about 940 nanometres, which the eye cannot see but the receiver on the television can. Press a key and it flashes in a set pattern that carries the command. Through a phone camera you can often see it flicker."),
+                tint = LabColor(0.36f, 0.37f, 0.4f),
+            ),
+            // Greenwood & Earnshaw ch. 30 (lanthanum oxide in optical glass)
+            EverydayThing(
+                "lens", listOf("La"), L10n("相机镜头", "Camera lens"),
+                L10n("好的相机镜头里有几片「镧玻璃」，是在玻璃里加了氧化镧 La₂O₃。它折射光的本领强，各种颜色的光被分开的程度却小，所以镜片可以做得更薄，拍出的画面边缘也不容易出现彩色的边。", "A good camera lens contains a few elements of lanthanum glass, made by adding lanthanum oxide, La₂O₃. It bends light strongly yet spreads the colours apart only a little, so the elements can be thinner and the picture shows less colour fringing at the edges."),
+                tint = LabColor(0.13f, 0.13f, 0.15f),
+            ),
+            // Greenwood & Earnshaw ch. 24 (rhenium)
+            EverydayThing(
+                "jetengine", listOf("Re"), L10n("喷气发动机", "Jet engine"),
+                L10n("喷气发动机里最热的地方是涡轮叶片，周围的燃气温度比叶片合金的熔点还高，靠内部通冷空气才撑得住。叶片用镍基高温合金整块长成一个单晶，里面加了百分之几的铼。铼的熔点是 3186 ℃，在金属里仅次于钨；加了它，叶片在高温下被长期拉扯也不容易慢慢变形。", "The hottest part of a jet engine is the turbine blades: the gas around them is hotter than the melting point of the blade alloy, and they survive only because cooling air flows inside. Each blade is grown as a single crystal of a nickel superalloy with a few per cent of rhenium. Rhenium melts at 3186 °C, second only to tungsten among the metals; with it, a blade pulled hard at high temperature for a long time is much slower to creep out of shape."),
+                tint = LabColor(0.75f, 0.77f, 0.8f), metal = true,
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }
