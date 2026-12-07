@@ -16,8 +16,8 @@ class ExperimentsTest {
     fun `twelve experiments, each with steps, both languages, a source and existing equipment`() {
         val index = File(models, "index.json").readText()
         assertTrue(File(models, "bench.glb").length() > 1000)
-        assertEquals(35, Experiments.ALL.size)
-        assertEquals(35, Experiments.ALL.map { it.id }.toSet().size)
+        assertEquals(37, Experiments.ALL.size)
+        assertEquals(37, Experiments.ALL.map { it.id }.toSet().size)
         Experiments.ALL.forEach { e ->
             assertTrue(e.id, e.steps.size in 1..4)
             assertTrue(e.id, e.name.zh.isNotBlank() && e.name.en.isNotBlank() && e.setup.zh.isNotBlank() && e.setup.en.isNotBlank())
@@ -42,7 +42,7 @@ class ExperimentsTest {
                 "s_burn" to "S + O₂", "cu_hno3" to "Cu + 4HNO₃",
                 "fecl3_naoh" to "FeCl₃ + 3NaOH", "feso4_naoh" to "FeSO₄ + 2NaOH", "agcl_agi" to "AgCl + KI", "fe_ions" to "2FeCl₃ + Fe",
                 "so4_test" to "BaCl₂ + H₂SO₄", "cl2_ki" to "Cl₂ + 2KI", "cl2_nabr" to "Cl₂ + 2NaBr",
-                "al_oh3" to "Al(OH)₃ + NaOH", "sugar_h2so4" to "C + 2H₂SO₄",
+                "al_oh3" to "Al(OH)₃ + NaOH", "sugar_h2so4" to "C + 2H₂SO₄", "cucl2_electrolysis" to "CuCl₂",
             )
         Experiments.ALL.forEach { e ->
             val id = e.reactionId ?: return@forEach

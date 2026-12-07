@@ -40,6 +40,8 @@ object Experiments {
     private val X2_34 = L10n("人教版高中《化学》选择性必修2 第三章第四节「配合物与超分子」实验 3-3", "PEP High-school Chemistry Selective Compulsory 2, Ch. 3 §4 (Complexes and supramolecules), Experiment 3-3")
     private val S1_11 = L10n("人教版高中《化学》必修第一册 第一章第一节「物质的分类及转化」实验 1-1", "PEP High-school Chemistry Book 1, Ch. 1 §1 (Classifying and converting substances), Experiment 1-1")
     private val S2_51 = L10n("人教版高中《化学》必修第二册 第五章第一节「硫及其化合物」", "PEP High-school Chemistry Book 2, Ch. 5 §1 (Sulfur and its compounds)")
+    private val S2_61 = L10n("人教版高中《化学》必修第二册 第六章第一节「化学反应与能量变化」实验 6-3", "PEP High-school Chemistry Book 2, Ch. 6 §1 (Chemical reactions and energy), Experiment 6-3")
+    private val X1_42 = L10n("人教版高中《化学》选择性必修1 第四章第二节「电解池」实验 4-2", "PEP High-school Chemistry Selective Compulsory 1, Ch. 4 §2 (Electrolytic cells), Experiment 4-2")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
@@ -132,6 +134,30 @@ object Experiments {
 
     /** How deep the carbon tetrachloride lies under the water in the beaker. */
     private const val LOWER = 0.07f
+
+    // ---- v1.56.0: two electrodes standing in the beaker, joined by a wire through a small box ----------
+
+    private const val POLE_X = 0.08f
+    private const val POLE_TOP = 0.5f
+    private val ZINC = c(0.62f, 0.64f, 0.68f)
+    private val GRAPHITE = c(0.12f, 0.12f, 0.13f)
+    private val WIRE = c(0.15f, 0.15f, 0.16f)
+
+    /** A metal strip standing in the beaker at [x], its top above the rim. */
+    private fun strip(x: Float, color: LabColor) = LabEffect.Solid(v(x, 0.27f), Vec3(0.04f, 0.46f, 0.008f), color, metal = true)
+
+    /** A graphite rod standing in the beaker at [x]. */
+    private fun rod(x: Float) = LabEffect.Solid(v(x, 0.27f), Vec3(0.022f, 0.46f, 0.022f), GRAPHITE)
+
+    /** Wires from the tops of both electrodes up to a box between them (a meter or a power supply), with a small lamp on it that is lit while current flows. */
+    private fun circuit(box: LabColor, lamp: LabColor): List<LabEffect> =
+        listOf(
+            LabEffect.Solid(v(-POLE_X, POLE_TOP + 0.05f), Vec3(0.005f, 0.1f, 0.005f), WIRE),
+            LabEffect.Solid(v(POLE_X, POLE_TOP + 0.05f), Vec3(0.005f, 0.1f, 0.005f), WIRE),
+            LabEffect.Solid(v(0f, POLE_TOP + 0.1f), Vec3(POLE_X * 2f, 0.005f, 0.005f), WIRE),
+            LabEffect.Solid(v(0f, POLE_TOP + 0.1f), Vec3(0.08f, 0.055f, 0.04f), box),
+            LabEffect.Solid(v(0f, POLE_TOP + 0.1f, 0.026f), Vec3(0.018f, 0.018f, 0.018f), lamp, round = true, glowing = true),
+        )
 
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
@@ -1217,6 +1243,59 @@ object Experiments {
                 reactionId = "s_9",
                 source = S2_51,
             ),
+            Experiment(
+                id = "galvanic",
+                name = L10n("锌铜原电池：化学能变成电能", "A zinc–copper cell: chemical energy into electricity"),
+                setup = L10n("烧杯里是稀硫酸，插着一片锌（左）和一片铜（右），两片金属没有连起来。锌片上有气泡，铜片上没有。", "A beaker of dilute sulfuric acid with a strip of zinc (left) and a strip of copper (right) standing in it, not connected. Bubbles rise from the zinc and none from the copper."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS), strip(-POLE_X, ZINC), strip(POLE_X, COPPER), LabEffect.Bubbles(v(-POLE_X, 0.06f), LEVEL, 10f, 0.02f)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("用导线连接两片金属，中间接电流表", "Join the two strips with a wire through an ammeter"),
+                            L10n("铜片上冒出气泡，电流表指针偏转：有电流了。锌是负极，失去电子：Zn − 2e⁻ = Zn²⁺；电子沿导线流到铜片，溶液里的 H⁺ 在铜片上得到电子：2H⁺ + 2e⁻ = H₂↑。", "Bubbles now rise from the copper and the ammeter needle moves: a current is flowing. Zinc is the negative pole and loses electrons: Zn − 2e⁻ = Zn²⁺. The electrons travel along the wire to the copper, where H⁺ from the solution takes them: 2H⁺ + 2e⁻ = H₂↑."),
+                            listOf(liquid(COLOURLESS), strip(-POLE_X, ZINC), strip(POLE_X, COPPER), LabEffect.Bubbles(v(POLE_X, 0.06f), LEVEL, 26f, 0.02f)) +
+                                circuit(c(0.9f, 0.9f, 0.86f), c(1f, 0.3f, 0.2f)),
+                        ),
+                        LabStep(
+                            L10n("断开导线", "Disconnect the wire"),
+                            L10n("铜片上的气泡停了，电流也没有了；锌片仍在慢慢和酸反应。总反应都是 Zn + H₂SO₄ = ZnSO₄ + H₂↑，接成原电池后，氧化和还原分到了两个电极上，电子走导线，就有了电流。", "The bubbles on the copper stop and so does the current; the zinc goes on reacting slowly with the acid. The overall reaction is Zn + H₂SO₄ = ZnSO₄ + H₂↑ either way; in the cell, oxidation and reduction happen at two separate electrodes and the electrons go round by the wire, which is the current."),
+                            listOf(liquid(COLOURLESS), strip(-POLE_X, ZINC), strip(POLE_X, COPPER), LabEffect.Bubbles(v(-POLE_X, 0.06f), LEVEL, 10f, 0.02f)),
+                        ),
+                    ),
+                source = S2_61,
+            ),
+            Experiment(
+                id = "cucl2_electrolysis",
+                name = L10n("电解氯化铜溶液：电能变成化学能", "Electrolysing copper chloride solution: electricity into chemical change"),
+                setup = L10n("烧杯里是蓝绿色的氯化铜溶液，插着两根石墨棒，接在直流电源上，还没有通电。", "A beaker of blue-green copper chloride solution with two graphite rods in it, wired to a direct-current supply that is still off."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.2f, 0.66f, 0.6f, 0.5f)), rod(-POLE_X), rod(POLE_X)) + circuit(c(0.2f, 0.22f, 0.3f), c(0.25f, 0.25f, 0.25f)).dropLast(1),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("接通直流电源", "Switch on the supply"),
+                            L10n("接电源负极的石墨棒（阴极，左）上慢慢覆上一层红色的铜：Cu²⁺ + 2e⁻ = Cu。接正极的石墨棒（阳极，右）上冒出气泡，有刺激性气味：2Cl⁻ − 2e⁻ = Cl₂↑。", "The rod joined to the negative terminal (the cathode, left) slowly gains a coat of red copper: Cu²⁺ + 2e⁻ = Cu. Bubbles of a sharp-smelling gas rise from the rod joined to the positive terminal (the anode, right): 2Cl⁻ − 2e⁻ = Cl₂↑."),
+                            listOf(
+                                liquid(c(0.36f, 0.72f, 0.66f, 0.42f), seconds = 10f), rod(-POLE_X), rod(POLE_X),
+                                LabEffect.Solid(v(-POLE_X, 0.14f), Vec3(0.03f, 0.2f, 0.03f), COPPER, metal = true),
+                                LabEffect.Bubbles(v(POLE_X, 0.06f), LEVEL, 22f, 0.02f),
+                            ) + circuit(c(0.2f, 0.22f, 0.3f), c(0.3f, 1f, 0.4f)),
+                        ),
+                        LabStep(
+                            L10n("把湿润的淀粉碘化钾试纸放到阳极上方", "Hold damp starch–iodide paper over the anode"),
+                            L10n("试纸变蓝，说明阳极放出的是氯气。总反应：CuCl₂ = Cu + Cl₂↑（通电）。溶液里的 Cu²⁺ 越来越少，蓝绿色慢慢变浅。", "The paper turns blue, so the gas at the anode is chlorine. Overall: CuCl₂ = Cu + Cl₂↑ (with a current). Cu²⁺ is leaving the solution and its blue-green colour slowly fades."),
+                            listOf(
+                                liquid(c(0.55f, 0.8f, 0.76f, 0.34f), seconds = 6f), rod(-POLE_X), rod(POLE_X),
+                                LabEffect.Solid(v(-POLE_X, 0.14f), Vec3(0.034f, 0.2f, 0.034f), COPPER, metal = true),
+                                LabEffect.Bubbles(v(POLE_X, 0.06f), LEVEL, 22f, 0.02f),
+                                LabEffect.Solid(v(POLE_X + 0.09f, POLE_TOP - 0.06f), Vec3(0.09f, 0.004f, 0.03f), c(0.12f, 0.16f, 0.6f), tilt = 20f),
+                            ) + circuit(c(0.2f, 0.22f, 0.3f), c(0.3f, 1f, 0.4f)),
+                        ),
+                    ),
+                reactionId = "cu_11",
+                source = X1_42,
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1259,6 +1338,8 @@ object Experiments {
             "cu_nh3" to listOf("Cu", "N"),
             "colloid" to listOf("Fe"),
             "sugar_h2so4" to listOf("S", "C"),
+            "galvanic" to listOf("Zn", "Cu"),
+            "cucl2_electrolysis" to listOf("Cu", "Cl"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1269,6 +1350,7 @@ object Experiments {
             L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "al_oh3", "cu_nh3", "agcl_agi", "so4_test", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
             L10n("卤素之间的置换", "Halogens displacing one another") to listOf("cl2_ki", "cl2_nabr"),
             L10n("胶体和浓硫酸", "A colloid, and concentrated sulfuric acid") to listOf("colloid", "sugar_h2so4"),
+            L10n("电池和电解", "Cells and electrolysis") to listOf("galvanic", "cucl2_electrolysis"),
             L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 

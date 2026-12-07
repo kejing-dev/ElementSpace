@@ -908,6 +908,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   and two hundred staples, 1985 and 1987 for the ozone hole and the Montreal Protocol) are from memory of the Nobel
   announcements and the papers, not re-read for this version.
 
+## v1.56.0 (branch `next`, 2026-12-07): a galvanic cell and an electrolysis on the bench
+
+- 37 experiments. `galvanic`: zinc and copper strips in dilute H₂SO₄; joined through an ammeter, bubbles move to the
+  copper and the lamp on the meter lights; disconnected, they stop (必修第二册 第六章第一节 实验 6-3; no `reactionId`,
+  `zn_1` already belongs to `zn_h2so4`). `cucl2_electrolysis`: two graphite rods in CuCl₂ solution on a d.c. supply;
+  copper coats the cathode, chlorine bubbles at the anode and turns damp starch–iodide paper blue (`cu_11`;
+  选择性必修 1 第四章第二节 实验 4-2).
+- Helpers in `Experiments`: `strip`, `rod`, `circuit(box, lamp)` (two wires, a box, a small glowing lamp). All plain
+  `LabEffect.Solid`s in a beaker. New group: 电池和电解.
+- The bubbles are narrow columns beside each electrode and small in the picture.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
