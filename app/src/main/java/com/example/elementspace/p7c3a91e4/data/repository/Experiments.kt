@@ -42,6 +42,7 @@ object Experiments {
     private val S2_51 = L10n("人教版高中《化学》必修第二册 第五章第一节「硫及其化合物」", "PEP High-school Chemistry Book 2, Ch. 5 §1 (Sulfur and its compounds)")
     private val S2_61 = L10n("人教版高中《化学》必修第二册 第六章第一节「化学反应与能量变化」实验 6-3", "PEP High-school Chemistry Book 2, Ch. 6 §1 (Chemical reactions and energy), Experiment 6-3")
     private val X1_42 = L10n("人教版高中《化学》选择性必修1 第四章第二节「电解池」实验 4-2", "PEP High-school Chemistry Selective Compulsory 1, Ch. 4 §2 (Electrolytic cells), Experiment 4-2")
+    private val X1_32 = L10n("人教版高中《化学》选择性必修1 第三章第二节「水的电离和溶液的pH」酸碱中和滴定", "PEP High-school Chemistry Selective Compulsory 1, Ch. 3 §2 (The ionisation of water and pH), acid–base titration")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
@@ -158,6 +159,25 @@ object Experiments {
             LabEffect.Solid(v(0f, POLE_TOP + 0.1f), Vec3(0.08f, 0.055f, 0.04f), box),
             LabEffect.Solid(v(0f, POLE_TOP + 0.1f, 0.026f), Vec3(0.018f, 0.018f, 0.018f), lamp, round = true, glowing = true),
         )
+
+    // ---- v1.59.0: a burette held over a conical flask ------------------------------------------------
+
+    private const val FLASK = 0.3f
+    private const val BURETTE_BOTTOM = 0.42f
+    private const val BURETTE_LENGTH = 0.52f
+
+    /** A burette clamped over the ring position: a glass tube, its narrow tip, and the acid in it up to [level] (0..1 of the tube). */
+    private fun burette(level: Float): List<LabEffect> =
+        listOf(
+            LabEffect.Solid(v(RING_X, BURETTE_BOTTOM + BURETTE_LENGTH / 2f), Vec3(0.036f, BURETTE_LENGTH, 0.036f), GLASS, glass = true),
+            LabEffect.Solid(v(RING_X, BURETTE_BOTTOM - 0.035f), Vec3(0.01f, 0.07f, 0.01f), GLASS, glass = true),
+            // The stopcock: a dark bar across the bottom of the tube. Without it and the tinted acid the burette could hardly be seen (clear glass 2.4 cm thick in scene terms).
+            LabEffect.Solid(v(RING_X, BURETTE_BOTTOM), Vec3(0.07f, 0.014f, 0.014f), TOOL),
+            LabEffect.Liquid(v(RING_X, BURETTE_BOTTOM + 0.012f), 0.013f, (BURETTE_LENGTH - 0.04f) * level, c(0.45f, 0.7f, 1f, 0.8f)),
+        )
+
+    /** What is in the conical flask. */
+    private fun inFlask(color: LabColor, seconds: Float = 0f) = LabEffect.Liquid(v(RING_X, 0.012f), 0.075f, 0.05f, color, seconds)
 
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
@@ -1296,6 +1316,32 @@ object Experiments {
                 reactionId = "cu_11",
                 source = X1_42,
             ),
+            Experiment(
+                id = "titration",
+                name = L10n("酸碱中和滴定：用已知浓度的酸测碱的浓度", "Acid–base titration: finding an alkali's concentration with an acid of known concentration"),
+                setup = L10n("铁架台上夹着一支滴定管，里面是已知浓度的盐酸。下面的锥形瓶里是待测的氢氧化钠溶液，滴了 2 滴酚酞，呈红色。", "A burette clamped on an iron stand holds hydrochloric acid of known concentration. In the conical flask below is the sodium hydroxide solution to be measured, red with two drops of phenolphthalein."),
+                props = listOf(stand(), LabProp("flask", RING_X, 0f, FLASK, glass = true)),
+                start = burette(0.9f) + inFlask(PINK),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("打开活塞，边滴边摇锥形瓶", "Open the tap and swirl the flask as the acid runs in"),
+                            L10n("酸滴进去的地方红色一下子褪掉，一摇又变红：瓶里的碱还没有被中和完。HCl + NaOH = NaCl + H₂O。", "Where the acid lands the red vanishes for an instant and returns on swirling: the alkali in the flask is not yet all neutralised. HCl + NaOH = NaCl + H₂O."),
+                            burette(0.6f) + listOf(inFlask(c(0.93f, 0.3f, 0.56f, 0.55f), seconds = 4f), LabEffect.Solid(v(RING_X, 0.2f), Vec3(0.008f, 0.012f, 0.008f), c(0.75f, 0.88f, 1f, 0.8f), round = true, drops = true)),
+                        ),
+                        LabStep(
+                            L10n("快到终点时，一滴一滴地加", "Near the end, add one drop at a time"),
+                            L10n("最后一滴加进去，红色刚好褪去，而且半分钟内不再变红：到滴定终点了，酸和碱恰好完全反应。", "With the last drop the red just disappears and does not come back within half a minute: this is the end point, where acid and alkali have exactly reacted."),
+                            burette(0.42f) + listOf(inFlask(COLOURLESS, seconds = 3f)),
+                        ),
+                        LabStep(
+                            L10n("读数，计算", "Read the burette and calculate"),
+                            L10n("读出用掉的盐酸体积 V(HCl)。恰好中和时 n(HCl) = n(NaOH)，所以 c(NaOH) = c(HCl) × V(HCl) ÷ V(NaOH)。读数时视线要和液面的最低处相平；一般重复滴定 2～3 次取平均值。", "Read off the volume of acid used, V(HCl). At exact neutralisation n(HCl) = n(NaOH), so c(NaOH) = c(HCl) × V(HCl) ÷ V(NaOH). Read with the eye level with the bottom of the meniscus; the titration is usually repeated two or three times and the results averaged."),
+                            burette(0.42f) + listOf(inFlask(COLOURLESS)),
+                        ),
+                    ),
+                source = X1_32,
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1340,6 +1386,7 @@ object Experiments {
             "sugar_h2so4" to listOf("S", "C"),
             "galvanic" to listOf("Zn", "Cu"),
             "cucl2_electrolysis" to listOf("Cu", "Cl"),
+            "titration" to listOf("H", "Na", "Cl"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1351,7 +1398,7 @@ object Experiments {
             L10n("卤素之间的置换", "Halogens displacing one another") to listOf("cl2_ki", "cl2_nabr"),
             L10n("胶体和浓硫酸", "A colloid, and concentrated sulfuric acid") to listOf("colloid", "sugar_h2so4"),
             L10n("电池和电解", "Cells and electrolysis") to listOf("galvanic", "cucl2_electrolysis"),
-            L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
+            L10n("分离、配制和滴定", "Separating, making up solutions and titrating") to listOf("filter", "extract", "solution", "titration"),
         )
 
     fun forSymbol(symbol: String): List<Experiment> = ALL.filter { symbol in ELEMENTS[it.id].orEmpty() }

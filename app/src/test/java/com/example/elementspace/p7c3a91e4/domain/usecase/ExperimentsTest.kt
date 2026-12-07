@@ -16,8 +16,8 @@ class ExperimentsTest {
     fun `twelve experiments, each with steps, both languages, a source and existing equipment`() {
         val index = File(models, "index.json").readText()
         assertTrue(File(models, "bench.glb").length() > 1000)
-        assertEquals(37, Experiments.ALL.size)
-        assertEquals(37, Experiments.ALL.map { it.id }.toSet().size)
+        assertEquals(38, Experiments.ALL.size)
+        assertEquals(38, Experiments.ALL.map { it.id }.toSet().size)
         Experiments.ALL.forEach { e ->
             assertTrue(e.id, e.steps.size in 1..4)
             assertTrue(e.id, e.name.zh.isNotBlank() && e.name.en.isNotBlank() && e.setup.zh.isNotBlank() && e.setup.en.isNotBlank())

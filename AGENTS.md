@@ -934,6 +934,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   Tripo Smart Mesh, untextured, one colour in code; originals in `~/Downloads/element-space-tripo/things5/`.
 - Of the first four periods, Sc, Ge, As, Se and Kr still have no thing.
 
+## v1.59.0 (branch `next`, 2026-12-07): an acid–base titration on the bench
+
+- 38 experiments. `titration`: a burette of HCl on the iron stand over a conical flask (`flask.glb`, first use) of
+  NaOH with phenolphthalein; red, then colourless at the end point, then the reading and
+  c(NaOH) = c(HCl) × V(HCl) ÷ V(NaOH) (选择性必修 1 第三章第二节, acid–base titration; no experiment number given, no
+  `reactionId`).
+- `burette(level)`: a clear glass tube, its tip, a dark stopcock and a tinted acid column whose height is the level;
+  `inFlask(color)`. The clear tube alone could hardly be seen, so the acid is drawn pale blue (hydrochloric acid is
+  colourless: the tint is only there to show the level).
+- The group 分离和配制 is now 分离、配制和滴定.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
