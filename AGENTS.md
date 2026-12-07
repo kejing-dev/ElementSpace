@@ -919,6 +919,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   `LabEffect.Solid`s in a beaker. New group: 电池和电解.
 - The bubbles are narrow columns beside each electrode and small in the picture.
 
+## v1.57.0 (branch `next`, 2026-12-07): things for titanium and beryllium
+
+- `EverydayThings.ALL` is 43 entries: `submersible` (Ti, the titanium-alloy crew sphere of a deep-sea submersible) and
+  `telescope` (Be, the gold-coated beryllium mirror segments of the James Webb Space Telescope). With these every
+  element of the first four periods that has a card has at least one thing, except Sc, V, Ga, Ge, As, Se and Kr.
+- Models: Tripo Smart Mesh, untextured, one colour in code (the whole telescope is gold, sunshield included).
+  Originals in `~/Downloads/element-space-tripo/things4/`. The telescope model is a round dish, not 18 hexagons; the
+  text names the real telescope, the model only stands for one.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

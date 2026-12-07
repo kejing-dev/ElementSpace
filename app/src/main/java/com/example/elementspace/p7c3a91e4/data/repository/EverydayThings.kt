@@ -257,6 +257,18 @@ object EverydayThings {
                 L10n("耐热玻璃量杯和实验室的烧杯都是硼硅玻璃：玻璃里加了氧化硼，受热时膨胀得少，骤冷骤热也不容易裂。", "A heat-resistant measuring cup and a laboratory beaker are both borosilicate glass: boron oxide in the glass makes it expand little when heated, so sudden heat or cold seldom cracks it."),
                 glass = true,
             ),
+            // v1.57.0. PEP 九年级下册 第八单元 课题1（钛和钛合金：耐腐蚀，用于船舶等）; Greenwood & Earnshaw ch. 21 (titanium: strength, low density, resistance to sea water)
+            EverydayThing(
+                "submersible", listOf("Ti"), L10n("深海载人潜水器", "Deep-sea submersible"),
+                L10n("载人潜水器的球形舱常用钛合金制造。钛合金强度高、密度小，又不怕海水腐蚀；水深每增加 10 米，压强大约增加 1 个大气压，几千米深处的水压全靠这个球壳顶住。", "The crew sphere of a deep-sea submersible is usually made of a titanium alloy: strong, light and untouched by sea water. Pressure rises by about one atmosphere for every 10 metres of depth, and at several kilometres down it is this shell that holds the sea out."),
+                tint = LabColor(0.9f, 0.88f, 0.8f),
+            ),
+            // NASA, James Webb Space Telescope: the 18 primary mirror segments are beryllium coated with gold; Greenwood & Earnshaw ch. 5 (beryllium: light and stiff)
+            EverydayThing(
+                "telescope", listOf("Be"), L10n("空间望远镜的主镜", "The mirror of a space telescope"),
+                L10n("韦布空间望远镜的主镜由 18 块六边形镜片拼成，镜片是铍做的，表面镀了一层极薄的金。铍很轻、很硬，在零下二百多摄氏度的太空里几乎不变形。", "The primary mirror of the James Webb Space Telescope is 18 hexagonal segments made of beryllium, each coated with a very thin layer of gold. Beryllium is very light and stiff, and hardly changes shape in the cold of space, more than two hundred degrees below zero Celsius."),
+                tint = LabColor(0.9f, 0.72f, 0.3f), metal = true,
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }
