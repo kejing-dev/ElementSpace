@@ -36,6 +36,10 @@ object Experiments {
     private val S1_12 = L10n("人教版高中《化学》必修第一册 第一章第二节「离子反应」", "PEP High-school Chemistry Book 1, Ch. 1 §2 (Ionic reactions)")
     private val S1_41 = L10n("人教版高中《化学》必修第一册 第四章第一节「原子结构与元素周期表」", "PEP High-school Chemistry Book 1, Ch. 4 §1 (Atomic structure and the periodic table)")
     private val S2_OLD_11 = L10n("人教版高中《化学》必修 2（2007 年版）第一章第一节「元素周期表」实验 1-1", "PEP High-school Chemistry Book 2 (2007 edition), Ch. 1 §1 (The periodic table), Experiment 1-1")
+    private val S1_OLD_32 = L10n("人教版高中《化学》必修 1（2007 年版）第三章第二节「几种重要的金属化合物」实验 3-7、3-8", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 3 §2 (Some important compounds of metals), Experiments 3-7 and 3-8")
+    private val X2_34 = L10n("人教版高中《化学》选择性必修2 第三章第四节「配合物与超分子」实验 3-3", "PEP High-school Chemistry Selective Compulsory 2, Ch. 3 §4 (Complexes and supramolecules), Experiment 3-3")
+    private val S1_11 = L10n("人教版高中《化学》必修第一册 第一章第一节「物质的分类及转化」实验 1-1", "PEP High-school Chemistry Book 1, Ch. 1 §1 (Classifying and converting substances), Experiment 1-1")
+    private val S2_51 = L10n("人教版高中《化学》必修第二册 第五章第一节「硫及其化合物」", "PEP High-school Chemistry Book 2, Ch. 5 §1 (Sulfur and its compounds)")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
@@ -1098,6 +1102,121 @@ object Experiments {
                 reactionId = "br_1",
                 source = S2_OLD_11,
             ),
+            Experiment(
+                id = "al_oh3",
+                name = L10n("氢氧化铝：既溶于酸，又溶于强碱", "Aluminium hydroxide: dissolves in acid and in strong alkali alike"),
+                setup = L10n("烧杯里是无色的硫酸铝溶液。", "A beaker of colourless aluminium sulfate solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加氨水", "Add ammonia solution"),
+                            L10n("生成白色胶状沉淀，是氢氧化铝 Al(OH)₃。氨水加多了它也不溶解，所以实验室用氨水来制它。", "A white, jelly-like precipitate forms: aluminium hydroxide Al(OH)₃. It does not dissolve in more ammonia, which is why ammonia is used to make it."),
+                            listOf(
+                                liquid(c(0.94f, 0.96f, 1f, 0.3f), seconds = 6f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.97f, 0.97f, 0.97f, 0.9f), 22f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.026f), Vec3(0.3f, 0.042f, 0.3f), c(0.95f, 0.96f, 0.97f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("加氢氧化钠溶液", "Add sodium hydroxide solution"),
+                            L10n("沉淀溶解，溶液又变澄清：Al(OH)₃ + NaOH = Na[Al(OH)₄]（课本写成 NaAlO₂ 和水）。换成盐酸，沉淀同样溶解：Al(OH)₃ + 3HCl = AlCl₃ + 3H₂O。既能和酸反应、又能和强碱反应的氢氧化物，叫两性氢氧化物。", "The precipitate dissolves and the solution is clear again: Al(OH)₃ + NaOH = Na[Al(OH)₄] (the textbook writes NaAlO₂ and water). With hydrochloric acid it dissolves just the same: Al(OH)₃ + 3HCl = AlCl₃ + 3H₂O. A hydroxide that reacts with acids and with strong alkalis is called amphoteric."),
+                            listOf(liquid(COLOURLESS, seconds = 5f)),
+                        ),
+                    ),
+                reactionId = "al_15",
+                source = S1_OLD_32,
+            ),
+            Experiment(
+                id = "cu_nh3",
+                name = L10n("铜氨配离子：蓝色沉淀溶成深蓝色溶液", "The copper–ammonia complex: a blue precipitate dissolves to a deep blue solution"),
+                setup = L10n("烧杯里是蓝色的硫酸铜溶液。", "A beaker of blue copper sulfate solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(c(0.3f, 0.6f, 0.95f, 0.45f))),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴加几滴氨水", "Add a few drops of ammonia solution"),
+                            L10n("先生成蓝色沉淀，是氢氧化铜 Cu(OH)₂。", "A blue precipitate forms first: copper hydroxide Cu(OH)₂."),
+                            listOf(
+                                liquid(c(0.6f, 0.78f, 0.95f, 0.35f), seconds = 6f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.3f, 0.55f, 0.92f, 0.9f), 22f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.3f, 0.55f, 0.9f), round = true),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("继续滴加氨水，振荡", "Keep adding ammonia and shake"),
+                            L10n("沉淀溶解，得到深蓝色的透明溶液。每个 Cu²⁺ 和 4 个氨分子结合成四氨合铜离子：Cu(OH)₂ + 4NH₃ = [Cu(NH₃)₄]²⁺ + 2OH⁻。深蓝色就是这种配离子的颜色。", "The precipitate dissolves into a clear, deep blue solution. Each Cu²⁺ has joined four ammonia molecules to make the tetraamminecopper ion: Cu(OH)₂ + 4NH₃ = [Cu(NH₃)₄]²⁺ + 2OH⁻. The deep blue is the colour of this complex ion."),
+                            listOf(liquid(c(0.08f, 0.14f, 0.62f, 0.78f), seconds = 5f)),
+                        ),
+                        LabStep(
+                            L10n("加入乙醇", "Add ethanol"),
+                            L10n("析出深蓝色的晶体 [Cu(NH₃)₄]SO₄·H₂O：乙醇的极性比水小，这种盐在里面溶得少。", "Deep blue crystals of [Cu(NH₃)₄]SO₄·H₂O come out: ethanol is less polar than water, and the salt dissolves less in it."),
+                            listOf(
+                                liquid(c(0.3f, 0.4f, 0.78f, 0.45f), seconds = 5f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.1f, 0.15f, 0.6f, 0.95f), 16f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.022f), Vec3(0.3f, 0.034f, 0.3f), c(0.1f, 0.15f, 0.56f), round = true),
+                            ),
+                        ),
+                    ),
+                source = X2_34,
+            ),
+            Experiment(
+                id = "colloid",
+                name = L10n("氢氧化铁胶体和丁达尔效应", "An iron(III) hydroxide colloid and the Tyndall effect"),
+                setup = L10n("烧杯里是煮沸的蒸馏水。", "A beaker of boiling distilled water."),
+                props = listOf(beaker()),
+                start = listOf(liquid(WATER), LabEffect.Bubbles(v(0f, 0.03f), LEVEL, 8f, 0.12f)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("逐滴加入饱和氯化铁溶液，继续煮沸", "Add saturated iron(III) chloride drop by drop and keep boiling"),
+                            L10n("液体变成红褐色，而且是透明的，这时停止加热：得到了氢氧化铁胶体。FeCl₃ + 3H₂O = Fe(OH)₃（胶体）+ 3HCl。", "The liquid turns red-brown and stays clear; heating stops here. This is an iron(III) hydroxide colloid. FeCl₃ + 3H₂O = Fe(OH)₃ (colloid) + 3HCl."),
+                            listOf(liquid(c(0.46f, 0.11f, 0.04f, 0.8f), seconds = 6f), LabEffect.Bubbles(v(0f, 0.03f), LEVEL, 5f, 0.12f)),
+                        ),
+                        LabStep(
+                            L10n("用激光笔从侧面照", "Shine a laser pointer through it from the side"),
+                            L10n("从侧面能看到一条光亮的「通路」，这是丁达尔效应：胶体粒子的直径在 1～100 nm 之间，会把光散射开。换成硫酸铜溶液就看不到通路，所以能用它区分胶体和溶液。", "From the side a bright path of light can be seen: the Tyndall effect. The particles of a colloid are 1–100 nm across and scatter the light. Copper sulfate solution shows no path, so this tells a colloid from a solution."),
+                            listOf(
+                                liquid(c(0.46f, 0.11f, 0.04f, 0.8f)),
+                                LabEffect.Solid(v(0f, 0.13f), Vec3(BEAKER_R * 1.9f, 0.008f, 0.008f), c(1f, 0.3f, 0.25f), glowing = true),
+                                LabEffect.Solid(v(-0.3f, 0.13f), Vec3(0.12f, 0.022f, 0.022f), TOOL, metal = true),
+                            ),
+                        ),
+                    ),
+                source = S1_11,
+            ),
+            Experiment(
+                id = "sugar_h2so4",
+                name = L10n("浓硫酸和蔗糖：「黑面包」", "Concentrated sulfuric acid and sugar: the “black bread”"),
+                setup = L10n("烧杯里是白色的蔗糖。", "A beaker holding white sugar."),
+                props = listOf(beaker()),
+                start = listOf(LabEffect.Solid(v(0f, 0.055f), Vec3(0.27f, 0.09f, 0.27f), c(0.97f, 0.97f, 0.95f), round = true)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("加几滴水，倒入浓硫酸，搅拌", "Add a few drops of water, pour in concentrated sulfuric acid and stir"),
+                            L10n("蔗糖很快变黄、变黑：浓硫酸把蔗糖里的氢和氧按水的组成比夺走，剩下的是碳。这是浓硫酸的脱水性。", "The sugar quickly turns yellow, then black: concentrated sulfuric acid takes hydrogen and oxygen out of the sugar in the proportions of water, and carbon is left. This is its dehydrating action."),
+                            listOf(
+                                LabEffect.Solid(v(0f, 0.06f), Vec3(0.27f, 0.1f, 0.27f), c(0.07f, 0.06f, 0.06f), round = true),
+                                LabEffect.Smoke(v(0f, 0.14f), c(1f, 1f, 1f, 0.3f), 3f),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("等一会儿", "Wait a moment"),
+                            L10n("黑色固体迅速膨胀，像「黑面包」一样涨出烧杯，放出有刺激性气味的气体，烧杯发烫。碳又被浓硫酸氧化：C + 2H₂SO₄(浓) = CO₂↑ + 2SO₂↑ + 2H₂O，气体把炭撑得疏松多孔。", "The black solid swells fast and rises out of the beaker like a loaf of black bread, giving off a sharp-smelling gas; the beaker is hot. The carbon is being oxidised by the acid in turn: C + 2H₂SO₄ (conc.) = CO₂↑ + 2SO₂↑ + 2H₂O, and the gases puff the carbon up into a porous mass."),
+                            listOf(
+                                // A rounded mass standing on a bed of carbon that fills the bottom of the beaker (a plain column is drawn as a square block).
+                                LabEffect.Solid(v(0f, 0.07f), Vec3(0.3f, 0.13f, 0.3f), c(0.07f, 0.06f, 0.06f), round = true),
+                                LabEffect.Solid(v(0f, 0.32f), Vec3(0.26f, 0.6f, 0.26f), c(0.07f, 0.06f, 0.06f), round = true),
+                                LabEffect.Smoke(v(0f, 0.62f), c(1f, 1f, 1f, 0.4f), 6f),
+                            ),
+                        ),
+                    ),
+                reactionId = "s_9",
+                source = S2_51,
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1136,6 +1255,10 @@ object Experiments {
             "so4_test" to listOf("Ba", "S"),
             "cl2_ki" to listOf("Cl", "I"),
             "cl2_nabr" to listOf("Cl", "Br"),
+            "al_oh3" to listOf("Al"),
+            "cu_nh3" to listOf("Cu", "N"),
+            "colloid" to listOf("Fe"),
+            "sugar_h2so4" to listOf("S", "C"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1143,8 +1266,9 @@ object Experiments {
         listOf(
             L10n("燃烧和火焰", "Burning and flames") to listOf("flame_test", "o2_splint", "mg_burn", "fe_o2", "s_burn", "candle_co2", "thermite"),
             L10n("金属", "Metals") to listOf("metal_acid", "na_water", "zn_h2so4", "fe_cuso4", "cu_agno3", "cu_hno3"),
-            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "agcl_agi", "so4_test", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
+            L10n("酸、碱、盐和气体", "Acids, alkalis, salts and gases") to listOf("indicator", "neutral", "cuso4_naoh", "fecl3_naoh", "feso4_naoh", "fe_ions", "al_oh3", "cu_nh3", "agcl_agi", "so4_test", "caco3_hcl", "limewater_co2", "h2o2", "fountain", "ammonium"),
             L10n("卤素之间的置换", "Halogens displacing one another") to listOf("cl2_ki", "cl2_nabr"),
+            L10n("胶体和浓硫酸", "A colloid, and concentrated sulfuric acid") to listOf("colloid", "sugar_h2so4"),
             L10n("分离和配制", "Separating and making up solutions") to listOf("filter", "extract", "solution"),
         )
 

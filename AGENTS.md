@@ -857,6 +857,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Not done: a titanium thing. The four candidates for an artificial hip joint came out as a ball on a screw thread
   and were not used.
 
+## v1.51.0 (branch `next`, 2026-12-07): four more bench experiments
+
+- 35 experiments. `al_oh3`: Al₂(SO₄)₃ + ammonia gives white Al(OH)₃, which NaOH (or HCl) dissolves (reaction `al_15`;
+  必修 1, 2007 edition, 第三章第二节 实验 3-7、3-8). `cu_nh3`: CuSO₄ + ammonia, blue Cu(OH)₂, then deep blue
+  [Cu(NH₃)₄]²⁺, then crystals with ethanol (选择性必修 2 第三章第四节 实验 3-3). `colloid`: FeCl₃ into boiling water,
+  a red-brown Fe(OH)₃ colloid, and a laser beam drawn through it (必修第一册 第一章第一节 实验 1-1). `sugar_h2so4`:
+  sugar blackened and puffed up by concentrated H₂SO₄ (`s_9`; 必修第二册 第五章第一节, no experiment number given).
+- Beaker only. The laser beam is a thin glowing `LabEffect.Solid`, the pointer a small metal one. The black mass is two
+  round solids (a bed and a taller one on it): a plain tall solid is drawn as a square block.
+- A new group on the experiment list: 胶体和浓硫酸. The red-brown of the colloid is darker than the textbook photo on
+  purpose: a lighter one could not be told from the orange bench top.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
