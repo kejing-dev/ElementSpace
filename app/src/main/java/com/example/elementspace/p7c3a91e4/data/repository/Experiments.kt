@@ -45,6 +45,10 @@ object Experiments {
     private val X1_32 = L10n("人教版高中《化学》选择性必修1 第三章第二节「水的电离和溶液的pH」酸碱中和滴定", "PEP High-school Chemistry Selective Compulsory 1, Ch. 3 §2 (The ionisation of water and pH), acid–base titration")
     private val S1_OLD = L10n("人教版高中《化学》必修 1（2007 年版）第一章第一节「化学实验基本方法」实验 1-4", "PEP High-school Chemistry Book 1 (2007 edition), Ch. 1 §1 (Basic laboratory methods), Experiment 1-4")
 
+    private val S2_72 = L10n("人教版高中《化学》必修第二册 第七章第二节「乙烯与有机高分子材料」", "PEP High-school Chemistry Book 2, Ch. 7 §2 (Ethylene and polymers)")
+    private val X3_32 = L10n("人教版高中《化学》选择性必修3 第三章第二节「醇 酚」", "PEP High-school Chemistry Selective Compulsory 3, Ch. 3 §2 (Alcohols and phenols)")
+    private val X3_33 = L10n("人教版高中《化学》选择性必修3 第三章第三节「醛 酮」", "PEP High-school Chemistry Selective Compulsory 3, Ch. 3 §3 (Aldehydes and ketones)")
+
     private val LAMP_FLAME = c(1f, 0.72f, 0.28f)
     private val WATER = c(0.72f, 0.87f, 1f, 0.32f)
     private val SILVER = c(0.86f, 0.88f, 0.9f)
@@ -178,6 +182,11 @@ object Experiments {
 
     /** What is in the conical flask. */
     private fun inFlask(color: LabColor, seconds: Float = 0f) = LabEffect.Liquid(v(RING_X, 0.012f), 0.075f, 0.05f, color, seconds)
+
+    private val PERMANGANATE = c(0.5f, 0.08f, 0.45f, 0.72f)
+
+    /** A glass delivery tube dipping into the beaker. */
+    private fun gasTube() = LabEffect.Solid(v(0.05f, 0.32f), Vec3(0.016f, 0.5f, 0.016f), GLASS, glass = true)
 
     private fun lampFlame(size: Float = 1f) = LabEffect.Flame(v(0f, WICK), LAMP_FLAME, size)
 
@@ -1342,6 +1351,109 @@ object Experiments {
                     ),
                 source = X1_32,
             ),
+            // v1.66.0: four tests for organic compounds
+            Experiment(
+                id = "ethylene_tests",
+                name = L10n("乙烯使两种溶液褪色", "Ethylene takes the colour out of two solutions"),
+                setup = L10n("烧杯里是紫红色的酸性高锰酸钾溶液，一根玻璃导管伸到液面下。", "A beaker of purple acidified potassium permanganate solution, with a glass tube dipping below the surface."),
+                props = listOf(beaker()),
+                start = listOf(liquid(PERMANGANATE), gasTube()),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("通入乙烯", "Bubble in ethylene"),
+                            L10n("紫红色很快褪去：乙烯被酸性高锰酸钾氧化了。甲烷通进去不褪色，所以这个现象可以用来区分乙烯和甲烷。", "The purple quickly fades: the permanganate has oxidised the ethylene. Methane leaves the colour as it is, so this tells ethylene from methane."),
+                            listOf(liquid(COLOURLESS, seconds = 8f), gasTube(), LabEffect.Bubbles(v(0.05f, 0.08f), LEVEL, 26f, 0.03f)),
+                        ),
+                        LabStep(
+                            L10n("换成溴的四氯化碳溶液", "Change to bromine dissolved in tetrachloromethane"),
+                            L10n("溴溶在四氯化碳里，溶液是橙红色的。", "Bromine dissolved in tetrachloromethane makes an orange-red solution."),
+                            listOf(liquid(BROMINE_CCL4), gasTube()),
+                        ),
+                        LabStep(
+                            L10n("再通入乙烯", "Bubble in ethylene again"),
+                            L10n("橙红色也褪去了。这次是加成反应：双键里的一个键打开，两个碳原子各接上一个溴原子，生成无色的 1,2-二溴乙烷。CH₂=CH₂ + Br₂ → CH₂BrCH₂Br。", "The orange-red fades too. This time it is an addition: one bond of the double bond opens and each carbon takes a bromine atom, giving colourless 1,2-dibromoethane. CH₂=CH₂ + Br₂ → CH₂BrCH₂Br."),
+                            listOf(liquid(CCL4, seconds = 8f), gasTube(), LabEffect.Bubbles(v(0.05f, 0.08f), LEVEL, 26f, 0.03f)),
+                        ),
+                    ),
+                reactionId = "c2h4_br2",
+                source = S2_72,
+            ),
+            Experiment(
+                id = "silver_mirror",
+                name = L10n("银镜反应：用乙醛镀出一面银镜", "The silver mirror: plating silver with acetaldehyde"),
+                setup = L10n("洗得很干净的烧杯里是新配的银氨溶液：往硝酸银溶液里滴稀氨水，先出现沉淀，继续滴到沉淀恰好溶解。溶液无色。", "A very clean beaker holds freshly made silver–ammonia solution: dilute ammonia is dropped into silver nitrate solution, a precipitate appears, and the dropping goes on until it has just dissolved. The solution is colourless."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴入几滴乙醛，放进热水里温热", "Add a few drops of acetaldehyde and warm in hot water"),
+                            L10n("不要摇动。过一会儿，玻璃内壁上镀出一层光亮的银，像镜子一样：这就是银镜。", "It must not be shaken. After a while a bright layer of silver coats the inside of the glass like a mirror: the silver mirror."),
+                            listOf(liquid(c(0.8f, 0.82f, 0.86f, 0.96f), seconds = 9f)),
+                        ),
+                        LabStep(
+                            L10n("银是哪里来的", "Where the silver comes from"),
+                            L10n("乙醛的醛基 —CHO 有还原性，把银氨溶液里的银离子还原成银，自己被氧化成乙酸（在氨里成了乙酸铵）：CH₃CHO + 2[Ag(NH₃)₂]OH → CH₃COONH₄ + 2Ag↓ + 3NH₃ + H₂O。这个反应用来检验醛基；保温瓶胆上的银也是这样镀上去的，用的是葡萄糖。", "The aldehyde group, –CHO, is a reducing agent: it reduces the silver ions of the solution to silver and is itself oxidised to acetic acid (ammonium acetate, in the ammonia): CH₃CHO + 2[Ag(NH₃)₂]OH → CH₃COONH₄ + 2Ag↓ + 3NH₃ + H₂O. The reaction is a test for the aldehyde group; the silver inside a vacuum flask is plated the same way, with glucose."),
+                            listOf(liquid(c(0.8f, 0.82f, 0.86f, 0.96f))),
+                        ),
+                    ),
+                source = X3_33,
+            ),
+            Experiment(
+                id = "cu_oh2_aldehyde",
+                name = L10n("新制氢氧化铜和乙醛：砖红色沉淀", "Fresh copper hydroxide and acetaldehyde: a brick-red precipitate"),
+                setup = L10n("烧杯里是无色的氢氧化钠溶液。", "A beaker of colourless sodium hydroxide solution."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴入几滴硫酸铜溶液", "Add a few drops of copper sulfate solution"),
+                            L10n("生成蓝色絮状的氢氧化铜，悬浮在液体里。氢氧化钠要过量，这样的「新制氢氧化铜」才好用。", "Blue flakes of copper hydroxide form and hang in the liquid. The sodium hydroxide must be in excess for this freshly made copper hydroxide to work."),
+                            listOf(
+                                liquid(c(0.55f, 0.75f, 0.95f, 0.4f), seconds = 5f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.3f, 0.55f, 0.92f, 0.9f), 22f, 0.13f),
+                            ),
+                        ),
+                        LabStep(
+                            L10n("加入乙醛，加热到沸腾", "Add acetaldehyde and heat to boiling"),
+                            L10n("蓝色消失，生成砖红色沉淀，是氧化亚铜 Cu₂O。乙醛被氧化成乙酸（在碱里成了乙酸钠）：CH₃CHO + 2Cu(OH)₂ + NaOH → CH₃COONa + Cu₂O↓ + 3H₂O。这也是检验醛基的方法。", "The blue goes and a brick-red precipitate forms: copper(I) oxide, Cu₂O. The acetaldehyde has been oxidised to acetic acid (sodium acetate, in the alkali): CH₃CHO + 2Cu(OH)₂ + NaOH → CH₃COONa + Cu₂O↓ + 3H₂O. This too is a test for the aldehyde group."),
+                            listOf(
+                                liquid(c(0.93f, 0.9f, 0.86f, 0.3f), seconds = 6f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.72f, 0.25f, 0.12f, 0.95f), 20f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.024f), Vec3(0.3f, 0.038f, 0.3f), c(0.7f, 0.24f, 0.12f), round = true),
+                                LabEffect.Bubbles(v(0f, 0.03f), LEVEL, 8f, 0.12f),
+                            ),
+                        ),
+                    ),
+                source = X3_33,
+            ),
+            Experiment(
+                id = "phenol_tests",
+                name = L10n("苯酚的两个检验：变紫色，出白色沉淀", "Two tests for phenol: a purple colour and a white precipitate"),
+                setup = L10n("烧杯里是苯酚的稀溶液，无色。", "A beaker of dilute phenol solution, colourless."),
+                props = listOf(beaker()),
+                start = listOf(liquid(COLOURLESS)),
+                steps =
+                    listOf(
+                        LabStep(
+                            L10n("滴入几滴氯化铁溶液", "Add a few drops of iron(III) chloride solution"),
+                            L10n("溶液变成紫色。苯酚遇到 Fe³⁺ 显紫色，这个颜色用来检验苯酚。", "The solution turns purple. Phenol gives a purple colour with Fe³⁺, and the colour is used as a test for phenol."),
+                            listOf(liquid(c(0.42f, 0.16f, 0.6f, 0.62f), seconds = 3f)),
+                        ),
+                        LabStep(
+                            L10n("另取一份苯酚稀溶液，滴加浓溴水", "Take a fresh portion of the phenol solution and add concentrated bromine water"),
+                            L10n("立刻生成白色沉淀，是 2,4,6-三溴苯酚：C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr。苯要有催化剂才能和液溴反应，苯酚却直接和溴水反应，还一下子换上三个溴：羟基使苯环上的氢变得活泼了。", "A white precipitate forms at once: 2,4,6-tribromophenol. C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr. Benzene needs a catalyst to react with liquid bromine, yet phenol reacts with bromine water directly and takes three bromine atoms at once: the hydroxyl group has made the hydrogens on the ring more reactive."),
+                            listOf(
+                                liquid(c(0.95f, 0.96f, 0.97f, 0.34f), seconds = 2f),
+                                LabEffect.Flakes(v(0f, LEVEL - 0.02f), 0.03f, c(0.98f, 0.98f, 0.98f, 0.92f), 24f, 0.13f),
+                                LabEffect.Solid(v(0f, 0.026f), Vec3(0.3f, 0.042f, 0.3f), c(0.96f, 0.96f, 0.96f), round = true),
+                            ),
+                        ),
+                    ),
+                source = X3_32,
+            ),
         )
 
     fun experiment(id: String): Experiment? = ALL.firstOrNull { it.id == id }
@@ -1387,6 +1499,10 @@ object Experiments {
             "galvanic" to listOf("Zn", "Cu"),
             "cucl2_electrolysis" to listOf("Cu", "Cl"),
             "titration" to listOf("H", "Na", "Cl"),
+            "ethylene_tests" to listOf("C", "Br", "Mn"),
+            "silver_mirror" to listOf("Ag", "C"),
+            "cu_oh2_aldehyde" to listOf("Cu", "C"),
+            "phenol_tests" to listOf("C", "Br"),
         )
 
     /** The experiment list on the card, by theme (v1.15.1): nineteen in one flat list was hard to choose from. */
@@ -1398,6 +1514,7 @@ object Experiments {
             L10n("卤素之间的置换", "Halogens displacing one another") to listOf("cl2_ki", "cl2_nabr"),
             L10n("胶体和浓硫酸", "A colloid, and concentrated sulfuric acid") to listOf("colloid", "sugar_h2so4"),
             L10n("电池和电解", "Cells and electrolysis") to listOf("galvanic", "cucl2_electrolysis"),
+            L10n("有机物的检验", "Tests for organic compounds") to listOf("ethylene_tests", "silver_mirror", "cu_oh2_aldehyde", "phenol_tests"),
             L10n("分离、配制和滴定", "Separating, making up solutions and titrating") to listOf("filter", "extract", "solution", "titration"),
         )
 

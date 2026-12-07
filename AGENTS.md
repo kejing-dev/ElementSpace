@@ -1028,6 +1028,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   Gram-negative limit for teixobactin; argon and neon as the gases in the attosecond papers; "about 40 K" for the
   films is from the title of a second paper (Nature 640, 641), not cited.
 
+## v1.66.0 (branch `next`, 2026-12-07): four bench tests for organic compounds
+
+- `Experiments.ALL` is 42, with a new group 有机物的检验: `ethylene_tests` (acidified KMnO₄, then bromine in CCl₄,
+  both decolourised; linked to `c2h4_br2`), `silver_mirror` (acetaldehyde and silver–ammonia solution),
+  `cu_oh2_aldehyde` (fresh Cu(OH)₂ and acetaldehyde, brick-red Cu₂O), `phenol_tests` (purple with FeCl₃, white
+  2,4,6-tribromophenol with bromine water). Helper `gasTube()`.
+- The silver mirror is drawn as the liquid column turning opaque silver-grey: there is no effect for a coating on
+  the glass.
+- Sources are textbook sections (必修第二册 7.2; 选择性必修3 3.2 and 3.3) without experiment numbers; procedures and
+  phenomena are from memory of those sections.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
