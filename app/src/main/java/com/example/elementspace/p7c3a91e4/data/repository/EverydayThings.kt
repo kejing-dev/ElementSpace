@@ -281,6 +281,30 @@ object EverydayThings {
                 L10n("新式的快充充电器里用的是氮化镓 GaN 做的开关器件。它的禁带比硅宽得多，耐压高、开关快、损耗小，所以充电器可以做得更小，发热也更少。蓝光 LED 用的也是氮化镓。", "A modern fast charger switches its current with devices made of gallium nitride, GaN. Its band gap is much wider than silicon's, so it stands higher voltages, switches faster and wastes less, and the charger can be smaller and run cooler. Blue LEDs are made of gallium nitride too."),
                 tint = LabColor(0.95f, 0.95f, 0.93f),
             ),
+            // v1.61.0. USGS Mineral Commodity Summaries, Scandium (principal use: aluminium–scandium alloys); Greenwood & Earnshaw ch. 20
+            EverydayThing(
+                "bicycle", listOf("Sc"), L10n("铝钪合金自行车架", "Aluminium–scandium bicycle frame"),
+                L10n("往铝里加千分之几的钪，合金的强度明显提高，还容易焊接。钪很稀少也很贵，所以这种合金只用在讲究轻和结实的地方：高档自行车架、球棒和飞机零件。", "A few parts per thousand of scandium make aluminium markedly stronger and easy to weld. Scandium is scarce and dear, so the alloy is kept for things that must be light and strong: racing bicycle frames, bats and aircraft parts."),
+                tint = LabColor(0.8f, 0.82f, 0.86f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 10 (germanium: optical fibres and infrared optics)
+            EverydayThing(
+                "fibre", listOf("Ge"), L10n("光纤", "Optical fibre"),
+                L10n("光纤是头发丝那么细的玻璃丝。它的芯里掺了二氧化锗，折射率比外面一层高，光在芯里一路全反射，传几十公里也跑不出去。上网的信号大多是这样送到家里的。", "An optical fibre is a thread of glass as fine as a hair. Its core is doped with germanium dioxide, which gives it a higher refractive index than the layer around it, so light is totally reflected along the core and stays in for tens of kilometres. Most internet signals reach homes this way."),
+                tint = LabColor(0.95f, 0.75f, 0.2f),
+            ),
+            // Greenwood & Earnshaw ch. 16 (selenium: photoconductor, xerography)
+            EverydayThing(
+                "copier", listOf("Se"), L10n("复印机", "Photocopier"),
+                L10n("硒在暗处几乎不导电，被光照到的地方却能导电。早期的复印机就靠涂着硒的感光鼓：亮处的电荷跑掉，暗处（字迹）的电荷留下来吸住墨粉。「硒鼓」这个名字就是这么来的，虽然现在的鼓多半改用有机材料了。", "Selenium hardly conducts in the dark but conducts where light falls on it. Early photocopiers relied on a drum coated with selenium: the charge leaks away where it is lit and stays where it is dark (the writing), and there it holds the toner. That is why the drum is still called a selenium drum in Chinese, though most are now made with organic materials."),
+                tint = LabColor(0.9f, 0.9f, 0.88f),
+            ),
+            // Greenwood & Earnshaw ch. 18 (krypton: filling gas for lamps)
+            EverydayThing(
+                "torch", listOf("Kr"), L10n("氪气灯泡的手电筒", "Flashlight with a krypton bulb"),
+                L10n("有些手电筒的小灯泡里充的是氪气。氪的原子比氩重，更能挡住钨丝上蒸发出来的钨原子，灯丝就可以烧得更热、更亮，灯泡还能做得更小。", "The small bulb of some flashlights is filled with krypton. Its atoms are heavier than argon's and hold back the tungsten atoms evaporating from the filament better, so the filament can run hotter and brighter and the bulb can be smaller."),
+                tint = LabColor(0.25f, 0.26f, 0.3f), metal = true,
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }

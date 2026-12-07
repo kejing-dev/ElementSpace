@@ -950,10 +950,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - `Complexes.ALL` has ten: new is `cu_h2o_6`, four waters at 1.95 Å in the square and two at 2.29 Å above and below
   (`aqua()` puts a water on the metal through O). Compared with `cu_nh3_4` on the card.
 - Lengths: Persson, Persson, Sandström & Ullström, J. Chem. Soc., Dalton Trans. 2002, 1256 (DOI resolved in Crossref:
-  title, authors, journal, year, first page). **The two numbers are from memory of that paper's abstract**: the
-  publisher's page answered 403 to both the fetch tool and the browser, so they were not re-read. Check before release.
+  title, authors, journal, year, first page). The two numbers were written from memory (the publisher's page answered
+  403) and then checked on 2026-12-07 against the abstract as OpenAlex gives it: "Cu–Oeq 1.95(1) Å, Cu–Oax 2.29(3" for
+  the hydrated ion in aqueous solution (EXAFS and LAXS). They agree.
 - `ComplexesTest`: a pair of elements may have a second measured length under `"<pair> long"`.
 - The titration's set-up text now says the acid is drawn pale blue only to show its level (v1.59.0 left that unsaid).
+
+## v1.61.0 (branch `next`, 2026-12-07): things for scandium, germanium, selenium and krypton
+
+- `EverydayThings.ALL` is 49 entries: `bicycle` (Sc, aluminium–scandium frame), `fibre` (Ge, GeO₂-doped optical
+  fibre), `copier` (Se, the selenium drum of xerography), `torch` (Kr, a krypton-filled bulb). Tripo Smart Mesh,
+  untextured, one colour in code; originals in `~/Downloads/element-space-tripo/things6/`.
+- Every element of the first four periods now has a thing except arsenic.
 
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
