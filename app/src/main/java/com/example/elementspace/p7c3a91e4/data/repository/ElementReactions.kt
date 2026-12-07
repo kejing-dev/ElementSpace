@@ -12,7 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.AutoReaction
  * GENERATED from spatial-app-factory apps/element-space/polish/M5-reactions-data.py by
  * M5-gen-kotlin.py — edit the data file and regenerate, not this file.
  *
- * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0 (rows after M5 were added here by hand), each with its source, drawn
+ * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0, 436 since v1.68.0 (rows after M5 were added here by hand), each with its source, drawn
  * by [AutoReaction] as atoms regrouping. Elements with no common reaction get a note instead.
  *
  * v1.52.0: the Greenwood & Earnshaw chapter numbers of the transition metals were one too low (the
@@ -29,6 +29,8 @@ object ElementReactions {
             "S1 第二章第二节「氯及其化合物」" to Src(L10n("人教版高中《化学》必修第一册（2019） 第二章第二节「氯及其化合物」", "PEP High-school Chemistry Book 1 (2019), Ch. 2 §2 (Chlorine and its compounds)"), SchoolStage.SENIOR),
             "G 第 3 章「Hydrogen」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 3 章「Hydrogen」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 3 (Hydrogen)"), null),
             "S1 第四章第一节「原子结构与元素周期表」" to Src(L10n("人教版高中《化学》必修第一册（2019） 第四章第一节「原子结构与元素周期表」", "PEP High-school Chemistry Book 1 (2019), Ch. 4 §1 (Atomic structure and the periodic table)"), SchoolStage.SENIOR),
+            "G 第 11 章「Nitrogen」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 11 章「Nitrogen」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 11 (Nitrogen)"), null),
+            "G 第 14 章「Oxygen」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 14 章「Oxygen」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 14 (Oxygen)"), null),
             "G 第 4 章「Lithium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 4 章「Lithium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 4 (Lithium)"), null),
             "G 第 5 章「Beryllium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 5 章「Beryllium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 5 (Beryllium)"), null),
             "G 第 6 章「Boron」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 6 章「Boron」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 6 (Boron)"), null),
@@ -155,6 +157,8 @@ object ElementReactions {
             "water" to L10n("滴水引发", "a drop of water starts it"),
             "elec" to L10n("通电", "electrolysis"),
             "melt" to L10n("熔融，通电", "molten, electrolysis"),
+            "fuse" to L10n("熔融，通空气", "fused, in air"),
+            "230" to L10n("约 230 ℃", "about 230 °C"),
         )
 
     /** Why an element has no common reaction (noble gases, astatine, francium, the heaviest elements). */
@@ -609,6 +613,31 @@ object ElementReactions {
         Row("na_22", "NaCl + NH3 + CO2 + H2O = NaHCO3 + NH4Cl", "", "x", "S1 第二章第一节「钠及其化合物」", "侯氏制碱法的第一步：溶解度较小的碳酸氢钠先结晶析出", "First step of Hou's soda process: sodium hydrogencarbonate, the less soluble salt, crystallises out"),
         Row("ca_15", "CaCO3 + CO2 + H2O = Ca(HCO3)2", "", "c", "J 第十一单元「盐 化肥」", "溶有二氧化碳的水慢慢溶解石灰岩：溶洞就是这样形成的", "Water carrying carbon dioxide slowly dissolves limestone: this is how caves form"),
         Row("ca_16", "Ca(HCO3)2 = CaCO3 + H2O + CO2", "heat", "d", "J 第十一单元「盐 化肥」", "受热或压强减小时重新析出碳酸钙：钟乳石、石笋和水垢", "On heating or when the pressure drops calcium carbonate comes out again: stalactites, stalagmites and kettle scale"),
+        // College inorganic chemistry added in v1.68.0 (Greenwood & Earnshaw): manganate and its disproportionation,
+        // Cr(II), vanadium by calcium, TiCl4 fuming, Co(OH)2, the Mond process, zincate, chlorate, OF2, iodate with iodide,
+        // the phosphorus chlorides, hydrogen sulfide, NO2 in alkali, Pb(IV) and Sn(II), CuI, CaH2, cinnabar, XeF2.
+        Row("mn_5", "2MnO2 + 4KOH + O2 = 2K2MnO4 + 2H2O", "fuse", "r", "G 第 24 章「Manganese」", "二氧化锰和氢氧化钾在空气里熔融，得到深绿色的锰酸钾", "Manganese dioxide fused with potassium hydroxide in air gives dark green potassium manganate"),
+        Row("mn_6", "3K2MnO4 + 2CO2 = 2KMnO4 + MnO2 + 2K2CO3", "", "r", "G 第 24 章「Manganese」", "往绿色的锰酸钾溶液里通二氧化碳：溶液变成紫红色，同时有棕黑色沉淀（歧化）", "Carbon dioxide passed into the green manganate solution: it turns purple and a brown-black solid settles (disproportionation)"),
+        Row("cr_5", "Cr + 2HCl = CrCl2 + H2", "", "sr", "G 第 23 章「Chromium」", "隔绝空气时得到天蓝色的 Cr²⁺ 溶液；一遇空气很快被氧化成绿色的 Cr³⁺", "With air kept out the solution is sky-blue Cr²⁺; in air it is quickly oxidised to green Cr³⁺"),
+        Row("v_4", "V2O5 + 5Ca = 2V + 5CaO", "high", "sr", "G 第 22 章「Vanadium」", "在密闭的钢制容器里用钙还原五氧化二钒，制得金属钒", "Vanadium metal is made by reducing the pentoxide with calcium in a sealed steel vessel"),
+        Row("ti_5", "TiCl4 + 2H2O = TiO2 + 4HCl", "", "x", "G 第 21 章「Titanium」", "无色液体在潮湿空气里冒出浓浓的白烟，曾用来制造烟幕", "The colourless liquid fumes thickly in moist air; it has been used for smoke screens"),
+        Row("co_5", "CoCl2 + 2NaOH = Co(OH)2 + 2NaCl", "", "x", "G 第 26 章「Cobalt」", "先生成蓝色沉淀，放置或温热后变成粉红色", "A blue precipitate forms first and turns pink on standing or warming"),
+        Row("ni_6", "Ni(CO)4 = Ni + 4CO", "230", "d", "G 第 27 章「Nickel」", "蒙德法提纯镍的第二步：四羰基镍受热分解，留下很纯的镍", "Second step of the Mond process: nickel carbonyl decomposes on heating and leaves very pure nickel"),
+        Row("zn_10", "Zn(OH)2 + 2NaOH = Na2[Zn(OH)4]", "", "c", "G 第 29 章「Zinc」", "白色沉淀溶于过量的强碱：氢氧化锌是两性氢氧化物", "The white precipitate dissolves in excess strong base: zinc hydroxide is amphoteric"),
+        Row("cl_11", "3Cl2 + 6KOH = 5KCl + KClO3 + 3H2O", "heat", "r", "G 第 17 章「Chlorine」", "氯气通入热的浓碱液，生成的不是次氯酸盐而是氯酸盐（歧化）", "In hot concentrated alkali chlorine gives chlorate, not hypochlorite (disproportionation)"),
+        Row("f_3", "2F2 + 2NaOH = 2NaF + OF2 + H2O", "", "r", "G 第 14 章「Oxygen」", "氟气通过稀的氢氧化钠溶液，生成无色、有毒的二氟化氧气体", "Fluorine passed through dilute sodium hydroxide gives oxygen difluoride, a colourless poisonous gas"),
+        Row("i_5", "KIO3 + 5KI + 3H2SO4 = 3I2 + 3K2SO4 + 3H2O", "", "r", "G 第 17 章「Iodine」", "酸性溶液里碘酸盐和碘化物生成碘，遇淀粉变蓝：可以检验加碘盐里的碘酸钾", "In acid, iodate and iodide give iodine, blue with starch: a test for the iodate in iodised salt"),
+        Row("p_6", "PCl3 + Cl2 <=> PCl5", "", "cr", "G 第 12 章「Phosphorus」", "无色液体吸收氯气，变成淡黄色固体；加热时又分解回去", "The colourless liquid takes up chlorine and becomes a pale yellow solid; on heating it splits up again"),
+        Row("p_7", "PCl5 + 4H2O = H3PO4 + 5HCl", "", "x", "G 第 12 章「Phosphorus」", "遇水剧烈反应，冒出氯化氢的白雾", "Reacts violently with water, fuming with hydrogen chloride"),
+        Row("s_14", "H2S + CuSO4 = CuS + H2SO4", "", "x", "G 第 15 章「Sulfur」", "生成黑色沉淀：硫化铜极难溶，连稀硫酸也不能溶解它", "A black precipitate forms: copper sulfide is so insoluble that even dilute sulfuric acid does not dissolve it"),
+        Row("s_15", "2H2S + 3O2 = 2SO2 + 2H2O", "ign", "r", "G 第 15 章「Sulfur」", "硫化氢在充足的空气里燃烧，火焰淡蓝色，生成二氧化硫", "Hydrogen sulfide burns in plenty of air with a pale blue flame, giving sulfur dioxide"),
+        Row("n_15", "2NO2 + 2NaOH = NaNO2 + NaNO3 + H2O", "", "r", "G 第 11 章「Nitrogen」", "用碱液吸收二氧化氮尾气，红棕色褪去，得到亚硝酸盐和硝酸盐", "Alkali absorbs waste nitrogen dioxide: the brown colour goes, leaving nitrite and nitrate"),
+        Row("pb_6", "PbO2 + 4HCl = PbCl2 + Cl2 + 2H2O", "heat", "r", "G 第 10 章「Lead」", "棕黑色的二氧化铅和浓盐酸共热，放出黄绿色的氯气：+4 价的铅是强氧化剂", "Dark brown lead dioxide warmed with concentrated hydrochloric acid gives yellow-green chlorine: lead(IV) is a strong oxidising agent"),
+        Row("sn_7", "SnCl2 + 2FeCl3 = SnCl4 + 2FeCl2", "", "r", "G 第 10 章「Tin」", "棕黄色溶液变成浅绿色：+2 价的锡是还原剂", "The yellow-brown solution turns pale green: tin(II) is a reducing agent"),
+        Row("cu_13", "2CuSO4 + 4KI = 2CuI + I2 + 2K2SO4", "", "r", "G 第 28 章「Copper」", "生成白色的碘化亚铜沉淀，溶液被碘染成棕色", "White copper(I) iodide precipitates and iodine turns the solution brown"),
+        Row("h_4", "CaH2 + 2H2O = Ca(OH)2 + 2H2", "", "r", "G 第 3 章「Hydrogen」", "氢化钙遇水立刻放出氢气，可以随身带着制氢，也用来除去溶剂里的水", "Calcium hydride gives hydrogen at once with water: a portable source of hydrogen, also used to dry solvents"),
+        Row("hg_7", "HgS + O2 = Hg + SO2", "heat", "r", "G 第 29 章「Mercury」", "在空气里焙烧朱砂，汞变成蒸气逸出，冷凝后得到液态的汞", "Cinnabar roasted in air gives mercury vapour, which is condensed to the liquid metal"),
+        Row("xe_4", "2XeF2 + 2H2O = 2Xe + 4HF + O2", "", "r", "G 第 18 章「Xenon」", "二氟化氙在水里慢慢分解，放出氙气和氧气", "Xenon difluoride slowly decomposes in water, giving off xenon and oxygen"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

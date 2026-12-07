@@ -1053,6 +1053,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   from a cited source.
 - Elements up to 86 still without a thing: Mo Tc Sb Pr Pm Sm Gd Dy Ho Er Tm Yb Lu Hf Ta Tl Po At Rn.
 
+## v1.68.0 (branch `next`, 2026-12-07): 22 college-level inorganic reactions
+
+- `ElementReactions.ROWS` has 436 rows (was 414). New, all sourced to Greenwood & Earnshaw: `mn_5`, `mn_6` (manganate
+  by fusion, and its disproportionation with CO₂), `cr_5` (Cr + HCl, blue Cr²⁺), `v_4` (V₂O₅ + Ca), `ti_5` (TiCl₄ +
+  water), `co_5` (Co(OH)₂), `ni_6` (Ni(CO)₄ decomposing, Mond process), `zn_10` (Zn(OH)₂ in alkali), `cl_11` (chlorate
+  in hot alkali), `f_3` (OF₂), `i_5` (iodate + iodide), `p_6`, `p_7` (PCl₃ ⇌ PCl₅, PCl₅ + water), `s_14`, `s_15` (H₂S
+  with CuSO₄, H₂S burning), `n_15` (NO₂ in alkali), `pb_6` (PbO₂ + HCl), `sn_7` (SnCl₂ + FeCl₃), `cu_13` (CuSO₄ + KI),
+  `h_4` (CaH₂ + water), `hg_7` (roasting cinnabar), `xe_4` (XeF₂ + water).
+- Two new source keys (`G 第 11 章「Nitrogen」`, `G 第 14 章「Oxygen」`) and two condition keys (`fuse`, `230`).
+- Written and withdrawn: `o_4`, O₃ + 2KI + H₂O. The auto layout draws O₃ as a three-membered ring; ozone is a bent
+  open chain. Same rule as v1.42.0: no row rather than a wrong picture. Homonuclear chains (O₃, and probably N₂H₄,
+  Hg₂Cl₂, S₂O₃²⁻) need `AutoReaction` to be taught their connectivity first.
+- The reactant and product frames of all 22 were looked at on the emulator.
+- Not checked against the book: chapter numbers are from the contents page (that OF₂ is treated in ch. 14 "Oxygen"
+  is from memory), and the phenomena and "about 230 °C" are from memory.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card
