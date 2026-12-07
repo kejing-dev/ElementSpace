@@ -29,6 +29,7 @@ object OrganicReactions {
     private val S_ORG_2 = L10n("人教版高中化学 必修第二册 第七章第二节「乙烯与有机高分子材料」", "PEP High-school Chemistry Book 2, Ch. 7 §2 (Ethylene and polymers)")
     private val S_ORG_3 = L10n("人教版高中化学 必修第二册 第七章第三节「乙醇与乙酸」", "PEP High-school Chemistry Book 2, Ch. 7 §3 (Ethanol and acetic acid)")
     private val S_ALKYNE = L10n("人教版高中化学 选择性必修3 第二章第二节「烯烃 炔烃」", "PEP Organic Chemistry, Ch. 2 §2 (Alkenes and alkynes)")
+    private val S_ALCOHOL = L10n("人教版高中化学 选择性必修3 第三章第二节「醇 酚」", "PEP Organic Chemistry, Ch. 3 §2 (Alcohols and phenols)")
     private val NONE = L10n("", "")
 
     /** Atom symbols by id plus helpers to write frames as id -> position maps. */
@@ -502,6 +503,148 @@ object OrganicReactions {
         )
     }
 
+    // ---- ethanol and concentrated sulfuric acid: ethylene at 170 °C, diethyl ether at 140 °C (v1.64.0) ----
+
+    /** CH3CH2OH -> CH2=CH2 + H2O: [hydration] run backwards, with the same atom ids. */
+    private fun ethanolDehydration(): Reaction {
+        val cast = Cast()
+        val flat = cast.add("c", BundledMoleculeRepository.build("ethylene"), Vec3(0f, -0.9f, 0f))
+        // w0 = O, w1 = its H, w2 = the H on the other carbon.
+        cast.symbols["w0"] = "O"
+        cast.symbols["w1"] = "H"
+        cast.symbols["w2"] = "H"
+        val o = Opened(-0.9f)
+        val hydroxyl = o.c1 + o.around(1f, 0.0) * MoleculeBuilder.C_O
+        val start =
+            o.carbonsAndTheirH +
+                mapOf("w2" to o.c0 + o.around(-1f, 0.0) * MoleculeBuilder.C_H, "w0" to hydroxyl, "w1" to hydroxyl + Vec3(MoleculeBuilder.O_H, 0f, 0f))
+        val bonds = cast.bonds.mark("c0", "c1", BondMark.NONE, order = 1) + FrameBond("c0", "w2") + FrameBond("c1", "w0") + FrameBond("w0", "w1")
+        val marked = bonds.mark("c0", "w2", BondMark.BREAK).mark("c1", "w0", BondMark.BREAK)
+        val open = bonds.without("c0", "w2").without("c1", "w0")
+        val apart = start + mapOf("w2" to Vec3(-1.0f, 1.4f, 0f), "w0" to Vec3(0.95f, 1.7f, 0f), "w1" to Vec3(0.95f, 1.7f + MoleculeBuilder.O_H, 0f))
+        // Water above the flat ethylene (H–O–H 104.5°).
+        val oxygen = Vec3(0.55f, 2.4f, 0f)
+        val done = flat + mapOf("w0" to oxygen, "w1" to oxygen + Vec3(0f, MoleculeBuilder.O_H, 0f), "w2" to oxygen + Vec3(-0.968f, -0.25f, 0f) * MoleculeBuilder.O_H)
+        val formed = open.mark("c0", "c1", BondMark.NEW, order = 2) + FrameBond("w0", "w2", mark = BondMark.NEW)
+        return Reaction(
+            id = "ethanol_dehydration",
+            reactants = listOf(Term(1, "CH3CH2OH")),
+            products = listOf(Term(1, "C2H4", "CH2=CH2"), Term(1, "H2O")),
+            condition = L10n("浓硫酸、170 ℃", "conc. H₂SO₄, 170 °C"),
+            visuals =
+                listOf(
+                    ConditionVisual(ConditionKind.HEAT, L10n("170 ℃", "170 °C")),
+                    ConditionVisual(ConditionKind.CATALYST, L10n("浓硫酸 · 催化剂", "conc. H₂SO₄ · catalyst")),
+                ),
+            types = listOf(ReactionType.ELIMINATION),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("乙醇和浓硫酸", "Ethanol with concentrated sulfuric acid",
+                        "一个乙醇分子：羟基 —OH 连在一个碳上，相邻的碳上有 H。把它和浓硫酸混合，迅速加热到 170 ℃。",
+                        "One ethanol molecule: the hydroxyl group, –OH, sits on one carbon, and the carbon next to it carries H. It is mixed with concentrated sulfuric acid and heated quickly to 170 °C.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "断两个键（红虚线）：连着羟基的 C—O 键，和相邻那个碳上的一个 C—H 键。",
+                        "Two bonds break (red dashes): the C–O bond to the hydroxyl group and one C–H bond on the neighbouring carbon.",
+                        cast.frame(start, marked)),
+                    step("脱下 H 和 —OH", "H and –OH come off",
+                        "—OH 和 H 分别离开两个碳，两个碳各空出一个价键。",
+                        "The –OH leaves one carbon and the H the other; each carbon now has one free bond.",
+                        cast.frame(apart, open)),
+                    step("生成乙烯和水", "Ethylene and water",
+                        "两个碳用空出的价键再连一次，C—C 变成 C=C，六个原子落到同一平面上：乙烯。脱下的 H 和 —OH 结合成水。从一个分子里脱去小分子、生成不饱和键，这叫消去反应。",
+                        "The two carbons use their free bonds to join once more: C–C becomes C=C and all six atoms settle into one plane. This is ethylene. The H and the –OH have joined as water. Losing a small molecule from one molecule to leave an unsaturated bond is called elimination.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙醇的消去反应：实验室用它制乙烯，浓硫酸作催化剂和脱水剂。和羟基相邻的碳上要有氢，醇才能这样脱水。",
+                "The elimination of ethanol: the laboratory way to make ethylene, with concentrated sulfuric acid as catalyst and dehydrating agent. An alcohol can lose water this way only if the carbon next to the hydroxyl carbon carries a hydrogen.",
+            ),
+            phenomenon = L10n(
+                "有无色气体生成，混合液慢慢变黑；气体先通过氢氧化钠溶液，再通入溴的四氯化碳溶液或酸性高锰酸钾溶液，溶液褪色。",
+                "A colourless gas comes off and the mixture slowly darkens. Passed first through sodium hydroxide solution, the gas then decolourises bromine in tetrachloromethane and acidic potassium permanganate.",
+            ),
+            source = S_ALCOHOL,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
+    /** 2 CH3CH2OH -> CH3CH2OCH2CH3 + H2O: ids a0..a8 (left) and b0..b8 (right, mirrored in x); 0, 1 = C; 2 = O; 3 = H on O. */
+    private fun etherFromEthanol(): Reaction {
+        val cast = Cast()
+        val ethanol = BundledMoleculeRepository.build("ethanol")
+        val site = ethanol.p(2)
+        // The two oxygens start 3.4 Å apart, either side of x = 0, the hydroxyl groups facing each other.
+        val half = 1.7f
+        val a = cast.add("a", ethanol, Vec3(-site.x - half, 0.7f, 0f))
+        val b = cast.add("b", BundledMoleculeRepository.build("ethanol"), Vec3(site.x + half, 0.7f, 0f)) { Vec3(-it.x, it.y, it.z) }
+        val start = a + b
+        val bonds = cast.bonds.toList()
+        val marked = bonds.mark("a2", "a3", BondMark.BREAK).mark("b1", "b2", BondMark.BREAK)
+        val open = bonds.without("a2", "a3").without("b1", "b2")
+        val y = start.getValue("a2").y
+        val hydroxylH = start.getValue("b3") - start.getValue("b2")
+        val apart = start + mapOf("a3" to Vec3(-1.3f, y - 1.4f, 0f), "b2" to Vec3(0.7f, y - 1.5f, 0f), "b3" to Vec3(0.7f, y - 1.5f, 0f) + hydroxylH)
+        // The right-hand ethyl group arrives where its own oxygen used to hold it, now on the left-hand oxygen:
+        // C–O–C is the zig-zag angle and the five heavy atoms lie in one plane. Water forms below (H–O–H 104.5°).
+        val water = Vec3(0f, y - 2.4f, 0f)
+        val left = a.keys - "a3"
+        val right = b.keys - setOf("b2", "b3")
+        val done =
+            start.shift(left, Vec3(half, 0f, 0f)).shift(right, Vec3(-half, 0f, 0f)) +
+                mapOf("b2" to water, "b3" to water + Vec3(0.759f, -0.588f, 0f), "a3" to water + Vec3(-0.759f, -0.588f, 0f))
+        val formed = open + FrameBond("a2", "b1", mark = BondMark.NEW) + FrameBond("a3", "b2", mark = BondMark.NEW)
+        return Reaction(
+            id = "ethanol_ether",
+            reactants = listOf(Term(2, "CH3CH2OH")),
+            products = listOf(Term(1, "CH3CH2OCH2CH3"), Term(1, "H2O")),
+            condition = L10n("浓硫酸、140 ℃", "conc. H₂SO₄, 140 °C"),
+            visuals =
+                listOf(
+                    ConditionVisual(ConditionKind.HEAT, L10n("140 ℃", "140 °C")),
+                    ConditionVisual(ConditionKind.CATALYST, L10n("浓硫酸 · 催化剂", "conc. H₂SO₄ · catalyst")),
+                ),
+            types = listOf(ReactionType.SUBSTITUTION),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("两个乙醇分子", "Two ethanol molecules",
+                        "两个乙醇分子，羟基朝着对方。浓硫酸作催化剂，温度控制在 140 ℃ 左右。",
+                        "Two ethanol molecules with their hydroxyl groups facing each other. Concentrated sulfuric acid is the catalyst and the temperature is held near 140 °C.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "两个分子断的键不一样（红虚线）：左边的断羟基里的 O—H 键，右边的断 C—O 键。",
+                        "The two molecules break different bonds (red dashes): the left one its O–H bond, the right one its C–O bond.",
+                        cast.frame(start, marked)),
+                    step("脱下 H 和 —OH", "H and –OH come off",
+                        "左边的乙醇脱下羟基上的 H，右边的乙醇脱下整个 —OH。",
+                        "The left ethanol gives up the H of its hydroxyl group; the right one gives up its whole –OH.",
+                        cast.frame(apart, open)),
+                    step("生成乙醚和水", "Diethyl ether and water",
+                        "左边的氧连到右边的碳上，两个乙基通过一个氧原子连在一起：乙醚 CH₃CH₂—O—CH₂CH₃。脱下的 H 和 —OH 结合成水。",
+                        "The oxygen on the left bonds to the carbon on the right, and one oxygen atom now joins two ethyl groups: diethyl ether, CH₃CH₂–O–CH₂CH₃. The H and the –OH have joined as water.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙醇的分子间脱水：两个乙醇分子之间脱去一个水分子生成乙醚，属于取代反应。同样是乙醇和浓硫酸，140 ℃ 左右主要生成乙醚，170 ℃ 主要生成乙烯：温度不同，产物不同。",
+                "Dehydration between molecules: two ethanol molecules lose one water molecule between them and give diethyl ether, a substitution. The same ethanol and sulfuric acid give mainly ether near 140 °C and mainly ethylene at 170 °C: a different temperature, a different product.",
+            ),
+            phenomenon = L10n(
+                "乙醚是无色、容易挥发的液体，有特殊的气味，沸点约 35 ℃，蒸气很容易着火。",
+                "Diethyl ether is a colourless, volatile liquid with a characteristic smell; it boils at about 35 °C and its vapour catches fire very easily.",
+            ),
+            source = S_ALCOHOL,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
     // ---- CH≡CH + Br2 -> CHBr=CHBr and CH≡CH + HCl -> CH2=CHCl (v1.62.0) --------------------------
 
     /**
@@ -667,5 +810,5 @@ object OrganicReactions {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), acetyleneBromine(), acetyleneHydrogenChloride(), ethanolSodium(), ethanolOxidation(), esterification()) }
+    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), acetyleneBromine(), acetyleneHydrogenChloride(), ethanolSodium(), ethanolOxidation(), ethanolDehydration(), etherFromEthanol(), esterification()) }
 }

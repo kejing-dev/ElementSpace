@@ -1003,6 +1003,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Not checked against a book: the Greenwood chapter numbers are from the contents page, and the figures in the
   texts (−269 °C, "less than a microgram", "a few centimetres") are from memory.
 
+## v1.64.0 (branch `next`, 2026-12-07): ethanol and concentrated sulfuric acid, two temperatures
+
+- `OrganicReactions.ALL` has eleven: `ethanol_dehydration` (CH₃CH₂OH → CH₂=CH₂ + H₂O, conc. H₂SO₄, 170 °C,
+  elimination; `hydration()` run backwards with the same atom ids) and `ethanol_ether`
+  (2 CH₃CH₂OH → CH₃CH₂OCH₂CH₃ + H₂O, 140 °C, substitution: the left molecule breaks O–H, the right one C–O, and the
+  right ethyl group slides onto the left oxygen so the five heavy atoms end as one zig-zag). Source key `S_ALCOHOL`
+  (选择性必修3 第三章第二节「醇 酚」); the phenomena are written from memory of that section.
+- Linked from ethanol (both) and ethylene (`ethanol_dehydration`).
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

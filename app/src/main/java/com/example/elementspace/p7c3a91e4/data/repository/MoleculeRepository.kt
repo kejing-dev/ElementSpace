@@ -312,7 +312,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     S_ORG_2,
                     compareWith = "acetylene",
                     compareNote = L10n("C=C 双键 · 平面形", "C=C double bond · flat"),
-                    reactionIds = listOf("c2h4_br2", "c2h4_h2", "c2h4_h2o", "mech_e2", "mech_diels_alder", "mech_polyethylene"),
+                    reactionIds = listOf("c2h4_br2", "c2h4_h2", "c2h4_h2o", "ethanol_dehydration", "mech_e2", "mech_diels_alder", "mech_polyethylene"),
                 ),
                 make(
                     "acetylene", L10n("乙炔", "Acetylene"), "C2H2", "CH≡CH", "H — C ≡ C — H",
@@ -357,7 +357,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     both(S_JUNIOR_FUEL, S_ORG_3),
                     compareWith = "ether",
                     compareNote = L10n("有 —OH · 能和钠反应", "Has –OH · reacts with sodium"),
-                    reactionIds = listOf("ethanol_na", "ethanol_o2", "c2h4_h2o", "esterification"),
+                    reactionIds = listOf("ethanol_na", "ethanol_o2", "ethanol_dehydration", "ethanol_ether", "c2h4_h2o", "esterification"),
                 ),
                 make(
                     "ether", L10n("二甲醚", "Dimethyl ether"), "C2H6O", "CH3OCH3",
