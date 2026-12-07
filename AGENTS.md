@@ -985,6 +985,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   `molecular_machines`, `green_ammonia`, `solid_state_battery`, `water_splitting`, `sodium_ion`: their figures (2900
   m²/g, 203 K and 250 K, 12 mS/cm, 1.1° …) were read again and look right from memory, but were not checked against text.
 
+## v1.62.0 (branch `next`, 2026-12-07): two additions to acetylene
+
+- `OrganicReactions.ALL` has nine: `c2h2_br2` (CH≡CH + Br₂ → CHBr=CHBr, drawn trans) and `c2h2_hcl`
+  (CH≡CH + HCl → CH₂=CHCl, catalyst and heat), both from 选择性必修3 第二章第二节. One helper, `alkyneAddition`,
+  lays both out: X–Y above linear acetylene, the triple bond drops to a double bond, both carbons end flat with 120°
+  angles. `BundledMoleculeRepository.build` now also gives `acetylene`.
+- Linked from the acetylene molecule.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

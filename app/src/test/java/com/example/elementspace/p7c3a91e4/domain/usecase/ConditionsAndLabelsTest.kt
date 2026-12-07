@@ -27,6 +27,8 @@ class ConditionsAndLabelsTest {
                 "c2h4_br2" to emptyList(),
                 "c2h4_h2" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
                 "c2h4_h2o" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST, ConditionKind.NOTE),
+                "c2h2_br2" to emptyList(),
+                "c2h2_hcl" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
                 "ethanol_na" to emptyList(),
                 "ethanol_o2" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
                 // v1.28.0 mechanisms

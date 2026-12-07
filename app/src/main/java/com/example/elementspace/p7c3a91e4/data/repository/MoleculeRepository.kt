@@ -323,6 +323,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     S_ALKYNE,
                     compareWith = "ethylene",
                     compareNote = L10n("C≡C 三键 · 直线形", "C≡C triple bond · linear"),
+                    reactionIds = listOf("c2h2_br2", "c2h2_hcl"),
                 ),
                 make(
                     "cyclohexane", L10n("环己烷", "Cyclohexane"), "C6H12", "(CH2)6", null,
@@ -415,6 +416,7 @@ class BundledMoleculeRepository : MoleculeRepository {
             when (id) {
                 "methane" -> methane()
                 "ethylene" -> ethylene()
+                "acetylene" -> acetylene()
                 "ethanol" -> ethanol()
                 "acetic" -> acetic()
                 "ester" -> ester()

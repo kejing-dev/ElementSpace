@@ -28,6 +28,7 @@ object OrganicReactions {
     private val S_ORG_1 = L10n("人教版高中化学 必修第二册 第七章第一节「认识有机化合物」", "PEP High-school Chemistry Book 2, Ch. 7 §1 (Organic compounds)")
     private val S_ORG_2 = L10n("人教版高中化学 必修第二册 第七章第二节「乙烯与有机高分子材料」", "PEP High-school Chemistry Book 2, Ch. 7 §2 (Ethylene and polymers)")
     private val S_ORG_3 = L10n("人教版高中化学 必修第二册 第七章第三节「乙醇与乙酸」", "PEP High-school Chemistry Book 2, Ch. 7 §3 (Ethanol and acetic acid)")
+    private val S_ALKYNE = L10n("人教版高中化学 选择性必修3 第二章第二节「烯烃 炔烃」", "PEP Organic Chemistry, Ch. 2 §2 (Alkenes and alkynes)")
     private val NONE = L10n("", "")
 
     /** Atom symbols by id plus helpers to write frames as id -> position maps. */
@@ -501,6 +502,98 @@ object OrganicReactions {
         )
     }
 
+    // ---- CH≡CH + Br2 -> CHBr=CHBr and CH≡CH + HCl -> CH2=CHCl (v1.62.0) --------------------------
+
+    /**
+     * Acetylene along x (c0, c1 the carbons; c2 the H on c0, c3 the H on c1) with a molecule X–Y above it, X over c0.
+     * In the product both carbons are flat, 120° apart: [trans] puts Y below c1 and c1's H above (the two new atoms
+     * on opposite sides of the double bond), otherwise both new atoms are above.
+     */
+    private fun alkyneAddition(
+        id: String, x: String, y: String, xy: Float, cx: Float, cy: Float, trans: Boolean,
+        reactants: List<Term>, products: List<Term>, condition: L10n?, visuals: List<ConditionVisual>,
+        steps: List<Pair<L10n, L10n>>, property: L10n, phenomenon: L10n,
+    ): Reaction {
+        val cast = Cast()
+        val y0 = -0.9f
+        val e = cast.add("c", BundledMoleculeRepository.build("acetylene"), Vec3(0f, y0, 0f))
+        cast.symbols["x0"] = x
+        cast.symbols["y0"] = y
+        val start = e + mapOf("x0" to Vec3(-xy / 2f, 2.1f, 0f), "y0" to Vec3(xy / 2f, 2.1f, 0f))
+        val bonds = cast.bonds + FrameBond("x0", "y0")
+        val marked = bonds.mark("c0", "c1", BondMark.BREAK_ONE).mark("x0", "y0", BondMark.BREAK)
+        val open = bonds.without("x0", "y0").mark("c0", "c1", BondMark.NONE, order = 2)
+        val apart = start + mapOf("x0" to Vec3(-1.6f, 1.2f, 0f), "y0" to if (trans) Vec3(2.4f, 0.6f, 0f) else Vec3(1.6f, 1.2f, 0f))
+        val c0 = Vec3(-MoleculeBuilder.C_DOUBLE / 2f, y0, 0f)
+        val c1 = Vec3(MoleculeBuilder.C_DOUBLE / 2f, y0, 0f)
+        fun out(sign: Float, up: Boolean) = Vec3(sign * 0.5f, if (up) 0.866f else -0.866f, 0f)
+        val done =
+            mapOf(
+                "c0" to c0, "c1" to c1,
+                "x0" to c0 + out(-1f, true) * cx,
+                "c2" to c0 + out(-1f, false) * MoleculeBuilder.C_H,
+                "y0" to c1 + out(1f, !trans) * cy,
+                "c3" to c1 + out(1f, trans) * MoleculeBuilder.C_H,
+            )
+        val formed = open + FrameBond("c0", "x0", mark = BondMark.NEW) + FrameBond("c1", "y0", mark = BondMark.NEW)
+        val frames = listOf(cast.frame(start, bonds), cast.frame(start, marked), cast.frame(apart, open), cast.frame(done, formed))
+        return Reaction(
+            id = id, reactants = reactants, products = products, condition = condition, visuals = visuals,
+            types = listOf(ReactionType.ADDITION), stages = setOf(SchoolStage.SENIOR), redox = emptyList(), loseLabel = NONE, gainLabel = NONE,
+            steps = steps.mapIndexed { i, (title, why) -> ReactionStep(title, why, frames[i], moved = 0) },
+            property = property, phenomenon = phenomenon, source = S_ALKYNE, kind = ReactionKind.BONDS,
+        )
+    }
+
+    private fun acetyleneBromine() =
+        alkyneAddition(
+            id = "c2h2_br2", x = "Br", y = "Br", xy = MoleculeBuilder.BR_BR, cx = MoleculeBuilder.C_BR, cy = MoleculeBuilder.C_BR, trans = true,
+            reactants = listOf(Term(1, "C2H2", "CH≡CH"), Term(1, "Br2")),
+            products = listOf(Term(1, "C2H2Br2", "CHBr=CHBr")),
+            condition = null, visuals = emptyList(),
+            steps =
+                listOf(
+                    L10n("乙炔遇到溴", "Acetylene meets bromine") to
+                        L10n("乙炔的两个 C 之间是三键（三根棍），4 个原子在一条直线上。溴分子 Br₂ 从上方靠近。", "The two carbons of acetylene share a triple bond (three sticks) and all four atoms lie on one line. A Br₂ molecule approaches from above."),
+                    L10n("标出要断的键", "The bonds that will break") to
+                        L10n("三键里有一个键比较容易断开（红虚线）；Br—Br 键也断开。", "One of the three bonds in C≡C opens easily (red dashes); the Br–Br bond breaks too."),
+                    L10n("三键变双键", "The triple bond becomes a double bond") to
+                        L10n("C≡C 变成 C=C，两个 C 各空出一个价键；两个 Br 分开。", "C≡C becomes C=C and each carbon has one free bond; the two Br separate."),
+                    L10n("成键：1,2-二溴乙烯", "New bonds: 1,2-dibromoethene") to
+                        L10n("两个 Br 分别连到两个 C 上，分子从直线形变成平面形。它还有一个双键，可以再加一分子溴，变成 CHBr₂CHBr₂。", "One Br joins each carbon and the molecule goes from a straight line to a flat shape. It still has a double bond and can add a second Br₂, giving CHBr₂CHBr₂."),
+                ),
+            property = L10n(
+                "乙炔的加成反应：三键里的键可以一个一个打开，先加一分子溴，再加一分子溴。",
+                "Addition to acetylene: the bonds of the triple bond open one at a time, taking up first one molecule of bromine and then another.",
+            ),
+            phenomenon = L10n("乙炔通入溴的四氯化碳溶液，红棕色褪去。", "Acetylene passed into bromine in carbon tetrachloride takes away the red-brown colour."),
+        )
+
+    private fun acetyleneHydrogenChloride() =
+        alkyneAddition(
+            id = "c2h2_hcl", x = "H", y = "Cl", xy = MoleculeBuilder.H_CL, cx = MoleculeBuilder.C_H, cy = MoleculeBuilder.C_CL, trans = false,
+            reactants = listOf(Term(1, "C2H2", "CH≡CH"), Term(1, "HCl")),
+            products = listOf(Term(1, "C2H3Cl", "CH2=CHCl")),
+            condition = L10n("催化剂、△", "catalyst, heat"),
+            visuals = listOf(ConditionVisual(ConditionKind.HEAT, L10n("加热", "heat")), ConditionVisual(ConditionKind.CATALYST, L10n("催化剂", "catalyst"))),
+            steps =
+                listOf(
+                    L10n("乙炔遇到氯化氢", "Acetylene meets hydrogen chloride") to
+                        L10n("直线形的乙炔 H—C≡C—H，上方是一个氯化氢分子 H—Cl。", "Linear acetylene, H–C≡C–H, with a molecule of hydrogen chloride, H–Cl, above it."),
+                    L10n("标出要断的键", "The bonds that will break") to
+                        L10n("三键里的一个键打开（红虚线）；H—Cl 键也断开。", "One of the three bonds in C≡C opens (red dashes); the H–Cl bond breaks too."),
+                    L10n("三键变双键", "The triple bond becomes a double bond") to
+                        L10n("C≡C 变成 C=C，两个 C 各空出一个价键；H 和 Cl 分开。", "C≡C becomes C=C and each carbon has one free bond; H and Cl separate."),
+                    L10n("成键：氯乙烯", "New bonds: vinyl chloride") to
+                        L10n("H 连到一个 C 上，Cl 连到另一个 C 上，得到氯乙烯 CH₂=CHCl，6 个原子在同一平面上。", "The H joins one carbon and the Cl the other: vinyl chloride, CH₂=CHCl, with all six atoms in one plane."),
+                ),
+            property = L10n(
+                "氯乙烯还留着一个双键，许多氯乙烯分子可以再加聚成聚氯乙烯（PVC），做水管、电线皮和门窗型材。",
+                "Vinyl chloride keeps a double bond, and many of its molecules can add to one another to make poly(vinyl chloride), PVC, used for pipes, cable sheathing and window frames.",
+            ),
+            phenomenon = L10n("在工厂的反应器里进行，气体变成气体，没有可见的现象。", "It is run in an industrial reactor: gases give a gas, with nothing to see."),
+        )
+
     // ---- CH3COOH + CH3CH2OH <=> CH3COOCH2CH3 + H2O ---------------------------------------------
 
     private fun esterification(): Reaction {
@@ -574,5 +667,5 @@ object OrganicReactions {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), ethanolSodium(), ethanolOxidation(), esterification()) }
+    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), acetyleneBromine(), acetyleneHydrogenChloride(), ethanolSodium(), ethanolOxidation(), esterification()) }
 }
