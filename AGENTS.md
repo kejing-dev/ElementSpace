@@ -928,6 +928,12 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   Originals in `~/Downloads/element-space-tripo/things4/`. The telescope model is a round dish, not 18 hexagons; the
   text names the real telescope, the model only stands for one.
 
+## v1.58.0 (branch `next`, 2026-12-07): things for vanadium and gallium
+
+- `EverydayThings.ALL` is 45 entries: `wrench` (V, chrome–vanadium steel) and `charger` (Ga, a GaN fast charger).
+  Tripo Smart Mesh, untextured, one colour in code; originals in `~/Downloads/element-space-tripo/things5/`.
+- Of the first four periods, Sc, Ge, As, Se and Kr still have no thing.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

@@ -269,6 +269,18 @@ object EverydayThings {
                 L10n("韦布空间望远镜的主镜由 18 块六边形镜片拼成，镜片是铍做的，表面镀了一层极薄的金。铍很轻、很硬，在零下二百多摄氏度的太空里几乎不变形。", "The primary mirror of the James Webb Space Telescope is 18 hexagonal segments made of beryllium, each coated with a very thin layer of gold. Beryllium is very light and stiff, and hardly changes shape in the cold of space, more than two hundred degrees below zero Celsius."),
                 tint = LabColor(0.9f, 0.72f, 0.3f), metal = true,
             ),
+            // v1.58.0. Greenwood & Earnshaw ch. 22 (vanadium: most of it goes into steel as ferrovanadium)
+            EverydayThing(
+                "wrench", listOf("V"), L10n("铬钒钢扳手", "Chrome–vanadium wrench"),
+                L10n("扳手上常刻着 Cr-V，意思是铬钒钢。钢里加进少量的钒，晶粒变得更细，强度和韧性都提高，工具不容易崩口、变形。世界上大部分的钒都用在了炼钢上。", "Wrenches are often stamped Cr-V: chrome–vanadium steel. A little vanadium in the steel makes its grains finer and raises both strength and toughness, so the tool does not chip or bend easily. Most of the world's vanadium goes into steel."),
+                tint = LabColor(0.78f, 0.8f, 0.83f), metal = true,
+            ),
+            // GaN: a wide-band-gap semiconductor (about 3.4 eV; silicon 1.1 eV); Nobel Prize in Physics 2014 (GaN blue LEDs); Greenwood & Earnshaw ch. 7 (gallium and the III–V semiconductors)
+            EverydayThing(
+                "charger", listOf("Ga"), L10n("氮化镓充电器", "Gallium nitride charger"),
+                L10n("新式的快充充电器里用的是氮化镓 GaN 做的开关器件。它的禁带比硅宽得多，耐压高、开关快、损耗小，所以充电器可以做得更小，发热也更少。蓝光 LED 用的也是氮化镓。", "A modern fast charger switches its current with devices made of gallium nitride, GaN. Its band gap is much wider than silicon's, so it stands higher voltages, switches faster and wastes less, and the charger can be smaller and run cooler. Blue LEDs are made of gallium nitride too."),
+                tint = LabColor(0.95f, 0.95f, 0.93f),
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }
