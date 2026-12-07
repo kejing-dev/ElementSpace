@@ -200,6 +200,155 @@ object OrganicReactions {
         )
     }
 
+    // ---- CH2=CH2 + H2 -> CH3CH3 and CH2=CH2 + H2O -> CH3CH2OH (v1.53.0) -------------------------
+
+    /** Where ethylene's atoms end up when each carbon is tetrahedral again: the new atom up, its two H to the front and back. */
+    private class Opened(y0: Float) {
+        val c0 = Vec3(-0.77f, y0, 0f)
+        val c1 = Vec3(0.77f, y0, 0f)
+
+        fun around(sign: Float, t: Double) = Vec3(sign * 0.3333f, 0.9428f * kotlin.math.cos(t).toFloat(), 0.9428f * kotlin.math.sin(t).toFloat())
+
+        /** ethylene H order: c2 = c0 upper, c3 = c0 lower, c4 = c1 upper, c5 = c1 lower */
+        val carbonsAndTheirH: Map<String, Vec3>
+            get() {
+                val t1 = 2 * Math.PI / 3
+                val t2 = 4 * Math.PI / 3
+                val h = MoleculeBuilder.C_H
+                return mapOf(
+                    "c0" to c0, "c1" to c1,
+                    "c2" to c0 + around(-1f, t1) * h, "c3" to c0 + around(-1f, t2) * h,
+                    "c4" to c1 + around(1f, t1) * h, "c5" to c1 + around(1f, t2) * h,
+                )
+            }
+    }
+
+    private fun hydrogenation(): Reaction {
+        val cast = Cast()
+        val e = cast.add("c", BundledMoleculeRepository.build("ethylene"), Vec3(0f, -0.9f, 0f))
+        cast.symbols["h0"] = "H"
+        cast.symbols["h1"] = "H"
+        val start = e + mapOf("h0" to Vec3(-0.37f, 2.2f, 0f), "h1" to Vec3(0.37f, 2.2f, 0f))
+        val bonds = cast.bonds + FrameBond("h0", "h1")
+        val marked = bonds.mark("c0", "c1", BondMark.BREAK_ONE).mark("h0", "h1", BondMark.BREAK)
+        val open = bonds.without("h0", "h1").mark("c0", "c1", BondMark.NONE, order = 1)
+        val apart = start + mapOf("h0" to Vec3(-1.0f, 1.4f, 0f), "h1" to Vec3(1.0f, 1.4f, 0f))
+        val o = Opened(-0.9f)
+        val done = o.carbonsAndTheirH + mapOf("h0" to o.c0 + o.around(-1f, 0.0) * MoleculeBuilder.C_H, "h1" to o.c1 + o.around(1f, 0.0) * MoleculeBuilder.C_H)
+        val formed = open + FrameBond("c0", "h0", mark = BondMark.NEW) + FrameBond("c1", "h1", mark = BondMark.NEW)
+        return Reaction(
+            id = "c2h4_h2",
+            reactants = listOf(Term(1, "C2H4", "CH2=CH2"), Term(1, "H2")),
+            products = listOf(Term(1, "CH3CH3")),
+            condition = L10n("催化剂、△", "catalyst, heat"),
+            visuals =
+                listOf(
+                    ConditionVisual(ConditionKind.HEAT, L10n("加热", "heat")),
+                    ConditionVisual(ConditionKind.CATALYST, L10n("催化剂", "catalyst")),
+                ),
+            types = listOf(ReactionType.ADDITION),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("乙烯遇到氢气", "Ethylene meets hydrogen",
+                        "乙烯的两个 C 之间是双键，每个 C 只连着 2 个 H，还「不饱和」。氢分子 H₂ 从上方靠近。",
+                        "The two carbons of ethylene share a double bond and each holds only two H: the molecule is unsaturated. An H₂ molecule approaches from above.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "在催化剂表面，双键里的一个键打开（红虚线），H—H 键也断开。",
+                        "On the catalyst one of the two bonds in C=C opens (red dashes) and the H–H bond breaks.",
+                        cast.frame(start, marked)),
+                    step("双键变单键", "The double bond opens",
+                        "C=C 变成 C—C，两个 C 各空出一个价键；两个 H 原子分开。",
+                        "C=C becomes C–C and each carbon has one free bond; the two H atoms separate.",
+                        cast.frame(apart, open)),
+                    step("成键：乙烷", "New bonds: ethane",
+                        "两个 H 分别连到两个 C 上，每个 C 都连满 4 个原子，变回四面体：乙烯变成了饱和的乙烷。",
+                        "One H joins each carbon. Every carbon now holds four atoms and is tetrahedral again: unsaturated ethylene has become saturated ethane.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙烯和氢气的加成：双键两端的碳原子各接上一个氢原子，不饱和烃变成饱和烃。",
+                "Ethylene adds hydrogen: each carbon of the double bond takes one hydrogen atom, and the unsaturated hydrocarbon becomes a saturated one.",
+            ),
+            phenomenon = L10n("反应物和生成物都是无色气体，看不到明显现象。", "Reactants and product are all colourless gases: nothing is seen."),
+            source = S_ORG_2,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
+    private fun hydration(): Reaction {
+        val cast = Cast()
+        val e = cast.add("c", BundledMoleculeRepository.build("ethylene"), Vec3(0f, -0.9f, 0f))
+        // Water above: w0 = O, w1 = the H that stays on it, w2 = the H that goes to the other carbon (H–O–H 104.5°).
+        cast.symbols["w0"] = "O"
+        cast.symbols["w1"] = "H"
+        cast.symbols["w2"] = "H"
+        val oxygen = Vec3(0.55f, 2.4f, 0f)
+        val start = e + mapOf("w0" to oxygen, "w1" to oxygen + Vec3(0f, MoleculeBuilder.O_H, 0f), "w2" to oxygen + Vec3(-0.968f, -0.25f, 0f) * MoleculeBuilder.O_H)
+        val bonds = cast.bonds + FrameBond("w0", "w1") + FrameBond("w0", "w2")
+        val marked = bonds.mark("c0", "c1", BondMark.BREAK_ONE).mark("w0", "w2", BondMark.BREAK)
+        val open = bonds.without("w0", "w2").mark("c0", "c1", BondMark.NONE, order = 1)
+        val apart = start + mapOf("w2" to Vec3(-1.0f, 1.4f, 0f), "w0" to Vec3(0.95f, 1.7f, 0f), "w1" to Vec3(0.95f, 1.7f + MoleculeBuilder.O_H, 0f))
+        val o = Opened(-0.9f)
+        val hydroxyl = o.c1 + o.around(1f, 0.0) * MoleculeBuilder.C_O
+        val done =
+            o.carbonsAndTheirH +
+                mapOf(
+                    "w2" to o.c0 + o.around(-1f, 0.0) * MoleculeBuilder.C_H,
+                    "w0" to hydroxyl,
+                    // C–O–H about 109°: the H points out along x.
+                    "w1" to hydroxyl + Vec3(MoleculeBuilder.O_H, 0f, 0f),
+                )
+        val formed = open + FrameBond("c0", "w2", mark = BondMark.NEW) + FrameBond("c1", "w0", mark = BondMark.NEW)
+        return Reaction(
+            id = "c2h4_h2o",
+            reactants = listOf(Term(1, "C2H4", "CH2=CH2"), Term(1, "H2O")),
+            products = listOf(Term(1, "CH3CH2OH")),
+            condition = L10n("催化剂、加热、加压", "catalyst, heat, pressure"),
+            visuals =
+                listOf(
+                    ConditionVisual(ConditionKind.HEAT, L10n("加热", "heat")),
+                    ConditionVisual(ConditionKind.CATALYST, L10n("催化剂", "catalyst")),
+                    ConditionVisual(ConditionKind.NOTE, L10n("加压", "pressure")),
+                ),
+            types = listOf(ReactionType.ADDITION),
+            stages = setOf(SchoolStage.SENIOR),
+            redox = emptyList(),
+            loseLabel = NONE,
+            gainLabel = NONE,
+            steps =
+                listOf(
+                    step("乙烯遇到水", "Ethylene meets water",
+                        "乙烯的 C=C 双键朝着上方的水分子 H—O—H。常温下两者不反应，要有催化剂、加热、加压。",
+                        "Ethylene's C=C double bond faces a water molecule, H–O–H, above it. At room temperature nothing happens: a catalyst, heat and pressure are needed.",
+                        cast.frame(start, bonds)),
+                    step("标出要断的键", "The bonds that will break",
+                        "双键里的一个键打开（红虚线）；水分子的一个 O—H 键也断开。",
+                        "One of the two bonds in C=C opens (red dashes); one O–H bond of the water breaks too.",
+                        cast.frame(start, marked)),
+                    step("水分成 H 和 OH", "Water comes apart into H and OH",
+                        "C=C 变成 C—C，两个 C 各空出一个价键；水分成一个 H 和一个 —OH。",
+                        "C=C becomes C–C and each carbon has one free bond; the water has split into an H and an –OH.",
+                        cast.frame(apart, open)),
+                    step("成键：乙醇", "New bonds: ethanol",
+                        "H 连到一个 C 上，—OH 连到另一个 C 上，得到乙醇 CH₃CH₂OH。没有原子被替下来，这也是加成反应。",
+                        "The H joins one carbon and the –OH the other, giving ethanol, CH₃CH₂OH. Nothing is replaced: this is an addition too.",
+                        cast.frame(done, formed)),
+                ),
+            property = L10n(
+                "乙烯和水的加成：工业上用这个反应由乙烯制乙醇（乙烯水化法）。",
+                "Ethylene adds water: industry makes ethanol from ethylene this way (the hydration of ethylene).",
+            ),
+            phenomenon = L10n("在工厂的反应器里进行，气态的乙烯和水蒸气变成乙醇，没有可见的现象。", "It is run in an industrial reactor: gaseous ethylene and steam become ethanol, with nothing to see."),
+            source = S_ORG_2,
+            kind = ReactionKind.BONDS,
+        )
+    }
+
     // ---- CH3COOH + CH3CH2OH <=> CH3COOCH2CH3 + H2O ---------------------------------------------
 
     private fun esterification(): Reaction {
@@ -273,5 +422,5 @@ object OrganicReactions {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), esterification()) }
+    val ALL: List<Reaction> by lazy { listOf(chlorination(), bromination(), hydrogenation(), hydration(), esterification()) }
 }

@@ -25,6 +25,8 @@ class ConditionsAndLabelsTest {
                 "esterification" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
                 "fe_cuso4" to emptyList(),
                 "c2h4_br2" to emptyList(),
+                "c2h4_h2" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST),
+                "c2h4_h2o" to listOf(ConditionKind.HEAT, ConditionKind.CATALYST, ConditionKind.NOTE),
                 // v1.28.0 mechanisms
                 "mech_sn2" to listOf(ConditionKind.NOTE),
                 "mech_sn1" to emptyList(),

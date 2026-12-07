@@ -141,8 +141,8 @@ class MoleculeLibraryTest {
     }
 
     @Test
-    fun `three organic reactions, balanced, four steps each`() {
-        assertEquals(setOf("ch4_cl2", "c2h4_br2", "esterification"), organic.map { it.id }.toSet())
+    fun `five organic reactions, balanced, four steps each`() {
+        assertEquals(setOf("ch4_cl2", "c2h4_br2", "c2h4_h2", "c2h4_h2o", "esterification"), organic.map { it.id }.toSet())
         organic.forEach { r ->
             assertTrue(r.id, ChemicalFormula.balanced(r))
             assertEquals(r.id, 4, r.steps.size)

@@ -881,6 +881,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   numbers come from that order plus the main-group chapters the library already had (Sn 10, S 15, halogens 17).
   Not checked against the printed book. The factory's M5 data file still has the old numbers.
 
+## v1.53.0 (branch `next`, 2026-12-07): two more organic reactions drawn bond by bond
+
+- `OrganicReactions.ALL` has five: new are `c2h4_h2` (CH₂=CH₂ + H₂ → CH₃CH₃, catalyst and heat) and `c2h4_h2o`
+  (CH₂=CH₂ + H₂O → CH₃CH₂OH, catalyst, heat, pressure), both from 必修第二册 第七章第二节. Same four steps and the same
+  layout as `c2h4_br2`; `Opened` holds where ethylene's atoms go when both carbons are tetrahedral again.
+- Linked from the ethylene molecule (`reactionIds`). The pressure of the hydration is a `ConditionKind.NOTE`: it is on
+  the card (equation and chips); the 3D scene draws the flame and the catalyst tag only.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

@@ -312,7 +312,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     S_ORG_2,
                     compareWith = "acetylene",
                     compareNote = L10n("C=C 双键 · 平面形", "C=C double bond · flat"),
-                    reactionIds = listOf("c2h4_br2", "mech_e2", "mech_diels_alder", "mech_polyethylene"),
+                    reactionIds = listOf("c2h4_br2", "c2h4_h2", "c2h4_h2o", "mech_e2", "mech_diels_alder", "mech_polyethylene"),
                 ),
                 make(
                     "acetylene", L10n("乙炔", "Acetylene"), "C2H2", "CH≡CH", "H — C ≡ C — H",
