@@ -9,7 +9,10 @@ import com.example.elementspace.p7c3a91e4.data.repository.InMemorySessionReposit
 import com.example.elementspace.p7c3a91e4.data.repository.MoleculeRepository
 import com.example.elementspace.p7c3a91e4.data.repository.ReactionRepository
 import com.example.elementspace.p7c3a91e4.data.repository.SessionRepository
+import com.example.elementspace.p7c3a91e4.data.repository.Compounds
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
+import com.example.elementspace.p7c3a91e4.domain.model.Compound
+import com.example.elementspace.p7c3a91e4.domain.model.CompoundSample
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
 import com.example.elementspace.p7c3a91e4.domain.model.Reaction
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeMode
@@ -21,6 +24,8 @@ import kotlinx.coroutines.launch
 
 data class MoleculeUiState(
     val molecule: Molecule? = null,
+    /** A compound shown as a sample model instead of a molecule (v1.70.0, 碰一碰 → 看实物); [molecule] is then null. */
+    val sample: Compound? = null,
     /** The molecule shown beside it, or null when not comparing. */
     val compare: Molecule? = null,
     /** The molecule the card offers to compare with. */
@@ -77,11 +82,13 @@ class MoleculeViewModel(
         viewModelScope.launch { session.language.collect { language -> _state.update { it.copy(language = language) } } }
         viewModelScope.launch {
             session.openMolecule.collect { view ->
-                val molecule = view?.let { molecules.molecule(it.id) }
+                val sample = view?.id?.takeIf { it.startsWith(CompoundSample.VIEW_PREFIX) }?.let { Compounds.withSample(it.removePrefix(CompoundSample.VIEW_PREFIX)) }
+                val molecule = if (sample == null) view?.let { molecules.molecule(it.id) } else null
                 _state.update { current ->
-                    val changed = molecule?.id != current.molecule?.id
+                    val changed = molecule?.id != current.molecule?.id || sample?.sample?.id != current.sample?.sample?.id
                     current.copy(
                         molecule = molecule,
+                        sample = sample,
                         compare = view?.compare?.let { molecules.molecule(it) },
                         partner = molecule?.compareWith?.let { molecules.molecule(it) },
                         reactions = molecule?.reactionIds.orEmpty().mapNotNull { reactions.reaction(it) },

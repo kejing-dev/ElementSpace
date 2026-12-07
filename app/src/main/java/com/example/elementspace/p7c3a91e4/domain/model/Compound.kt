@@ -26,4 +26,17 @@ data class Compound(
     val crystalId: String? = null,
     /** How the formula is written when that differs from the plain one, e.g. "CH3COOH", "NH3·H2O" (digits become subscripts). */
     val shown: String? = null,
+    /** A 3D model of the substance, or of the thing it is best known in (v1.70.0), when it has no molecule or unit cell to show. */
+    val sample: CompoundSample? = null,
 )
+
+/** The model assets/models/compounds/[id].glb and one line saying what it shows. */
+data class CompoundSample(val id: String, val caption: L10n) {
+    /** What the molecule Volume is asked to show: the session carries one id for a molecule, a unit cell or a sample. */
+    val viewId: String
+        get() = VIEW_PREFIX + id
+
+    companion object {
+        const val VIEW_PREFIX = "sample:"
+    }
+}

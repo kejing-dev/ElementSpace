@@ -840,7 +840,7 @@ object Experiments {
                             ),
                         ),
                     ),
-                source = L10n("${J11.zh} 实验活动 8「粗盐中难溶性杂质的去除」", "${J11.en}, Practical 8 (Removing insoluble impurities from crude salt)"),
+                source = L10n("${J11.zh} 实验活动 8「粗盐中难溶性杂质的去除」（2012 年版）", "${J11.en}, Practical 8 (Removing insoluble impurities from crude salt), 2012 edition"),
             ),
             Experiment(
                 id = "extract",
@@ -1443,7 +1443,7 @@ object Experiments {
                             listOf(liquid(c(0.42f, 0.16f, 0.6f, 0.62f), seconds = 3f)),
                         ),
                         LabStep(
-                            L10n("另取一份苯酚稀溶液，滴加浓溴水", "Take a fresh portion of the phenol solution and add concentrated bromine water"),
+                            L10n("另取一份苯酚稀溶液，滴加饱和溴水", "Take a fresh portion of the phenol solution and add saturated bromine water"),
                             L10n("立刻生成白色沉淀，是 2,4,6-三溴苯酚：C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr。苯要有催化剂才能和液溴反应，苯酚却直接和溴水反应，还一下子换上三个溴：羟基使苯环上的氢变得活泼了。", "A white precipitate forms at once: 2,4,6-tribromophenol. C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr. Benzene needs a catalyst to react with liquid bromine, yet phenol reacts with bromine water directly and takes three bromine atoms at once: the hydroxyl group has made the hydrogens on the ring more reactive."),
                             listOf(
                                 liquid(c(0.95f, 0.96f, 0.97f, 0.34f), seconds = 2f),

@@ -1090,6 +1090,46 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.70.0 (branch `next`, 2026-12-07): a model for every v1.69 compound, a test for models, a fact check
+
+- **看实物 / See it.** Each of the 34 compounds and the Os–Ir alloy of v1.69.0 has a sample model in
+  `assets/models/compounds/<id>.glb` (+ `index.json` from `tools/glb_index.py`). `Compound.sample` (`CompoundSample`:
+  id and a caption that says what the model shows) puts a 看实物 button on the compound's card in 碰一碰; it opens
+  the molecule Volume with the id `sample:<id>` (`MoleculeViewModel` resolves it with `Compounds.withSample`,
+  `MoleculeScreen` then shows `SampleSceneView` and `SampleCard`, no toolbar). The table is `SAMPLES` in
+  `Compounds.kt`, keyed by formula (the alloy by `"Os+Ir"`).
+- **Where the models come from.** 32 are Tripo Smart Mesh exports (originals in `~/Downloads/element-space-tripo/compounds1/`,
+  3200 credits; 9300 of the 10000 cap used in all, no credits bought). `pdcl2` and `hgi2` reuse the `ceo2` powder
+  dish in another colour, `cdte` is a copy of `things/solarpanel.glb`, `csau` was decimated to 11000 triangles, and
+  `zro2` is made in code (an 80-triangle brilliant cut with one normal per facet; Tripo's gem was not usable).
+  Most models show a thing the substance is used in (a wafer for HfO₂, a rover for PuO₂), not the substance itself;
+  the caption on the card says so. The captions were written from memory.
+- **Colours.** Tripo exports are untextured 0.8 grey. `tools/glb_paint.py in.glb out.glb R G B [--metal] [--rough x]`
+  writes a colour into the file's materials (JSON chunk only). The 35 samples, 36 untextured `things/` models (their
+  code tint) and `lab/stand.glb`, `lab/mortar.glb` were painted; `models/pale-ok.txt` lists the 39 that are grey,
+  white, black or clear glass on purpose, each with its reason. `pale_model_gate` gives 0 WARN.
+- **`CompoundModelsTest`.** Every model a compound names (molecule, unit cell, sample) must be a loadable GLB that is
+  in its `index.json`; a compound with no model at all fails the test unless it is in
+  `app/src/test/resources/compounds-without-model.txt`. That list is the 199 rows from before this version; the test
+  lets it shrink and never grow (`OLD_LIST_SIZE`), so a new row needs a model. 14 organic rows and CsPbI₃ were linked
+  to models the library already had.
+- **Fact check of text written from memory** (the reports are in the factory's `apps/element-space/polish/`:
+  `v1.70.0-verify-report.md`, `v1.70.0-verify-experiment-numbers.md`):
+  - Corrected: quasicrystals (the natural one was reported in 2009 from a Koryak Mountains rock, later shown to be
+    meteoritic); water splitting says "a platinum electrode", not a wire; C60 no longer says graphene was found
+    "soon after"; sodium-ion: sodium "hardly goes in between" graphite layers; phenol test uses saturated bromine
+    water; the filter experiment's source now says "2012 edition" (in the 2024 edition it appears to be Unit 9,
+    Practical 7 — one courseware page, not confirmed).
+  - The 15 textbook experiment numbers in `Experiments.kt` all match secondary sources (courseware pages, video
+    playlist titles). The textbooks themselves were not read; the "2007" label of the old edition was not checked.
+  - **Not verified, left as written:** MOF surface area "2900 m²/g"; the sodium-ion review (not readable); PFAS
+    destruction conditions (DMSO–water, 80–120 °C); Tu Youyou's 2011 essay itself; general background sentences in
+    the frontier topics; the organic experiment numbers found only in third-party courseware (the app does not
+    print them); "the mixture slowly turns black" (ethanol + conc. H₂SO₄) was not found in a fetched source.
+- Tripo, for the record: one browser batch timed out and the next one clicked fixed coordinates on the wrong pages
+  (a creator page, two new tabs). The balance did not change and nothing was generated or downloaded; a stray click
+  on a community page cannot be ruled out. The helpers now throw when the page is not the expected one.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

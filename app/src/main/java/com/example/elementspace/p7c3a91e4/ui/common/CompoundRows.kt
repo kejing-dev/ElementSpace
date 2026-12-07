@@ -41,7 +41,8 @@ private val Soft = Color(0xFF5B6370)
 
 /**
  * What the two picked elements make together (v1.19.0): one row per compound or alloy, with its kind,
- * one line about it and its source; [看分子] / [看晶胞] when the library has its 3D model. Under them
+ * one line about it and its source; [看分子] / [看晶胞] when the library has its 3D model, [看实物] when it has
+ * a sample model instead (v1.70.0). Under them
  * (v1.23.0) the elements that can be added as a third, each opening the compounds of the three: acids,
  * bases, salts, everyday organic compounds. Drawn on the light overlay card, so the colours are fixed.
  */
@@ -112,6 +113,13 @@ private fun CompoundRow(compound: Compound, language: AppLanguage, onMolecule: (
                     Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
                     Text(str(label), maxLines = 1)
                 }
+            }
+        }
+        // No molecule or unit cell in the library: a model of the substance, or of the thing it is best known in (v1.70.0).
+        compound.sample?.let { sample ->
+            Button(onClick = { onMolecule(sample.viewId) }, modifier = Modifier.focusProperties { canFocus = false }.height(64.dp)) {
+                Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                Text(str(R.string.collide_see_sample), maxLines = 1)
             }
         }
     }

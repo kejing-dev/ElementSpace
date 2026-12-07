@@ -180,8 +180,8 @@ object Frontiers {
                     "In 1985 Kroto, Curl and Smalley vaporised graphite with a laser and found among the products an unusually stable molecule of exactly sixty carbon atoms. They deduced that it is a hollow ball of 12 pentagons and 20 hexagons, stitched together like a football.",
                 ),
                 why = L10n(
-                    "它让人们意识到碳还能卷成封闭的笼子和管子，随后发现的碳纳米管和石墨烯都由此而来。",
-                    "It showed that carbon can also curl into closed cages and tubes; carbon nanotubes and graphene followed from that realisation.",
+                    "它让人们意识到碳还能卷成封闭的笼子和管子；此后人们又发现了碳纳米管，后来还分离出了石墨烯。",
+                    "It showed that carbon can also curl into closed cages and tubes; carbon nanotubes were found soon afterwards, and graphene was isolated later.",
                 ),
                 open = L10n(
                     "天文学家已经在行星状星云和星际空间里探测到了 C₆₀；它的衍生物被用在有机太阳能电池里。",
@@ -529,8 +529,8 @@ object Frontiers {
                 tagline = L10n("半导体吸收一个光子，放出的电子和空穴把水拆成氢气和氧气。", "A semiconductor absorbs a photon; the electron and hole it frees split water into hydrogen and oxygen."),
                 prize = null,
                 what = L10n(
-                    "1972 年藤岛昭和本多健一把一块二氧化钛晶体和一根铂丝浸在水里连成回路，用紫外光照二氧化钛：二氧化钛一边冒出氧气，铂一边冒出氢气。光子把二氧化钛里的电子打到高能级，留下的空穴夺走水的电子生成 O₂，电子流到铂上把 H⁺ 还原成 H₂。",
-                    "In 1972 Fujishima and Honda dipped a crystal of titanium dioxide and a platinum wire in water, joined them in a circuit and shone ultraviolet light on the titanium dioxide: oxygen bubbled from it and hydrogen from the platinum. A photon lifts an electron in titanium dioxide to a high level; the hole left behind takes electrons from water, giving O₂, and the electron flows to the platinum and reduces H⁺ to H₂.",
+                    "1972 年藤岛昭和本多健一把一块二氧化钛晶体和一个铂电极浸在水里连成回路，用紫外光照二氧化钛：二氧化钛一边冒出氧气，铂一边冒出氢气。光子把二氧化钛里的电子打到高能级，留下的空穴夺走水的电子生成 O₂，电子流到铂上把 H⁺ 还原成 H₂。",
+                    "In 1972 Fujishima and Honda dipped a crystal of titanium dioxide and a platinum electrode in water, joined them in a circuit and shone ultraviolet light on the titanium dioxide: oxygen bubbled from it and hydrogen from the platinum. A photon lifts an electron in titanium dioxide to a high level; the hole left behind takes electrons from water, giving O₂, and the electron flows to the platinum and reduces H⁺ to H₂.",
                 ),
                 why = L10n(
                     "氢气燃烧只生成水，但现在的氢气大多由天然气制得，同时放出二氧化碳。如果能直接用阳光和水制氢，就有了一种不排碳、又能储存的燃料。",
@@ -590,7 +590,7 @@ object Frontiers {
                 prize = null,
                 what = L10n(
                     "充电时 Na⁺ 从正极出来，穿过电解液嵌进负极，放电时再回去。正极可以用含铁、锰的层状氧化物或普鲁士蓝一类的化合物。Na⁺ 嵌不进石墨的层间，负极改用结构杂乱的硬碳。",
-                    "On charging, Na⁺ leaves the positive electrode, crosses the electrolyte and enters the negative one; on discharge it goes back. The positive electrode can be a layered oxide containing iron and manganese, or a compound of the Prussian blue family. Na⁺ does not fit between the layers of graphite, so the negative electrode is hard carbon, whose structure is disordered.",
+                    "On charging, Na⁺ leaves the positive electrode, crosses the electrolyte and enters the negative one; on discharge it goes back. The positive electrode can be a layered oxide containing iron and manganese, or a compound of the Prussian blue family. Na⁺ hardly goes in between the layers of graphite, so the negative electrode is hard carbon, whose structure is disordered.",
                 ),
                 why = L10n(
                     "钠在地壳里的含量是锂的上千倍，海水里更是取之不尽，不必担心资源集中在少数几个地方。正极可以不用钴和镍，负极的集流体可以用铝箔代替铜箔，成本更低。它在低温下的表现也比锂离子电池好，已经开始用在储能电站和小型电动车上。",
@@ -817,8 +817,8 @@ object Frontiers {
                     "In a crystal the atoms repeat one unit over and over, so it can only have 2-, 3-, 4- or 6-fold rotational symmetry, never 5- or 10-fold. In 1982 Dan Shechtman cooled an aluminium–manganese alloy very fast and saw, in the electron microscope, diffraction spots with 10-fold symmetry. It was later understood that the atoms of such a material follow a strict rule but never repeat, like a Penrose tiling made of two shapes of tile.",
                 ),
                 why = L10n(
-                    "这个发现起初没人相信，谢赫特曼还因此被请出了研究组。1992 年国际晶体学联合会修改了晶体的定义：只要衍射图是明锐的斑点就算晶体，不再要求周期性。准晶体又硬又滑、导热差，被用在不粘锅涂层和强化钢里；2009 年还在陨石里找到了天然的准晶体。",
-                    "At first nobody believed it, and Shechtman was asked to leave his research group. In 1992 the International Union of Crystallography changed the definition of a crystal: sharp diffraction spots are enough, and periodicity is no longer required. Quasicrystals are hard, slippery and poor conductors of heat, and are used in non-stick coatings and to strengthen steel; in 2009 a natural one was found in a meteorite.",
+                    "这个发现起初没人相信，谢赫特曼还因此被请出了研究组。1992 年国际晶体学联合会修改了晶体的定义：只要衍射图是明锐的斑点就算晶体，不再要求周期性。准晶体又硬又滑、导热差，被用在不粘锅涂层和强化钢里；2009 年人们报道了第一种天然的准晶体，样品来自俄罗斯东部的科里亚克山区，后来证明它是陨石的一部分。",
+                    "At first nobody believed it, and Shechtman was asked to leave his research group. In 1992 the International Union of Crystallography changed the definition of a crystal: sharp diffraction spots are enough, and periodicity is no longer required. Quasicrystals are hard, slippery and poor conductors of heat, and are used in non-stick coatings and to strengthen steel; in 2009 the first natural one was reported, in a rock from the Koryak Mountains of eastern Russia that was later shown to be part of a meteorite.",
                 ),
                 open = L10n(
                     "准晶体里每个原子到底在哪里，至今很难完全定出来；它们为什么能在凝固时长成这种不重复的结构，也还在研究。",

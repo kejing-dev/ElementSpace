@@ -8,3 +8,44 @@ diamond.glb colourless gem with a mirror-like PBR material.
 beaker.glb clear glass beaker; every material is replaced in code by clear tinted glass (ThingModels.glass).
 gasjar.glb clear glass gas jar; drawn with the same glass material in code.
 crucible.glb white porcelain crucible on a black iron tripod.
+# v1.70.0: untextured Tripo Smart Mesh models. Each file now carries the colour the app paints it with
+# (tools/glb_paint.py); the ones below are grey, white or black because the real thing is.
+bicycle.glb bare aluminium–scandium alloy frame, silver-grey metal.
+carbattery.glb black plastic battery case.
+cfl.glb the tube of an energy-saving lamp is white (phosphor-coated glass).
+charger.glb white plastic phone charger.
+coin.glb cupronickel coin, silver-grey metal.
+converter.glb stainless-steel shell of a catalytic converter.
+copier.glb off-white office photocopier.
+cup.glb clear heat-resistant glass; every material is replaced in code by clear tinted glass (ThingModels.glass).
+film.glb black photographic film canister.
+headlight.glb chrome reflector of a xenon headlight.
+headphones.glb black headphones.
+jetengine.glb bare nickel-alloy and titanium engine, silver-grey metal.
+knife.glb white zirconia ceramic knife.
+lens.glb black camera lens barrel.
+lighter.glb steel lighter case.
+mri.glb an MRI scanner is white.
+pill.glb white aspirin tablet.
+remote.glb dark grey plastic remote control.
+satellite.glb aluminium satellite body, silver-grey metal.
+smokealarm.glb white plastic smoke detector.
+spoon.glb silver spoon.
+submersible.glb white-painted hull of a deep-sea submersible.
+tap.glb chrome-plated tap.
+tin.glb tinplate can, silver-grey metal.
+torch.glb dark anodised aluminium flashlight.
+touchscreen.glb black glass touch screen.
+tower.glb grey concrete cooling tower.
+tyre.glb black rubber tyre.
+wheel.glb bare magnesium-alloy wheel, silver-grey metal.
+wrench.glb chrome–vanadium steel wrench, silver-grey metal.
+cylinder.glb clear glass measuring cylinder; drawn in code with the clear glass material (ThingModels.glass).
+flask.glb clear glass conical flask; drawn in code with the clear glass material.
+funnel.glb clear glass funnel; drawn in code with the clear glass material.
+roundflask.glb clear glass round-bottomed flask; drawn in code with the clear glass material.
+sepfunnel.glb clear glass separating funnel; drawn in code with the clear glass material.
+utube.glb clear glass U-tube; drawn in code with the clear glass material.
+volflask.glb clear glass volumetric flask; drawn in code with the clear glass material.
+mortar.glb white porcelain mortar and pestle.
+stand.glb black iron retort stand.

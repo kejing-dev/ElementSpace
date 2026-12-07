@@ -2,6 +2,7 @@ package com.example.elementspace.p7c3a91e4.data.repository
 
 import com.example.elementspace.p7c3a91e4.domain.model.Compound
 import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
+import com.example.elementspace.p7c3a91e4.domain.model.CompoundSample
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
 
@@ -77,8 +78,53 @@ object Compounds {
 
     private class Row(val pair: Set<String>, val compound: Compound)
 
+    /**
+     * 3D models for compounds that have neither a molecule nor a unit cell in the library (v1.70.0), by formula
+     * (an alloy by its two symbols, "Os+Ir"). The model is the substance itself where it has a look worth showing
+     * (minerals, powders, crystals) and otherwise the thing it is best known in; the caption says which.
+     * Models: assets/models/compounds, made with Tripo and painted with tools/glb_paint.py.
+     */
+    private val SAMPLES: Map<String, CompoundSample> =
+        mapOf(
+            "As2O3" to CompoundSample("as2o3", L10n("旧时药房的毒药瓶：砒霜是历史上最有名的毒药。", "An old apothecary's poison bottle: white arsenic is the best-known poison in history.")),
+            "Sb2O3" to CompoundSample("sb2o3", L10n("电缆盘：电线外皮的塑料里常加三氧化二锑，帮阻燃剂起作用。", "A cable reel: antimony trioxide goes into the plastic sheath of cables to help the flame retardant work.")),
+            "As4S4" to CompoundSample("as4s4", L10n("雄黄矿物：橘红色的晶体。", "Realgar: orange-red crystals.")),
+            "As2S3" to CompoundSample("as2s3", L10n("雌黄矿石：柠檬黄色。", "Orpiment: a lemon-yellow mineral.")),
+            "Sb2S3" to CompoundSample("sb2s3", L10n("辉锑矿：铅灰色的针状晶体成簇放射。", "Stibnite: lead-grey needles growing in sprays.")),
+            "SbF5" to CompoundSample("sbf5", L10n("试剂瓶：五氟化锑是无色的粘稠液体；它腐蚀玻璃，实际装在含氟塑料瓶里。", "A reagent bottle: antimony pentafluoride is a colourless, viscous liquid; it attacks glass, so real bottles are fluoroplastic.")),
+            "Bi2Te3" to CompoundSample("bi2te3", L10n("车载小冰箱：靠碲化铋的热电片通电制冷，没有压缩机。", "A car cooler box: bismuth telluride modules cool it with an electric current and no compressor.")),
+            "OsO4" to CompoundSample("oso4", L10n("封在玻璃安瓿里的四氧化锇：淡黄色晶体，易挥发、剧毒。", "Osmium tetroxide sealed in a glass ampoule: pale yellow crystals, volatile and very toxic.")),
+            "ZrO2" to CompoundSample("zro2", L10n("立方氧化锆：仿钻石的人造宝石。", "Cubic zirconia: the synthetic gem that imitates diamond.")),
+            "HfO2" to CompoundSample("hfo2", L10n("硅晶圆：芯片里晶体管的栅极绝缘层用二氧化铪。", "A silicon wafer: hafnium dioxide is the gate insulator of the transistors in its chips.")),
+            "Ta2O5" to CompoundSample("ta2o5", L10n("钽电容：里面的绝缘层是一层极薄的五氧化二钽。", "A tantalum capacitor: its insulating layer is a very thin film of tantalum pentoxide.")),
+            "CeO2" to CompoundSample("ceo2", L10n("二氧化铈粉末：淡黄色，用来抛光玻璃。", "Ceria powder: pale yellow, used to polish glass.")),
+            "Eu2O3" to CompoundSample("eu2o3", L10n("老式彩色电视：屏幕上发红光的荧光粉里有铕。", "An old colour television: the red phosphor on its screen contains europium.")),
+            "Y2O3" to CompoundSample("y2o3", L10n("汽车的氧传感器：里面的氧化锆陶瓷掺了氧化钇。", "A car's oxygen sensor: the zirconia ceramic inside is doped with yttria.")),
+            "In2O3" to CompoundSample("in2o3", L10n("液晶显示器：屏幕上的透明电极是掺锡的氧化铟（ITO）。", "An LCD monitor: its transparent electrodes are tin-doped indium oxide (ITO).")),
+            "GeO2" to CompoundSample("geo2", L10n("光纤线盘：光纤芯的石英玻璃里掺了二氧化锗。", "A reel of optical fibre: the silica glass of the core is doped with germanium dioxide.")),
+            "ThO2" to CompoundSample("tho2", L10n("汽灯：老式的纱罩里含二氧化钍，烧热后发出白亮的光。", "A gas lantern: old mantles contained thoria, which glows bright white when hot.")),
+            "PuO2" to CompoundSample("puo2", L10n("火星车：「好奇号」靠二氧化钚（钚-238）衰变放出的热发电。", "A Mars rover: Curiosity makes its electricity from the heat of decaying plutonium-238 dioxide.")),
+            "N2O4" to CompoundSample("n2o4", L10n("登月舱：阿波罗登月舱的发动机用四氧化二氮做氧化剂。", "A lunar module: the engines of the Apollo lunar module used dinitrogen tetroxide as the oxidiser.")),
+            "I2O5" to CompoundSample("i2o5", L10n("一氧化碳检测仪：五氧化二碘把一氧化碳氧化、自己放出碘，是测定一氧化碳的经典方法（现在的仪器多用电化学传感器）。", "A carbon monoxide detector: iodine pentoxide oxidises CO and releases iodine, the classic way to measure it (today's instruments mostly use electrochemical sensors).")),
+            "IF7" to CompoundSample("if7", L10n("五角双锥：七氟化碘分子的形状，碘在中心，七个氟在七个顶点。", "A pentagonal bipyramid: the shape of the IF₇ molecule, iodine at the centre and a fluorine at each of the seven corners.")),
+            "WF6" to CompoundSample("wf6", L10n("气瓶：六氟化钨是气体，芯片厂用它在硅片上沉积钨。", "A gas cylinder: tungsten hexafluoride is a gas, used in chip plants to deposit tungsten on silicon.")),
+            "CoCl2" to CompoundSample("cocl2", L10n("变色硅胶：含氯化钴，干的时候是蓝色，吸了水变粉红。", "Indicating silica gel: it contains cobalt chloride, blue when dry and pink once it has taken up water.")),
+            "PdCl2" to CompoundSample("pdcl2", L10n("氯化钯粉末：暗红棕色。", "Palladium chloride powder: dark red-brown.")),
+            "BaCl2" to CompoundSample("bacl2", L10n("滴瓶：氯化钡溶液，检验硫酸根离子用（溶液本身无色）。", "A dropper bottle of barium chloride solution, the test for sulfate ions (the solution itself is colourless).")),
+            "CsI" to CompoundSample("csi", L10n("X 光机：探测器里的碘化铯把 X 射线变成可见光。", "An X-ray machine: caesium iodide in its detector turns X-rays into visible light.")),
+            "CsAu" to CompoundSample("csau", L10n("金化铯晶体（示意）：黄色，像食盐一样是离子化合物。", "Caesium auride crystals (a sketch): yellow, an ionic compound like table salt.")),
+            "HgI2" to CompoundSample("hgi2", L10n("碘化汞粉末：鲜红色，加热到约 127 ℃ 变成黄色。", "Mercury(II) iodide powder: scarlet, turning yellow when heated to about 127 °C.")),
+            "CdTe" to CompoundSample("cdte", L10n("薄膜太阳能电池板：吸光的那一层是碲化镉。", "A thin-film solar panel: the layer that absorbs the light is cadmium telluride.")),
+            "AlP" to CompoundSample("alp", L10n("粮袋：磷化铝片遇潮气放出磷化氢，用来熏蒸粮仓。", "A sack of grain: aluminium phosphide tablets give off phosphine in moist air and are used to fumigate grain stores.")),
+            "MgB2" to CompoundSample("mgb2", L10n("超导线圈：二硼化镁可以做成线材。", "A coil of superconducting wire: magnesium diboride can be made into wire.")),
+            "LaB6" to CompoundSample("lab6", L10n("电子显微镜：六硼化镧做它的电子源（阴极）。", "An electron microscope: lanthanum hexaboride is its electron source (the cathode).")),
+            "TaC" to CompoundSample("tac", L10n("立铣刀：硬质合金刀具里加碳化钽。", "An end mill: tantalum carbide is added to cemented-carbide cutting tools.")),
+            "MoSi2" to CompoundSample("mosi2", L10n("高温电炉的发热体：二硅化钼做的 U 形棒。", "The heating element of a high-temperature furnace: a U-shaped rod of molybdenum disilicide.")),
+            "Os+Ir" to CompoundSample("osir", L10n("老式指南针：磁针轴尖用耐磨的锇铱合金。", "An old compass: the pivot of its needle is hard-wearing osmiridium.")),
+        )
+
     private fun row(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, molecule: String? = null, crystal: String? = null) =
-        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, crystal))
+        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, crystal, sample = SAMPLES[formula]))
 
     private fun ionic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, crystal: String? = null) = row(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source, crystal = crystal)
 
@@ -92,7 +138,7 @@ object Compounds {
     private fun intermetallic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) = row(CompoundKind.INTERMETALLIC, formula, zh, en, noteZh, noteEn, source)
 
     private fun alloy(a: String, b: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) =
-        Row(setOf(a, b), Compound(null, L10n(zh, en), CompoundKind.ALLOY, L10n(noteZh, noteEn), source))
+        Row(setOf(a, b), Compound(null, L10n(zh, en), CompoundKind.ALLOY, L10n(noteZh, noteEn), source, sample = SAMPLES["$a+$b"]))
 
     private val ROWS: List<Row> =
         listOf(
@@ -313,13 +359,14 @@ object Compounds {
     private val H_ORG4 = pep("高中化学 必修第二册 第七章第四节「基本营养物质」", "High-school Chemistry Book 2, Ch. 7 §4 (Basic nutrients)")
     private val J_LIFE = pep("九年级下册 第十二单元「化学与生活」", "Chemistry Grade 9 Vol. 2, Unit 12 (Chemistry and life)")
 
-    private fun three(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null) =
-        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, shown = shown))
+    private fun three(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null, crystal: String? = null) =
+        Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, crystal, shown = shown, sample = SAMPLES[formula]))
 
     private fun acid(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null) =
         three(CompoundKind.MOLECULAR, formula, zh, en, noteZh, noteEn, source, shown, molecule)
 
-    private fun salt(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null) = three(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source, shown)
+    private fun salt(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, crystal: String? = null) =
+        three(CompoundKind.IONIC, formula, zh, en, noteZh, noteEn, source, shown, crystal = crystal)
 
     private val TERNARY_ROWS: List<Row> =
         listOf(
@@ -394,7 +441,7 @@ object Compounds {
             salt("LiCoO2", "钴酸锂", "Lithium cobalt oxide", "手机电池的正极材料：锂离子在一层层的钴氧骨架之间嵌进、脱出（见「前沿」里的锂离子电池）。", "The positive electrode of phone batteries: lithium ions slip in and out between layers of cobalt and oxygen (see lithium-ion batteries under Frontier).", L10n("Mizushima 等，Mater. Res. Bull. 15, 783–789 (1980)，doi:10.1016/0025-5408(80)90012-4", "Mizushima et al., Mater. Res. Bull. 15, 783–789 (1980), doi:10.1016/0025-5408(80)90012-4")),
             salt("CaTiO3", "钛酸钙", "Calcium titanate", "矿物「钙钛矿」本尊：钙钛矿型结构就是以它命名的。", "The mineral perovskite itself, after which the perovskite structure is named.", G_TI),
             salt("BaTiO3", "钛酸钡", "Barium titanate", "钙钛矿型结构；受压会产生电压（压电），是电容器和超声探头里的陶瓷。", "A perovskite; it gives a voltage when squeezed (piezoelectric) and is the ceramic of capacitors and ultrasound probes.", G_TI),
-            salt("CsPbI3", "碘化铅铯", "Caesium lead iodide", "全无机的钙钛矿太阳能电池材料（见「前沿」）。", "An all-inorganic perovskite for solar cells (see Frontier).", L10n("Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008)，doi:10.1016/j.jpcs.2008.05.007", "Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008), doi:10.1016/j.jpcs.2008.05.007")),
+            salt("CsPbI3", "碘化铅铯", "Caesium lead iodide", "全无机的钙钛矿太阳能电池材料（见「前沿」）。", "An all-inorganic perovskite for solar cells (see Frontier).", L10n("Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008)，doi:10.1016/j.jpcs.2008.05.007", "Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008), doi:10.1016/j.jpcs.2008.05.007"), crystal = "perovskite"),
             salt("MgAl2O4", "镁铝尖晶石", "Spinel", "天然晶体是宝石，红色的常被误认作红宝石；也是耐火材料。", "The natural crystal is a gemstone, the red kind long mistaken for ruby; also a refractory.", G_AL),
             salt("FeTiO3", "钛铁矿", "Ilmenite", "提炼钛和生产钛白粉的主要矿石；月球的岩石里也有不少。", "The main ore for titanium metal and titanium white; lunar rock holds a good deal of it too.", G_TI),
             salt("FeCr2O4", "铬铁矿", "Chromite", "铬唯一有开采价值的矿石；不锈钢里的铬就来自它。", "The only ore of chromium worth mining; the chromium in stainless steel comes from it.", G_CR),
@@ -412,25 +459,25 @@ object Compounds {
             acid("FeC5O5", "五羰基铁", "Iron pentacarbonyl", "黄色有毒液体；铁原子周围连着 5 个一氧化碳分子，排成三角双锥。", "A yellow, toxic liquid: five carbon monoxide molecules round one iron atom in a trigonal bipyramid.", G_FE, shown = "Fe(CO)5", molecule = "fe_co_5"),
             acid("FeC10H10", "二茂铁", "Ferrocene", "橙色晶体：铁原子夹在两个五元碳环中间，像三明治。1951 年发现，开创了金属有机化学。", "Orange crystals: an iron atom sandwiched between two five-membered carbon rings. Found in 1951, it opened up organometallic chemistry.", G_FE, shown = "Fe(C5H5)2", molecule = "ferrocene"),
             // ---- carbon, hydrogen and one more ------------------------------------------------------------------
-            acid("CH4O", "甲醇", "Methanol", "最简单的醇；有毒，喝下少量就会失明。是重要的化工原料和燃料。", "The simplest alcohol; toxic, a small amount can cause blindness. An important feedstock and fuel.", O3, shown = "CH3OH"),
+            acid("CH4O", "甲醇", "Methanol", "最简单的醇；有毒，喝下少量就会失明。是重要的化工原料和燃料。", "The simplest alcohol; toxic, a small amount can cause blindness. An important feedstock and fuel.", O3, shown = "CH3OH", molecule = "methanol"),
             acid("C2H6O", "乙醇", "Ethanol", "酒精。粮食发酵而来；医用酒精（体积分数 75%）用于消毒。", "Alcohol. Made by fermenting grain; medical alcohol (75% by volume) is a disinfectant.", H_ORG, shown = "C2H5OH", molecule = "ethanol"),
             acid("C2H4O2", "乙酸", "Acetic acid", "醋酸，食醋里的酸；比碳酸强，所以醋能除水垢。", "The acid of vinegar; stronger than carbonic acid, which is why vinegar removes limescale.", H_ORG, shown = "CH3COOH", molecule = "acetic"),
             acid("C4H8O2", "乙酸乙酯", "Ethyl acetate", "乙酸和乙醇生成的酯，有水果香味；指甲油的溶剂。", "The ester of acetic acid and ethanol, with a fruity smell; the solvent of nail varnish.", H_ORG, shown = "CH3COOC2H5", molecule = "ester"),
-            acid("CH2O", "甲醛", "Formaldehyde", "有刺激性气味的气体，水溶液叫福尔马林，用来保存标本。新装修的房子里的主要污染物之一。", "A pungent gas; its solution, formalin, preserves specimens. One of the main pollutants in newly decorated rooms.", O3, shown = "HCHO"),
-            acid("C2H4O", "乙醛", "Acetaldehyde", "乙醇被氧化的第一步产物；喝酒后脸红、头疼，主要是它在体内积累。", "The first product when ethanol is oxidised; flushing and headache after drinking are mostly due to its build-up in the body.", H_ORG, shown = "CH3CHO"),
-            acid("C3H6O", "丙酮", "Acetone", "最简单的酮，易挥发、能和水混溶；卸甲水的主要成分。", "The simplest ketone, volatile and miscible with water; the main part of nail-varnish remover.", O3, shown = "CH3COCH3"),
-            acid("C3H8O3", "丙三醇", "Glycerol", "俗称甘油；油脂水解的产物之一，能吸水保湿，护肤品里常见。", "Glycerine; one product of splitting fats, it holds water and is common in skin creams.", O3),
-            acid("C6H6O", "苯酚", "Phenol", "俗称石炭酸；羟基直接连在苯环上，显很弱的酸性。最早的外科消毒剂。", "Carbolic acid; with –OH directly on the benzene ring it is very weakly acidic. The first surgical antiseptic.", O3, shown = "C6H5OH"),
-            acid("C6H12O6", "葡萄糖", "Glucose", "光合作用的产物，细胞的主要能源；血糖指的就是血液里的葡萄糖。", "The product of photosynthesis and the cell's main fuel; blood sugar means the glucose in blood.", H_ORG4),
+            acid("CH2O", "甲醛", "Formaldehyde", "有刺激性气味的气体，水溶液叫福尔马林，用来保存标本。新装修的房子里的主要污染物之一。", "A pungent gas; its solution, formalin, preserves specimens. One of the main pollutants in newly decorated rooms.", O3, shown = "HCHO", molecule = "formaldehyde"),
+            acid("C2H4O", "乙醛", "Acetaldehyde", "乙醇被氧化的第一步产物；喝酒后脸红、头疼，主要是它在体内积累。", "The first product when ethanol is oxidised; flushing and headache after drinking are mostly due to its build-up in the body.", H_ORG, shown = "CH3CHO", molecule = "acetaldehyde"),
+            acid("C3H6O", "丙酮", "Acetone", "最简单的酮，易挥发、能和水混溶；卸甲水的主要成分。", "The simplest ketone, volatile and miscible with water; the main part of nail-varnish remover.", O3, shown = "CH3COCH3", molecule = "acetone"),
+            acid("C3H8O3", "丙三醇", "Glycerol", "俗称甘油；油脂水解的产物之一，能吸水保湿，护肤品里常见。", "Glycerine; one product of splitting fats, it holds water and is common in skin creams.", O3, molecule = "glycerol"),
+            acid("C6H6O", "苯酚", "Phenol", "俗称石炭酸；羟基直接连在苯环上，显很弱的酸性。最早的外科消毒剂。", "Carbolic acid; with –OH directly on the benzene ring it is very weakly acidic. The first surgical antiseptic.", O3, shown = "C6H5OH", molecule = "phenol"),
+            acid("C6H12O6", "葡萄糖", "Glucose", "光合作用的产物，细胞的主要能源；血糖指的就是血液里的葡萄糖。", "The product of photosynthesis and the cell's main fuel; blood sugar means the glucose in blood.", H_ORG4, molecule = "glucose"),
             acid("C12H22O11", "蔗糖", "Sucrose", "白糖、冰糖、红糖的主要成分；水解成一分子葡萄糖和一分子果糖。", "The sugar of the kitchen; it splits into one molecule of glucose and one of fructose.", H_ORG4),
             acid("C6H10O5", "淀粉和纤维素", "Starch and cellulose", "都是由许多葡萄糖单元连成的高分子，连接方式不同：淀粉我们能消化，纤维素不能。遇碘变蓝的是淀粉。", "Both are polymers of many glucose units joined in different ways: we can digest starch but not cellulose. It is starch that turns blue with iodine.", H_ORG4, shown = "(C6H10O5)n"),
-            acid("C6H8O7", "柠檬酸", "Citric acid", "柠檬、橙子的酸味来源；饮料和糖果里的酸味剂，也能除水垢。", "The sourness of lemons and oranges; the acidulant of drinks and sweets, and a limescale remover.", J_LIFE),
-            acid("C3H6O3", "乳酸", "Lactic acid", "酸奶的酸味来源。聚乳酸是一种能被生物降解的塑料。", "The sourness of yoghurt. Polylactic acid is a biodegradable plastic.", O3),
-            acid("CH5N", "甲胺", "Methylamine", "最简单的胺，有鱼腥味；它的阳离子 CH₃NH₃⁺ 就是钙钛矿太阳能电池里的「A」。", "The simplest amine, with a fishy smell; its cation CH₃NH₃⁺ is the A of perovskite solar cells.", O3, shown = "CH3NH2"),
-            acid("C6H7N", "苯胺", "Aniline", "最重要的芳香胺；1856 年珀金用它偶然合成了第一种人造染料苯胺紫。", "The most important aromatic amine; in 1856 Perkin by chance made from it the first synthetic dye, mauveine.", O3, shown = "C6H5NH2"),
-            acid("CH3Cl", "一氯甲烷", "Chloromethane", "甲烷和氯气在光照下取代反应的第一步产物。", "The first product when methane and chlorine react in light.", H_ORG),
-            acid("CHCl3", "三氯甲烷", "Chloroform", "俗称氯仿；曾用作麻醉剂，现在是常用的有机溶剂。", "Chloroform; once an anaesthetic, now a common organic solvent.", H_ORG),
-            acid("C2H3Cl", "氯乙烯", "Vinyl chloride", "聚合成聚氯乙烯（PVC）：水管、电线外皮和雨衣的材料。", "It polymerises to polyvinyl chloride (PVC), the material of pipes, cable sheathing and raincoats.", H_ORG, shown = "CH2=CHCl"),
+            acid("C6H8O7", "柠檬酸", "Citric acid", "柠檬、橙子的酸味来源；饮料和糖果里的酸味剂，也能除水垢。", "The sourness of lemons and oranges; the acidulant of drinks and sweets, and a limescale remover.", J_LIFE, molecule = "citric"),
+            acid("C3H6O3", "乳酸", "Lactic acid", "酸奶的酸味来源。聚乳酸是一种能被生物降解的塑料。", "The sourness of yoghurt. Polylactic acid is a biodegradable plastic.", O3, molecule = "l_lactic"),
+            acid("CH5N", "甲胺", "Methylamine", "最简单的胺，有鱼腥味；它的阳离子 CH₃NH₃⁺ 就是钙钛矿太阳能电池里的「A」。", "The simplest amine, with a fishy smell; its cation CH₃NH₃⁺ is the A of perovskite solar cells.", O3, shown = "CH3NH2", molecule = "methylamine"),
+            acid("C6H7N", "苯胺", "Aniline", "最重要的芳香胺；1856 年珀金用它偶然合成了第一种人造染料苯胺紫。", "The most important aromatic amine; in 1856 Perkin by chance made from it the first synthetic dye, mauveine.", O3, shown = "C6H5NH2", molecule = "aniline"),
+            acid("CH3Cl", "一氯甲烷", "Chloromethane", "甲烷和氯气在光照下取代反应的第一步产物。", "The first product when methane and chlorine react in light.", H_ORG, molecule = "chloromethane"),
+            acid("CHCl3", "三氯甲烷", "Chloroform", "俗称氯仿；曾用作麻醉剂，现在是常用的有机溶剂。", "Chloroform; once an anaesthetic, now a common organic solvent.", H_ORG, molecule = "chloroform"),
+            acid("C2H3Cl", "氯乙烯", "Vinyl chloride", "聚合成聚氯乙烯（PVC）：水管、电线外皮和雨衣的材料。", "It polymerises to polyvinyl chloride (PVC), the material of pipes, cable sheathing and raincoats.", H_ORG, shown = "CH2=CHCl", molecule = "vinylchloride"),
         )
 
     /** Compounds and alloys by the pair of element symbols, in the order written above. */
@@ -445,6 +492,15 @@ object Compounds {
      */
     fun withThird(a: String, b: String): List<Pair<String, List<Compound>>> =
         TERNARY.filterKeys { a in it && b in it && a != b }.map { (key, list) -> (key - a - b).single() to list }
+
+    /** Every compound and alloy of the list, two-element ones first. */
+    fun all(): List<Compound> = ROWS.map { it.compound } + TERNARY_ROWS.map { it.compound }
+
+    /** The compound whose 3D sample is models/compounds/[id].glb. */
+    fun withSample(id: String): Compound? = all().firstOrNull { it.sample?.id == id }
+
+    /** Ids in [SAMPLES] that no row uses: a typo in a formula would leave a model unreachable. */
+    fun unusedSamples(): List<String> = SAMPLES.values.map { it.id } - all().mapNotNull { it.sample?.id }.toSet()
 
     /** What [a] and [b] make together; empty when the list has nothing for the pair. */
     fun between(a: String, b: String): List<Compound> = ALL[setOf(a, b)].orEmpty()

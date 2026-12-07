@@ -18,6 +18,8 @@ import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeMode
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeSceneSpec
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeSceneView
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.MoleculeToolbarContent
+import com.example.elementspace.p7c3a91e4.ui.molecule.components.SampleCard
+import com.example.elementspace.p7c3a91e4.ui.molecule.components.SampleSceneView
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowPlacer
@@ -57,6 +59,13 @@ fun MoleculeScreen(modifier: Modifier = Modifier) {
     AppLocale(state.language) {
         Box(modifier = modifier.fillMaxSize()) {
             val molecule = state.molecule
+            val sample = state.sample
+            val model = sample?.sample
+            if (sample != null && model != null) {
+                SampleSceneView(id = model.id, resetToken = state.resetToken, modifier = Modifier.fillMaxSize())
+                SideCard(left = remember { WindowPlacer.onLeft(WindowIds.MOLECULE_TAG) }, tag = WindowIds.MOLECULE_TAG) { SampleCard(sample, state.language) }
+                return@Box
+            }
             if (molecule == null) {
                 Text(
                     text = str(R.string.mol_empty),
