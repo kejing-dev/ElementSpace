@@ -975,8 +975,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Two things were wrong in `nanotubes` and are corrected: Iijima's tubes grew on the negative electrode of the arc
   (the text said in the soot), and they are a few to a few tens of nanometres across (the tagline said a few).
 - Not checked this way (no abstract to read, or the figure is not in the abstract): the 80–120 °C and DMSO–water of
-  `pfas`, the 238 amino acids of `gfp`, the dates of `quasicrystals`, `cryo_em`, `femtochemistry`, and everything in
-  the topics of v1.21–v1.41.
+  `pfas`, the 238 amino acids of `gfp`, the dates of `quasicrystals`, `cryo_em`, `femtochemistry`.
+- The 28 topics of v1.21–v1.41 were gone through the same day (scratchpad `topiccheck.py`: each topic's sentences that
+  carry a number, next to the OpenAlex abstract of its papers). Where an abstract exists it agrees with the text:
+  `perovskite` 3.8 %, `directed_evolution` 256 times ("两百多倍"), `co2_reduction` (Au, Ag → CO; Sn, Pb → formate;
+  Cu → CH₄), `cyclocarbon` (C₂₄O₆ on bilayer NaCl at 5 K), `cof`, `click`, `crispr`, `petase`, `metathesis`,
+  `photoredox`, `afm_bonds`, `graphene`, `hea`, `alphafold`, `organocatalysis`, `cross_coupling`, `superheavy`.
+  No abstract was available for `mof`, `quantum_dots`, `li_ion`, `c60`, `single_atom`, `hydride_superconductor`,
+  `molecular_machines`, `green_ammonia`, `solid_state_battery`, `water_splitting`, `sodium_ion`: their figures (2900
+  m²/g, 203 K and 250 K, 12 mS/cm, 1.1° …) were read again and look right from memory, but were not checked against text.
 
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
