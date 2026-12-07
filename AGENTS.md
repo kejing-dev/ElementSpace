@@ -845,6 +845,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   414 rows. All six were looked at on the emulator.
 - Still not drawable: SCN⁻ (S–C≡N, no bracket) and S₂O₃²⁻.
 
+## v1.50.0 (branch `next`, 2026-12-07): eight more everyday things
+
+- `EverydayThings.ALL` is 41 entries. New, for elements that had none: `wheel` (Mg, alloy wheel → reaction `mg_1`),
+  `tin` (Sn, tinplate can), `carbattery` (Pb → reaction `pb_3`), `iodine` (I, tincture bottle), `film` (Br, AgBr in
+  photographic film), `converter` (Pt, Pd, Rh), `tower` (U, cooling tower of a nuclear power station), `cup` (B,
+  borosilicate measuring cup, drawn as glass). Each entry has its source in the comment above it.
+- Models: Tripo Smart Mesh, four candidates each, one kept, about 10k triangles, no texture: one plain colour in code
+  (`tint`, `metal`), glass for the cup. Originals in `~/Downloads/element-space-tripo/things3/es3-<id>.glb`.
+  `things/index.json` regenerated with `tools/glb_index.py`.
+- Not done: a titanium thing. The four candidates for an artificial hip joint came out as a ball on a screw thread
+  and were not used.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

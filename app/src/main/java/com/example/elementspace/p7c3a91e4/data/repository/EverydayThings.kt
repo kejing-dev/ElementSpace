@@ -206,6 +206,57 @@ object EverydayThings {
                 "firework", listOf("Sr", "Ba"), L10n("烟花", "Firework"),
                 L10n("烟花的颜色来自金属元素：含锶的化合物烧出洋红色，含钡的烧出黄绿色，含钠的是黄色，含铜的是绿色。这叫焰色。", "A firework's colours come from metal elements: strontium compounds burn crimson, barium compounds yellow-green, sodium yellow and copper green. These are flame colours."),
             ),
+            // v1.50.0: eight more things, for elements that had none. Models: Tripo Smart Mesh, untextured, one plain colour each.
+            // Greenwood & Earnshaw ch. 5 (magnesium: the lightest structural metal, alloys); PEP 必修第一册 第三章 第二节（合金）
+            EverydayThing(
+                "wheel", listOf("Mg"), L10n("镁合金轮毂", "Magnesium alloy wheel"),
+                L10n("镁是常用的结构金属里最轻的，密度约 1.74 g/cm³，只有铝的三分之二左右。镁合金又轻又结实，用来做轮毂、相机和笔记本电脑的外壳。", "Magnesium is the lightest of the common structural metals: about 1.74 g/cm³, roughly two thirds of aluminium. Its alloys are light and strong, and go into wheels and the bodies of cameras and laptops."),
+                ThingInside.Reaction("mg_1"), L10n("看镁的燃烧", "See magnesium burn"),
+                tint = LabColor(0.8f, 0.82f, 0.85f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 10 (tin: tinplate is its largest use)
+            EverydayThing(
+                "tin", listOf("Sn"), L10n("罐头盒", "Tin can"),
+                L10n("罐头盒是马口铁做的：薄钢板的两面各镀了一层锡。锡不容易被食物里的酸腐蚀，把里面的铁保护起来。", "A food can is tinplate: thin steel sheet coated on both sides with tin. Tin stands up to the acids in food and protects the iron underneath."),
+                tint = LabColor(0.82f, 0.83f, 0.8f), metal = true,
+            ),
+            // PEP 必修第二册 第六章 第一节（化学反应与能量变化：铅酸蓄电池）
+            EverydayThing(
+                "carbattery", listOf("Pb"), L10n("汽车蓄电池", "Car battery"),
+                L10n("汽车里的铅酸蓄电池，负极是铅，正极是二氧化铅，泡在硫酸里。放电时两极都变成硫酸铅，充电时再变回来，所以能反复使用。", "A car's lead–acid battery has a negative plate of lead and a positive plate of lead dioxide, both in sulfuric acid. On discharge both turn into lead sulfate; charging turns them back, so the battery can be used again and again."),
+                ThingInside.Reaction("pb_3"), L10n("看放电时的反应", "See the reaction on discharge"),
+                tint = LabColor(0.16f, 0.17f, 0.2f),
+            ),
+            // PEP 九年级下册 第九单元 课题1（溶液的形成：碘酒）
+            EverydayThing(
+                "iodine", listOf("I"), L10n("碘酒", "Tincture of iodine"),
+                L10n("碘酒是碘溶在酒精里的溶液，用来给皮肤消毒。这里碘是溶质，酒精是溶剂。", "Tincture of iodine is iodine dissolved in alcohol, used to disinfect the skin. Iodine is the solute and alcohol the solvent."),
+                tint = LabColor(0.4f, 0.2f, 0.07f),
+            ),
+            // Greenwood & Earnshaw ch. 28 (silver halides and photography)
+            EverydayThing(
+                "film", listOf("Br"), L10n("胶卷", "Photographic film"),
+                L10n("胶片的感光层里是极细的溴化银晶粒。光一照，溴化银分解出微小的银粒，冲洗后就留下了影像。", "The light-sensitive layer of film holds very fine grains of silver bromide. Light makes them give up tiny specks of silver, and developing the film turns these into the picture."),
+                tint = LabColor(0.2f, 0.2f, 0.22f),
+            ),
+            // Greenwood & Earnshaw ch. 26–27 (rhodium, palladium and platinum in car exhaust catalysts)
+            EverydayThing(
+                "converter", listOf("Pt", "Pd", "Rh"), L10n("尾气催化转化器", "Catalytic converter"),
+                L10n("汽车排气管上的催化转化器里是蜂窝状的陶瓷，表面涂着铂、钯、铑。它们把尾气里的一氧化碳、氮氧化物和没烧完的烃变成二氧化碳、氮气和水。", "The catalytic converter on a car's exhaust holds a ceramic honeycomb coated with platinum, palladium and rhodium. They turn the carbon monoxide, nitrogen oxides and unburnt hydrocarbons of the exhaust into carbon dioxide, nitrogen and water."),
+                tint = LabColor(0.7f, 0.71f, 0.72f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 31 (uranium: nuclear fission and reactors)
+            EverydayThing(
+                "tower", listOf("U"), L10n("核电站的冷却塔", "Cooling tower of a nuclear power station"),
+                L10n("核电站用铀做燃料：铀-235 的原子核裂变时放出大量的热，把水烧成蒸汽去推动汽轮机发电。冷却塔上冒的白气是水蒸气，不是烟。", "A nuclear power station runs on uranium: the nuclei of uranium-235 split and give out a great deal of heat, which boils water into steam to drive the turbines. The white plume over a cooling tower is water vapour, not smoke."),
+                tint = LabColor(0.78f, 0.77f, 0.74f),
+            ),
+            // Greenwood & Earnshaw ch. 6 (boron: borosilicate glass)
+            EverydayThing(
+                "cup", listOf("B"), L10n("耐热玻璃量杯", "Heat-resistant measuring cup"),
+                L10n("耐热玻璃量杯和实验室的烧杯都是硼硅玻璃：玻璃里加了氧化硼，受热时膨胀得少，骤冷骤热也不容易裂。", "A heat-resistant measuring cup and a laboratory beaker are both borosilicate glass: boron oxide in the glass makes it expand little when heated, so sudden heat or cold seldom cracks it."),
+                glass = true,
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }
