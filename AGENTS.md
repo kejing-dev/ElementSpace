@@ -993,6 +993,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
   angles. `BundledMoleculeRepository.build` now also gives `acetylene`.
 - Linked from the acetylene molecule.
 
+## v1.63.0 (branch `next`, 2026-12-07): things for six heavier elements
+
+- `EverydayThings.ALL` is 55 entries: `mri` (Nb, niobium–titanium superconducting coils), `knife` (Zr, zirconia
+  blade), `headlight` (Xe, xenon discharge lamp), `lighter` (Ce, ferrocerium flint), `headphones` (Nd, Nd₂Fe₁₄B
+  magnet; Sagawa et al. 1984, DOI 10.1063/1.333572, abstract read), `smokealarm` (Am, americium-241 in an
+  ionisation detector). Tripo Smart Mesh, untextured, one colour in code; originals in
+  `~/Downloads/element-space-tripo/things7/`.
+- Not checked against a book: the Greenwood chapter numbers are from the contents page, and the figures in the
+  texts (−269 °C, "less than a microgram", "a few centimetres") are from memory.
+
 ## v1.18.6 (2026-12-04): QA round 6, q6-1 (single main-thread stalls of 0.7–1.5 s)
 
 - QA's round-6 samples were in Compose layout / draw, system window calls and frame sync: a whole card

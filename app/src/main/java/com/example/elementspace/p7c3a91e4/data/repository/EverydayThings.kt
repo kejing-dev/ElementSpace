@@ -305,6 +305,42 @@ object EverydayThings {
                 L10n("有些手电筒的小灯泡里充的是氪气。氪的原子比氩重，更能挡住钨丝上蒸发出来的钨原子，灯丝就可以烧得更热、更亮，灯泡还能做得更小。", "The small bulb of some flashlights is filled with krypton. Its atoms are heavier than argon's and hold back the tungsten atoms evaporating from the filament better, so the filament can run hotter and brighter and the bulb can be smaller."),
                 tint = LabColor(0.25f, 0.26f, 0.3f), metal = true,
             ),
+            // v1.63.0. Greenwood & Earnshaw ch. 22 (niobium: Nb–Ti alloy wire for superconducting magnets)
+            EverydayThing(
+                "mri", listOf("Nb"), L10n("核磁共振仪", "MRI scanner"),
+                L10n("核磁共振仪那个大圆筒里是用铌钛合金线绕成的线圈，泡在约 −269 ℃ 的液氦里。这么冷的时候铌钛合金成了超导体，电阻为零，通上的电流可以一直流下去，不用再供电也能维持很强的磁场。", "Inside the big ring of an MRI scanner are coils wound from niobium–titanium wire, kept in liquid helium at about −269 °C. That cold, the alloy is a superconductor with no resistance at all, so the current once started keeps flowing and holds a very strong magnetic field with no further power."),
+                tint = LabColor(0.92f, 0.93f, 0.95f),
+            ),
+            // Greenwood & Earnshaw ch. 21 (zirconium: ZrO2 ceramics)
+            EverydayThing(
+                "knife", listOf("Zr"), L10n("陶瓷刀", "Ceramic knife"),
+                L10n("陶瓷刀的白色刀片是二氧化锆 ZrO₂ 烧成的。它比钢硬得多，刀刃很久都不钝，也不会生锈；不过它比较脆，掉在地上或者拿去撬东西容易崩口。", "The white blade of a ceramic knife is fired from zirconium dioxide, ZrO₂. It is much harder than steel, so the edge stays sharp for a long time, and it cannot rust; but it is brittle and chips if dropped or used to pry."),
+                tint = LabColor(0.96f, 0.96f, 0.95f),
+            ),
+            // Greenwood & Earnshaw ch. 18 (xenon: discharge lamps)
+            EverydayThing(
+                "headlight", listOf("Xe"), L10n("氙气大灯", "Xenon headlight"),
+                L10n("氙气大灯没有灯丝。一个小小的石英泡里充着氙气和少量金属卤化物，两个电极之间加上高电压，气体被击穿，形成一道很亮的电弧。氙气让灯一通电就亮，发出的光接近日光的白色。", "A xenon headlight has no filament. A tiny quartz capsule holds xenon and a little metal halide; a high voltage across two electrodes breaks the gas down into a very bright arc. The xenon makes the lamp light at once, and the light is a white close to daylight."),
+                tint = LabColor(0.8f, 0.83f, 0.88f), metal = true,
+            ),
+            // Greenwood & Earnshaw ch. 30 (lanthanides: mischmetal and lighter flints)
+            EverydayThing(
+                "lighter", listOf("Ce"), L10n("打火机的火石", "Lighter flint"),
+                L10n("打火机的「火石」不是石头，而是铈、镧等稀土金属和铁做成的合金。砂轮从它上面刮下细屑，细屑因摩擦发热，一碰到空气就烧起来，溅出的火花把燃料点着。", "The \"flint\" of a lighter is not a stone but an alloy of cerium, lanthanum and other rare-earth metals with iron. The wheel scrapes off fine shavings; heated by the friction, they catch fire as soon as they meet the air, and the sparks light the fuel."),
+                tint = LabColor(0.82f, 0.8f, 0.74f), metal = true,
+            ),
+            // Sagawa et al., J. Appl. Phys. 55, 2083 (1984), DOI 10.1063/1.333572 (Nd–Fe–B permanent magnet); Greenwood & Earnshaw ch. 30
+            EverydayThing(
+                "headphones", listOf("Nd"), L10n("耳机", "Headphones"),
+                L10n("耳机里推动振膜的那块磁铁，多半是钕铁硼 Nd₂Fe₁₄B。它是常用的永磁体里磁性最强的一种，小小一块就够用，所以耳机可以做得又小又轻。这种磁体是 1984 年才发表的，硬盘、电动车的电机和风力发电机里也都有它。", "The magnet that drives the diaphragm in a headphone is usually neodymium–iron–boron, Nd₂Fe₁₄B. It is the strongest permanent magnet in common use, so a small piece is enough and headphones can be small and light. The magnet was first reported only in 1984; it is also in hard drives, electric-car motors and wind turbines."),
+                tint = LabColor(0.2f, 0.2f, 0.23f),
+            ),
+            // Greenwood & Earnshaw ch. 31 (americium-241 in smoke detectors)
+            EverydayThing(
+                "smokealarm", listOf("Am"), L10n("烟雾报警器", "Smoke detector"),
+                L10n("有一种烟雾报警器（离子式）里装着不到一微克的镅-241。它放出的 α 粒子把两块电极之间的空气电离，于是有一点很小的电流。烟飘进来，离子附到烟的颗粒上，电流变小，报警器就响了。α 粒子在空气里只能走几厘米，穿不出外壳。", "One kind of smoke detector (the ionisation type) holds less than a microgram of americium-241. Its alpha particles ionise the air between two electrodes, so a tiny current flows. When smoke drifts in, the ions stick to the smoke particles, the current drops and the alarm sounds. Alpha particles travel only a few centimetres in air and cannot get out of the case."),
+                tint = LabColor(0.95f, 0.95f, 0.93f),
+            ),
         )
 
     fun forSymbol(symbol: String): List<EverydayThing> = ALL.filter { symbol in it.symbols }
