@@ -1090,6 +1090,30 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.70.1 (branch `next`, 2026-12-07): textures on the sample models
+
+The user looked at the plain-coloured samples of v1.70.0: "很多都是没有 texture 的，看着不好看".
+
+- **32 of the 35 samples now carry a Tripo texture** (one 1024 px JPEG base-colour map each, 110–480 KB; files
+  400–1000 KB; `assets/models/compounds/` is 22 MB, it was 7 MB). Same meshes, same `index.json`. The app does not
+  tint samples (`SampleScene` never calls `ThingModels.paint`), so nothing in the code changed.
+- **How:** `https://studio.tripo3d.ai/workspace/texture/<asset id>`, a text prompt that names the object and its
+  colours, resolution **2K = 10 credits** (the page resets to 8K = 30 credits on every load), then Export → GLB,
+  texture 1k (free; wait ≥ 18 s before leaving the page or the download is lost). The texture replaces the asset's
+  old one in place. 34 generations for 32 models = 340 credits: the rover took three (red wheels, then gold all over,
+  then white body with dark grey wheels), and `pdcl2` / `hgi2` are the `ceo2` dish textured again as red-brown and
+  scarlet powder. **Tripo total 9640, balance 13650, no credits bought.** Textured originals:
+  `~/Downloads/element-space-tripo/compounds1-tex/et1-<id>.glb`.
+- `csau` is the textured export decimated to 11000 triangles (`bin/glb_decimate.py --faces 11000 --tex 1024`, which
+  writes a 1.1 MB PNG) and then re-encoded with the new `tools/glb_tex.py in.glb out.glb [--quality 88] [--size n]
+  [--recolor r,g,b]` (images → JPEG, buffer rebuilt).
+- **Still plain-coloured:** `zro2` (the gem made in code), `if7` (a plain polyhedron) and `cdte` (the copy of
+  `things/solarpanel.glb`). The 36 untextured `things/` models and the two lab props are also still plain colours;
+  texturing them the same way would cost about 360 credits and their Tripo asset ids have to be found first
+  (the asset list shows no names).
+- The textures are Tripo's reading of a prompt, not photographs: labels on bottles are illegible scribbles, and the
+  rover is "a Mars rover", not an accurate Curiosity.
+
 ## v1.70.0 (branch `next`, 2026-12-07): a model for every v1.69 compound, a test for models, a fact check
 
 - **看实物 / See it.** Each of the 34 compounds and the Os–Ir alloy of v1.69.0 has a sample model in
