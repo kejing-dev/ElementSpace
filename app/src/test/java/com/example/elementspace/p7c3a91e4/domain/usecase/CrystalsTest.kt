@@ -18,8 +18,8 @@ class CrystalsTest {
     private fun neighbours(m: Molecule, i: Int) = m.bonds.count { it.a == i || it.b == i }
 
     @Test
-    fun `nine structures, in the library, with both languages and a source`() {
-        assertEquals(9, Crystals.ALL.size)
+    fun `forty-six structures, in the library, with both languages and a source`() {
+        assertEquals(46, Crystals.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         Crystals.ALL.forEach { m ->
@@ -77,6 +77,78 @@ class CrystalsTest {
         val ice = byId.getValue("dryice")
         assertEquals(28, ice.bonds.size)
         assertTrue(ice.bonds.all { it.order == 2 })
+    }
+
+    @Test
+    fun `the cells of v1_72 hold the atoms of their structure type with its coordination numbers`() {
+        fun ofKind(m: Molecule, symbol: String) = m.atoms.indices.filter { m.atoms[it].symbol == symbol }
+        fun middle(m: Molecule, symbol: String) = ofKind(m, symbol).minBy { m.atoms[it].position.length() }
+
+        // Rock salt: the first element on the corners and face centres, the second in the middle with six neighbours.
+        val rockSalt =
+            listOf(
+                "lih" to "Li H", "mgo" to "Mg O", "cao" to "Ca O", "feo" to "Fe O", "lif" to "Li F", "naf" to "Na F", "nabr" to "Na Br",
+                "nai" to "Na I", "kcl" to "K Cl", "kbr" to "K Br", "ki" to "K I", "agcl" to "Ag Cl", "agbr" to "Ag Br", "pbs" to "Pb S", "tin" to "Ti N",
+            )
+        rockSalt.forEach { (id, kinds) ->
+            val (corner, centre) = kinds.split(" ")
+            val m = byId.getValue(id)
+            assertEquals(id, mapOf(corner to 14, centre to 13), counts(m))
+            assertEquals(id, 6, neighbours(m, middle(m, centre)))
+            assertEquals(id, m.atoms.maxOf { it.position.x } - m.atoms.minOf { it.position.x }, 2f * Crystals.NEAREST.getValue(id), 1e-3f)
+        }
+        // Antifluorite M2X and fluorite UO2: fourteen on the corners and faces, eight inside with four neighbours each.
+        listOf("li2o" to "O Li", "na2o" to "O Na", "k2o" to "O K", "na2s" to "S Na", "uo2" to "U O").forEach { (id, kinds) ->
+            val (corner, inside) = kinds.split(" ")
+            val m = byId.getValue(id)
+            assertEquals(id, mapOf(corner to 14, inside to 8), counts(m))
+            ofKind(m, inside).forEach { assertEquals(id, 4, neighbours(m, it)) }
+        }
+        // Zinc blende: four atoms inside, each with four neighbours.
+        listOf("cucl" to "Cl Cu", "gaas" to "As Ga", "inp" to "P In", "sic" to "C Si", "bn" to "N B").forEach { (id, kinds) ->
+            val (corner, inside) = kinds.split(" ")
+            val m = byId.getValue(id)
+            assertEquals(id, mapOf(corner to 14, inside to 4), counts(m))
+            ofKind(m, inside).forEach { assertEquals(id, 4, neighbours(m, it)) }
+        }
+        // Cuprite: each Cu between two O in a straight line, the middle O with four Cu.
+        val cu2o = byId.getValue("cu2o")
+        assertEquals(mapOf("O" to 9, "Cu" to 4), counts(cu2o))
+        assertEquals(4, neighbours(cu2o, middle(cu2o, "O")))
+        ofKind(cu2o, "Cu").forEach { cu ->
+            val ends = cu2o.bonds.filter { it.a == cu || it.b == cu }.map { cu2o.atoms[if (it.a == cu) it.b else it.a].position }
+            assertEquals(2, ends.size)
+            assertEquals(0f, ((ends[0] + ends[1]) * 0.5f).distanceTo(cu2o.atoms[cu].position), 1e-3f)
+        }
+        // Rutile: the middle metal in an octahedron, the two O inside joined to three metals.
+        listOf("tio2" to "Ti", "sno2" to "Sn", "mno2" to "Mn", "pbo2" to "Pb").forEach { (id, metal) ->
+            val m = byId.getValue(id)
+            assertEquals(id, mapOf(metal to 9, "O" to 6), counts(m))
+            assertEquals(id, 6, neighbours(m, middle(m, metal)))
+            assertEquals(id, 2, ofKind(m, "O").count { neighbours(m, it) == 3 })
+        }
+        // Wurtzite: seventeen atoms where hcp has them and ten of the other kind; the four that are not on the rim are tetrahedral.
+        listOf("zno" to "Zn O", "aln" to "Al N", "gan" to "Ga N", "cds" to "Cd S", "cdse" to "Cd Se", "agi" to "Ag I").forEach { (id, kinds) ->
+            val (lower, upper) = kinds.split(" ")
+            val m = byId.getValue(id)
+            assertEquals(id, mapOf(lower to 17, upper to 10), counts(m))
+            assertEquals(id, 4, ofKind(m, upper).count { neighbours(m, it) == 4 })
+            assertEquals(id, 6, ofKind(m, upper).count { neighbours(m, it) == 2 })
+        }
+        val batio3 = byId.getValue("batio3")
+        assertEquals(mapOf("Ba" to 8, "Ti" to 1, "O" to 6), counts(batio3))
+        assertEquals(6, neighbours(batio3, middle(batio3, "Ti")))
+    }
+
+    @Test
+    fun `the cell edge in the text of a cubic cell is the one it is drawn with`() {
+        Crystals.ALL.filter { it.geometry.zh.contains("边长") }.forEach { m ->
+            val edge = Regex("边长约? ?([0-9.]+) Å").find(m.geometry.zh)!!.groupValues[1].toFloat()
+            // The cube outline is the cell: its width is the edge.
+            val width = m.outline.maxOf { maxOf(it.first.x, it.second.x) } - m.outline.minOf { minOf(it.first.x, it.second.x) }
+            assertEquals(m.id, edge, width, 0.006f)
+            assertEquals(m.id, edge, Regex("edge (about )?([0-9.]+) Å").find(m.geometry.en)!!.groupValues[2].toFloat(), 1e-4f)
+        }
     }
 
     @Test

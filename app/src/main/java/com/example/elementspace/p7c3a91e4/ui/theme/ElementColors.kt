@@ -88,6 +88,14 @@ object ElementColors {
         "Ag" to Color(0xFFC0C4CC), // design-style: fixed-sample-color model/Ag (silver, CPK convention)
         "Co" to Color(0xFFF090A0), // design-style: fixed-sample-color model/Co (pink, CPK convention)
         "Ni" to Color(0xFF50D050), // design-style: fixed-sample-color model/Ni (green, CPK convention)
+        // v1.72.0, for the unit cells: these fell back to the category colour and came out like their partner (Li, K like O; Ga like As; Cd like S).
+        "Li" to Color(0xFFC58AF0), // design-style: fixed-sample-color model/Li (light violet, CPK convention)
+        "K" to Color(0xFFD65DB1), // design-style: fixed-sample-color model/K (magenta, apart from O red and I violet)
+        "Ba" to Color(0xFF2FA36B), // design-style: fixed-sample-color model/Ba (dark green, CPK convention)
+        "Ga" to Color(0xFFC28F8F), // design-style: fixed-sample-color model/Ga (dusty pink, CPK convention)
+        "As" to Color(0xFFBD80E3), // design-style: fixed-sample-color model/As (violet, CPK convention)
+        "Cd" to Color(0xFF9AB0D0), // design-style: fixed-sample-color model/Cd (pale blue-grey, next to Zn)
+        "Se" to Color(0xFFE59A2E), // design-style: fixed-sample-color model/Se (orange, CPK convention)
     )
 
     fun model(symbol: String, category: ElementCategory): Color = MODEL[symbol] ?: category(category)
