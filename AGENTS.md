@@ -1090,6 +1090,34 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.71.0 (branch `next`, 2026-12-07): textures on 23 everyday things
+
+v1.70.1 (main afb19d2, tag v1.70.1) went to QA round 10; this version is after it and has not been to QA.
+
+- **23 `things/` models carry a Tripo texture** (same meshes as before, `index.json` unchanged): bicycle, bismuth,
+  carbattery, converter, copier, fibre, film, headlight, headphones, iodine, jetengine, knife, lens, mri, neon, pen,
+  remote, satellite, solarpanel, submersible, torch, touchscreen, tower. Their `tint` / `metal` in `EverydayThings.kt`
+  are gone: `AtomScene` paints a thing that has a tint, which would stain the texture (`EverydayThingsTest` checks
+  that a textured thing has no tint). Their 17 lines left `models/pale-ok.txt`. `compounds/cdte.glb` is now the
+  textured solar panel.
+- **Still plain colours, on purpose:** coin, spoon, tap, wrench, wheel, tin, lighter (bare metal: the exported
+  texture comes with metallic 0 / roughness 0.9 and would make them matt), pill, charger, smokealarm, cfl (white
+  things), tyre (black rubber), and telescope (two textures both failed to make the mirror gold: purple, then silver
+  with a gold stand; the plain gold metal is the accurate one). cup, jar and the lab glassware are glass drawn in code.
+- **Finding the Tripo asset of an existing model.** `https://studio.tripo3d.ai/assets` lists every asset as a card
+  (`div.group.cursor-pointer`; scroll the inner `overflow-y-auto` container to load all, 436 on 2026-12-07); the
+  card's `img alt` is the original prompt. Clicking a card opens `/3d-model/<asset id>`; its Export dialog shows
+  W × D × H, which matches the model's `w / h / d` in `index.json` in some order. That picks the one of the four
+  Smart Mesh candidates that was shipped. Ids of the 24 used here: the scratch file is gone with the session, the
+  textured exports are in `~/Downloads/element-space-tripo/things-tex/et2-<id>.glb`.
+- 25 generations (24 things + one retry of the telescope) = 250 credits. **Tripo total 9890, balance 13400, no
+  credits bought.**
+- Looked at all 23 on emulator-5562 (`polish/v1.71.0-things.jpg` in the factory; things turn slowly, so a shot may
+  show the back). No crash. **Main-thread stalls were not measured for this version**; the last measurement is
+  v1.70.1 (worst 536 ms).
+- Not as asked in the prompt, kept: the fibre cable is black on a yellow reel (asked: yellow cable, black reel), the
+  submersible is grey with orange details (asked: yellow), the catalytic converter is mostly rust brown.
+
 ## v1.70.1 (branch `next`, 2026-12-07): textures on the sample models
 
 The user looked at the plain-coloured samples of v1.70.0: "很多都是没有 texture 的，看着不好看".
