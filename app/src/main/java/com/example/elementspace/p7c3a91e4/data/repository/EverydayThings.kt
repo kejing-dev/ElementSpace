@@ -117,8 +117,7 @@ object EverydayThings {
                 "neon", listOf("Ne"), L10n("霓虹灯", "Neon sign"),
                 L10n("霓虹灯管里封着很稀薄的氖气。通上高压电，氖原子里的电子被激发，落回去时放出橙红色的光。别的颜色用的是别的气体或荧光粉。", "A neon tube holds neon gas at low pressure. A high voltage excites the electrons of the neon atoms, and they give out orange-red light as they fall back. Other colours come from other gases or phosphor coatings."),
                 glows = true,
-                action = ThingAction(L10n("通电", "Switch on"), L10n("断电", "Switch off"), switch = true),
-                tint = LabColor(0.5f, 0.1f, 0.07f), glow = LabColor(1f, 0.18f, 0.06f),
+                action = ThingAction(L10n("通电", "Switch on"), L10n("断电", "Switch off"), switch = true), glow = LabColor(1f, 0.18f, 0.06f),
             ),
             // USDA FoodData Central (banana, raw: 358 mg K per 100 g); CRC Handbook (⁴⁰K natural abundance 0.0117 %)
             EverydayThing(
@@ -225,31 +224,26 @@ object EverydayThings {
                 "carbattery", listOf("Pb"), L10n("汽车蓄电池", "Car battery"),
                 L10n("汽车里的铅酸蓄电池，负极是铅，正极是二氧化铅，泡在硫酸里。放电时两极都变成硫酸铅，充电时再变回来，所以能反复使用。", "A car's lead–acid battery has a negative plate of lead and a positive plate of lead dioxide, both in sulfuric acid. On discharge both turn into lead sulfate; charging turns them back, so the battery can be used again and again."),
                 ThingInside.Reaction("pb_3"), L10n("看放电时的反应", "See the reaction on discharge"),
-                tint = LabColor(0.16f, 0.17f, 0.2f),
             ),
             // PEP 九年级下册 第九单元 课题1（溶液的形成：碘酒）
             EverydayThing(
                 "iodine", listOf("I"), L10n("碘酒", "Tincture of iodine"),
                 L10n("碘酒是碘溶在酒精里的溶液，用来给皮肤消毒。这里碘是溶质，酒精是溶剂。", "Tincture of iodine is iodine dissolved in alcohol, used to disinfect the skin. Iodine is the solute and alcohol the solvent."),
-                tint = LabColor(0.4f, 0.2f, 0.07f),
             ),
             // Greenwood & Earnshaw ch. 28 (silver halides and photography)
             EverydayThing(
                 "film", listOf("Br"), L10n("胶卷", "Photographic film"),
                 L10n("胶片的感光层里是极细的溴化银晶粒。光一照，溴化银分解出微小的银粒，冲洗后就留下了影像。", "The light-sensitive layer of film holds very fine grains of silver bromide. Light makes them give up tiny specks of silver, and developing the film turns these into the picture."),
-                tint = LabColor(0.2f, 0.2f, 0.22f),
             ),
             // Greenwood & Earnshaw ch. 26–27 (rhodium, palladium and platinum in car exhaust catalysts)
             EverydayThing(
                 "converter", listOf("Pt", "Pd", "Rh"), L10n("尾气催化转化器", "Catalytic converter"),
                 L10n("汽车排气管上的催化转化器里是蜂窝状的陶瓷，表面涂着铂、钯、铑。它们把尾气里的一氧化碳、氮氧化物和没烧完的烃变成二氧化碳、氮气和水。", "The catalytic converter on a car's exhaust holds a ceramic honeycomb coated with platinum, palladium and rhodium. They turn the carbon monoxide, nitrogen oxides and unburnt hydrocarbons of the exhaust into carbon dioxide, nitrogen and water."),
-                tint = LabColor(0.7f, 0.71f, 0.72f), metal = true,
             ),
             // Greenwood & Earnshaw ch. 31 (uranium: nuclear fission and reactors)
             EverydayThing(
                 "tower", listOf("U"), L10n("核电站的冷却塔", "Cooling tower of a nuclear power station"),
                 L10n("核电站用铀做燃料：铀-235 的原子核裂变时放出大量的热，把水烧成蒸汽去推动汽轮机发电。冷却塔上冒的白气是水蒸气，不是烟。", "A nuclear power station runs on uranium: the nuclei of uranium-235 split and give out a great deal of heat, which boils water into steam to drive the turbines. The white plume over a cooling tower is water vapour, not smoke."),
-                tint = LabColor(0.78f, 0.77f, 0.74f),
             ),
             // Greenwood & Earnshaw ch. 6 (boron: borosilicate glass)
             EverydayThing(
@@ -261,7 +255,6 @@ object EverydayThings {
             EverydayThing(
                 "submersible", listOf("Ti"), L10n("深海载人潜水器", "Deep-sea submersible"),
                 L10n("载人潜水器的球形舱常用钛合金制造。钛合金强度高、密度小，又不怕海水腐蚀；水深每增加 10 米，压强大约增加 1 个大气压，几千米深处的水压全靠这个球壳顶住。", "The crew sphere of a deep-sea submersible is usually made of a titanium alloy: strong, light and untouched by sea water. Pressure rises by about one atmosphere for every 10 metres of depth, and at several kilometres down it is this shell that holds the sea out."),
-                tint = LabColor(0.9f, 0.88f, 0.8f),
             ),
             // NASA, James Webb Space Telescope: the 18 primary mirror segments are beryllium coated with gold; Greenwood & Earnshaw ch. 5 (beryllium: light and stiff)
             EverydayThing(
@@ -285,43 +278,36 @@ object EverydayThings {
             EverydayThing(
                 "bicycle", listOf("Sc"), L10n("铝钪合金自行车架", "Aluminium–scandium bicycle frame"),
                 L10n("往铝里加千分之几的钪，合金的强度明显提高，还容易焊接。钪很稀少也很贵，所以这种合金只用在讲究轻和结实的地方：高档自行车架、球棒和飞机零件。", "A few parts per thousand of scandium make aluminium markedly stronger and easy to weld. Scandium is scarce and dear, so the alloy is kept for things that must be light and strong: racing bicycle frames, bats and aircraft parts."),
-                tint = LabColor(0.8f, 0.82f, 0.86f), metal = true,
             ),
             // Greenwood & Earnshaw ch. 10 (germanium: optical fibres and infrared optics)
             EverydayThing(
                 "fibre", listOf("Ge"), L10n("光纤", "Optical fibre"),
                 L10n("光纤是头发丝那么细的玻璃丝。它的芯里掺了二氧化锗，折射率比外面一层高，光在芯里一路全反射，传几十公里也跑不出去。上网的信号大多是这样送到家里的。", "An optical fibre is a thread of glass as fine as a hair. Its core is doped with germanium dioxide, which gives it a higher refractive index than the layer around it, so light is totally reflected along the core and stays in for tens of kilometres. Most internet signals reach homes this way."),
-                tint = LabColor(0.95f, 0.75f, 0.2f),
             ),
             // Greenwood & Earnshaw ch. 16 (selenium: photoconductor, xerography)
             EverydayThing(
                 "copier", listOf("Se"), L10n("复印机", "Photocopier"),
                 L10n("硒在暗处几乎不导电，被光照到的地方却能导电。早期的复印机就靠涂着硒的感光鼓：亮处的电荷跑掉，暗处（字迹）的电荷留下来吸住墨粉。「硒鼓」这个名字就是这么来的，虽然现在的鼓多半改用有机材料了。", "Selenium hardly conducts in the dark but conducts where light falls on it. Early photocopiers relied on a drum coated with selenium: the charge leaks away where it is lit and stays where it is dark (the writing), and there it holds the toner. That is why the drum is still called a selenium drum in Chinese, though most are now made with organic materials."),
-                tint = LabColor(0.9f, 0.9f, 0.88f),
             ),
             // Greenwood & Earnshaw ch. 18 (krypton: filling gas for lamps)
             EverydayThing(
                 "torch", listOf("Kr"), L10n("氪气灯泡的手电筒", "Flashlight with a krypton bulb"),
                 L10n("有些手电筒的小灯泡里充的是氪气。氪的原子比氩重，更能挡住钨丝上蒸发出来的钨原子，灯丝就可以烧得更热、更亮，灯泡还能做得更小。", "The small bulb of some flashlights is filled with krypton. Its atoms are heavier than argon's and hold back the tungsten atoms evaporating from the filament better, so the filament can run hotter and brighter and the bulb can be smaller."),
-                tint = LabColor(0.25f, 0.26f, 0.3f), metal = true,
             ),
             // v1.63.0. Greenwood & Earnshaw ch. 22 (niobium: Nb–Ti alloy wire for superconducting magnets)
             EverydayThing(
                 "mri", listOf("Nb"), L10n("核磁共振仪", "MRI scanner"),
                 L10n("核磁共振仪那个大圆筒里是用铌钛合金线绕成的线圈，泡在约 −269 ℃ 的液氦里。这么冷的时候铌钛合金成了超导体，电阻为零，通上的电流可以一直流下去，不用再供电也能维持很强的磁场。", "Inside the big ring of an MRI scanner are coils wound from niobium–titanium wire, kept in liquid helium at about −269 °C. That cold, the alloy is a superconductor with no resistance at all, so the current once started keeps flowing and holds a very strong magnetic field with no further power."),
-                tint = LabColor(0.92f, 0.93f, 0.95f),
             ),
             // Greenwood & Earnshaw ch. 21 (zirconium: ZrO2 ceramics)
             EverydayThing(
                 "knife", listOf("Zr"), L10n("陶瓷刀", "Ceramic knife"),
                 L10n("陶瓷刀的白色刀片是二氧化锆 ZrO₂ 烧成的。它比钢硬得多，刀刃很久都不钝，也不会生锈；不过它比较脆，掉在地上或者拿去撬东西容易崩口。", "The white blade of a ceramic knife is fired from zirconium dioxide, ZrO₂. It is much harder than steel, so the edge stays sharp for a long time, and it cannot rust; but it is brittle and chips if dropped or used to pry."),
-                tint = LabColor(0.96f, 0.96f, 0.95f),
             ),
             // Greenwood & Earnshaw ch. 18 (xenon: discharge lamps)
             EverydayThing(
                 "headlight", listOf("Xe"), L10n("氙气大灯", "Xenon headlight"),
                 L10n("氙气大灯没有灯丝。一个小小的石英泡里充着氙气和少量金属卤化物，两个电极之间加上高电压，气体被击穿，形成一道很亮的电弧。氙气让灯一通电就亮，发出的光接近日光的白色。", "A xenon headlight has no filament. A tiny quartz capsule holds xenon and a little metal halide; a high voltage across two electrodes breaks the gas down into a very bright arc. The xenon makes the lamp light at once, and the light is a white close to daylight."),
-                tint = LabColor(0.8f, 0.83f, 0.88f), metal = true,
             ),
             // Greenwood & Earnshaw ch. 30 (lanthanides: mischmetal and lighter flints)
             EverydayThing(
@@ -333,7 +319,6 @@ object EverydayThings {
             EverydayThing(
                 "headphones", listOf("Nd"), L10n("耳机", "Headphones"),
                 L10n("耳机里推动振膜的那块磁铁，多半是钕铁硼 Nd₂Fe₁₄B。它是常用的永磁体里磁性最强的一种，小小一块就够用，所以耳机可以做得又小又轻。这种磁体是 1984 年才发表的，硬盘、电动车的电机和风力发电机里也都有它。", "The magnet that drives the diaphragm in a headphone is usually neodymium–iron–boron, Nd₂Fe₁₄B. It is the strongest permanent magnet in common use, so a small piece is enough and headphones can be small and light. The magnet was first reported only in 1984; it is also in hard drives, electric-car motors and wind turbines."),
-                tint = LabColor(0.2f, 0.2f, 0.23f),
             ),
             // Greenwood & Earnshaw ch. 31 (americium-241 in smoke detectors)
             EverydayThing(
@@ -345,25 +330,21 @@ object EverydayThings {
             EverydayThing(
                 "touchscreen", listOf("In"), L10n("触摸屏", "Touch screen"),
                 L10n("手机屏幕的玻璃上镀着一层氧化铟锡（ITO），是在氧化铟 In₂O₃ 里掺了一点锡。它既透明又导电，这两样很少能同时做到。手指碰到屏幕，会改变那一点的电场，手机就知道你点了哪里。", "The glass of a phone screen carries a thin film of indium tin oxide (ITO): indium oxide, In₂O₃, with a little tin added. It is both transparent and electrically conducting, which few materials manage at once. A fingertip changes the electric field at one spot, and the phone works out where you touched."),
-                tint = LabColor(0.12f, 0.13f, 0.16f),
             ),
             // BIPM, The International System of Units (SI Brochure), 9th ed. 2019 (definition of the second); Greenwood & Earnshaw ch. 4 (rubidium, caesium)
             EverydayThing(
                 "satellite", listOf("Rb", "Cs"), L10n("导航卫星", "Navigation satellite"),
                 L10n("导航卫星上带着铷原子钟或铯原子钟。「秒」就是用铯定义的：铯-133 原子在两个能级之间跃迁，对应的辐射振荡 9 192 631 770 次是一秒。手机靠比较几颗卫星发来的时间算出自己的位置；钟差十亿分之一秒，距离就差大约 30 厘米。", "Navigation satellites carry rubidium or caesium atomic clocks. The second itself is defined by caesium: 9 192 631 770 oscillations of the radiation from a transition between two energy levels of the caesium-133 atom make one second. A phone finds its position by comparing the times sent by several satellites; a clock error of one billionth of a second is about 30 centimetres of distance."),
-                tint = LabColor(0.78f, 0.8f, 0.84f), metal = true,
             ),
             // Greenwood & Earnshaw ch. 13 (bismuth)
             EverydayThing(
                 "bismuth", listOf("Bi"), L10n("铋晶体", "Bismuth crystal"),
                 L10n("铋是一种很重的金属，却几乎没有毒，271 ℃ 就熔化。把熔化的铋慢慢放凉，晶体的棱边长得比面中间快，于是长成一圈圈像台阶的方形漏斗。表面那层彩虹色不是颜料，是一层很薄的氧化膜，薄厚不同，反射出的颜色也不同。", "Bismuth is a very heavy metal, yet almost non-toxic, and it melts at only 271 °C. When molten bismuth cools slowly, the edges of a crystal grow faster than the middle of its faces, so it builds square, stepped hoppers. The rainbow colours are not a pigment but a very thin oxide film: different thicknesses reflect different colours."),
-                tint = LabColor(0.72f, 0.62f, 0.82f), metal = true,
             ),
             // Greenwood & Earnshaw ch. 25 (ruthenium, osmium), ch. 26 (iridium)
             EverydayThing(
                 "pen", listOf("Ir", "Os", "Ru"), L10n("钢笔尖", "Fountain-pen nib"),
                 L10n("钢笔尖最前端焊着一粒很小的硬合金，写字时磨纸的就是它。早年用的是锇和铱的天然合金，所以中文把这种笔叫「铱金笔」；现在的笔尖多半改用含钌的合金。铂族金属又硬又不怕墨水腐蚀，一粒可以写上很多年。", "At the very tip of a fountain-pen nib is a tiny bead of hard alloy, and that is what rubs on the paper. Early nibs used a natural alloy of osmium and iridium, which is why such tips are still called \"iridium\"; most modern ones use alloys containing ruthenium. The platinum-group metals are hard and are not attacked by ink, so one bead lasts for many years of writing."),
-                tint = LabColor(0.2f, 0.27f, 0.46f),
             ),
             // Greenwood & Earnshaw ch. 30 (lanthanides: phosphors), ch. 20 (yttrium)
             EverydayThing(
@@ -375,25 +356,21 @@ object EverydayThings {
             EverydayThing(
                 "solarpanel", listOf("Cd", "Te"), L10n("薄膜太阳能板", "Thin-film solar panel"),
                 L10n("有一类太阳能板不用硅，而是在玻璃上镀一层碲化镉 CdTe。它吸收阳光的本领很强，只要几微米厚，比头发丝细得多，就能把照进来的光几乎全部吸收。镉有毒，所以这种板子是密封的，用旧以后要回收。", "One kind of solar panel uses no silicon: a film of cadmium telluride, CdTe, is laid on glass. It absorbs sunlight so strongly that a layer a few micrometres thick, far thinner than a hair, takes in nearly all the light that falls on it. Cadmium is toxic, so the panels are sealed and are recycled at the end of their life."),
-                tint = LabColor(0.14f, 0.18f, 0.3f),
             ),
             // Greenwood & Earnshaw ch. 13 (arsenic: gallium arsenide), ch. 7 (gallium)
             EverydayThing(
                 "remote", listOf("As", "Ga"), L10n("遥控器", "Remote control"),
                 L10n("遥控器前端那颗小灯是砷化镓 GaAs 做的发光二极管。它发出的是波长大约 940 纳米的红外光，人眼看不见，电视上的接收器却能认出来。按一下按键，它就按一定的节奏闪烁，把指令送过去。用手机摄像头对着它看，常常能看到它在闪。", "The small lamp at the front of a remote control is a light-emitting diode made of gallium arsenide, GaAs. It gives out infrared light of about 940 nanometres, which the eye cannot see but the receiver on the television can. Press a key and it flashes in a set pattern that carries the command. Through a phone camera you can often see it flicker."),
-                tint = LabColor(0.36f, 0.37f, 0.4f),
             ),
             // Greenwood & Earnshaw ch. 30 (lanthanum oxide in optical glass)
             EverydayThing(
                 "lens", listOf("La"), L10n("相机镜头", "Camera lens"),
                 L10n("好的相机镜头里有几片「镧玻璃」，是在玻璃里加了氧化镧 La₂O₃。它折射光的本领强，各种颜色的光被分开的程度却小，所以镜片可以做得更薄，拍出的画面边缘也不容易出现彩色的边。", "A good camera lens contains a few elements of lanthanum glass, made by adding lanthanum oxide, La₂O₃. It bends light strongly yet spreads the colours apart only a little, so the elements can be thinner and the picture shows less colour fringing at the edges."),
-                tint = LabColor(0.13f, 0.13f, 0.15f),
             ),
             // Greenwood & Earnshaw ch. 24 (rhenium)
             EverydayThing(
                 "jetengine", listOf("Re"), L10n("喷气发动机", "Jet engine"),
                 L10n("喷气发动机里最热的地方是涡轮叶片，周围的燃气温度比叶片合金的熔点还高，靠内部通冷空气才撑得住。叶片用镍基高温合金整块长成一个单晶，里面加了百分之几的铼。铼的熔点是 3186 ℃，在金属里仅次于钨；加了它，叶片在高温下被长期拉扯也不容易慢慢变形。", "The hottest part of a jet engine is the turbine blades: the gas around them is hotter than the melting point of the blade alloy, and they survive only because cooling air flows inside. Each blade is grown as a single crystal of a nickel superalloy with a few per cent of rhenium. Rhenium melts at 3186 °C, second only to tungsten among the metals; with it, a blade pulled hard at high temperature for a long time is much slower to creep out of shape."),
-                tint = LabColor(0.75f, 0.77f, 0.8f), metal = true,
             ),
         )
 

@@ -2,7 +2,6 @@ package com.example.elementspace.p7c3a91e4.ui.molecule.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,7 +24,7 @@ import com.pico.spatial.ui.design.Text
 @Composable
 fun SampleCard(compound: Compound, language: AppLanguage, modifier: Modifier = Modifier) {
     val sample = compound.sample ?: return
-    CardPage(key = "sample_${sample.id}", modifier = modifier.fillMaxSize().padding(top = 32.dp)) {
+    CardPage(key = "sample_${sample.id}", modifier = modifier.padding(top = 32.dp)) {
         Text(compound.name.get(language), style = PicoTheme.typography.headlineMedium, color = PicoTheme.colorScheme.labelPrimary)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             (compound.shown ?: compound.formula)?.let {

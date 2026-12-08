@@ -1090,6 +1090,148 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.74.0 (2026-12-07): the side card is as tall as its page (QA round 10, q10-1)
+
+QA round 10 (on v1.70.1) failed on one thing: the side card was a fixed 560 × 920 dp, so a short page left most
+of it empty (sample cards 58–68 %, Na 分子 about 75 %, methanol / water about 60 %; the limit is 25 % of the
+card, top + bottom). No Tripo credits used: total still 9890, balance 13400.
+
+- **`SideCard`**: `Modifier.width(SideCardWidth).heightIn(max = SideCardMaxHeight)` (920 dp is now the tallest it
+  gets; `SideCardHeight` is gone). The Augment hangs from its top edge (`AugmentContentAlignment.TopLeft` /
+  `TopRight`, y offset −460 dp, so the top is where the top of the old card was): the title and the page tabs do
+  not move when a short page follows a long one, and the card grows downwards. A negative y offset is up
+  (`CARD_TOP_SIGN`, checked on the emulator against the old card's top edge: same pixel row).
+- **`PagedCard` / `CardPage`**: no `fillMaxSize()`; the scrolling page has `weight(1f, fill = false)`, so it takes
+  the room it needs and scrolls only past 920 dp. Bottom padding of a page 32 → 24 dp (on the shortest page, one
+  sentence under the tabs, the padding alone was 23 % of the card).
+- **The guided 碰一碰 result** (`CollideResultPanel`) now takes the card's place instead of lying over it
+  (`if / else` in `SideCard`), because there is no full-height card to cover any more. The card's own page is
+  composed again when the result is closed; the selected tab of that card goes back to the first one.
+- **`MoreBelow(scroll)`** (CardKit): a line "↓ 往下滑，下面还有" under a scrolling list while it can scroll further.
+  Used under the 碰一碰 result on the table and on the side card (QA: in C + O the 再加一种元素 row showed as a few
+  thin lines at the fold). It keeps its line (transparent) at the end so the list does not change height.
+- **Known issues from the round-10 report**
+  - OsO₄: the sample model is a grey bottle with a yellow tip, not clear glass with crystals. The text now says the
+    model is only a sketch and what a real ampoule looks like. The model itself was not regenerated (no credits spent).
+  - Silver mirror: the card already said 烧杯; what QA saw was that the beaker looked empty. `COLOURLESS` in
+    `Experiments.kt` went from alpha 0.26 to 0.40 with a slightly bluer tint. This changes every colourless
+    solution on the bench (15 uses); only silver mirror and titration were looked at.
+  - With a 碰一碰 result up, the line above the table names the pair ("C 碳 + O 氧") instead of "已选 …，再点一个元素".
+  - Rover wheel / titration stand over the card's lower left: those cards now end above them (sample card about
+    210 px of the old 484 px; titration card 387 px).
+  - Not changed: Os + Ir still says 不反应 above the alloy row; organic mechanisms are still small in the Volume.
+- **Test**: `SideCardLayoutTest` (3) reads the card sources: a tallest height and not a fixed one, no
+  `fillMaxSize` / `fillMaxHeight` in a card file, no `weight(1f)` on a scrolling page. It cannot measure layout;
+  the measured numbers are below.
+- **Measured** on emulator-5562, 1280 px screenshots, with `measure.py` (same rule as QA's `blank.py`: card rows
+  from the card's left margin strip, text rows from the strip where every line starts; blank = top + bottom as a
+  share of the card's height). The numbers are in the handoff (`polish/handoff-v1.74.0.md`) with the contact
+  sheets `polish/v1.74.0-cards-zh.jpg` / `-en.jpg`.
+- **Not done / not checked**: the compare card and the guided 碰一碰 panel were looked at in one pair each; the
+  frontier and settings overlays on the table are not side cards and were not touched; headset still v1.18.2.
+
+## v1.73.0 (branch `next`, 2026-12-07): molecule models for 23 covalent compounds
+
+Not yet to QA. No Tripo credits used (total 9890, balance 13400).
+
+- **New `CovalentMolecules.kt`** (23 molecules, in the library after `InorganicMolecules`), each linked from its
+  碰一碰 card by 看分子. `compounds-without-model.txt`: 162 → 139.
+  ICl, KrF₂, HgCl₂, ClO₂, NCl₃, XeO₃, SnCl₄, TiCl₄, UF₆, HCN, COCl₂ (id `phosgene`; `cocl2` is the cobalt chloride
+  sample), SOCl₂, POCl₃, SiHCl₃, CCl₂F₂, N₂H₄, B₂H₆, P₄O₁₀ (card P₂O₅), Cl₂O₇, Al₂Cl₆ (card AlCl₃), HClO₄, HNO₂, H₃BO₃.
+- Unlike `InorganicMolecules`, a molecule may have two bond lengths for one pair of elements (terminal and bridge),
+  so `REFERENCE` holds a list per pair and all labelled angles. Each number in a card is interpolated from the value
+  the model is built with; `CovalentMoleculesTest` checks lengths, angles, text and shapes.
+  `CompoundsTest` now lets a linked molecule be a whole multiple of the card's formula, for `p4o10` and `al2cl6` only.
+- **Where the numbers were read** (sub-agent, web pages, 2026-12-07): NIST CCCBDB experimental-geometry pages for
+  ICl, KrF₂ (1.875; Wikipedia says 1.889), ClO₂, NCl₃, TiCl₄, HCN, COCl₂, SOCl₂, POCl₃, SiHCl₃, CCl₂F₂, B₂H₆,
+  Al₂Cl₆, HClO₄, HNO₂; paper abstracts for HgCl₂, SnCl₄, P₄O₁₀; a Caltech record for UF₆; an LBL report for XeO₃
+  (crystal); Wikipedia for N₂H₄, Cl₂O₇ (Holleman & Wiberg) and H₃BO₃ (crystal, Greenwood). The reference named in
+  each card is the one that page cites; none of those papers or books was opened.
+- **Approximations in the drawings:** N₂H₄ uses one N–N–H angle (109°; measured 106° and 112°). HClO₄ is drawn with
+  three equal Cl=O (1.408; measured 1.404 and 1.414) and O=Cl=O 114.8° (115.0, 114.6); its O–H (0.98) and Cl–O–H
+  (105°) are calculated values. Al₂Cl₆ uses old electron-diffraction values with large errors (±0.04 Å, ±6°), and
+  which pair is terminal and which bridge is the sub-agent's reading of an unlabelled table. H₃BO₃'s B–O–H angle
+  (114°) was not found anywhere: it is drawn but not labelled or stated. POCl₃: CCCBDB's own table and coordinates
+  disagree by 1° (103.7 used).
+- **Left out:** N₂O₅ (gas-phase bond lengths not found on any readable page; back on the old list), XeF₆
+  (distorted and fluxional), P₄S₃, FeCl₃.
+- **From memory, not checked:** solid HgCl₂ being molecular; the property sentences (19 electrons of ClO₂, XeO₃
+  endothermic, ¹⁹F the only stable isotope, the Siemens route, CFC-12 and ozone, 12 valence electrons of B₂H₆,
+  boric acid as a Lewis acid, uses of SOCl₂ / POCl₃ / phosgene).
+- 192 → 198 unit tests. Looked at 12 molecules on emulator-5562 (`polish/v1.73.0-molecules.jpg`). **Stalls not
+  measured.**
+
+## v1.72.0 (branch `next`, 2026-12-07): unit cells for 37 common solids, drawn in code
+
+Not yet to QA (round 10 is on v1.70.1). No Tripo credits used: total still 9890, balance 13400.
+
+- **37 new unit cells in `Crystals.kt`** (46 in all), each linked from its 碰一碰 card by a 看晶胞 button
+  (`crystal = "<id>"`, id = the formula in lower case). `compounds-without-model.txt` went from 199 to 162 keys.
+  - rock salt (15): LiH, MgO, CaO, FeO, LiF, NaF, NaBr, NaI, KCl, KBr, KI, AgCl, AgBr, PbS, TiN
+  - antifluorite (4): Li₂O, Na₂O, K₂O, Na₂S; fluorite: UO₂
+  - zinc blende (5): CuCl, GaAs, InP, 3C-SiC, cubic BN
+  - wurtzite (6): ZnO, AlN, GaN, CdS, CdSe, β-AgI
+  - rutile (4): TiO₂, SnO₂, β-MnO₂, β-PbO₂; cuprite: Cu₂O; cubic perovskite: BaTiO₃ (the phase above about 120 °C)
+- **Builders take element symbols now** (`rockSalt(corner, centre, a)`, `zincBlende`, `fluorite`, `perovskite`) and
+  there are three new ones: `cuprite`, `rutile(metal, a, c, u)` and `wurtzite(lower, upper, a, c, u)` (drawn as the
+  hexagonal prism of `hexagonal`). The `…Entry` helpers write the geometry text of a structure type from the cell
+  edge, so the number in the text is the number the cell is drawn with (`CrystalsTest` checks it for cubic cells).
+  In rutile and wurtzite the two metal–anion distances differ by 0.01–0.03 Å; `NEAREST` holds their mean.
+- **Where the cell numbers were read** (a sub-agent read web pages, 2026-12-07; books and most papers themselves were
+  not read, only the database record or abstract that quotes them):
+  - COD records (via crystallography.io): MgO 4.2110, CaO 4.815, NaF 4.6340, LiF 4.028, AgCl 5.5463, AgBr 5.7721,
+    PbS 5.9362, Li₂O 4.619, Na₂O 5.55, K₂O 6.436, Na₂S 6.526, Cu₂O 4.2685, CdSe, β-AgI, cubic BaTiO₃ 4.006,
+    CuCl 5.4057 (Wyckoff; Hull & Keen 1994 give 5.4202), β-PbO₂ (D'Antonio & Santoro), CdS.
+  - Paper abstracts (OpenAlex): SnO₂, β-MnO₂, ZnO (a, c and u).
+  - Ioffe NSM pages: GaAs 5.65325, InP 5.8687, 3C-SiC 4.3596, c-BN 3.6157; AlN 3.11 / 4.98.
+  - Wikipedia infoboxes or its "Lattice constant" table only: LiH 4.0834, NaBr 5.97, NaI 6.47 (the NaI page itself
+    says 6.462, Davey 1923), KCl 6.292, KBr 6.60, KI 7.07, TiN 4.241, UO₂ 5.471, GaN 3.189 / 5.186, TiO₂, FeO 4.31
+    (de.wikipedia; 4.30–4.33 depending on the iron content). The source line of the alkali halides names the
+    Sirdeshmukh handbook, which Wikipedia cites for KCl; the handbook was not opened.
+  - u of AlN (0.382), GaN (0.377) and CdS (ideal 0.375) is not from a measurement that was read; it moves the
+    drawing by about 0.01 Å and is not shown in the text.
+- **Left out because the sources did not agree:** NaH (Wikipedia 4.98 Å, unreferenced; 4.88 from memory) and BaO
+  (only 1922 / 1931 values of 5.50 found; 5.539 from memory). Both are back on the old list. Also not done:
+  HgS (the card is about red cinnabar, which is trigonal chains), CaTiO₃ (orthorhombic at room temperature; a cubic
+  cell would be wrong), and everything that is not one of these simple structure types (Al₂O₃, Fe₂O₃, SiO₂, the salts).
+- **Sentences written from memory, not checked against a source:** KCl's two ions scattering X-rays alike; Fe₁₋ₓO;
+  Frenkel defects in AgBr; AlN in phone RF filters; 4H-SiC in power devices; γ-MnO₂ in dry cells; anatase for
+  photocatalysis; extra oxygen in UO₂₊ₓ; the ice-like lattice of β-AgI (the reference given is Vonnegut 1947, not
+  read); BaTiO₃'s off-centre Ti below about 120 °C (the transition temperature was read: Megaw 1947 abstract).
+- **New model colours** in `ElementColors.MODEL` for Li, K, Ba, Ga, As, Cd, Se. They used to fall back to the
+  category colour and looked like their partner in a cell (Li and K like O, Ga like As, Cd like S). This also
+  changes these nuclei in the reaction Volume (K above all). Na next to I, and Cs next to I, are still two violets.
+- 190 → 192 unit tests. Looked at 12 cells on emulator-5562 before the colours changed and again after
+  (`polish/v1.72.0-cells.jpg` in the factory). **Main-thread stalls not measured** (last: v1.70.1, worst 536 ms).
+
+## v1.71.0 (branch `next`, 2026-12-07): textures on 23 everyday things
+
+v1.70.1 (main afb19d2, tag v1.70.1) went to QA round 10; this version is after it and has not been to QA.
+
+- **23 `things/` models carry a Tripo texture** (same meshes as before, `index.json` unchanged): bicycle, bismuth,
+  carbattery, converter, copier, fibre, film, headlight, headphones, iodine, jetengine, knife, lens, mri, neon, pen,
+  remote, satellite, solarpanel, submersible, torch, touchscreen, tower. Their `tint` / `metal` in `EverydayThings.kt`
+  are gone: `AtomScene` paints a thing that has a tint, which would stain the texture (`EverydayThingsTest` checks
+  that a textured thing has no tint). Their 17 lines left `models/pale-ok.txt`. `compounds/cdte.glb` is now the
+  textured solar panel.
+- **Still plain colours, on purpose:** coin, spoon, tap, wrench, wheel, tin, lighter (bare metal: the exported
+  texture comes with metallic 0 / roughness 0.9 and would make them matt), pill, charger, smokealarm, cfl (white
+  things), tyre (black rubber), and telescope (two textures both failed to make the mirror gold: purple, then silver
+  with a gold stand; the plain gold metal is the accurate one). cup, jar and the lab glassware are glass drawn in code.
+- **Finding the Tripo asset of an existing model.** `https://studio.tripo3d.ai/assets` lists every asset as a card
+  (`div.group.cursor-pointer`; scroll the inner `overflow-y-auto` container to load all, 436 on 2026-12-07); the
+  card's `img alt` is the original prompt. Clicking a card opens `/3d-model/<asset id>`; its Export dialog shows
+  W × D × H, which matches the model's `w / h / d` in `index.json` in some order. That picks the one of the four
+  Smart Mesh candidates that was shipped. Ids of the 24 used here: the scratch file is gone with the session, the
+  textured exports are in `~/Downloads/element-space-tripo/things-tex/et2-<id>.glb`.
+- 25 generations (24 things + one retry of the telescope) = 250 credits. **Tripo total 9890, balance 13400, no
+  credits bought.**
+- Looked at all 23 on emulator-5562 (`polish/v1.71.0-things.jpg` in the factory; things turn slowly, so a shot may
+  show the back). No crash. **Main-thread stalls were not measured for this version**; the last measurement is
+  v1.70.1 (worst 536 ms).
+- Not as asked in the prompt, kept: the fibre cable is black on a yellow reel (asked: yellow cable, black reel), the
+  submersible is grey with orange details (asked: yellow), the catalytic converter is mostly rust brown.
+
 ## v1.70.1 (branch `next`, 2026-12-07): textures on the sample models
 
 The user looked at the plain-coloured samples of v1.70.0: "很多都是没有 texture 的，看着不好看".

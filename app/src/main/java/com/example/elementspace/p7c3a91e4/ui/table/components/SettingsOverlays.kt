@@ -197,8 +197,9 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                     maxLines = 1,
                 )
             }
+            val scroll = rememberScrollState()
             // gate:allow button-gap the scrolling body of one result card: why, equations and compounds
-            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (val result = outcome.result) {
                 is CollideResult.Reacts -> {
                     Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
@@ -245,6 +246,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
             }
             com.example.elementspace.p7c3a91e4.ui.common.CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language) { onEvent(PeriodicTableEvent.CollideMoleculeOpened(it)) }
             }
+            com.example.elementspace.p7c3a91e4.ui.common.MoreBelow(scroll)
             Button(onClick = close, modifier = NoFocus.fillMaxWidth().padding(top = 8.dp).height(64.dp)) {
                 Text(str(R.string.collide_again), maxLines = 1, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }

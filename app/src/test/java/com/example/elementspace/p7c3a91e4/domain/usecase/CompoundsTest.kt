@@ -46,7 +46,12 @@ class CompoundsTest {
             listOfNotNull(c.moleculeId, c.crystalId).forEach { id ->
                 val m = molecules[id]
                 assertNotNull("${c.formula} -> $id", m)
-                assertEquals(id, ChemicalFormula.count(c.formula!!), ChemicalFormula.count(m!!.formula))
+                // The same formula, or a whole multiple of it: the card says P2O5 and AlCl3, the molecules are P4O10 and Al2Cl6.
+                val card = ChemicalFormula.count(c.formula!!)
+                val model = ChemicalFormula.count(m!!.formula)
+                val times = model.values.first() / card.getValue(model.keys.first())
+                assertEquals(id, card.mapValues { it.value * times }, model)
+                assertTrue(id, times == 1 || id in setOf("p4o10", "al2cl6"))
             }
             c.crystalId?.let { assertEquals(it, com.example.elementspace.p7c3a91e4.domain.model.Skeleton.CRYSTAL, molecules.getValue(it).skeleton) }
         }

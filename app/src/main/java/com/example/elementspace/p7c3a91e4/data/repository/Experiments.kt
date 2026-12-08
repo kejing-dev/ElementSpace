@@ -132,7 +132,8 @@ object Experiments {
     private val CCL4 = c(0.9f, 0.95f, 1f, 0.3f)
     private val IODINE_CCL4 = c(0.56f, 0.1f, 0.6f, 0.78f)
     private val PINK = c(0.93f, 0.2f, 0.5f, 0.62f)
-    private val COLOURLESS = c(0.9f, 0.95f, 1f, 0.26f)
+    // Water-clear but seen: at alpha 0.26 a beaker of it looked empty (QA round 10, silver mirror).
+    private val COLOURLESS = c(0.85f, 0.93f, 1f, 0.4f)
     private val BROMINE_WATER = c(0.96f, 0.7f, 0.18f, 0.5f)
     private val BROMINE_CCL4 = c(0.86f, 0.33f, 0.06f, 0.78f)
     private val STARCH_BLUE = c(0.08f, 0.13f, 0.5f, 0.82f)

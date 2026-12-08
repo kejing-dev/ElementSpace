@@ -270,7 +270,10 @@ internal fun PeriodicTableContent(
                 if (state.collideMode) {
                     val first = state.collidePicks.firstOrNull()?.let { z -> state.elements.getOrNull(z - 1) }
                     Text(
-                        text = if (first == null) str(R.string.collide_hint) else str(R.string.collide_hint_one, "${first.symbol} ${first.name(state.language)}"),
+                        // With the result up, the line names the pair instead of asking for a second element (QA round 10).
+                        text =
+                            state.collideOutcome?.let { "${it.a.symbol} ${it.a.name(state.language)}  +  ${it.b.symbol} ${it.b.name(state.language)}" }
+                                ?: if (first == null) str(R.string.collide_hint) else str(R.string.collide_hint_one, "${first.symbol} ${first.name(state.language)}"),
                         style = PicoTheme.typography.titleMedium,
                         color = PicoTheme.colorScheme.labelPrimary,
                         modifier = Modifier.align(Alignment.CenterStart),
