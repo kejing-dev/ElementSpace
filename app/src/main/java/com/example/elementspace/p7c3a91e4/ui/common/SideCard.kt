@@ -3,7 +3,6 @@ package com.example.elementspace.p7c3a91e4.ui.common
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
@@ -20,7 +19,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.clip
@@ -54,7 +55,12 @@ import com.pico.spatial.ui.platform.ViewPoint
 
 /** Reading-sized card of every Volume (v1.3.0: 440 -> 560 dp wide so body text can be larger). */
 val SideCardWidth = 560.dp
-val SideCardHeight = 920.dp
+
+/**
+ * The tallest the card gets; a page with more than this scrolls. A shorter page makes a shorter card
+ * (v1.74.0, QA q10-1: at a fixed 920 dp a five-line page left 60–75 % of the card empty).
+ */
+val SideCardMaxHeight = 920.dp
 
 /**
  * Where the model ends inside its Volume, as a fraction of the Volume width. The scenes fit their
@@ -72,6 +78,9 @@ const val SIDE_CARD_TURN_DEGREES = -20f
 
 private const val CARD_DELAY_FRAMES = 2
 
+/** Which way an Augment's y offset lifts the card: -1 = a negative offset is up. */
+private const val CARD_TOP_SIGN = -1f
+
 /**
  * The info card beside a Volume's model: close to the model, turned towards the viewer and
  * following the viewer to whichever side of the Volume they walk to.
@@ -81,8 +90,10 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
     // A Volume opened left of the table (v1.18.1) carries its card on its left, or the card would cover the table's edge.
     Augment(
         anchor = NormalizedPoint3D(if (left) 1f - MODEL_EDGE_X else MODEL_EDGE_X, 0.5f, 0.5f),
-        alignment = if (left) AugmentContentAlignment.CenterRight else AugmentContentAlignment.CenterLeft,
-        offset = DpOffset3D(if (left) -CardGap else CardGap, 0.dp, 0.dp),
+        // Hung from its top edge, where the top of a full-height card is: the title and the page tabs stay
+        // where they are when a short page follows a long one, and the card grows downwards.
+        alignment = if (left) AugmentContentAlignment.TopRight else AugmentContentAlignment.TopLeft,
+        offset = DpOffset3D(if (left) -CardGap else CardGap, SideCardMaxHeight * (CARD_TOP_SIGN / 2), 0.dp),
         rotation3D = Rotation3D(if (left) -SIDE_CARD_TURN_DEGREES else SIDE_CARD_TURN_DEGREES, RotationAxis3D(0f, 1f, 0f), NormalizedPoint3D(if (left) 1f else 0f, 0.5f, 0.5f)),
         followViewpoints = ViewPoint.All,
     ) {
@@ -91,21 +102,24 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
         val session = InMemorySessionRepository.shared
         val hint by session.guideHint.collectAsStateWithLifecycle()
         val language by session.language.collectAsStateWithLifecycle()
-        Column(modifier = Modifier.size(SideCardWidth, SideCardHeight)) {
+        Column(modifier = Modifier.width(SideCardWidth).heightIn(max = SideCardMaxHeight)) {
             val tableOpen by session.tableOpen.collectAsStateWithLifecycle()
             hint?.let { AppLocale(language) { GuideStrip(it, language, tableOpen, session::sendGuideRequest) } }
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
                 // The window and its 3D scene first, the card two frames later (v1.18.6, QA round-6): opening a
                 // window laid out its whole card in the same frame as everything else.
                 val filled by androidx.compose.runtime.produceState(initialValue = false) {
                     repeat(CARD_DELAY_FRAMES) { androidx.compose.runtime.withFrameNanos { } }
                     value = true
                 }
-                if (filled) content()
                 // What the path's 碰一碰 step found goes here, right under the button that was pressed (v1.18.3, QA q3-1).
+                // It takes the card's place rather than lying over it: the card is as tall as what it shows.
                 val collide by session.guideCollide.collectAsStateWithLifecycle()
                 val navigator = LocalSpatialNavigator.current
-                collide?.takeIf { hint != null }?.let { outcome ->
+                val outcome = collide?.takeIf { hint != null }
+                if (outcome == null) {
+                    if (filled) content()
+                } else {
                     AppLocale(language) {
                         CollideResultPanel(
                             outcome = outcome,
@@ -171,7 +185,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
     val soft = Color(0xFF5B6370)
     Column(
         modifier =
-            Modifier.fillMaxSize()
+            Modifier.fillMaxWidth()
                 .padding(16.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(ElementColors.OverlayCard)
@@ -200,7 +214,8 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(chip).padding(horizontal = 14.dp, vertical = 4.dp),
             maxLines = 1,
         )
-        Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val scroll = rememberScrollState()
+        Column(modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val why =
                 when (val result = outcome.result) {
                     is CollideResult.Reacts -> result.why.get(language)
@@ -222,6 +237,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             }
             CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language, onMolecule)
         }
+        MoreBelow(scroll, soft)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->
                 Button(onClick = { onWatch(reaction.id) }, modifier = Modifier.focusProperties { canFocus = false }.weight(1f).height(64.dp)) {

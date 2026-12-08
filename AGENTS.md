@@ -1090,6 +1090,46 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.74.0 (2026-12-07): the side card is as tall as its page (QA round 10, q10-1)
+
+QA round 10 (on v1.70.1) failed on one thing: the side card was a fixed 560 × 920 dp, so a short page left most
+of it empty (sample cards 58–68 %, Na 分子 about 75 %, methanol / water about 60 %; the limit is 25 % of the
+card, top + bottom). No Tripo credits used: total still 9890, balance 13400.
+
+- **`SideCard`**: `Modifier.width(SideCardWidth).heightIn(max = SideCardMaxHeight)` (920 dp is now the tallest it
+  gets; `SideCardHeight` is gone). The Augment hangs from its top edge (`AugmentContentAlignment.TopLeft` /
+  `TopRight`, y offset −460 dp, so the top is where the top of the old card was): the title and the page tabs do
+  not move when a short page follows a long one, and the card grows downwards. A negative y offset is up
+  (`CARD_TOP_SIGN`, checked on the emulator against the old card's top edge: same pixel row).
+- **`PagedCard` / `CardPage`**: no `fillMaxSize()`; the scrolling page has `weight(1f, fill = false)`, so it takes
+  the room it needs and scrolls only past 920 dp. Bottom padding of a page 32 → 24 dp (on the shortest page, one
+  sentence under the tabs, the padding alone was 23 % of the card).
+- **The guided 碰一碰 result** (`CollideResultPanel`) now takes the card's place instead of lying over it
+  (`if / else` in `SideCard`), because there is no full-height card to cover any more. The card's own page is
+  composed again when the result is closed; the selected tab of that card goes back to the first one.
+- **`MoreBelow(scroll)`** (CardKit): a line "↓ 往下滑，下面还有" under a scrolling list while it can scroll further.
+  Used under the 碰一碰 result on the table and on the side card (QA: in C + O the 再加一种元素 row showed as a few
+  thin lines at the fold). It keeps its line (transparent) at the end so the list does not change height.
+- **Known issues from the round-10 report**
+  - OsO₄: the sample model is a grey bottle with a yellow tip, not clear glass with crystals. The text now says the
+    model is only a sketch and what a real ampoule looks like. The model itself was not regenerated (no credits spent).
+  - Silver mirror: the card already said 烧杯; what QA saw was that the beaker looked empty. `COLOURLESS` in
+    `Experiments.kt` went from alpha 0.26 to 0.40 with a slightly bluer tint. This changes every colourless
+    solution on the bench (15 uses); only silver mirror and titration were looked at.
+  - With a 碰一碰 result up, the line above the table names the pair ("C 碳 + O 氧") instead of "已选 …，再点一个元素".
+  - Rover wheel / titration stand over the card's lower left: those cards now end above them (sample card about
+    210 px of the old 484 px; titration card 387 px).
+  - Not changed: Os + Ir still says 不反应 above the alloy row; organic mechanisms are still small in the Volume.
+- **Test**: `SideCardLayoutTest` (3) reads the card sources: a tallest height and not a fixed one, no
+  `fillMaxSize` / `fillMaxHeight` in a card file, no `weight(1f)` on a scrolling page. It cannot measure layout;
+  the measured numbers are below.
+- **Measured** on emulator-5562, 1280 px screenshots, with `measure.py` (same rule as QA's `blank.py`: card rows
+  from the card's left margin strip, text rows from the strip where every line starts; blank = top + bottom as a
+  share of the card's height). The numbers are in the handoff (`polish/handoff-v1.74.0.md`) with the contact
+  sheets `polish/v1.74.0-cards-zh.jpg` / `-en.jpg`.
+- **Not done / not checked**: the compare card and the guided 碰一碰 panel were looked at in one pair each; the
+  frontier and settings overlays on the table are not side cards and were not touched; headset still v1.18.2.
+
 ## v1.73.0 (branch `next`, 2026-12-07): molecule models for 23 covalent compounds
 
 Not yet to QA. No Tripo credits used (total 9890, balance 13400).

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -59,7 +58,7 @@ fun MoleculeCard(state: MoleculeUiState, onEvent: (MoleculeEvent) -> Unit, modif
     val lang = state.language
     val compare = state.compare
     if (compare != null) {
-        CardPage(key = "compare_${molecule.id}_${compare.id}", modifier = modifier.fillMaxSize().padding(top = 32.dp)) {
+        CardPage(key = "compare_${molecule.id}_${compare.id}", modifier = modifier.padding(top = 32.dp)) {
             Compare(molecule, compare, state, onEvent)
             CardSource(str(R.string.rx_source, "${molecule.source.get(lang)}；${compare.source.get(lang)}"))
         }

@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,12 +27,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
+import com.example.elementspace.p7c3a91e4.ui.theme.str
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 
@@ -62,11 +65,31 @@ fun CardPage(key: Any, modifier: Modifier = Modifier, content: @Composable Colum
     }
     CompositionLocalProvider(LocalSectionReveal provides reveal) {
         Column(
-            modifier = modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 32.dp).padding(bottom = 32.dp),
+            // 24 dp under the last line: on the shortest page (one sentence under the tabs) 32 + 32 dp of padding was 23 % of the card.
+            modifier = modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 32.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
             content = content,
         )
     }
+}
+
+/**
+ * Under a scrolling list that goes on below the fold: says so until the end is reached (v1.74.0, QA round 10:
+ * the last row of a long 碰一碰 card showed as a few thin lines and nothing said there was more).
+ * It keeps its line when the end is reached, so the list does not change height while it is scrolled.
+ */
+@Composable
+fun MoreBelow(scroll: ScrollState, color: Color = PicoTheme.colorScheme.labelSecondary) {
+    // maxValue is Int.MAX_VALUE until the list has been measured.
+    if (scroll.maxValue == 0 || scroll.maxValue == Int.MAX_VALUE) return
+    Text(
+        str(R.string.scroll_more),
+        style = PicoTheme.typography.bodyLarge,
+        color = color,
+        maxLines = 1,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().alpha(if (scroll.canScrollForward) 1f else 0f),
+    )
 }
 
 /** How many sections of the page on show have been let through, and how many it has. */
@@ -92,7 +115,8 @@ fun PagedCard(
     var selected by rememberSaveable(key) { mutableIntStateOf(0) }
     DebugBus.Collect { command -> if (command.cmd == "tab") command.number?.let { selected = (it - 1).coerceIn(0, tabs.lastIndex) } }
     val current = selected.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
-    Column(modifier = modifier.fillMaxSize()) {
+    // As tall as the header and the page on show, up to the card's limit (v1.74.0, QA q10-1).
+    Column(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 32.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             header()
             if (tabs.size > 1) CardTabs(tabs, current) { selected = it }
@@ -104,7 +128,7 @@ fun PagedCard(
             withFrameNanos { }
             body = true
         }
-        if (body) CardPage(key = key to current) { page(current) }
+        if (body) CardPage(key = key to current, modifier = Modifier.weight(1f, fill = false)) { page(current) }
     }
 }
 

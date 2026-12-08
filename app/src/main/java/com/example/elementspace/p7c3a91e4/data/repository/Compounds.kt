@@ -93,7 +93,7 @@ object Compounds {
             "Sb2S3" to CompoundSample("sb2s3", L10n("辉锑矿：铅灰色的针状晶体成簇放射。", "Stibnite: lead-grey needles growing in sprays.")),
             "SbF5" to CompoundSample("sbf5", L10n("试剂瓶：五氟化锑是无色的粘稠液体；它腐蚀玻璃，实际装在含氟塑料瓶里。", "A reagent bottle: antimony pentafluoride is a colourless, viscous liquid; it attacks glass, so real bottles are fluoroplastic.")),
             "Bi2Te3" to CompoundSample("bi2te3", L10n("车载小冰箱：靠碲化铋的热电片通电制冷，没有压缩机。", "A car cooler box: bismuth telluride modules cool it with an electric current and no compressor.")),
-            "OsO4" to CompoundSample("oso4", L10n("封在玻璃安瓿里的四氧化锇：淡黄色晶体，易挥发、剧毒。", "Osmium tetroxide sealed in a glass ampoule: pale yellow crystals, volatile and very toxic.")),
+            "OsO4" to CompoundSample("oso4", L10n("一支封口的四氧化锇安瓿。模型只是示意：真的安瓿是透明玻璃，里面是淡黄色晶体，易挥发、剧毒。", "A sealed ampoule of osmium tetroxide. The model is only a sketch: a real ampoule is clear glass with pale yellow crystals inside, volatile and very toxic.")),
             "ZrO2" to CompoundSample("zro2", L10n("立方氧化锆：仿钻石的人造宝石。", "Cubic zirconia: the synthetic gem that imitates diamond.")),
             "HfO2" to CompoundSample("hfo2", L10n("硅晶圆：芯片里晶体管的栅极绝缘层用二氧化铪。", "A silicon wafer: hafnium dioxide is the gate insulator of the transistors in its chips.")),
             "Ta2O5" to CompoundSample("ta2o5", L10n("钽电容：里面的绝缘层是一层极薄的五氧化二钽。", "A tantalum capacitor: its insulating layer is a very thin film of tantalum pentoxide.")),
