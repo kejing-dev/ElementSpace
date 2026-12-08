@@ -1,15 +1,9 @@
 # 碰一碰 compounds and alloys that had no 3D model when the rule "every compound has a model" came in (v1.70.0).
 # CompoundModelsTest lets this list get shorter, never longer: give a row a molecule, a unit cell or a
 # sample GLB (assets/models/compounds) and take its line off. One key per line: the formula, or an alloy's English name.
-N2H4
-B2H6
 CaH2
 N2O5
-P2O5
 SiO2
-ClO2
-Cl2O7
-XeO3
 B2O3
 Na2O2
 KO2
@@ -27,21 +21,13 @@ HgO
 Ag2O
 MgCl2
 CaCl2
-AlCl3
 FeCl2
 FeCl3
 CuCl2
 ZnCl2
-HgCl2
 Hg2Cl2
 PbI2
-SnCl4
-TiCl4
-NCl3
-ICl
 XeF6
-KrF2
-UF6
 FeS
 FeS2
 Cu2S
@@ -89,11 +75,7 @@ Platinum–rhodium alloy
 Gallium–indium alloy
 Cobalt–chromium alloy
 Fusible alloy
-HNO2
-HClO4
 H2SiO3
-H3BO3
-HCN
 NaOH
 KOH
 LiOH
@@ -155,11 +137,6 @@ FeCr2O4
 CuFeS2
 Mg2SiO4
 ZrSiO4
-SiHCl3
-COCl2
-SOCl2
-POCl3
-CCl2F2
 C12H22O11
 C6H10O5
 NaH

@@ -1090,6 +1090,37 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.73.0 (branch `next`, 2026-12-07): molecule models for 23 covalent compounds
+
+Not yet to QA. No Tripo credits used (total 9890, balance 13400).
+
+- **New `CovalentMolecules.kt`** (23 molecules, in the library after `InorganicMolecules`), each linked from its
+  碰一碰 card by 看分子. `compounds-without-model.txt`: 162 → 139.
+  ICl, KrF₂, HgCl₂, ClO₂, NCl₃, XeO₃, SnCl₄, TiCl₄, UF₆, HCN, COCl₂ (id `phosgene`; `cocl2` is the cobalt chloride
+  sample), SOCl₂, POCl₃, SiHCl₃, CCl₂F₂, N₂H₄, B₂H₆, P₄O₁₀ (card P₂O₅), Cl₂O₇, Al₂Cl₆ (card AlCl₃), HClO₄, HNO₂, H₃BO₃.
+- Unlike `InorganicMolecules`, a molecule may have two bond lengths for one pair of elements (terminal and bridge),
+  so `REFERENCE` holds a list per pair and all labelled angles. Each number in a card is interpolated from the value
+  the model is built with; `CovalentMoleculesTest` checks lengths, angles, text and shapes.
+  `CompoundsTest` now lets a linked molecule be a whole multiple of the card's formula, for `p4o10` and `al2cl6` only.
+- **Where the numbers were read** (sub-agent, web pages, 2026-12-07): NIST CCCBDB experimental-geometry pages for
+  ICl, KrF₂ (1.875; Wikipedia says 1.889), ClO₂, NCl₃, TiCl₄, HCN, COCl₂, SOCl₂, POCl₃, SiHCl₃, CCl₂F₂, B₂H₆,
+  Al₂Cl₆, HClO₄, HNO₂; paper abstracts for HgCl₂, SnCl₄, P₄O₁₀; a Caltech record for UF₆; an LBL report for XeO₃
+  (crystal); Wikipedia for N₂H₄, Cl₂O₇ (Holleman & Wiberg) and H₃BO₃ (crystal, Greenwood). The reference named in
+  each card is the one that page cites; none of those papers or books was opened.
+- **Approximations in the drawings:** N₂H₄ uses one N–N–H angle (109°; measured 106° and 112°). HClO₄ is drawn with
+  three equal Cl=O (1.408; measured 1.404 and 1.414) and O=Cl=O 114.8° (115.0, 114.6); its O–H (0.98) and Cl–O–H
+  (105°) are calculated values. Al₂Cl₆ uses old electron-diffraction values with large errors (±0.04 Å, ±6°), and
+  which pair is terminal and which bridge is the sub-agent's reading of an unlabelled table. H₃BO₃'s B–O–H angle
+  (114°) was not found anywhere: it is drawn but not labelled or stated. POCl₃: CCCBDB's own table and coordinates
+  disagree by 1° (103.7 used).
+- **Left out:** N₂O₅ (gas-phase bond lengths not found on any readable page; back on the old list), XeF₆
+  (distorted and fluxional), P₄S₃, FeCl₃.
+- **From memory, not checked:** solid HgCl₂ being molecular; the property sentences (19 electrons of ClO₂, XeO₃
+  endothermic, ¹⁹F the only stable isotope, the Siemens route, CFC-12 and ozone, 12 valence electrons of B₂H₆,
+  boric acid as a Lewis acid, uses of SOCl₂ / POCl₃ / phosgene).
+- 192 → 198 unit tests. Looked at 12 molecules on emulator-5562 (`polish/v1.73.0-molecules.jpg`). **Stalls not
+  measured.**
+
 ## v1.72.0 (branch `next`, 2026-12-07): unit cells for 37 common solids, drawn in code
 
 Not yet to QA (round 10 is on v1.70.1). No Tripo credits used: total still 9890, balance 13400.
