@@ -213,6 +213,30 @@ object CovalentMolecules {
             angle(o, cl[0], cl[1], label(clOCl))
         }.centred()
 
+    /**
+     * O₂N–O–NO₂ with a two-fold axis through the bridge O: each NO₂ is flat with its N and the bridge O, and turned
+     * [twist] about its N–O bond out of the N–O–N plane, both the same way round.
+     */
+    private fun dinitrogenPentoxide(bridge: Float, terminal: Float, nON: Float, oNO: Float, twist: Float) =
+        MoleculeBuilder().apply {
+            val o = atom("O", Vec3.ZERO)
+            val half = rad(nON) / 2f
+            // From N, a terminal O is this far round from the bridge O.
+            val out = rad(180f - oNO / 2f)
+            val n = ArrayList<Int>()
+            val ends = ArrayList<Int>()
+            for (side in listOf(1f, -1f)) {
+                val toN = Vec3(side * sin(half), -cos(half), 0f)
+                val i = branch(o, "N", toN, bridge)
+                // Square to the N–O bond: in the N–O–N plane, then leaning out of it. The half-turn about y takes one side to the other.
+                val lean = Vec3(side * cos(half), sin(half), 0f) * cos(rad(twist)) + Vec3(0f, 0f, side) * sin(rad(twist))
+                for (s in listOf(1f, -1f)) ends += branch(i, "O", toN * -cos(out) + lean * (s * sin(out)), terminal, order = 2)
+                n += i
+            }
+            angle(o, n[0], n[1], label(nON))
+            angle(n[0], ends[0], ends[1], label(oNO))
+        }.centred()
+
     /** Perchloric acid: three Cl=O [degrees] apart and the Cl–OH on top, its H turned [clOH] from the Cl–O bond. */
     private fun perchloricAcid(short: Float, long: Float, oh: Float, degrees: Float, clOH: Float) =
         capped("Cl", "O", long, 1, "O", short, degrees, order = 2).apply {
@@ -261,6 +285,7 @@ object CovalentMolecules {
     private val D_AL2CL6 = data("Hellwege (ed.), Landolt-Börnstein II/7 (1976)")
     private val D_B2H6 = data("Gurvich et al., Thermodynamic Properties of Individual Substances (1989)")
     private val D_CCL2F2 = data("Takeo & Matsumura, Bull. Chem. Soc. Jpn. 50, 636 (1977)")
+    private val D_N2O5 = data("McClelland, Richardson & Hedberg, Helv. Chim. Acta 84, 1612 (2001)")
     private val D_CL2O7 = data("Holleman & Wiberg, Inorganic Chemistry (2001), p. 464")
     private val D_CLO2 = data("Kuchitsu (ed.), Landolt-Börnstein II/21 (1992)")
     private val D_COCL2 = data("Kuchitsu (ed.), Structure of Free Polyatomic Molecules: Basic Data (1998)")
@@ -528,6 +553,18 @@ object CovalentMolecules {
                     L10n("平面分子：B 在中心，3 个 O 互成 120°，3 个 H 也在同一平面。B—O 键长 ${two(bo)} Å，O—H 约 ${two(oh)} Å（晶体里测得）。", "A planar molecule: B at the centre, three O at 120° to each other and the three H in the same plane. B–O ${two(bo)} Å, O–H about ${two(oh)} Å (measured in the crystal)."),
                     L10n("晶体里这些平面分子靠氢键连成一层一层，层和层之间容易滑动，所以硼酸是滑腻的片状晶体。它是一元弱酸，而且不是自己给出 H⁺：B 缺电子，从水里接过一个 OH⁻，把 H⁺ 留在水里。", "In the crystal these flat molecules are linked by hydrogen bonds into sheets that slide over each other easily, which makes boric acid a slippery, flaky solid. It is a weak monoprotic acid, and it does not give up its own H⁺: the electron-poor B takes an OH⁻ from water and leaves the H⁺ behind."),
                     mapOf("B-O" to listOf(bo), "H-O" to listOf(oh)), listOf(120f), S_GREENWOOD,
+                )
+            },
+            run {
+                val b = 1.505f
+                val t = 1.188f
+                val non = 112.3f
+                val ono = 134.2f
+                entry(
+                    "n2o5", L10n("五氧化二氮（气态分子）", "Dinitrogen pentoxide (the gas molecule)"), "N2O5", "O2N — O — NO2", dinitrogenPentoxide(b, t, non, ono, 33.7f),
+                    L10n("两个 NO₂ 通过一个氧原子连起来。中间的 N—O 键长 ${two(b)} Å，比两端的 4 个 N—O（${two(t)} Å）长得多；N—O—N ${label(non)}，每个 NO₂ 里 O—N—O ${label(ono)}。分子不是平的：两个 NO₂ 各绕中间的 N—O 键转了约 34°。", "Two NO₂ groups joined through one oxygen atom. The middle N–O bonds are ${two(b)} Å, much longer than the four at the ends (${two(t)} Å); N–O–N ${label(non)}, and O–N–O in each NO₂ ${label(ono)}. The molecule is not flat: each NO₂ is turned about 34° round its middle N–O bond."),
+                    L10n("这是气态的五氧化二氮。固态时它是离子晶体，由 NO₂⁺ 和 NO₃⁻ 构成。两分子硝酸脱去一分子水就得到它。", "This is dinitrogen pentoxide as a gas. As a solid it is an ionic crystal of NO₂⁺ and NO₃⁻. Two molecules of nitric acid less one of water give it."),
+                    mapOf("N-O" to listOf(b, t)), listOf(non, ono), src(S_GREENWOOD, D_N2O5),
                 )
             },
         )

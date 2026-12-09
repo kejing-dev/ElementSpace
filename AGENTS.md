@@ -1090,6 +1090,49 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.75.0 (branch `next`, 2026-12-08): 18 more unit cells from measured atom positions, and N₂O₅
+
+Not yet to QA (round 11 is on v1.74.0). No Tripo credits used (total 9890, balance 13400).
+
+- **A general cell builder in `Crystals.kt`**: `Site` (fractional coordinates), `Operation` / `orbit` (symmetry
+  operations written as in International Tables, plus centring shifts), `Shape` (a, b, c, α, β, γ) and `lattice`
+  (places the atoms, copies those on a face / edge / corner, draws the outline, joins by `Stick` ranges). `whole`
+  completes a group that would be cut by the cell face (CO₃²⁻, S₂, SiO₄, the octahedron of Co, the square of Cu)
+  with atoms outside the cell. Axes are right-handed: a along x, b in the horizontal plane, c up.
+- **18 cells** (`LATTICES`, 46 → 64 structures), each linked from its 碰一碰 row by 看晶胞: BaO (rock salt, the old
+  helper), FeS₂ pyrite, Al₂O₃ / Fe₂O₃ / Cr₂O₃ (corundum type), CaCO₃ / MgCO₃ / NaNO₃ (calcite type), FeTiO₃,
+  MgAl₂O₄ / Fe₃O₄ / FeCr₂O₄ (spinel type, 71 atoms and 110 sticks drawn), LiCoO₂, WC, SiO₂ α-quartz, CuFeS₂,
+  CuO, Ca(OH)₂. **1 molecule**: N₂O₅ gas (`CovalentMolecules`, 23 → 24). `compounds-without-model.txt`: 139 → 120.
+- These cells have sticks of more than one length, so `Crystals.STICKS` (ranges per id) and `Crystals.CONTENT`
+  (atoms of one cell) are public for the tests. `CrystalsTest` checks: atoms per cell = a whole number of formula
+  units; every stick in a named range and every pair in range joined; nothing closer than the shortest stick;
+  every stick length and every a / b / c in the card text is the drawn one (the text interpolates
+  `Cell.lengths`); coordination (6 / 4 in corundum, whole flat CO₃, 6 / 4 in spinel, CoO₆, WC₆ prism, S with
+  2 Cu + 2 Fe, flat CuO₄, O with 3 Ca + 1 H, SiO₄ and Si–O–Si 143.6°). The first quartz operations I wrote gave
+  plausible Si–O lengths but 6 Si per cell: the atoms-per-cell and coordination tests are what catch that.
+- **Where the numbers were read** (sub-agent, 2026-12-08, `polish/v1.75.0-structure-sources.md` in the factory,
+  with the quoted line and URL for each): CIF files of the Crystallography Open Database through the mirror
+  `qiserver.ugr.es/cod` (the main COD host and AMCSD were unreachable); the card names the paper of the entry and
+  the entry number. A value is used only where two independent refinements agree (0.01 Å, 0.005 in coordinates),
+  except NaNO₃ (x of O from one neutron study, a second within 0.003), FeCr₂O₄ and WC and CuFeS₂ coordinates (one
+  refinement; cell agrees with a second source), N₂O₅ (one electron-diffraction study, read from its abstract).
+  None of the papers was opened. `polish/v1.75.0-cells.py` is the same algorithm in Python, used to check each
+  structure before the Kotlin was written.
+- **Chosen between disagreeing sources:** Fe₂O₃ c = 13.747 Å (Finger & Hazen 1980 and Maslen 1994; Blake 1966 and
+  Wikipedia say 13.772). FeCr₂O₄ is the pure end-member (8.3765 Å); natural chromite is smaller. N₂O₅: O=N=O 134.2°
+  and a flat NO₃ unit give bridge-O–N=O 112.9° (measured average 112.8(2)°).
+- **Left out, sources disagree or one source only:** NaH (4.88 / 4.91 / 4.98 Å), NH₄Cl, PbI₂, MgCl₂, FeCl₂, CaC₂,
+  Li₃N, PbO, Mg(OH)₂ (H position), P₄S₃ (no angles), XeF₆ (no static geometry), MoS₂ (z of S 0.621–0.629 changes
+  Mo–S by 0.05 Å). HgS: the card is about red cinnabar and the data found is for black metacinnabar.
+- **From memory, not checked:** the space-group operations (checked only through what they produce), Wells as the
+  reference for each structure type, and the property sentences (ruby / sapphire, Iceland spar and aragonite,
+  inverse spinel Fe₃O₄, Mg / Al disorder in spinel, CuO₂ planes of cuprates, piezoelectric quartz and its two
+  hands, charging of LiCoO₂, solid N₂O₅ = NO₂⁺NO₃⁻, most copper from chalcopyrite).
+- 201 → 203 unit tests. Looked at all 19 on emulator-5562 (zh, 8 also en): `polish/v1.75.0-cells-a/b/c.jpg`.
+  Stalls (`polish/v1.75.0-stalls.md`, 2 runs, each model opened by debug command after a cold start, host load
+  7.5–10): nothing at or above the 300 ms logging threshold, 0 crashes. Not measured with real taps from the
+  看晶胞 button, not on the headset.
+
 ## v1.74.0 (2026-12-07): the side card is as tall as its page (QA round 10, q10-1)
 
 QA round 10 (on v1.70.1) failed on one thing: the side card was a fixed 560 × 920 dp, so a short page left most

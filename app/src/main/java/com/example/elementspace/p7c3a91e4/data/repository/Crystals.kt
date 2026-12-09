@@ -9,6 +9,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.Vec3
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -47,6 +48,22 @@ object Crystals {
                 if (kinds != setOf(a, b)) continue
                 if (abs(atoms[i].position.distanceTo(atoms[j].position) - length) <= tolerance) bonds += MolBond(i, j)
             }
+        }
+
+        /** A stick between every [stick].a and [stick].b that are [stick].min to [stick].max apart. */
+        fun join(stick: Stick) {
+            for (i in atoms.indices) for (j in i + 1 until atoms.size) {
+                if (setOf(atoms[i].symbol, atoms[j].symbol) != setOf(stick.a, stick.b)) continue
+                if (atoms[i].position.distanceTo(atoms[j].position) in stick.min..stick.max) bonds += MolBond(i, j)
+            }
+        }
+
+        /** The different lengths of the sticks between [a] and [b], shortest first, as text with two decimals. */
+        fun lengths(a: String, b: String): List<String> {
+            val all = bonds.filter { setOf(atoms[it.a].symbol, atoms[it.b].symbol) == setOf(a, b) }.map { atoms[it.a].position.distanceTo(atoms[it.b].position) }.sorted()
+            val groups = ArrayList<MutableList<Float>>()
+            all.forEach { d -> if (groups.isNotEmpty() && d - groups.last().first() < 0.02f) groups.last() += d else groups += mutableListOf(d) }
+            return groups.map { String.format(Locale.US, "%.2f", it.average()) }
         }
 
         val outline = ArrayList<Pair<Vec3, Vec3>>()
@@ -252,7 +269,111 @@ object Crystals {
             for (k in 0 until 6) outline += Vec3(a * cos(k * third), 0f, a * sin(k * third)) to Vec3(a * cos(k * third), c, a * sin(k * third))
         }.centred()
 
-    private class Entry(val molecule: Molecule, val nearest: Float)
+    /** A kind of stick of a drawn cell: between the elements [a] and [b] when they are [min] to [max] Å apart. */
+    class Stick(val a: String, val b: String, val min: Float, val max: Float)
+
+    /** An atom of a cell in fractional coordinates (parts of the cell edges a, b, c). */
+    private class Site(val symbol: String, val x: Float, val y: Float, val z: Float)
+
+    /**
+     * One symmetry operation written the way the International Tables do, e.g. "-x+y,-x,z+1/2":
+     * the new x, y, z as sums of ±x, ±y, ±z and a fraction.
+     */
+    private class Operation(text: String) {
+        private val rows = IntArray(9)
+        private val shift = FloatArray(3)
+
+        init {
+            text.split(",").forEachIndexed { row, part ->
+                Regex("[+-]?[^+-]+").findAll(part.trim()).forEach { term ->
+                    val sign = if (term.value.startsWith("-")) -1 else 1
+                    when (val body = term.value.trimStart('+', '-').trim()) {
+                        "x" -> rows[row * 3] = sign
+                        "y" -> rows[row * 3 + 1] = sign
+                        "z" -> rows[row * 3 + 2] = sign
+                        else -> shift[row] = sign * body.substringBefore("/").toFloat() / body.substringAfter("/").toFloat()
+                    }
+                }
+            }
+        }
+
+        fun on(s: Site): Site {
+            val v = floatArrayOf(s.x, s.y, s.z)
+            val out = FloatArray(3) { row -> rows[row * 3] * v[0] + rows[row * 3 + 1] * v[1] + rows[row * 3 + 2] * v[2] + shift[row] }
+            return Site(s.symbol, out[0], out[1], out[2])
+        }
+    }
+
+    /** x folded into 0 ≤ x < 1 (0.9999 counts as 0, so an atom on a cell face is not kept twice). */
+    private fun fold(x: Float): Float {
+        val f = x - floor(x)
+        return if (f > 1f - 1e-3f) 0f else f
+    }
+
+    /**
+     * Every atom of one cell: each of [sites] under each of [operations] and each [centring] shift, folded into the
+     * cell, without the repeats that an atom on a symmetry element gives.
+     */
+    private fun orbit(sites: List<Site>, operations: List<String>, centring: List<Vec3> = listOf(Vec3(0f, 0f, 0f))): List<Site> {
+        val all = ArrayList<Site>()
+        val parsed = operations.map { Operation(it) }
+        for (site in sites) for (operation in parsed) for (c in centring) {
+            val p = operation.on(site)
+            val q = Site(p.symbol, fold(p.x + c.x), fold(p.y + c.y), fold(p.z + c.z))
+            if (all.none { it.symbol == q.symbol && abs(it.x - q.x) < 2e-3f && abs(it.y - q.y) < 2e-3f && abs(it.z - q.z) < 2e-3f }) all += q
+        }
+        return all
+    }
+
+    /** Rhombohedral centring of a cell on hexagonal axes (obverse setting). */
+    private val RHOMBOHEDRAL = listOf(Vec3(0f, 0f, 0f), Vec3(2f / 3f, 1f / 3f, 1f / 3f), Vec3(1f / 3f, 2f / 3f, 2f / 3f))
+
+    /** The edges (Å) and angles (degrees) of a cell: [alpha] between b and c, [beta] between a and c, [gamma] between a and b. */
+    private class Shape(val a: Float, val b: Float, val c: Float, val alpha: Float = 90f, val beta: Float = 90f, val gamma: Float = 90f)
+
+    private fun cubic(a: Float) = Shape(a, a, a)
+
+    private fun hexagonalAxes(a: Float, c: Float) = Shape(a, a, c, gamma = 120f)
+
+    /**
+     * The cell [shape] filled with [sites] and joined by [sticks]; c is drawn upwards. An atom on a face, edge or
+     * corner of the cell is drawn at every copy of it that touches the cell, as in a textbook picture. Every drawn
+     * atom of kind [Stick.a] of a [whole] entry also gets all its [Stick.b] neighbours up to [Stick.max] away, those
+     * outside the cell too: a carbonate ion or an SiO₄ tetrahedron is then drawn whole.
+     */
+    private fun lattice(shape: Shape, sites: List<Site>, sticks: List<Stick>, whole: List<Stick> = emptyList()) =
+        Cell().apply {
+            val (ca, cb, cg) = listOf(shape.alpha, shape.beta, shape.gamma).map { cos(Math.toRadians(it.toDouble())).toFloat() }
+            val sg = sin(Math.toRadians(shape.gamma.toDouble())).toFloat()
+            // a along the scene's x, b in the horizontal plane, c upwards (the scene's y) and leaning by α and β: a right-handed set.
+            val ax = Vec3(shape.a, 0f, 0f)
+            val bx = Vec3(shape.b * cg, 0f, -shape.b * sg)
+            val cy = (ca - cb * cg) / sg
+            val cx = Vec3(shape.c * cb, shape.c * sqrt(1f - cb * cb - cy * cy), -shape.c * cy)
+            fun place(x: Float, y: Float, z: Float) = ax * x + bx * y + cx * z
+            for (site in sites) {
+                val copies = listOf(site.x, site.y, site.z).map { if (it < 1e-3f) listOf(it, it + 1f) else listOf(it) }
+                for (x in copies[0]) for (y in copies[1]) for (z in copies[2]) place(x, y, z).let { add(site.symbol, it.x, it.y, it.z) }
+            }
+            for (w in whole) {
+                val centres = atoms.filter { it.symbol == w.a }.map { it.position }
+                for (p in centres) for (site in sites) {
+                    if (site.symbol != w.b) continue
+                    for (i in -1..1) for (j in -1..1) for (k in -1..1) {
+                        val q = place(site.x + i, site.y + j, site.z + k)
+                        if (p.distanceTo(q) <= w.max && atoms.none { it.symbol == site.symbol && it.position.distanceTo(q) < 0.01f }) add(site.symbol, q.x, q.y, q.z)
+                    }
+                }
+            }
+            sticks.forEach { join(it) }
+            for (axis in 0..2) for (u in 0..1) for (w in 0..1) {
+                fun point(t: Float) = when (axis) { 0 -> place(t, u.toFloat(), w.toFloat()); 1 -> place(u.toFloat(), t, w.toFloat()); else -> place(u.toFloat(), w.toFloat(), t) }
+                outline += point(0f) to point(1f)
+            }
+        }.centred()
+
+    /** [content]: the atoms of one cell by element, before the copies on its faces are drawn. */
+    private class Entry(val molecule: Molecule, val nearest: Float, val sticks: List<Stick> = emptyList(), val content: Map<String, Int> = emptyMap())
 
     private fun cell(reference: String) = L10n("晶胞参数：$reference", "Cell: $reference")
 
@@ -532,6 +653,311 @@ object Crystals {
             ),
         )
 
+    private val FACE_CENTRED = listOf(Vec3(0f, 0f, 0f), Vec3(0f, 0.5f, 0.5f), Vec3(0.5f, 0f, 0.5f), Vec3(0.5f, 0.5f, 0f))
+    private val BODY_CENTRED = listOf(Vec3(0f, 0f, 0f), Vec3(0.5f, 0.5f, 0.5f))
+    private val BASE_CENTRED = listOf(Vec3(0f, 0f, 0f), Vec3(0.5f, 0.5f, 0f))
+
+    // Symmetry operations of the space groups below (International Tables for Crystallography, vol. A). The unit
+    // tests check what they give: the number of atoms in a cell and the neighbours of each.
+    private val IDENTITY = listOf("x,y,z")
+    private val INVERSION = listOf("x,y,z", "-x,-y,-z")
+    private val R3 = listOf("x,y,z", "-y,x-y,z", "-x+y,-x,z", "-x,-y,-z", "y,-x+y,-z", "x-y,x,-z")
+    private val R3C = R3 + listOf("y,x,-z+1/2", "x-y,-y,-z+1/2", "-x,-x+y,-z+1/2", "-y,-x,z+1/2", "-x+y,y,z+1/2", "x,x-y,z+1/2")
+    private val PA3_HALF =
+        listOf(
+            "x,y,z", "-x+1/2,-y,z+1/2", "-x,y+1/2,-z+1/2", "x+1/2,-y+1/2,-z", "z,x,y", "z+1/2,-x+1/2,-y",
+            "-z+1/2,-x,y+1/2", "-z,x+1/2,-y+1/2", "y,z,x", "-y,z+1/2,-x+1/2", "y+1/2,-z+1/2,-x", "-y+1/2,-z,x+1/2",
+        )
+    private val PA3 = PA3_HALF + PA3_HALF.map { inverse(it) }
+
+    /** P3₂21 with the origin of Kihara (1990): the two-fold axis along a passes through z = 0. */
+    private val P3221 = listOf("x,y,z", "-y,x-y,z+2/3", "-x+y,-x,z+1/3", "x-y,-y,-z", "-x,-x+y,-z+1/3", "y,x,-z+2/3")
+    private val I42D = listOf("x,y,z", "-x,-y,z", "y,-x,-z", "-y,x,-z", "-x+1/2,y,-z+3/4", "x+1/2,-y,-z+3/4", "-y+1/2,-x,z+3/4", "y+1/2,x,z+3/4")
+    private val C2C = listOf("x,y,z", "-x,y,-z+1/2", "-x,-y,-z", "x,-y,z+1/2")
+
+    /** [operation] followed by the inversion at the origin: every sign turned round. */
+    private fun inverse(operation: String) =
+        operation.split(",").joinToString(",") { part ->
+            Regex("[+-]?[^+-]+").findAll(part.trim()).joinToString("") { if (it.value.startsWith("-")) "+" + it.value.drop(1) else "-" + it.value.trimStart('+') }.trimStart('+')
+        }
+
+    private fun cod(authors: String, year: Int, id: Int) =
+        L10n("晶胞和原子坐标：$authors（$year），Crystallography Open Database $id", "Cell and atom positions: $authors ($year), Crystallography Open Database $id")
+
+    private val PART = L10n("图里只画一个晶胞里的原子，晶胞边上的原子邻居不全；连线只表示最近的邻居。", "Only the atoms of one cell are drawn, so those on its edge lack some of their neighbours; a stick only marks nearest neighbours.")
+
+    private fun whole(zh: String, en: String) =
+        L10n("图里画的是一个晶胞里的原子，再加上把${zh}补全所需的原子；其余原子的邻居不全。", "The picture shows the atoms of one cell and the few more that are needed to make $en whole; the other atoms lack some of their neighbours.")
+
+    private fun latticeEntry(
+        id: String, name: L10n, formula: String, shape: Shape, sites: List<Site>, sticks: List<Stick>, geometry: (Cell) -> L10n, property: L10n, source: L10n,
+        whole: List<Stick> = emptyList(),
+    ): Entry {
+        val cell = lattice(shape, sites, sticks, whole)
+        return Entry(
+            Molecule(
+                id = id, name = name, formula = formula, condensed = formula, structural = null, skeleton = Skeleton.CRYSTAL,
+                atoms = cell.atoms.toList(), bonds = cell.bonds.toList(), geometry = geometry(cell), group = null, property = property, source = source, outline = cell.outline.toList(),
+            ),
+            nearest = cell.bonds.minOf { cell.atoms[it.a].position.distanceTo(cell.atoms[it.b].position) }, sticks = sticks, content = sites.groupingBy { it.symbol }.eachCount(),
+        )
+    }
+
+    /** Corundum type, R3̄c on hexagonal axes: the metal [m] at (0, 0, z), O at (x, 0, ¼). */
+    private fun corundumEntry(id: String, name: L10n, formula: String, m: String, ion: String, a: Float, c: Float, z: Float, x: Float, text: L10n, source: L10n) =
+        latticeEntry(
+            id, L10n("${name.zh}晶胞（刚玉型）", "${name.en} unit cell (corundum type)"), formula, hexagonalAxes(a, c),
+            orbit(listOf(Site(m, 0f, 0f, z), Site("O", x, 0f, 0.25f)), R3C, RHOMBOHEDRAL), listOf(Stick(m, "O", 1.8f, 2.2f)),
+            { cell ->
+                val (near, far) = cell.lengths(m, "O")
+                L10n(
+                    "六方晶胞（三方晶系，刚玉型）：a = ${two(a)} Å，c = ${two(c)} Å。O²⁻ 一层层叠起来，近似六方最密堆积，$ion 填在三分之二的八面体空隙里。每个 $ion 周围 6 个 O²⁻（3 个 $near Å，3 个 $far Å），每个 O²⁻ 连 4 个 $ion。一个晶胞含 12 个 $ion 和 18 个 O²⁻。",
+                    "A hexagonal cell (trigonal system, the corundum type): a = ${two(a)} Å, c = ${two(c)} Å. The O²⁻ ions are stacked in layers, nearly in hexagonal close packing, and $ion fills two thirds of the octahedral holes. Each $ion has six O²⁻ around it (three at $near Å, three at $far Å) and each O²⁻ is joined to four $ion. One cell holds 12 $ion and 18 O²⁻.",
+                )
+            },
+            note(text, PART), source,
+        )
+
+    /** Calcite type, R3̄c on hexagonal axes: the metal [m] at the origin, [centre] at (0, 0, ¼), O at (x, 0, ¼). */
+    private fun calciteEntry(id: String, name: L10n, formula: String, m: String, ion: String, centre: String, group: String, groupEn: String, a: Float, c: Float, x: Float, text: L10n, source: L10n) =
+        latticeEntry(
+            id, L10n("${name.zh}晶胞（方解石型）", "${name.en} unit cell (calcite type)"), formula, hexagonalAxes(a, c),
+            orbit(listOf(Site(m, 0f, 0f, 0f), Site(centre, 0f, 0f, 0.25f), Site("O", x, 0f, 0.25f)), R3C, RHOMBOHEDRAL),
+            listOf(Stick(centre, "O", 1.2f, 1.35f), Stick(m, "O", 2f, 2.5f)),
+            { cell ->
+                val inside = cell.lengths(centre, "O").single()
+                val around = cell.lengths(m, "O").single()
+                L10n(
+                    "六方晶胞（三方晶系，方解石型）：a = ${two(a)} Å，c = ${two(c)} Å。平面三角形的 $group（$centre–O $inside Å）一层层平躺着，和 $ion 的层沿 c 轴交替；相邻两层的 $group 朝向相反。每个 $ion 周围 6 个 O（$around Å），来自 6 个不同的 $group。一个晶胞含 6 个 $ion 和 6 个 $group。",
+                    "A hexagonal cell (trigonal system, the calcite type): a = ${two(a)} Å, c = ${two(c)} Å. Flat triangular $group ions ($centre–O $inside Å) lie in layers that alternate with layers of $ion along c; the ions of one layer point the opposite way to those of the next. Each $ion has six O around it ($around Å), from six different $group ions. One cell holds 6 $ion and 6 $group.",
+                )
+            },
+            note(text, whole("每个 $group ", "each $groupEn ion")), source,
+            whole = listOf(Stick(centre, "O", 0f, 1.35f)),
+        )
+
+    /**
+     * Spinel type, Fd3̄m with the origin at the centre (origin choice 2): [tetrahedral] at ⅛ ⅛ ⅛, [octahedral] at ½ ½ ½,
+     * O at (u, u, u). [geometry] gets the two metal–oxygen distances, tetrahedral first.
+     */
+    private fun spinelEntry(id: String, name: L10n, formula: String, tetrahedral: String, octahedral: String, a: Float, u: Float, geometry: (String, String) -> L10n, text: L10n, source: L10n): Entry {
+        val oxygen =
+            listOf(
+                Vec3(u, u, u), Vec3(-u + 0.75f, -u + 0.25f, u + 0.5f), Vec3(-u + 0.25f, u + 0.5f, -u + 0.75f), Vec3(u + 0.5f, -u + 0.75f, -u + 0.25f),
+                Vec3(u + 0.75f, u + 0.25f, -u + 0.5f), Vec3(-u, -u, -u), Vec3(u + 0.25f, -u + 0.5f, u + 0.75f), Vec3(-u + 0.5f, u + 0.75f, u + 0.25f),
+            )
+        val sites =
+            listOf(Site(tetrahedral, 0.125f, 0.125f, 0.125f), Site(tetrahedral, 0.875f, 0.375f, 0.375f)) +
+                listOf(Vec3(0.5f, 0.5f, 0.5f), Vec3(0.25f, 0.75f, 0f), Vec3(0.75f, 0f, 0.25f), Vec3(0f, 0.25f, 0.75f)).map { Site(octahedral, it.x, it.y, it.z) } +
+                oxygen.map { Site("O", it.x, it.y, it.z) }
+        val sticks = setOf(tetrahedral, octahedral).map { Stick(it, "O", 1.8f, 2.15f) }
+        return latticeEntry(
+            id, L10n("${name.zh}晶胞（尖晶石型）", "${name.en} unit cell (spinel type)"), formula, cubic(a), orbit(sites, IDENTITY, FACE_CENTRED), sticks,
+            { cell ->
+                val lengths = if (tetrahedral == octahedral) cell.lengths(tetrahedral, "O") else listOf(cell.lengths(tetrahedral, "O").single(), cell.lengths(octahedral, "O").single())
+                geometry(lengths[0], lengths[1])
+            },
+            note(text, PART), source,
+        )
+    }
+
+    private fun spinelText(a: Float, four: String, six: String, near: String, far: String) =
+        L10n(
+            "立方晶胞（尖晶石型），边长 ${two(a)} Å。O²⁻ 近似按立方最密堆积排列；$four 占八分之一的四面体空隙（周围 4 个 O²⁻，$near Å），$six 占一半的八面体空隙（周围 6 个 O²⁻，$far Å）。一个晶胞含 8 个 $four、16 个 $six 和 32 个 O²⁻。",
+            "A cubic cell (the spinel type) of edge ${two(a)} Å. The O²⁻ ions are nearly in cubic close packing; $four takes one eighth of the tetrahedral holes (four O²⁻ around it, at $near Å) and $six takes half of the octahedral holes (six O²⁻, at $far Å). One cell holds 8 $four, 16 $six and 32 O²⁻.",
+        )
+
+    /**
+     * Unit cells drawn from measured atom positions (v1.75.0): cell, space group and the coordinates of one atom of
+     * each kind, as read from the entry named in each source. AGENTS.md (v1.75.0) says where each number was read.
+     */
+    private val LATTICES: List<Entry> =
+        listOf(
+            rockSaltEntry(
+                "bao", L10n("氧化钡", "Barium oxide"), "BaO", "Ba²⁺", "O²⁻", 5.523f,
+                L10n("从氧化镁到氧化钡，碱土金属的氧化物都是这种结构；离子越大，晶胞越大（氧化镁的边长是 4.21 Å）。", "From magnesium oxide to barium oxide the oxides of the alkaline earth metals all have this structure; the larger the ion, the larger the cell (the edge of magnesium oxide is 4.21 Å)."),
+            ),
+            latticeEntry(
+                "fes2", L10n("黄铁矿（二硫化亚铁）晶胞", "Pyrite (iron disulfide) unit cell"), "FeS2", cubic(5.416f),
+                orbit(listOf(Site("Fe", 0f, 0f, 0f), Site("S", 0.3849f, 0.3849f, 0.3849f)), PA3), listOf(Stick("Fe", "S", 2.2f, 2.32f), Stick("S", "S", 2.1f, 2.22f)),
+                { cell ->
+                    val metal = cell.lengths("Fe", "S").single()
+                    val pair = cell.lengths("S", "S").single()
+                    L10n(
+                        "立方晶胞，边长 5.42 Å。Fe 在顶点和面心，像氯化钠里的 Na⁺；S 两个两个结成 S₂（S–S $pair Å），S₂ 的中心在棱的中点和体心，像氯化钠里的 Cl⁻，轴沿着体对角线的方向。每个 Fe 周围 6 个 S（$metal Å），每个 S 连 3 个 Fe 和 1 个 S。一个晶胞含 4 个 Fe 和 8 个 S。",
+                        "A cubic cell of edge 5.42 Å. Fe sits on the corners and face centres like Na⁺ in sodium chloride; the S atoms are joined in pairs, S₂ (S–S $pair Å), whose centres are at the middle of the edges and of the cell like Cl⁻ in sodium chloride, each pair pointing along a body diagonal. Each Fe has six S around it ($metal Å) and each S is joined to three Fe and one S. One cell holds 4 Fe and 8 S.",
+                    )
+                },
+                note(
+                    L10n("硫在这里是 S₂²⁻（过硫离子），所以铁是 +2 价，不是 +4 价。", "Sulfur is here the disulfide ion S₂²⁻, so the iron is iron(II), not iron(IV)."),
+                    whole("每个 S₂ ", "each S₂ pair"),
+                ),
+                src(S_WELLS, cod("Rieder et al.", 2007, 9013069), cod("Bayliss", 1977, 9000594)),
+                whole = listOf(Stick("S", "S", 0f, 2.22f)),
+            ),
+            corundumEntry(
+                "al2o3", L10n("刚玉（氧化铝）", "Corundum (aluminium oxide)"), "Al2O3", "Al", "Al³⁺", 4.7602f, 12.9933f, 0.35216f, 0.30624f,
+                L10n("刚玉的硬度是 9，仅次于金刚石。无色的刚玉里有少量 Al³⁺ 换成 Cr³⁺ 就是红宝石，掺了铁和钛的是蓝宝石。", "Corundum has hardness 9, next to diamond. Colourless corundum with a little of its Al³⁺ replaced by Cr³⁺ is ruby; with iron and titanium it is sapphire."),
+                src(S_WELLS, cod("Lewis, Schwarzenbach & Flack", 1982, 9007496), cod("Newnham & de Haan", 1962, 9008081)),
+            ),
+            corundumEntry(
+                "fe2o3", L10n("赤铁矿（氧化铁）", "Hematite (iron(III) oxide)"), "Fe2O3", "Fe", "Fe³⁺", 5.0346f, 13.7473f, 0.35534f, 0.3056f,
+                L10n("和刚玉是同一种结构，Fe³⁺ 比 Al³⁺ 大，晶胞也大一些。赤铁矿是炼铁最主要的矿石。", "The same structure as corundum; Fe³⁺ is larger than Al³⁺ and so is the cell. Hematite is the chief ore of iron."),
+                src(S_WELLS, cod("Finger & Hazen", 1980, 9015964), cod("Maslen et al.", 1994, 2101167)),
+            ),
+            corundumEntry(
+                "cr2o3", L10n("三氧化二铬", "Chromium(III) oxide"), "Cr2O3", "Cr", "Cr³⁺", 4.9570f, 13.5923f, 0.34749f, 0.3057f,
+                L10n("和刚玉是同一种结构，所以 Cr³⁺ 能顶替刚玉里的 Al³⁺：红宝石的红色就是这样来的。", "The same structure as corundum, which is why Cr³⁺ can take the place of Al³⁺ in corundum: that is where the red of ruby comes from."),
+                src(S_WELLS, cod("Sawada", 1994, 9014036), cod("Newnham & de Haan", 1962, 9008084)),
+            ),
+            calciteEntry(
+                "caco3", L10n("方解石（碳酸钙）", "Calcite (calcium carbonate)"), "CaCO3", "Ca", "Ca²⁺", "C", "CO₃²⁻", "carbonate", 4.988f, 17.061f, 0.2567f,
+                L10n("石灰石和大理石里的碳酸钙就是方解石。透明的方解石（冰洲石）有很强的双折射：透过它看字，字是双的。碳酸钙的另一种晶型是文石，珍珠和很多贝壳里的是它。", "The calcium carbonate of limestone and marble is calcite. Clear calcite (Iceland spar) is strongly birefringent: print seen through it looks double. Another form of calcium carbonate is aragonite, the one in pearls and many shells."),
+                src(S_WELLS, cod("Markgraf & Reeder", 1985, 9000965), cod("Maslen et al.", 1995, 9007689)),
+            ),
+            calciteEntry(
+                "mgco3", L10n("菱镁矿（碳酸镁）", "Magnesite (magnesium carbonate)"), "MgCO3", "Mg", "Mg²⁺", "C", "CO₃²⁻", "carbonate", 4.635f, 15.019f, 0.2778f,
+                L10n("和方解石是同一种结构，Mg²⁺ 比 Ca²⁺ 小，晶胞也小一些。", "The same structure as calcite; Mg²⁺ is smaller than Ca²⁺ and so is the cell."),
+                src(S_WELLS, cod("Markgraf & Reeder", 1985, 9000971), cod("Maslen et al.", 1993, 2101057)),
+            ),
+            calciteEntry(
+                "nano3", L10n("钠硝石（硝酸钠）", "Nitratine (sodium nitrate)"), "NaNO3", "Na", "Na⁺", "N", "NO₃⁻", "nitrate", 5.070f, 16.82f, 0.245f,
+                L10n("和方解石是同一种结构：NO₃⁻ 和 CO₃²⁻ 一样是平面三角形，电子数也相同（等电子体）。", "The same structure as calcite: NO₃⁻ is a flat triangle like CO₃²⁻ and has the same number of electrons (they are isoelectronic)."),
+                src(S_WELLS, cod("Paul & Pryor", 1972, 9007554)),
+            ),
+            latticeEntry(
+                "fetio3", L10n("钛铁矿晶胞", "Ilmenite unit cell"), "FeTiO3", hexagonalAxes(5.0884f, 14.0855f),
+                orbit(listOf(Site("Fe", 0f, 0f, 0.35537f), Site("Ti", 0f, 0f, 0.14640f), Site("O", 0.31743f, 0.02332f, 0.24506f)), R3, RHOMBOHEDRAL),
+                listOf(Stick("Fe", "O", 1.9f, 2.3f), Stick("Ti", "O", 1.8f, 2.2f)),
+                { cell ->
+                    val (fe1, fe2) = cell.lengths("Fe", "O")
+                    val (ti1, ti2) = cell.lengths("Ti", "O")
+                    L10n(
+                        "六方晶胞（三方晶系）：a = 5.09 Å，c = 14.09 Å。结构像刚玉，只是金属层沿 c 轴一层 Fe²⁺、一层 Ti⁴⁺ 轮流排。Fe 和 Ti 周围都是 6 个 O（Fe–O $fe1 和 $fe2 Å，Ti–O $ti1 和 $ti2 Å）。一个晶胞含 6 个 Fe、6 个 Ti 和 18 个 O。",
+                        "A hexagonal cell (trigonal system): a = 5.09 Å, c = 14.09 Å. The structure is that of corundum, except that the metal layers along c are Fe²⁺ and Ti⁴⁺ in turn. Fe and Ti each have six O around them (Fe–O $fe1 and $fe2 Å, Ti–O $ti1 and $ti2 Å). One cell holds 6 Fe, 6 Ti and 18 O.",
+                    )
+                },
+                note(L10n("钛铁矿是钛最主要的矿石：钛白粉和金属钛都从它来。", "Ilmenite is the chief ore of titanium: titanium white and the metal both come from it."), PART),
+                src(S_WELLS, cod("Wechsler & Prewitt", 1984, 9000906), cod("Yamanaka et al.", 2007, 9010912)),
+            ),
+            spinelEntry(
+                "mgal2o4", L10n("镁铝尖晶石", "Spinel"), "MgAl2O4", "Mg", "Al", 8.0844f, 0.2615f, { near, far -> spinelText(8.0844f, "Mg²⁺", "Al³⁺", near, far) },
+                L10n("这是理想的排法；真实的晶体里常有一部分 Mg²⁺ 和 Al³⁺ 互相换了位置，加热后换得更多。", "This is the ideal arrangement; in a real crystal some Mg²⁺ and Al³⁺ have usually changed places, and more do so on heating."),
+                src(S_WELLS, cod("Peterson, Lager & Hitterman", 1991, 9001364), cod("Redfern et al.", 1999, 9002044)),
+            ),
+            spinelEntry(
+                "fe3o4", L10n("磁铁矿（四氧化三铁）", "Magnetite (iron(II,III) oxide)"), "Fe3O4", "Fe", "Fe", 8.3958f, 0.2547f,
+                { near, far ->
+                    L10n(
+                        "立方晶胞（反尖晶石型），边长 8.40 Å。O²⁻ 近似按立方最密堆积排列；四面体空隙里的 8 个铁全是 Fe³⁺（周围 4 个 O²⁻，$near Å），八面体空隙里的 16 个铁一半是 Fe²⁺、一半是 Fe³⁺（周围 6 个 O²⁻，$far Å）。一个晶胞含 24 个 Fe 和 32 个 O²⁻。",
+                        "A cubic cell (the inverse spinel type) of edge 8.40 Å. The O²⁻ ions are nearly in cubic close packing; the 8 iron atoms in tetrahedral holes are all Fe³⁺ (four O²⁻ around each, at $near Å), and of the 16 in octahedral holes half are Fe²⁺ and half Fe³⁺ (six O²⁻, at $far Å). One cell holds 24 Fe and 32 O²⁻.",
+                    )
+                },
+                L10n("所以四氧化三铁可以写成 FeO·Fe₂O₃：Fe²⁺ 和 Fe³⁺ 的个数比是 1:2。它是天然的磁石。", "This is why it can be written FeO·Fe₂O₃: Fe²⁺ and Fe³⁺ are in the ratio 1:2. It is the natural lodestone."),
+                src(S_WELLS, cod("Wechsler, Lindsley & Prewitt", 1984, 9000926), cod("Okudera et al.", 1996, 2101535)),
+            ),
+            spinelEntry(
+                "fecr2o4", L10n("铬铁矿", "Chromite"), "FeCr2O4", "Fe", "Cr", 8.3765f, 0.26265f, { near, far -> spinelText(8.3765f, "Fe²⁺", "Cr³⁺", near, far) },
+                L10n("天然的铬铁矿里总有一部分 Fe²⁺ 换成 Mg²⁺、一部分 Cr³⁺ 换成 Al³⁺，晶胞比这里略小。", "Natural chromite always has some of its Fe²⁺ replaced by Mg²⁺ and some Cr³⁺ by Al³⁺, and a slightly smaller cell than this."),
+                src(S_WELLS, cod("Lenaz et al.", 2004, 9007325)),
+            ),
+            latticeEntry(
+                "licoo2", L10n("钴酸锂晶胞", "Lithium cobalt oxide unit cell"), "LiCoO2", hexagonalAxes(2.8185f, 14.0664f),
+                orbit(listOf(Site("Co", 0f, 0f, 0f), Site("Li", 0f, 0f, 0.5f), Site("O", 0f, 0f, 0.2592f)), INVERSION, RHOMBOHEDRAL), listOf(Stick("Co", "O", 1.85f, 2f)),
+                { cell ->
+                    val d = cell.lengths("Co", "O").single()
+                    L10n(
+                        "六方晶胞（三方晶系）：a = 2.82 Å，c = 14.07 Å，又细又高。每个 Co 周围 6 个 O（$d Å），这些八面体共用棱连成一片 CoO₂ 层；Li⁺ 单独成层，夹在两片 CoO₂ 层之间。一个晶胞的高度里有 3 层 CoO₂ 和 3 层 Li⁺，含 3 个 Li、3 个 Co 和 6 个 O。图里只在 Co 和 O 之间画了连线。",
+                        "A hexagonal cell (trigonal system), tall and thin: a = 2.82 Å, c = 14.07 Å. Each Co has six O around it ($d Å), and these octahedra share edges to make a CoO₂ sheet; the Li⁺ ions form layers of their own between two such sheets. One cell is three CoO₂ sheets and three Li⁺ layers high and holds 3 Li, 3 Co and 6 O. Sticks are drawn only between Co and O.",
+                    )
+                },
+                note(
+                    L10n("充电时 Li⁺ 从层间脱出，经电解液嵌进石墨负极；放电时再回来。CoO₂ 层一直留在原地，所以能反复充放。", "On charging, Li⁺ leaves the space between the sheets and goes through the electrolyte into the graphite electrode; on discharge it comes back. The CoO₂ sheets stay where they are, which is why the cell can be cycled again and again."),
+                    whole("每个 Co 的八面体", "the octahedron of each Co"),
+                ),
+                src(
+                    L10n("Mizushima, Jones, Wiseman & Goodenough, Mater. Res. Bull. 15, 783 (1980)", "Mizushima, Jones, Wiseman & Goodenough, Mater. Res. Bull. 15, 783 (1980)"),
+                    cod("Rosolen et al.", 1997, 1550397), cod("Lin et al.", 2012, 4505482),
+                ),
+                whole = listOf(Stick("Co", "O", 0f, 2f)),
+            ),
+            latticeEntry(
+                "wc", L10n("碳化钨晶胞", "Tungsten carbide unit cell"), "WC", hexagonalAxes(2.9059f, 2.8377f),
+                listOf(Site("W", 0f, 0f, 0f), Site("C", 2f / 3f, 1f / 3f, 0.5f)), listOf(Stick("W", "C", 2.1f, 2.3f)),
+                { cell ->
+                    val d = cell.lengths("W", "C").single()
+                    L10n(
+                        "六方晶胞：a = 2.91 Å，c = 2.84 Å。W 在 8 个顶点，C 在晶胞里面：它周围的 6 个 W（$d Å）排成一个三棱柱。每个 W 周围也是 6 个 C。一个晶胞只含 1 个 W 和 1 个 C。",
+                        "A hexagonal cell: a = 2.91 Å, c = 2.84 Å. W is on the eight corners and C inside the cell, where the six W around it ($d Å) make a triangular prism. Each W likewise has six C around it. One cell holds just 1 W and 1 C.",
+                    )
+                },
+                note(L10n("碳原子嵌在钨原子之间，结合得很牢，所以碳化钨又硬又难熔。", "The carbon atoms sit between the tungsten atoms and are held very firmly, which makes tungsten carbide both hard and hard to melt."), PART),
+                src(S_WELLS, cod("Litasov et al.", 2010, 1501516)),
+            ),
+            latticeEntry(
+                "sio2", L10n("石英（二氧化硅）晶胞", "Quartz (silicon dioxide) unit cell"), "SiO2", hexagonalAxes(4.9137f, 5.4047f),
+                orbit(listOf(Site("Si", 0.4697f, 0f, 0f), Site("O", 0.4133f, 0.2672f, 0.1188f)), P3221), listOf(Stick("Si", "O", 1.55f, 1.65f)),
+                { cell ->
+                    val d = cell.lengths("Si", "O").joinToString("–")
+                    L10n(
+                        "常温下的 α-石英，六方晶胞（三方晶系）：a = 4.91 Å，c = 5.40 Å。每个 Si 连 4 个 O（$d Å），每个 O 连 2 个 Si，Si–O–Si 角约 144°。SiO₄ 四面体共用顶点，绕着 c 轴盘成螺旋。一个晶胞含 3 个 Si 和 6 个 O。",
+                        "α-Quartz, the form at room temperature; a hexagonal cell (trigonal system): a = 4.91 Å, c = 5.40 Å. Each Si is joined to four O ($d Å) and each O to two Si, with an Si–O–Si angle of about 144°. The SiO₄ tetrahedra share corners and wind in a helix about c. One cell holds 3 Si and 6 O.",
+                    )
+                },
+                note(
+                    L10n("螺旋有左旋和右旋两种，所以石英晶体分左右两种，互为镜像。石英受压会在表面产生电荷（压电效应），石英表里的晶振用的就是它。", "The helix can be left- or right-handed, so quartz crystals come in two forms that are mirror images of each other. Squeezed, quartz puts charge on its faces (the piezoelectric effect), which is what the crystal in a quartz watch uses."),
+                    whole("每个 SiO₄ 四面体", "each SiO₄ tetrahedron"),
+                ),
+                src(S_MOLECULAR, cod("Kihara", 1990, 9005017), cod("Levien, Prewitt & Weidner", 1980, 9000775)),
+                whole = listOf(Stick("Si", "O", 0f, 1.65f)),
+            ),
+            latticeEntry(
+                "cufes2", L10n("黄铜矿晶胞", "Chalcopyrite unit cell"), "CuFeS2", Shape(5.289f, 5.289f, 10.423f),
+                orbit(listOf(Site("Cu", 0f, 0f, 0f), Site("Fe", 0f, 0f, 0.5f), Site("S", 0.2574f, 0.25f, 0.125f)), I42D, BODY_CENTRED), listOf(Stick("Cu", "S", 2.2f, 2.4f), Stick("Fe", "S", 2.2f, 2.4f)),
+                { cell ->
+                    val cu = cell.lengths("Cu", "S").single()
+                    val fe = cell.lengths("Fe", "S").single()
+                    L10n(
+                        "四方晶胞：a = 5.29 Å，c = 10.42 Å，像两个闪锌矿晶胞上下叠在一起，原来 Zn 的位置由 Cu 和 Fe 有规律地轮流占据。每个 S 连 2 个 Cu 和 2 个 Fe（四面体），每个 Cu、Fe 周围都是 4 个 S（Cu–S $cu Å，Fe–S $fe Å）。一个晶胞含 4 个 Cu、4 个 Fe 和 8 个 S。",
+                        "A tetragonal cell: a = 5.29 Å, c = 10.42 Å, like two zinc-blende cells one on top of the other, with Cu and Fe taking the places of Zn in a regular pattern. Each S is joined to two Cu and two Fe (a tetrahedron), and each Cu and Fe has four S around it (Cu–S $cu Å, Fe–S $fe Å). One cell holds 4 Cu, 4 Fe and 8 S.",
+                    )
+                },
+                note(L10n("世界上大部分的铜是从黄铜矿里炼出来的。", "Most of the world's copper is smelted from chalcopyrite."), PART),
+                src(S_WELLS, cod("Hall & Stewart", 1973, 9007572)),
+            ),
+            latticeEntry(
+                "cuo", L10n("氧化铜（黑铜矿）晶胞", "Copper(II) oxide (tenorite) unit cell"), "CuO", Shape(4.6837f, 3.4226f, 5.1288f, beta = 99.54f),
+                orbit(listOf(Site("Cu", 0.25f, 0.25f, 0f), Site("O", 0f, 0.4184f, 0.25f)), C2C, BASE_CENTRED), listOf(Stick("Cu", "O", 1.9f, 2f)),
+                { cell ->
+                    val d = cell.lengths("Cu", "O").joinToString("–")
+                    L10n(
+                        "单斜晶胞：a = 4.68 Å，b = 3.42 Å，c = 5.13 Å，β = 99.5°（a 和 c 不垂直）。每个 Cu 周围 4 个 O（$d Å），和它几乎在同一个平面上，排成四边形；每个 O 连 4 个 Cu（四面体）。一个晶胞含 4 个 Cu 和 4 个 O。",
+                        "A monoclinic cell: a = 4.68 Å, b = 3.42 Å, c = 5.13 Å, β = 99.5° (a and c are not at right angles). Each Cu has four O around it ($d Å), almost in one plane with it, at the corners of a four-sided figure; each O is joined to four Cu (a tetrahedron). One cell holds 4 Cu and 4 O.",
+                    )
+                },
+                note(
+                    L10n("氧化镁、氧化亚铁是氯化钠那样的立方结构，氧化铜却不是：Cu²⁺ 常常是这种平面四边形的配位。铜氧化物高温超导体里的 CuO₂ 平面也是这样连的。", "Magnesium oxide and iron(II) oxide have the cubic structure of sodium chloride, but copper(II) oxide does not: Cu²⁺ is often found in this flat four-fold arrangement. The CuO₂ planes of the copper-oxide high-temperature superconductors are joined in the same way."),
+                    whole("每个 Cu 的四边形", "the four-sided figure of each Cu"),
+                ),
+                src(S_WELLS, cod("Åsbrink & Norrby", 1970, 9014580), cod("Yamada et al.", 2000, 1526990)),
+                whole = listOf(Stick("Cu", "O", 0f, 2f)),
+            ),
+            latticeEntry(
+                "caoh2", L10n("氢氧化钙晶胞", "Calcium hydroxide unit cell"), "Ca(OH)2", hexagonalAxes(3.5918f, 4.9063f),
+                orbit(listOf(Site("Ca", 0f, 0f, 0f), Site("O", 1f / 3f, 2f / 3f, 0.2341f), Site("H", 1f / 3f, 2f / 3f, 0.4248f)), INVERSION), listOf(Stick("Ca", "O", 2.3f, 2.45f), Stick("O", "H", 0.85f, 1.05f)),
+                { cell ->
+                    val metal = cell.lengths("Ca", "O").single()
+                    val oh = cell.lengths("O", "H").single()
+                    L10n(
+                        "六方晶胞：a = 3.59 Å，c = 4.91 Å，层状结构（碘化镉型）。Ca²⁺ 排成一层，上下各盖一层 OH⁻：每个 Ca²⁺ 周围 6 个 O（$metal Å），每个 O 连 3 个 Ca²⁺，O–H（$oh Å）朝着层外。一个晶胞含 1 个 Ca²⁺ 和 2 个 OH⁻。",
+                        "A hexagonal cell: a = 3.59 Å, c = 4.91 Å; a layer structure (the cadmium iodide type). A sheet of Ca²⁺ has a sheet of OH⁻ above and below it: each Ca²⁺ has six O around it ($metal Å), each O is joined to three Ca²⁺, and the O–H bond ($oh Å) points away from the sheet. One cell holds 1 Ca²⁺ and 2 OH⁻.",
+                    )
+                },
+                note(L10n("层和层之间结合得弱，晶体容易沿着层裂成薄片。氢的位置是用中子衍射测的。", "The layers hold to one another only weakly, so the crystal splits easily into thin plates along them. The hydrogen positions were measured by neutron diffraction."), PART),
+                src(S_WELLS, cod("Busing & Levy", 1957, 1008781), cod("Desgranges et al.", 1993, 1001768)),
+            ),
+        )
+
     private val ENTRIES: List<Entry> =
         listOf(
             entry(
@@ -588,9 +1014,15 @@ object Crystals {
                 L10n("锌、钛、钴也是这种结构。能滑动的方向比面心立方少，所以镁不如铝容易加工。连线只表示最近的邻居。", "Zinc, titanium and cobalt have this structure too. It has fewer directions of easy slip than the face-centred cubic packing, so magnesium is harder to work than aluminium. The sticks only mark nearest neighbours."),
                 src(S_IONIC, S_CELL),
             ),
-        ) + MORE
+        ) + MORE + LATTICES
 
     val ALL: List<Molecule> = ENTRIES.map { it.molecule }
+
+    /** The kinds of stick of the cells drawn from atom positions (v1.75.0), by id; the older cells have one stick length, [NEAREST]. */
+    val STICKS: Map<String, List<Stick>> = ENTRIES.filter { it.sticks.isNotEmpty() }.associate { it.molecule.id to it.sticks }
+
+    /** The atoms of one cell of those cells, by element. */
+    val CONTENT: Map<String, Map<String, Int>> = ENTRIES.filter { it.content.isNotEmpty() }.associate { it.molecule.id to it.content }
 
     /** Nearest-neighbour distance (Å) of each structure, by id: every stick is this long. */
     val NEAREST: Map<String, Float> = ENTRIES.associate { it.molecule.id to it.nearest }

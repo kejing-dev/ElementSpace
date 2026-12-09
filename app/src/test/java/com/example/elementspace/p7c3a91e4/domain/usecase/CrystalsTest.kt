@@ -18,8 +18,8 @@ class CrystalsTest {
     private fun neighbours(m: Molecule, i: Int) = m.bonds.count { it.a == i || it.b == i }
 
     @Test
-    fun `forty-six structures, in the library, with both languages and a source`() {
-        assertEquals(46, Crystals.ALL.size)
+    fun `sixty-four structures, in the library, with both languages and a source`() {
+        assertEquals(64, Crystals.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         Crystals.ALL.forEach { m ->
@@ -32,7 +32,8 @@ class CrystalsTest {
 
     @Test
     fun `every stick is one nearest-neighbour distance long and nothing sits closer than that`() {
-        Crystals.ALL.forEach { m ->
+        // The cells drawn from atom positions have sticks of more than one length: they have a test of their own below.
+        Crystals.ALL.filter { it.id !in Crystals.STICKS }.forEach { m ->
             val nearest = Crystals.NEAREST.getValue(m.id)
             m.bonds.forEach { b -> assertEquals("${m.id} ${b.a}-${b.b}", nearest, m.atoms[b.a].position.distanceTo(m.atoms[b.b].position), 0.07f) }
             val bonded = m.bonds.map { setOf(it.a, it.b) }.toSet()
@@ -88,7 +89,7 @@ class CrystalsTest {
         val rockSalt =
             listOf(
                 "lih" to "Li H", "mgo" to "Mg O", "cao" to "Ca O", "feo" to "Fe O", "lif" to "Li F", "naf" to "Na F", "nabr" to "Na Br",
-                "nai" to "Na I", "kcl" to "K Cl", "kbr" to "K Br", "ki" to "K I", "agcl" to "Ag Cl", "agbr" to "Ag Br", "pbs" to "Pb S", "tin" to "Ti N",
+                "nai" to "Na I", "kcl" to "K Cl", "kbr" to "K Br", "ki" to "K I", "agcl" to "Ag Cl", "agbr" to "Ag Br", "pbs" to "Pb S", "tin" to "Ti N", "bao" to "Ba O",
             )
         rockSalt.forEach { (id, kinds) ->
             val (corner, centre) = kinds.split(" ")
@@ -155,5 +156,118 @@ class CrystalsTest {
     fun `the structures a frontier topic names exist`() {
         Frontiers.ALL.forEach { t -> t.models.forEach { assertNotNull("${t.id} -> $it", BundledMoleculeRepository().molecule(it)) } }
         assertEquals(listOf("perovskite"), Frontiers.topic("perovskite")!!.models)
+    }
+
+    private fun length(m: Molecule, b: com.example.elementspace.p7c3a91e4.domain.model.MolBond) = m.atoms[b.a].position.distanceTo(m.atoms[b.b].position)
+
+    private fun kinds(m: Molecule, b: com.example.elementspace.p7c3a91e4.domain.model.MolBond) = setOf(m.atoms[b.a].symbol, m.atoms[b.b].symbol)
+
+    /** The sticks of atom [i] by the element at the other end. */
+    private fun around(m: Molecule, i: Int) = m.bonds.filter { it.a == i || it.b == i }.groupingBy { m.atoms[if (it.a == i) it.b else it.a].symbol }.eachCount()
+
+    private fun ofKind(m: Molecule, symbol: String) = m.atoms.indices.filter { m.atoms[it].symbol == symbol }
+
+    @Test
+    fun `a cell drawn from atom positions holds the atoms of its formula and only the sticks it names`() {
+        val content =
+            mapOf(
+                "fes2" to mapOf("Fe" to 4, "S" to 8), "al2o3" to mapOf("Al" to 12, "O" to 18), "fe2o3" to mapOf("Fe" to 12, "O" to 18), "cr2o3" to mapOf("Cr" to 12, "O" to 18),
+                "caco3" to mapOf("Ca" to 6, "C" to 6, "O" to 18), "mgco3" to mapOf("Mg" to 6, "C" to 6, "O" to 18), "nano3" to mapOf("Na" to 6, "N" to 6, "O" to 18),
+                "fetio3" to mapOf("Fe" to 6, "Ti" to 6, "O" to 18), "mgal2o4" to mapOf("Mg" to 8, "Al" to 16, "O" to 32), "fe3o4" to mapOf("Fe" to 24, "O" to 32),
+                "fecr2o4" to mapOf("Fe" to 8, "Cr" to 16, "O" to 32), "licoo2" to mapOf("Li" to 3, "Co" to 3, "O" to 6), "wc" to mapOf("W" to 1, "C" to 1),
+                "sio2" to mapOf("Si" to 3, "O" to 6), "cufes2" to mapOf("Cu" to 4, "Fe" to 4, "S" to 8), "cuo" to mapOf("Cu" to 4, "O" to 4), "caoh2" to mapOf("Ca" to 1, "O" to 2, "H" to 2),
+            )
+        assertEquals(content, Crystals.CONTENT)
+        assertEquals(content.keys, Crystals.STICKS.keys)
+        content.forEach { (id, atoms) ->
+            val m = byId.getValue(id)
+            // One cell is a whole number of formula units.
+            val formula = ChemicalFormula.count(m.formula)
+            val units = atoms.getValue(formula.keys.first()) / formula.values.first()
+            assertEquals(id, formula.mapValues { it.value * units }, atoms)
+            val sticks = Crystals.STICKS.getValue(id)
+            m.bonds.forEach { b -> assertTrue("$id ${b.a}-${b.b}", sticks.any { setOf(it.a, it.b) == kinds(m, b) && length(m, b) in it.min..it.max }) }
+            val joined = m.bonds.map { setOf(it.a, it.b) }.toSet()
+            val shortest = Crystals.NEAREST.getValue(id)
+            for (i in m.atoms.indices) for (j in i + 1 until m.atoms.size) {
+                val d = m.atoms[i].position.distanceTo(m.atoms[j].position)
+                assertTrue("$id $i-$j $d", d > shortest - 0.01f)
+                val pair = setOf(m.atoms[i].symbol, m.atoms[j].symbol)
+                if (sticks.any { setOf(it.a, it.b) == pair && d in it.min..it.max }) assertTrue("$id $i-$j not joined", setOf(i, j) in joined)
+            }
+            // Every stick length is in the text, in both languages.
+            sticks.forEach { stick ->
+                val lengths = m.bonds.filter { kinds(m, it) == setOf(stick.a, stick.b) }.map { length(m, it) }.sorted()
+                val groups = ArrayList<MutableList<Float>>()
+                lengths.forEach { d -> if (groups.isNotEmpty() && d - groups.last().first() < 0.02f) groups.last() += d else groups += mutableListOf(d) }
+                groups.map { String.format(java.util.Locale.US, "%.2f", it.average()) }.forEach { text ->
+                    assertTrue("$id $text zh", m.geometry.zh.contains("$text Å") || m.geometry.zh.contains("$text–") || m.geometry.zh.contains("$text 和"))
+                    assertTrue("$id $text en", m.geometry.en.contains("$text Å") || m.geometry.en.contains("$text–") || m.geometry.en.contains("$text and"))
+                }
+            }
+            // The cell edges in the text are the ones the outline is drawn with.
+            val edges = m.outline.map { it.first.distanceTo(it.second) }
+            Regex("\\b([abc]) = ([0-9.]+) Å").findAll(m.geometry.zh).forEach { found ->
+                val value = found.groupValues[2].toFloat()
+                assertTrue("$id ${found.value}", edges.any { kotlin.math.abs(it - value) < 0.006f })
+                assertTrue("$id ${found.value} en", m.geometry.en.contains(found.value))
+            }
+        }
+    }
+
+    @Test
+    fun `the atoms of those cells have the neighbours of their structure type`() {
+        fun most(id: String, symbol: String) = byId.getValue(id).let { m -> ofKind(m, symbol).maxOf { neighbours(m, it) } }
+        fun all(id: String, symbol: String, expected: Map<String, Int>) = byId.getValue(id).let { m -> ofKind(m, symbol).forEach { assertEquals("$id $symbol $it", expected, around(m, it)) } }
+
+        // Pyrite: every S has its partner; inside the cell an S has three Fe as well.
+        val pyrite = byId.getValue("fes2")
+        ofKind(pyrite, "S").forEach { assertEquals(1, around(pyrite, it)["S"]) }
+        assertEquals(4, most("fes2", "S"))
+        // Corundum: metal in an octahedron, O between four metals. Ilmenite the same with two metals.
+        listOf("al2o3" to "Al", "fe2o3" to "Fe", "cr2o3" to "Cr").forEach { (id, metal) ->
+            assertEquals(id, 6, most(id, metal))
+            assertEquals(id, 4, most(id, "O"))
+            assertEquals(id, mapOf(metal to 24, "O" to 22), counts(byId.getValue(id)))
+        }
+        assertEquals(6, most("fetio3", "Ti"))
+        assertEquals(4, most("fetio3", "O"))
+        // Calcite: every carbonate (nitrate) is whole, flat and three-fold.
+        listOf("caco3" to "C", "mgco3" to "C", "nano3" to "N").forEach { (id, centre) ->
+            val m = byId.getValue(id)
+            ofKind(m, centre).forEach { c ->
+                val o = m.bonds.filter { (it.a == c || it.b == c) && kinds(m, it) == setOf(centre, "O") }.map { m.atoms[if (it.a == c) it.b else it.a].position - m.atoms[c].position }
+                assertEquals(id, 3, o.size)
+                assertEquals(id, 0f, (o[0] + o[1] + o[2]).length(), 0.01f)
+            }
+        }
+        // Spinel: octahedral metal with six O, O with four metals (three octahedral, one tetrahedral).
+        listOf("mgal2o4" to "Al", "fe3o4" to "Fe", "fecr2o4" to "Cr").forEach { (id, six) ->
+            assertEquals(id, 6, most(id, six))
+            assertEquals(id, 4, most(id, "O"))
+            assertEquals(id, 71, byId.getValue(id).atoms.size)
+        }
+        all("licoo2", "Co", mapOf("O" to 6))
+        ofKind(byId.getValue("licoo2"), "Li").forEach { assertEquals(0, neighbours(byId.getValue("licoo2"), it)) }
+        all("wc", "C", mapOf("W" to 6))
+        all("cufes2", "S", mapOf("Cu" to 2, "Fe" to 2))
+        all("cuo", "Cu", mapOf("O" to 4))
+        all("caoh2", "O", mapOf("Ca" to 3, "H" to 1))
+        // Quartz: every Si in a tetrahedron; at an O between two Si the angle is the 143.6° of the measured structure.
+        all("sio2", "Si", mapOf("O" to 4))
+        val quartz = byId.getValue("sio2")
+        val bridges = ofKind(quartz, "O").filter { neighbours(quartz, it) == 2 }
+        assertEquals(6, bridges.size)
+        bridges.forEach { o ->
+            val (p, q) = quartz.bonds.filter { it.a == o || it.b == o }.map { (quartz.atoms[if (it.a == o) it.b else it.a].position - quartz.atoms[o].position) }
+            val cosine = (p.x * q.x + p.y * q.y + p.z * q.z) / (p.length() * q.length())
+            assertEquals(143.6, Math.toDegrees(kotlin.math.acos(cosine.toDouble())), 0.3)
+        }
+        // Copper(II) oxide: the four O of a Cu are in one plane with it.
+        val cuo = byId.getValue("cuo")
+        ofKind(cuo, "Cu").forEach { cu ->
+            val o = cuo.bonds.filter { it.a == cu || it.b == cu }.map { cuo.atoms[if (it.a == cu) it.b else it.a].position - cuo.atoms[cu].position }
+            assertEquals(0f, o.reduce { a, b -> a + b }.length(), 0.01f)
+        }
     }
 }

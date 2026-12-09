@@ -2,18 +2,10 @@
 # CompoundModelsTest lets this list get shorter, never longer: give a row a molecule, a unit cell or a
 # sample GLB (assets/models/compounds) and take its line off. One key per line: the formula, or an alloy's English name.
 CaH2
-N2O5
-SiO2
 B2O3
 Na2O2
 KO2
-BaO
 BaO2
-Al2O3
-Fe2O3
-Fe3O4
-CuO
-Cr2O3
 V2O5
 WO3
 PbO
@@ -29,7 +21,6 @@ Hg2Cl2
 PbI2
 XeF6
 FeS
-FeS2
 Cu2S
 CuS
 HgS
@@ -43,7 +34,6 @@ Si3N4
 CaC2
 Al4C3
 Fe3C
-WC
 B4C
 C3N4
 Steel and cast iron
@@ -79,7 +69,6 @@ H2SiO3
 NaOH
 KOH
 LiOH
-Ca(OH)2
 Ba(OH)2
 Mg(OH)2
 Al(OH)3
@@ -87,10 +76,8 @@ Fe(OH)2
 Fe(OH)3
 Cu(OH)2
 NH5O
-CaCO3
 Na2CO3
 K2CO3
-MgCO3
 BaCO3
 Na2SO4
 CaSO4
@@ -102,7 +89,6 @@ MgSO4
 Al2(SO4)3
 Na2SO3
 Na2S2O3
-NaNO3
 KNO3
 NaNO2
 AgNO3
@@ -129,12 +115,7 @@ Na3AlF6
 NaCN
 NaBH4
 LiAlH4
-LiCoO2
 CaTiO3
-MgAl2O4
-FeTiO3
-FeCr2O4
-CuFeS2
 Mg2SiO4
 ZrSiO4
 C12H22O11

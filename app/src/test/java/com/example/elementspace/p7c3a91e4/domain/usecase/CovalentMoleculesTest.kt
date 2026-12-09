@@ -17,8 +17,8 @@ class CovalentMoleculesTest {
     private fun ofKind(m: Molecule, symbol: String) = m.atoms.indices.filter { m.atoms[it].symbol == symbol }
 
     @Test
-    fun `twenty-three molecules, in the library once, with both languages and atoms that match the formula`() {
-        assertEquals(23, CovalentMolecules.ALL.size)
+    fun `twenty-four molecules, in the library once, with both languages and atoms that match the formula`() {
+        assertEquals(24, CovalentMolecules.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         CovalentMolecules.ALL.forEach { m ->
@@ -102,6 +102,11 @@ class CovalentMoleculesTest {
             assertEquals(id, 1, ofKind(m, "O").count { neighbours(m, it).size == 2 })
             m.atoms.indices.filter { m.atoms[it].symbol != "O" }.forEach { assertEquals(id, around, neighbours(m, it).size) }
         }
+        // N2O5: one O joins the two NO2, each N has three O, and the molecule is twisted out of the plane.
+        val n2o5 = byId.getValue("n2o5")
+        assertEquals(1, ofKind(n2o5, "O").count { neighbours(n2o5, it).size == 2 })
+        ofKind(n2o5, "N").forEach { assertEquals(3, neighbours(n2o5, it).size) }
+        assertTrue(n2o5.atoms.maxOf { it.position.z } - n2o5.atoms.minOf { it.position.z } > 1f)
         // Hydrazine is twisted, not flat; in thionyl chloride S sits above the plane of O, Cl, Cl.
         val n2h4 = byId.getValue("n2h4")
         assertTrue(ofKind(n2h4, "H").map { n2h4.atoms[it].position.z }.let { zs -> zs.max() - zs.min() > 0.8f })
