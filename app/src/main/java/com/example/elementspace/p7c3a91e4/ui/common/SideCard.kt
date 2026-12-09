@@ -9,6 +9,8 @@ import androidx.compose.runtime.remember
 import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
 import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
+import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
@@ -201,11 +203,13 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             maxLines = 2,
         )
         val (label, tone, chip) =
-            when (outcome.result) {
-                is CollideResult.Reacts -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
-                is CollideResult.NoReaction -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
-                is CollideResult.NoExperiment -> Triple(R.string.collide_no_experiment, soft, Color(0xFFE2E5EA))
-                CollideResult.NoCommonReaction -> Triple(R.string.collide_unknown, soft, Color(0xFFE2E5EA))
+            when (collideVerdict(outcome.result, outcome.compounds)) {
+                CollideVerdict.REACTS -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
+                CollideVerdict.NO_REACTION -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
+                CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
+                CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
+                CollideVerdict.NO_EXPERIMENT -> Triple(R.string.collide_no_experiment, soft, Color(0xFFE2E5EA))
+                CollideVerdict.UNKNOWN -> Triple(R.string.collide_unknown, soft, Color(0xFFE2E5EA))
             }
         Text(
             str(label),

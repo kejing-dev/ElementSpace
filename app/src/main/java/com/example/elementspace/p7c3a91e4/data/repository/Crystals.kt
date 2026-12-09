@@ -284,14 +284,15 @@ object Crystals {
         private val shift = FloatArray(3)
 
         init {
-            text.split(",").forEachIndexed { row, part ->
-                Regex("[+-]?[^+-]+").findAll(part.trim()).forEach { term ->
+            // Database entries write them in several ways: "X, Y, Z", "1/2+x,1/2-y,-z", "x+0.5,y,z".
+            text.lowercase().replace(" ", "").split(",").forEachIndexed { row, part ->
+                Regex("[+-]?[^+-]+").findAll(part).forEach { term ->
                     val sign = if (term.value.startsWith("-")) -1 else 1
                     when (val body = term.value.trimStart('+', '-').trim()) {
                         "x" -> rows[row * 3] = sign
                         "y" -> rows[row * 3 + 1] = sign
                         "z" -> rows[row * 3 + 2] = sign
-                        else -> shift[row] = sign * body.substringBefore("/").toFloat() / body.substringAfter("/").toFloat()
+                        else -> shift[row] = sign * body.substringBefore("/").toFloat() / body.substringAfter("/", "1").toFloat()
                     }
                 }
             }

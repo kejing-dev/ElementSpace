@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
+import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
 import com.example.elementspace.p7c3a91e4.ui.reaction.components.EquationLine
 import com.example.elementspace.p7c3a91e4.ui.table.CollideOutcome
 import com.example.elementspace.p7c3a91e4.ui.table.PeriodicTableEvent
@@ -183,11 +185,13 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                     maxLines = 1,
                 )
                 val (label, ink, chip) =
-                    when (outcome.result) {
-                        is CollideResult.Reacts -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
-                        is CollideResult.NoReaction -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
-                        is CollideResult.NoExperiment -> Triple(R.string.collide_no_experiment, Color(0xFF5B6370), Color(0xFFECEEF1))
-                        CollideResult.NoCommonReaction -> Triple(R.string.collide_unknown, Color(0xFF5B6370), Color(0xFFECEEF1))
+                    when (collideVerdict(outcome.result, outcome.compounds)) {
+                        CollideVerdict.REACTS -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
+                        CollideVerdict.NO_REACTION -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
+                        CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
+                        CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
+                        CollideVerdict.NO_EXPERIMENT -> Triple(R.string.collide_no_experiment, Color(0xFF5B6370), Color(0xFFECEEF1))
+                        CollideVerdict.UNKNOWN -> Triple(R.string.collide_unknown, Color(0xFF5B6370), Color(0xFFECEEF1))
                     }
                 Text(
                     str(label),

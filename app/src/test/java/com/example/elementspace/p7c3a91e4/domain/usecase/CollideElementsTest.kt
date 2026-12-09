@@ -41,6 +41,25 @@ class CollideElementsTest {
     }
 
     @Test
+    fun `the verdict does not say no reaction above a list of alloys or compounds`() {
+        fun verdict(a: String, b: String) = collideVerdict(hit(a, b), com.example.elementspace.p7c3a91e4.data.repository.Compounds.between(a, b))
+        assertEquals(CollideVerdict.REACTS, verdict("Na", "Cl"))
+        // Two metals with an alloy in the list; two metals with nothing listed; a noble gas with nothing; one with an oxide made another way.
+        assertEquals(CollideVerdict.ALLOY, verdict("Os", "Ir"))
+        assertEquals(CollideVerdict.ALLOY, verdict("Cu", "Zn"))
+        assertEquals(CollideVerdict.NO_REACTION, verdict("He", "O"))
+        assertEquals(CollideVerdict.NOT_DIRECTLY, verdict("Xe", "O"))
+        assertEquals(CollideVerdict.UNKNOWN, verdict("Cs", "Au"))
+        assertEquals(CollideVerdict.NO_EXPERIMENT, verdict("Og", "H"))
+        // Every pair of elements: "no reaction" stands alone only where nothing is listed below it.
+        val all = elements.values.toList()
+        for (i in all.indices) for (j in i + 1 until all.size) {
+            val made = com.example.elementspace.p7c3a91e4.data.repository.Compounds.between(all[i].symbol, all[j].symbol)
+            if (collideVerdict(collide(all[i], all[j]), made) == CollideVerdict.NO_REACTION) assertTrue("${all[i].symbol}+${all[j].symbol}", made.isEmpty())
+        }
+    }
+
+    @Test
     fun `pairs without a sourced reaction never get an invented one`() {
         assertEquals(CollideResult.NoCommonReaction, hit("C", "N"))
     }

@@ -219,6 +219,8 @@
     <string name="collide_hint_one">%1$s picked; tap another element</string>
     <string name="collide_yes">They react</string>
     <string name="collide_no">No reaction</string>
+    <string name="collide_alloy">No reaction · they alloy</string>
+    <string name="collide_not_directly">No direct reaction</string>
     <string name="collide_no_experiment">No experiment possible</string>
     <string name="collide_unknown">No common direct reaction</string>
     <string name="collide_why">Why</string>

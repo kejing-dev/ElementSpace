@@ -219,6 +219,8 @@
     <string name="collide_hint_one">已选 %1$s，再点一个元素</string>
     <string name="collide_yes">会反应</string>
     <string name="collide_no">不反应</string>
+    <string name="collide_alloy">不反应 · 能成合金</string>
+    <string name="collide_not_directly">不直接反应</string>
     <string name="collide_no_experiment">没法做实验</string>
     <string name="collide_unknown">没有常见的直接反应</string>
     <string name="collide_why">为什么</string>

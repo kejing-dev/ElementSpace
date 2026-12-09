@@ -1,5 +1,7 @@
 package com.example.elementspace.p7c3a91e4.domain.usecase
 
+import com.example.elementspace.p7c3a91e4.domain.model.Compound
+import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
 import com.example.elementspace.p7c3a91e4.domain.model.Element
 import com.example.elementspace.p7c3a91e4.domain.model.ElementCategory
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
@@ -19,6 +21,26 @@ sealed interface CollideResult {
     /** No common direct reaction in the textbooks or the reference; the card links each element's own reactions. */
     data object NoCommonReaction : CollideResult
 }
+
+/** The few words beside the two names: a [CollideResult] read together with what the two elements can make. */
+enum class CollideVerdict { REACTS, NO_REACTION, ALLOY, NOT_DIRECTLY, NO_EXPERIMENT, UNKNOWN }
+
+/**
+ * "No reaction" alone is wrong above a list of compounds or alloys (v1.76.0): two metals that are listed with an
+ * alloy get [CollideVerdict.ALLOY], and a pair that has compounds made by other routes [CollideVerdict.NOT_DIRECTLY].
+ */
+fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVerdict =
+    when (result) {
+        is CollideResult.Reacts -> CollideVerdict.REACTS
+        is CollideResult.NoExperiment -> CollideVerdict.NO_EXPERIMENT
+        CollideResult.NoCommonReaction -> CollideVerdict.UNKNOWN
+        is CollideResult.NoReaction ->
+            when {
+                compounds.isEmpty() -> CollideVerdict.NO_REACTION
+                compounds.all { it.kind == CompoundKind.ALLOY || it.kind == CompoundKind.INTERMETALLIC } -> CollideVerdict.ALLOY
+                else -> CollideVerdict.NOT_DIRECTLY
+            }
+    }
 
 /**
  * Rules, in order: a library reaction between the two simple substances; elements with no
