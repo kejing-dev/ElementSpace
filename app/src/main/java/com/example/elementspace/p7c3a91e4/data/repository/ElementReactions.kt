@@ -12,7 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.AutoReaction
  * GENERATED from spatial-app-factory apps/element-space/polish/M5-reactions-data.py by
  * M5-gen-kotlin.py — edit the data file and regenerate, not this file.
  *
- * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0, 436 since v1.68.0 (rows after M5 were added here by hand), each with its source, drawn
+ * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0, 436 since v1.68.0, 455 since v1.83.0 (rows after M5 were added here by hand), each with its source, drawn
  * by [AutoReaction] as atoms regrouping. Elements with no common reaction get a note instead.
  *
  * v1.52.0: the Greenwood & Earnshaw chapter numbers of the transition metals were one too low (the
@@ -61,6 +61,14 @@ object ElementReactions {
             "J 第十一单元「盐 化肥」" to Src(L10n("人教版九年级《化学》（2012） 第十一单元「盐 化肥」", "PEP Chemistry Grade 9 (2012), Unit 11 (Salts and fertilisers)"), SchoolStage.JUNIOR),
             "X1 第四章第二节「电解池」" to Src(L10n("人教版高中《化学》选择性必修1（2019） 第四章第二节「电解池」", "PEP High-school Chemistry Selective Compulsory 1 (2019), Ch. 4 §2 (Electrolytic cells)"), SchoolStage.SENIOR),
             "S1 第四章第二节「元素周期律」" to Src(L10n("人教版高中《化学》必修第一册（2019） 第四章第二节「元素周期律」", "PEP High-school Chemistry Book 1 (2019), Ch. 4 §2 (The periodic law)"), SchoolStage.SENIOR),
+            // v1.83.0. The section of these two books could not be read when the rows were written, so only the book is named.
+            "X1" to Src(L10n("人教版高中《化学》选择性必修1（2019）", "PEP High-school Chemistry Selective Compulsory 1 (2019)"), SchoolStage.SENIOR),
+            "X2" to Src(L10n("人教版高中《化学》选择性必修2（2019）", "PEP High-school Chemistry Selective Compulsory 2 (2019)"), SchoolStage.SENIOR),
+            // v1.83.0. Papers, where the reaction was not found in Greenwood & Earnshaw (DOIs checked at Crossref).
+            "P Hatchard 1956" to Src(L10n("Hatchard & Parker, Proc. R. Soc. Lond. A 235, 518 (1956), doi:10.1098/rspa.1956.0102", "Hatchard & Parker, Proc. R. Soc. Lond. A 235, 518 (1956), doi:10.1098/rspa.1956.0102"), null),
+            "P Ramette 1965" to Src(L10n("Ramette & Sandford, J. Am. Chem. Soc. 87, 5001 (1965), doi:10.1021/ja00950a005", "Ramette & Sandford, J. Am. Chem. Soc. 87, 5001 (1965), doi:10.1021/ja00950a005"), null),
+            "P Fernelius 1946" to Src(L10n("Fernelius, Burbage & Ballou, Inorganic Syntheses, pp. 227–228 (1946), doi:10.1002/9780470132333.ch73", "Fernelius, Burbage & Ballou, Inorganic Syntheses, pp. 227–228 (1946), doi:10.1002/9780470132333.ch73"), null),
+            "P Kauffman 1963" to Src(L10n("Kauffman, Cowan, Slusarczuk & Kirschner, Inorganic Syntheses, pp. 239–245 (1963), doi:10.1002/9780470132388.ch63", "Kauffman, Cowan, Slusarczuk & Kirschner, Inorganic Syntheses, pp. 239–245 (1963), doi:10.1002/9780470132388.ch63"), null),
             "X1 第二章第二节「化学平衡」" to Src(L10n("人教版高中《化学》选择性必修1（2019） 第二章第二节「化学平衡」", "PEP High-school Chemistry Selective Compulsory 1 (2019), Ch. 2 §2 (Chemical equilibrium)"), SchoolStage.SENIOR),
             "X1 第三章第四节「沉淀溶解平衡」" to Src(L10n("人教版高中《化学》选择性必修1（2019） 第三章第四节「沉淀溶解平衡」", "PEP High-school Chemistry Selective Compulsory 1 (2019), Ch. 3 §4 (Solubility equilibria)"), SchoolStage.SENIOR),
             "X1 第四章第一节「原电池」" to Src(L10n("人教版高中《化学》选择性必修1（2019） 第四章第一节「原电池」", "PEP High-school Chemistry Selective Compulsory 1 (2019), Ch. 4 §1 (Galvanic cells)"), SchoolStage.SENIOR),
@@ -638,6 +646,26 @@ object ElementReactions {
         Row("h_4", "CaH2 + 2H2O = Ca(OH)2 + 2H2", "", "r", "G 第 3 章「Hydrogen」", "氢化钙遇水立刻放出氢气，可以随身带着制氢，也用来除去溶剂里的水", "Calcium hydride gives hydrogen at once with water: a portable source of hydrogen, also used to dry solvents"),
         Row("hg_7", "HgS + O2 = Hg + SO2", "heat", "r", "G 第 29 章「Mercury」", "在空气里焙烧朱砂，汞变成蒸气逸出，冷凝后得到液态的汞", "Cinnabar roasted in air gives mercury vapour, which is condensed to the liquid metal"),
         Row("xe_4", "2XeF2 + 2H2O = 2Xe + 4HF + O2", "", "r", "G 第 18 章「Xenon」", "二氟化氙在水里慢慢分解，放出氙气和氧气", "Xenon difluoride slowly decomposes in water, giving off xenon and oxygen"),
+        // ---- v1.83.0: reactions of the polyatomic ions and the complexes (added by hand) ----
+        Row("fe_17", "FeCl3 + 3KSCN <=> Fe(SCN)3 + 3KCl", "", "x", "S1 第三章第一节「铁及其化合物」", "溶液立刻变成红色：检验 Fe³⁺ 最灵敏的方法；Fe²⁺ 没有这个现象", "The solution turns red at once: the most sensitive test for Fe³⁺; Fe²⁺ does not do this"),
+        Row("fe_18", "FeCl2 + K3[Fe(CN)6] = KFe[Fe(CN)6] + 2KCl", "", "x", "X1", "生成蓝色沉淀：用铁氰化钾检验 Fe²⁺", "A blue precipitate: potassium ferricyanide is the test for Fe²⁺"),
+        Row("fe_19", "FeCl3 + K4[Fe(CN)6] = KFe[Fe(CN)6] + 3KCl", "", "x", "G 第 25 章「Iron」", "生成普鲁士蓝：三百年前发现的蓝色颜料。这里写的是含钾的简式，书里常写作 Fe₄[Fe(CN)₆]₃·xH₂O", "Prussian blue forms: the blue pigment discovered three centuries ago. This is the simple formula with potassium; books often write Fe₄[Fe(CN)₆]₃·xH₂O"),
+        Row("fe_20", "2K3[Fe(C2O4)3] = 2FeC2O4 + 3K2C2O4 + 2CO2", "light", "dr", "P Hatchard 1956", "翠绿色晶体见光分解：Fe³⁺ 变成 Fe²⁺，草酸根被氧化成 CO₂；可以用来测量光的强弱", "The emerald-green crystals decompose in light: Fe³⁺ becomes Fe²⁺ and oxalate is oxidised to CO₂; used to measure light"),
+        Row("s_16", "Na2S2O3 + H2SO4 = Na2SO4 + S + SO2 + H2O", "", "r", "X1", "溶液慢慢变浑浊，析出淡黄色的硫，并放出有刺激性气味的气体；常用它比较浓度、温度对反应速率的影响", "The solution slowly turns cloudy with pale-yellow sulfur and gives off a pungent gas; used to compare how concentration and temperature change the rate"),
+        Row("s_17", "2Na2S2O3 + I2 = Na2S4O6 + 2NaI", "", "r", "G 第 15 章「Sulfur」", "碘的棕色褪去：滴定碘的标准方法（碘量法）", "The brown of iodine disappears: the standard way to titrate iodine"),
+        Row("i_6", "KI + I2 <=> KI3", "", "c", "P Ramette 1965", "碘几乎不溶于水，却易溶于碘化钾溶液，得到棕色的溶液", "Iodine hardly dissolves in water but dissolves readily in potassium iodide solution, giving a brown solution"),
+        Row("cr_6", "2K2CrO4 + H2SO4 <=> K2Cr2O7 + K2SO4 + H2O", "", "x", "G 第 23 章「Chromium」", "加酸，黄色溶液变成橙色；再加碱又变回黄色", "With acid the yellow solution turns orange; with alkali it turns yellow again"),
+        Row("p_8", "H3PO4 + 3NaOH = Na3PO4 + 3H2O", "", "x", "G 第 12 章「Phosphorus」", "磷酸是三元酸，分三步被中和，最后得到磷酸钠", "Phosphoric acid has three acidic hydrogens and is neutralised in three steps, ending at sodium phosphate"),
+        Row("n_16", "2NaN3 = 2Na + 3N2", "heat", "dr", "G 第 11 章「Nitrogen」", "叠氮化钠受热分解，瞬间放出大量氮气：汽车安全气囊曾靠它充气", "Sodium azide decomposes when heated, releasing a large volume of nitrogen in an instant: it used to inflate car airbags"),
+        Row("b_6", "BF3 + NaF = NaBF4", "", "c", "G 第 6 章「Boron」", "三氟化硼缺电子，接受氟离子的一对电子，变成正四面体的 BF₄⁻", "Electron-deficient boron trifluoride accepts a pair of electrons from fluoride and becomes tetrahedral BF₄⁻"),
+        Row("cu_14", "CuSO4 + 4NH3 = [Cu(NH3)4]SO4", "", "c", "X2", "滴加氨水先出现蓝色沉淀，氨水过量后沉淀溶解，得到深蓝色的透明溶液", "Ammonia solution first gives a blue precipitate; with excess it dissolves to a clear deep-blue solution"),
+        Row("ag_10", "AgCl + 2NH3 = [Ag(NH3)2]Cl", "", "c", "X2", "白色的氯化银沉淀溶解在氨水里", "The white precipitate of silver chloride dissolves in ammonia solution"),
+        Row("ni_7", "NiCl2 + 6NH3 = [Ni(NH3)6]Cl2", "", "c", "G 第 27 章「Nickel」", "绿色溶液加过量氨水，变成蓝紫色", "The green solution turns blue-violet with excess ammonia solution"),
+        Row("ni_8", "Ni(CN)2 + 2KCN = K2[Ni(CN)4]", "", "c", "P Fernelius 1946", "氰化镍沉淀溶于过量的氰化钾溶液，得到黄色溶液（氰化物剧毒）", "Nickel cyanide dissolves in excess potassium cyanide solution to a yellow solution (cyanide is extremely toxic)"),
+        Row("au_4", "4Au + 8NaCN + O2 + 2H2O = 4Na[Au(CN)2] + 4NaOH", "", "r", "G 第 28 章「Gold」", "氰化法提金：金在通空气的氰化钠稀溶液里慢慢溶解（氰化物剧毒）", "Cyanide leaching: gold slowly dissolves in dilute, aerated sodium cyanide solution (cyanide is extremely toxic)"),
+        Row("al_17", "6HF + 3NaAlO2 = Na3[AlF6] + 3H2O + Al2O3", "", "x", "G 第 7 章「Aluminium」", "人工合成冰晶石：氢氟酸和偏铝酸钠反应。天然的冰晶石很少，电解铝用的都是合成的", "Making cryolite from hydrofluoric acid and sodium aluminate: the mineral is rare, so the cryolite used in aluminium smelting is synthetic"),
+        Row("si_11", "SiF4 + 2HF = H2[SiF6]", "", "c", "G 第 17 章「Fluorine」", "四氟化硅被氢氟酸吸收，生成氟硅酸", "Silicon tetrafluoride is taken up by hydrofluoric acid as fluorosilicic acid"),
+        Row("pt_4", "K2[PtCl4] + 2NH3 = [PtCl2(NH3)2] + 2KCl", "", "x", "P Kauffman 1963", "氨取代两个相邻的氯，得到黄色的顺铂", "Ammonia replaces two neighbouring chlorides, giving yellow cisplatin"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

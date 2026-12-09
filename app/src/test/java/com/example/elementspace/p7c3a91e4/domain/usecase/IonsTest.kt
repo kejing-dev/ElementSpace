@@ -175,7 +175,8 @@ class IonsTest {
             assertTrue(m.id, rows.dropWhile { it.kind != CompoundKind.ION }.all { it.kind == CompoundKind.ION })
         }
         val reactions = com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository()
-        assertEquals(12, Ions.ALL.count { it.reactionIds.isNotEmpty() })
+        // Every ion but ClO4- and PF6- has a reaction of the library since v1.83.0 (no checked source was found for those two).
+        assertEquals(listOf("perchlorate", "hexafluorophosphate"), Ions.ALL.filter { it.reactionIds.isEmpty() }.map { it.id })
         Ions.ALL.forEach { m ->
             m.reactionIds.forEach { id ->
                 val reaction = reactions.reaction(id)

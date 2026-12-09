@@ -59,7 +59,10 @@ class ReactionLibraryTest {
             // Textbook first; elements the textbooks skip cite Greenwood & Earnshaw (M5).
             val textbook = reaction.source.zh.contains("人教版") && reaction.source.en.contains("PEP")
             val reference = reaction.source.zh.contains("Greenwood") && reaction.source.en.contains("Greenwood")
-            assertTrue(reaction.id, textbook || reference)
+            // Four reactions that were not found in either (v1.83.0) cite a paper, with its DOI, in both languages.
+            val paper = Regex("\\((19|20)\\d\\d\\), doi:10\\.").containsMatchIn(reaction.source.zh) && reaction.source.zh == reaction.source.en
+            assertTrue(reaction.id, textbook || reference || paper)
+            if (paper) assertTrue(reaction.id, reaction.id in setOf("fe_20", "i_6", "ni_8", "pt_4"))
             reaction.steps.forEach { step ->
                 assertTrue(step.title.zh.isNotBlank() && step.title.en.isNotBlank())
                 assertTrue(step.why.zh.isNotBlank() && step.why.en.isNotBlank())

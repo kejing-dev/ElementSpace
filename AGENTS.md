@@ -1090,6 +1090,26 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.83.0 (branch `next`, 2026-12-09): 19 reactions of the ions and complexes, linked from their cards; sources checked
+
+Not to QA yet (round 12 is on v1.78.0). No Tripo credits used (total 9890, balance 13400).
+
+- **`ElementReactions.ROWS`** 436 → 455, added by hand at the end (the data file `M5-reactions-data.py` is not regenerated): Fe³⁺ + KSCN (`fe_17`), Fe²⁺ + K₃[Fe(CN)₆] (`fe_18`), Prussian blue (`fe_19`), ferrioxalate in light (`fe_20`), thiosulfate + acid (`s_16`) and + iodine (`s_17`), KI + I₂ ⇌ KI₃ (`i_6`), chromate ⇌ dichromate (`cr_6`), H₃PO₄ + 3NaOH (`p_8`), NaN₃ → Na + N₂ (`n_16`), BF₃ + NaF (`b_6`), [Cu(NH₃)₄]SO₄ (`cu_14`), AgCl + NH₃ (`ag_10`), [Ni(NH₃)₆]Cl₂ (`ni_7`), K₂[Ni(CN)₄] (`ni_8`), gold cyanidation (`au_4`), synthetic cryolite (`al_17`), H₂[SiF₆] (`si_11`), K₂[PtCl₄] → cisplatin (`pt_4`). Every equation was checked for balance by a script.
+- **Sources were first written from memory, then checked** (总控 asked for this before the commit). The check is `polish/v1.83.0-reaction-sources.md` (factory): Google Books search-inside for Greenwood & Earnshaw 2nd ed., fetched courseware pages for PEP, Crossref for papers. What came of it:
+  - **Confirmed as written**: `fe_17` (PEP 必修第一册 第三章第一节, seen on third-party courseware for that section, not in the book itself), `s_17` (G ch. 15), `cr_6` (G ch. 23, p. 1009; the book gives the ionic equilibrium), `p_8` (G ch. 12), `n_16` (G ch. 11, p. 409; the airbag remark in the caption is not from the book), `b_6` (G ch. 6), `ni_7` (G ch. 27), `au_4` (G ch. 28, p. 1175; equation in full on p. 322), `fe_19` (G ch. 25, p. 1094; the caption says the book writes Prussian blue as Fe₄[Fe(CN)₆]₃·xH₂O, the equation uses KFe[Fe(CN)₆]).
+  - **Corrected**: `si_11` moved from ch. 9 to ch. 17 (p. 809, HF manufacture). `al_17` rewritten to the book's route, 6HF + 3NaAlO₂ → Na₃AlF₆ + 3H₂O + Al₂O₃ (G ch. 7, p. 219; only the left side was seen in the snippet, the right side is what balances it).
+  - **Paper instead of the book** (reaction not found in Greenwood; DOIs fetched from Crossref by me as well): `fe_20` Hatchard & Parker 1956, `i_6` Ramette & Sandford 1965, `ni_8` Fernelius, Burbage & Ballou, Inorganic Syntheses 1946, `pt_4` Kauffman et al., Inorganic Syntheses 1963. For each the title covers the reaction; the equation as written was not read in the paper. Crossref gives no volume number for Inorganic Syntheses, so none is written.
+  - **Book only, no section** (new source keys `X1`, `X2`): `fe_18`, `s_16`, `cu_14`, `ag_10`. No page showing the 2019 PEP text could be fetched; search listings agree with the sections I remembered for three of them, which is a hint and not evidence. Whether the 2019 book writes the Fe²⁺ precipitate as KFe[Fe(CN)₆] (as `fe_18` does) is not confirmed either. Reading the three textbook PDFs would settle these rows.
+  - **Removed, nothing found**: Ag₂CrO₄ (`cr_7`), 4KClO₃ → 3KClO₄ + KCl (`cl_12`), AgCN + KCN (`ag_11`), Zn(OH)₂ + NH₃ (`zn_11`). They can come back with a checked source.
+- **`ReactionLibraryTest`** used to demand PEP or Greenwood in every source; it now also accepts a dated paper with a DOI, for exactly those four ids.
+- **Cards**: `Ions.REACTIONS` covers 19 of the 21 ions (ClO₄⁻ and PF₆⁻ have none). New `Complexes.REACTIONS`: 18 of the 27 complexes offer reactions on their second page; the aqua ions point at the reactions whose solutions they colour (Fe + HCl, rust + HCl, CuO + H₂SO₄ ...).
+- **Left out**: the [Co(H₂O)₆]²⁺ ⇌ [CoCl₄]²⁻ and [Cu(H₂O)₄]²⁺ ⇌ [CuCl₄]²⁻ equilibria: the reaction player takes whole formulas, not ions with charges.
+- **The same doubt applies to older rows**: the 436 earlier reactions and the card texts of v1.80.0–v1.82.0 cite sections and chapters that were also written from memory. They were not rechecked here.
+- **Cold-start stalls remeasured on v1.82.0** (`polish/v1.82.0-stalls.md`, QA's conditions, 3 guided runs + 1 window run, host load 7.2–13.4): 371 ms on the first data-cleared cold start after install, 0 everywhere else. v1.78.0 measured 370 ms the same way, so the 633 ms the screenshot script logged was not a regression. The collide group was not run.
+- **Tests**: 217 (216 + 1 in `ComplexesTest`: linked reactions exist, hold the metal, and show the complex's formula).
+- **Looked at on emulator-5562** (`polish/v1.83.0-shots.sh`, before the sources were corrected and the four rows removed): second page of six cards in Chinese and three in English with their reaction buttons; `fe_17`, `cu_14`, `au_4`, `fe_20`, `s_16` in the reaction player. The 36- and 44-atom pictures (`au_4`, `fe_20`) are drawn very small. After the corrections: `al_17` (rewritten), `pt_4` and `fe_18` in the reaction player; the `fe_18` picture is small too.
+- **Not done**: no headset run; reaction buttons looked at, not tapped.
+
 ## v1.82.0 (branch `next`, 2026-12-09): 17 more complexes from measured structures; complex ions in 碰一碰
 
 Not to QA yet (round 12 is on v1.78.0). No Tripo credits used (total 9890, balance 13400).

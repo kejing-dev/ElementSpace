@@ -382,7 +382,9 @@ object Ions {
             "chlorate" to listOf("o_3", "cl_11"),
             "sulfate" to listOf("ba_1", "s_11"),
             "permanganate" to listOf("o_2", "mn_6"),
-            "dichromate" to listOf("cr_3"),
+            "dichromate" to listOf("cr_3", "cr_6"), "chromate" to listOf("cr_6"),
+        "phosphate" to listOf("p_8"), "thiosulfate" to listOf("s_16", "s_17"), "thiocyanate" to listOf("fe_17"), "triiodide" to listOf("i_6"),
+        "azide" to listOf("n_16"), "tetrafluoroborate" to listOf("b_6"),
             "peroxide_ion" to listOf("na_2", "na_4", "na_11"),
         )
 

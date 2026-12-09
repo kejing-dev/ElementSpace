@@ -233,4 +233,24 @@ class ComplexesTest {
         assertEquals(listOf("[Fe(CN)6]⁴⁻", "[Fe(CN)6]³⁻"), Compounds.TERNARY.getValue(setOf("Fe", "C", "N")).filter { it.kind == CompoundKind.COMPLEX }.map { it.shown })
         assertEquals(5, Compounds.ALL.values.flatten().count { it.kind == CompoundKind.COMPLEX })
     }
+
+    @Test
+    fun `linked reactions exist and their equations hold the metal of the complex`() {
+        val reactions = com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository()
+        assertEquals(18, Complexes.ALL.count { it.reactionIds.isNotEmpty() })
+        Complexes.ALL.forEach { m ->
+            assertEquals(m.id, m.reactionIds.size, m.reactionIds.toSet().size)
+            m.reactionIds.forEach { id ->
+                val reaction = reactions.reaction(id)
+                assertTrue("${m.id} -> $id", reaction != null)
+                val inEquation = (reaction!!.reactants + reaction.products).flatMap { ChemicalFormula.count(it.formula).keys }.toSet()
+                assertTrue("${m.id} -> $id", m.atoms[metal(m)].symbol in inEquation)
+            }
+        }
+        // The reactions written for a complex show its formula in the equation.
+        mapOf("cu_14" to "[Cu(NH3)4]SO4", "ag_10" to "[Ag(NH3)2]Cl", "fe_18" to "K3[Fe(CN)6]", "au_4" to "Na[Au(CN)2]", "pt_4" to "K2[PtCl4]", "fe_20" to "K3[Fe(C2O4)3]").forEach { (id, formula) ->
+            val r = reactions.reaction(id)!!
+            assertTrue(id, (r.reactants + r.products).any { it.formula == formula })
+        }
+    }
 }

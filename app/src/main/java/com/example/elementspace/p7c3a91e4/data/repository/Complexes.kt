@@ -570,7 +570,21 @@ object Complexes {
             ),
         )
 
-    val ALL: List<Molecule> = ENTRIES.map { it.molecule }
+    /**
+     * Reactions of the library that make, use or test for the complex (v1.83.0); the card's second page offers them.
+     * The aqua ions are linked to the reactions whose solution they colour.
+     */
+    private val REACTIONS: Map<String, List<String>> =
+        mapOf(
+            "cu_nh3_4" to listOf("cu_14", "cu_3"), "cu_h2o_6" to listOf("cu_10", "cu_14"), "ag_nh3_2" to listOf("ag_10"),
+            "fe_cn_6" to listOf("fe_19"), "fe_cn_6_3" to listOf("fe_18"), "cisplatin" to listOf("pt_4"), "pt_cl_4" to listOf("pt_4"),
+            "ni_co_4" to listOf("ni_2", "ni_6"), "co_h2o_6" to listOf("co_2"), "fe_h2o_6_3" to listOf("fe_14", "fe_17", "fe_4"),
+            "fe_h2o_6_2" to listOf("fe_2", "fe_10", "fe_18"), "al_h2o_6" to listOf("al_11", "al_14"),
+            "ni_nh3_6" to listOf("ni_7"), "ni_cn_4" to listOf("ni_8"), "al_f_6" to listOf("al_17", "al_12"), "si_f_6" to listOf("si_3", "si_11"),
+            "au_cn_2" to listOf("au_4"), "fe_ox_3" to listOf("fe_20"),
+        )
+
+    val ALL: List<Molecule> = ENTRIES.map { e -> REACTIONS[e.molecule.id]?.let { e.molecule.copy(reactionIds = it) } ?: e.molecule }
 
     val REFERENCE: Map<String, Reference> = ENTRIES.associate { it.molecule.id to it.reference }
 }
