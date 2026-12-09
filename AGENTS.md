@@ -1090,6 +1090,20 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.79.0 (branch `next`, 2026-12-08): 19 molecules of food, medicine and the senses
+
+Not to QA yet (round 12 is on v1.78.0, which is what `main` holds). No Tripo credits used (total 9890, balance 13400).
+
+- **New organic molecules** (58 → 77, all `Skeleton.LIFE`): sugars `fructose` (β-D-fructopyranose, CID 24310), `sucrose`, `ribose` / `deoxyribose` (β-furanoses, a compare pair); amino acids `l_phenylalanine`, `l_glutamic`, `l_cysteine`, `l_proline`; fatty acids `palmitic`, `oleic` / `elaidic` (cis / trans compare pair); `artemisinin`, `pfoa`, `terephthalic`, `capsaicin`, `retinal_cis` / `retinal_trans` (compare pair), `dopamine`, `penicillin_g`. Sugars and retinals are asked for by CID, because the name alone does not fix the ring form or the double-bond geometry.
+- **Stearic acid is not there because PubChem computes no conformer for it** (too flexible); palmitic acid, which the PEP book also names, stands for the saturated acids.
+- **`EXTENDED` in `tools/pubchem_molecules.py`**: PubChem's first conformer of oleic acid, elaidic acid and capsaicin is folded up (elaidic acid 11 Å end to end, shorter than oleic), which made the cis / trans comparison meaningless. For these three the tool takes the most stretched-out of the (up to ten) conformers PubChem offers. **`STRAIGHTENED`**: even that conformer of the two C18 acids has a turn in the chain (elaidic acid looked as bent as oleic on the emulator), so for `oleic` and `elaidic` the tool then turns every C–C single bond with a carbon on both sides to anti (180°); bond lengths and angles stay PubChem's and the double bond is untouched. These two are therefore not a PubChem conformer as such, and their cards say the single bonds were turned straight and that the real molecule flexes. The other 74 geometries are PubChem's first conformer and byte-identical to before.
+- **Sources**: sugars, amino acids and terephthalic acid cite the PEP book by chapter; the rest cite a paper with its DOI, each checked against Crossref this round: Tu 2011 (artemisinin), List 2000 (proline), Trang 2022 (PFOA), Caterina 1997 (capsaicin), Wald 1968 Nobel lecture (retinal), Carlsson 1957 (dopamine), Crowfoot et al. 1949 (penicillin), Mozaffarian 2006 (trans fat). Melting points of the three fatty acids are PubChem's experimental values. `OrganicMoleculesTest` accepts a source with `doi:10.` as well as a book.
+- **From memory, not checked against a source this round**: the other property sentences (Ikeda 1908, the aspartame warning, disulfide bonds and perms, RNA hydrolysing through its 2′-OH, the 43 °C threshold of TRPV1, "less than a picosecond" for retinal, Hodgkin 1945, IARC 2023, 1972 for artemisinin) and which PEP chapter names which compound.
+- **Frontier links**: 24 topics carry models (was 21): artemisinin → `artemisinin`, organocatalysis → `l_proline`, pfas → `pfoa`; petase gets `terephthalic` beside `glycol`.
+- **Test ranges**: a bond to sulfur may be 1.6–1.9 Å (penicillin's ring C–S is 1.86 Å) and S–H 1.3–1.4 Å (cysteine).
+- **Looked at on emulator-5562** (Chinese): all 19 models, the three compare cards, the four topic pages with their buttons; English: oleic acid, penicillin G, sucrose only. The screenshot script logged one busy period of 361 ms, on the first model opened after a cold start (oleic acid, 54 atoms).
+- **Not done**: no headset run; no stall script; the new buttons were looked at, not tapped.
+
 ## v1.78.0 (branch `next`, 2026-12-08): 15 ring molecules (heterocycles, fused aromatics, the other bases), and model buttons that stay in view
 
 - **New organic molecules** (43 → 58 in `OrganicMolecules.kt`, geometry from PubChem through `tools/pubchem_molecules.py` as before): `pyridine`, `pyrrole`, `furan`, `thiophene`, `imidazole`, `methyltriazole`, `indole`, `quinoline`, `naphthalene`, `anthracene`, `pentacene`, `methylguanine`, `methylcytosine`, `thymine`, `uracil`.

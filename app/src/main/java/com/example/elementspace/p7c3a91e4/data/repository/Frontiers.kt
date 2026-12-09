@@ -107,6 +107,7 @@ object Frontiers {
                         Paper("List, Lerner, Barbas", "Proline-Catalyzed Direct Asymmetric Aldol Reactions", "J. Am. Chem. Soc. 122, 2395–2396", 2000, "10.1021/ja994280y"),
                         Paper("Ahrendt, Borths, MacMillan", "New Strategies for Organic Catalysis: The First Highly Enantioselective Organocatalytic Diels–Alder Reaction", "J. Am. Chem. Soc. 122, 4243–4244", 2000, "10.1021/ja000092s"),
                     ),
+                models = listOf("l_proline"),
             ),
             FrontierTopic(
                 id = "li_ion",
@@ -410,7 +411,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 8, 1),
                 papers = listOf(Paper("Yoshida, Hiraga, Takehana, Taniguchi, Yamaji, Maeda, Toyohara, Miyamoto, Kimura, Oda", "A bacterium that degrades and assimilates poly(ethylene terephthalate)", "Science 351, 1196–1199", 2016, "10.1126/science.aad6359")),
-                models = listOf("glycol"),
+                models = listOf("terephthalic", "glycol"),
             ),
             FrontierTopic(
                 id = "co2_reduction",
@@ -724,6 +725,7 @@ object Frontiers {
                 ),
                 elements = listOf(9, 6),
                 papers = listOf(Paper("Trang, Li, Xue, Ateia et al.", "Low-temperature mineralization of perfluorocarboxylic acids", "Science 377, 839–845", 2022, "10.1126/science.abm8868")),
+                models = listOf("pfoa"),
             ),
             FrontierTopic(
                 id = "robot_chemist",
@@ -1042,6 +1044,7 @@ object Frontiers {
                 ),
                 elements = listOf(8, 6, 1, 26),
                 papers = listOf(Paper("Tu", "The discovery of artemisinin (qinghaosu) and gifts from Chinese medicine", "Nature Medicine 17, 1217–1220", 2011, "10.1038/nm.2471")),
+                models = listOf("artemisinin"),
             ),
             FrontierTopic(
                 id = "mrna",

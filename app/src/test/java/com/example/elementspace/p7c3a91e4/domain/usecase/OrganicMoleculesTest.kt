@@ -19,14 +19,14 @@ class OrganicMoleculesTest {
     private fun valence(m: Molecule, i: Int) = m.bonds.filter { it.a == i || it.b == i }.sumOf { it.valence.toDouble() }
 
     @Test
-    fun `fifty-eight molecules, unique in the library, with both languages, a book or paper and a PubChem source`() {
-        assertEquals(58, all.size)
+    fun `seventy-seven molecules, unique in the library, with both languages, a book or paper and a PubChem source`() {
+        assertEquals(77, all.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         all.forEach { m ->
             assertTrue(m.id, m.id in library)
             listOf(m.name, m.geometry, m.property, m.source).forEach { assertTrue(m.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
-            assertTrue(m.id, listOf("人教版", "Clayden", "Science 325").any { m.source.zh.contains(it) } && m.source.zh.contains("PubChem CID") && m.source.en.contains("PubChem CID"))
+            assertTrue(m.id, listOf("人教版", "Clayden", "Science 325", "doi:10.").any { m.source.zh.contains(it) } && m.source.zh.contains("PubChem CID") && m.source.en.contains("PubChem CID"))
         }
     }
 
@@ -53,8 +53,11 @@ class OrganicMoleculesTest {
             }
             m.bonds.forEach { b ->
                 val d = m.atoms[b.a].position.distanceTo(m.atoms[b.b].position)
-                val hydrogen = m.atoms[b.a].symbol == "H" || m.atoms[b.b].symbol == "H"
-                assertTrue("${m.id} ${b.a}-${b.b} $d", if (hydrogen) d in 0.9f..1.15f else d in 1.15f..1.85f)
+                val pair = setOf(m.atoms[b.a].symbol, m.atoms[b.b].symbol)
+                // Sulfur is a bigger atom than C, N or O: S–H (cysteine) is 1.34 Å, and the C–S bonds of penicillin's
+                // five-membered ring reach 1.86 Å.
+                val range = if (pair == setOf("S", "H")) 1.3f..1.4f else if ("H" in pair) 0.9f..1.15f else if ("S" in pair) 1.6f..1.9f else 1.15f..1.85f
+                assertTrue("${m.id} ${b.a}-${b.b} $d", d in range)
             }
             val bonded = m.bonds.map { setOf(it.a, it.b) }.toSet()
             for (i in m.atoms.indices) for (j in i + 1 until m.atoms.size) {

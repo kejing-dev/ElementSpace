@@ -37,6 +37,13 @@ SPEC = [
     ("methyltriazole", 140119), ("indole", "indole"), ("quinoline", "quinoline"),
     ("naphthalene", "naphthalene"), ("anthracene", "anthracene"), ("pentacene", "pentacene"),
     ("methylguanine", 135403591), ("methylcytosine", 79143), ("thymine", "thymine"), ("uracil", "uracil"),
+    # v1.79.0: sugars, amino acids, fatty acids, and molecules of medicine and the senses. CIDs are given where the
+    # name alone would not fix the ring form (sugars) or the double-bond geometry (retinal).
+    ("fructose", 24310), ("sucrose", 5988), ("ribose", 447347), ("deoxyribose", 439576),
+    ("l_phenylalanine", 6140), ("l_glutamic", 33032), ("l_cysteine", 5862), ("l_proline", 145742),
+    ("palmitic", 985), ("oleic", 445639), ("elaidic", 637517),
+    ("artemisinin", 68827), ("pfoa", 9554), ("terephthalic", 7489), ("capsaicin", 1548943),
+    ("retinal_cis", 5280490), ("retinal_trans", 638015), ("dopamine", 681), ("penicillin_g", 5904),
 ]
 
 SYMBOLS = {1: "H", 6: "C", 7: "N", 8: "O", 9: "F", 15: "P", 16: "S", 17: "Cl", 35: "Br", 53: "I"}
@@ -95,6 +102,78 @@ ACIDS = [
 ]
 
 
+# PubChem's first conformer of a long flexible chain is usually folded up. For these the most stretched-out one of the
+# conformers PubChem offers is taken instead, so that a cis double bond shows as a bend and a trans one does not.
+EXTENDED = {"oleic", "elaidic", "capsaicin"}
+
+# Even the most stretched-out conformer PubChem offers of the two C18 acids has a turn somewhere along the chain, which
+# hides the one difference the pair is there to show. For these the chain is straightened: every C–C single bond that
+# has a carbon on both sides is turned until the four carbons around it are anti (180°). Bond lengths and bond angles
+# stay PubChem's; the double bond is not touched, so cis stays a bend and trans stays straight.
+STRAIGHTENED = {"oleic", "elaidic"}
+
+
+def straighten(symbols, xyz, bonds):
+    import math
+
+    def sub(p, q): return (p[0] - q[0], p[1] - q[1], p[2] - q[2])
+    def dot(p, q): return p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+    def cross(p, q): return (p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0])
+    def unit(p):
+        n = math.sqrt(dot(p, p))
+        return (p[0] / n, p[1] / n, p[2] / n)
+
+    def dihedral(a, b, c, d):
+        b1, b2, b3 = sub(b, a), sub(c, b), sub(d, c)
+        n1, n2 = cross(b1, b2), cross(b2, b3)
+        return math.atan2(dot(cross(n1, n2), unit(b2)), dot(n1, n2))
+
+    xyz = list(xyz)
+    near = {i: [] for i in range(len(symbols))}
+    for i, j, _ in bonds:
+        near[i].append(j)
+        near[j].append(i)
+    for b, c, order in bonds:
+        if order != 1 or symbols[b] != "C" or symbols[c] != "C":
+            continue
+        before = [n for n in near[b] if n != c and symbols[n] == "C"]
+        after = [n for n in near[c] if n != b and symbols[n] == "C"]
+        if len(before) != 1 or len(after) != 1:
+            continue
+        side, todo = {c}, [c]  # everything on c's side of the bond (the molecule has no ring)
+        while todo:
+            for n in near[todo.pop()]:
+                if n != b and n not in side:
+                    side.add(n)
+                    todo.append(n)
+        turn = math.pi - dihedral(xyz[before[0]], xyz[b], xyz[c], xyz[after[0]])
+        axis, origin = unit(sub(xyz[c], xyz[b])), xyz[b]
+        for n in side:  # Rodrigues' rotation about the b–c axis
+            v = sub(xyz[n], origin)
+            k = cross(axis, v)
+            f = dot(axis, v) * (1 - math.cos(turn))
+            xyz[n] = tuple(origin[m] + v[m] * math.cos(turn) + k[m] * math.sin(turn) + axis[m] * f for m in range(3))
+    return xyz
+
+
+def most_extended(cid):
+    def get(url):
+        request = urllib.request.Request(url, headers={"User-Agent": "molecule-fetch/1.0"})
+        return json.load(urllib.request.urlopen(request, timeout=40))
+
+    ids = get(f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/conformers/JSON")["InformationList"]["Information"][0]["ConformerID"]
+    best = None
+    for conformer_id in ids:
+        record = get(f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/conformers/{conformer_id}/JSON")["PC_Compounds"][0]
+        time.sleep(0.3)
+        xyz = record["coords"][0]["conformers"][0]
+        heavy = [(xyz["x"][i], xyz["y"][i], xyz["z"][i]) for i, e in enumerate(record["atoms"]["element"]) if e != 1]
+        span = max(sum((p[k] - q[k]) ** 2 for k in range(3)) for p in heavy for q in heavy)
+        if best is None or span > best[0]:
+            best = (span, record)
+    return best[1]["coords"]
+
+
 def main():
     acids = len(sys.argv) > 1 and sys.argv[1] == "acids"
     name = "OxoacidGeometry" if acids else "OrganicGeometry"
@@ -103,14 +182,18 @@ def main():
     for app_id, query in (ACIDS if acids else SPEC):
         c = fetch(query)
         time.sleep(0.35)
+        if app_id in EXTENDED:
+            c["coords"] = most_extended(c["id"]["id"]["cid"])
         aids = c["atoms"]["aid"]
         index = {aid: i for i, aid in enumerate(aids)}
         symbols = [SYMBOLS[e] for e in c["atoms"]["element"]]
         conformer = c["coords"][0]["conformers"][0]
         coord_index = {aid: i for i, aid in enumerate(c["coords"][0]["aid"])}
         xyz = [(conformer["x"][coord_index[a]], conformer["y"][coord_index[a]], conformer["z"][coord_index[a]]) for a in aids]
-        cx, cy, cz = (sum(p[k] for p in xyz) / len(xyz) for k in range(3))
         bonds = [(index[a], index[b], o) for a, b, o in zip(c["bonds"]["aid1"], c["bonds"]["aid2"], c["bonds"]["order"])]
+        if app_id in STRAIGHTENED:
+            xyz = straighten(symbols, xyz, bonds)
+        cx, cy, cz = (sum(p[k] for p in xyz) / len(xyz) for k in range(3))
         rings = benzene_rings(symbols, bonds)
         # Fused six-membered rings (naphthalene, quinoline, pentacene) stay as PubChem writes them, single and double
         # bonds in turn: marking the one ring that happens to alternate would draw the rings of one molecule two ways.

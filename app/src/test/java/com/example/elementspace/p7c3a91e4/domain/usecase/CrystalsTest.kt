@@ -168,8 +168,8 @@ class CrystalsTest {
             }
         }
         // v1.77.0: a topic shows a model only of a substance its own text names, and 15 topics do.
-        assertEquals(21, Frontiers.ALL.count { it.models.isNotEmpty() })
-        val named = mapOf("cdse" to "硒化镉", "licoo2" to "钴酸锂", "h2s" to "硫化氢", "glycol" to "乙二醇", "co" to "一氧化碳", "methane" to "甲烷", "ethylene" to "乙烯", "nh3" to "氨", "tio2" to "二氧化钛", "acetylene" to "乙炔", "nai" to "碘化钠", "gan" to "氮化镓", "transplatin" to "反铂", "ccl2f2" to "氟利昂", "nacl" to "食盐", "yba2cu3o7" to "钇钡铜氧", "la2cuo4" to "镧", "lifepo4" to "磷酸铁锂", "h3s" to "硫化氢", "methyltriazole" to "三唑", "pentacene" to "并五苯", "pyrrole" to "吡咯", "pyridine" to "吡啶", "indole" to "吲哚", "quinoline" to "喹啉", "thiophene" to "噻吩", "uracil" to "尿苷", "adenine" to "碱基", "thymine" to "碱基", "methylguanine" to "碱基", "methylcytosine" to "碱基")
+        assertEquals(24, Frontiers.ALL.count { it.models.isNotEmpty() })
+        val named = mapOf("artemisinin" to "青蒿素", "l_proline" to "脯氨酸", "pfoa" to "全氟辛酸", "terephthalic" to "对苯二甲酸", "cdse" to "硒化镉", "licoo2" to "钴酸锂", "h2s" to "硫化氢", "glycol" to "乙二醇", "co" to "一氧化碳", "methane" to "甲烷", "ethylene" to "乙烯", "nh3" to "氨", "tio2" to "二氧化钛", "acetylene" to "乙炔", "nai" to "碘化钠", "gan" to "氮化镓", "transplatin" to "反铂", "ccl2f2" to "氟利昂", "nacl" to "食盐", "yba2cu3o7" to "钇钡铜氧", "la2cuo4" to "镧", "lifepo4" to "磷酸铁锂", "h3s" to "硫化氢", "methyltriazole" to "三唑", "pentacene" to "并五苯", "pyrrole" to "吡咯", "pyridine" to "吡啶", "indole" to "吲哚", "quinoline" to "喹啉", "thiophene" to "噻吩", "uracil" to "尿苷", "adenine" to "碱基", "thymine" to "碱基", "methylguanine" to "碱基", "methylcytosine" to "碱基")
         Frontiers.ALL.forEach { t -> t.models.forEach { id -> named[id]?.let { word -> assertTrue("${t.id} $id", (t.title.zh + t.tagline.zh + t.what.zh + t.why.zh + t.open.zh).contains(word)) } } }
     }
 
