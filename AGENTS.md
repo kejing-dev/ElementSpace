@@ -1090,6 +1090,13 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.81.0 (branch `next`, 2026-12-09): ion cards link to reactions; HCO₃⁻ and SCN⁻ in 碰一碰
+
+- **`Ions.REACTIONS`**: 12 ion cards now offer library reactions on their second page (相关反应), 26 links in all, each an existing sourced reaction that makes, uses up or tests for the ion (sulfate → `ba_1`, `s_11`; peroxide → `na_2`, `na_4`, `na_11` ...). `IonsTest` checks every id exists and that the equation contains the ion's elements. No reaction was added: phosphate, perchlorate, chromate, thiosulfate, BF₄⁻, PF₆⁻, thiocyanate, azide and triiodide have none in the library yet.
+- **Three-element ions in 碰一碰**: `Compounds.TERNARY` ends with the ions of three elements (`ionRows(3)`): C + H + O lists HCO₃⁻ last, and C, N, S (any two, then the third) list SCN⁻, which is the only entry of that triple. `Compounds.all()` still holds substances only.
+- **Looked at on emulator-5562**: C + S + N and C + O + H result cards, the second page of sulfate, peroxide, ammonium, hydrogencarbonate (Chinese), carbonate and permanganate (English). Busy periods logged by the screenshot script: 406, 473 and 308 ms during the first launch after installing, 316 ms once when a model opened right after a camera reset; none on the other cards.
+- **Not done**: no headset run; no stall script; the reaction buttons were looked at, not tapped.
+
 ## v1.80.0 (branch `next`, 2026-12-08): 21 polyatomic ions with measured bond lengths, listed in 碰一碰; PF₃ and PF₅
 
 Not to QA yet (round 12 is on v1.78.0, which is what `main` holds). No Tripo credits used (total 9890, balance 13400).

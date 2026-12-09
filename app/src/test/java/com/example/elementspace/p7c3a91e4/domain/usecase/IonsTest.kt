@@ -164,4 +164,25 @@ class IonsTest {
         }
         assertEquals(16, Compounds.ALL.values.flatten().count { it.kind == CompoundKind.ION })
     }
+
+    @Test
+    fun `an ion of three elements is listed under its three, and linked reactions exist and contain the ion's elements`() {
+        val three = Ions.ALL.filter { it.symbols.size == 3 }
+        assertEquals(listOf("hydrogencarbonate", "thiocyanate"), three.map { it.id })
+        three.forEach { m ->
+            val rows = Compounds.TERNARY.getValue(m.symbols)
+            assertEquals(m.id, CompoundKind.ION, rows.single { it.moleculeId == m.id }.kind)
+            assertTrue(m.id, rows.dropWhile { it.kind != CompoundKind.ION }.all { it.kind == CompoundKind.ION })
+        }
+        val reactions = com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository()
+        assertEquals(12, Ions.ALL.count { it.reactionIds.isNotEmpty() })
+        Ions.ALL.forEach { m ->
+            m.reactionIds.forEach { id ->
+                val reaction = reactions.reaction(id)
+                assertNotNull("${m.id} -> $id", reaction)
+                val inEquation = (reaction!!.reactants + reaction.products).flatMap { ChemicalFormula.count(it.formula).keys }.toSet()
+                assertTrue("${m.id} -> $id", inEquation.containsAll(m.symbols))
+            }
+        }
+    }
 }

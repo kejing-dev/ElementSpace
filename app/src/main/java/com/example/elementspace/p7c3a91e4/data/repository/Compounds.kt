@@ -494,16 +494,16 @@ object Compounds {
      * The polyatomic ions made of two elements (v1.80.0), listed after the compounds of the pair: N and O also make
      * NO₃⁻ and NO₂⁻. [Compound.shown] carries the charge, which also tells NO₂⁻ from NO₂ and SO₃²⁻ from SO₃.
      */
-    private val ION_ROWS: List<Row> =
-        Ions.ALL.filter { it.symbols.size == 2 }.map { m ->
+    private fun ionRows(elements: Int): List<Row> =
+        Ions.ALL.filter { it.symbols.size == elements }.map { m ->
             val reference = Ions.REFERENCE.getValue(m.id)
             Row(m.symbols, Compound(m.formula, m.name, CompoundKind.ION, reference.line ?: error("${m.id}: no line"), reference.book, moleculeId = m.id, shown = m.condensed))
         }
 
-    val ALL: Map<Set<String>, List<Compound>> = (ROWS + ION_ROWS).groupBy({ it.pair }, { it.compound })
+    val ALL: Map<Set<String>, List<Compound>> = (ROWS + ionRows(2)).groupBy({ it.pair }, { it.compound })
 
-    /** Compounds of exactly three elements, by the three symbols. */
-    val TERNARY: Map<Set<String>, List<Compound>> = TERNARY_ROWS.groupBy({ it.pair }, { it.compound })
+    /** Compounds of exactly three elements, by the three symbols; the ions of three elements (HCO₃⁻, SCN⁻) come last (v1.81.0). */
+    val TERNARY: Map<Set<String>, List<Compound>> = (TERNARY_ROWS + ionRows(3)).groupBy({ it.pair }, { it.compound })
 
     /**
      * What [a] and [b] make with one more element: the third symbol and the compounds of the three, in
@@ -512,7 +512,7 @@ object Compounds {
     fun withThird(a: String, b: String): List<Pair<String, List<Compound>>> =
         TERNARY.filterKeys { a in it && b in it && a != b }.map { (key, list) -> (key - a - b).single() to list }
 
-    /** Every compound and alloy of the list, two-element ones first. */
+    /** Every compound and alloy of the list, two-element ones first. The ion rows are not substances and are left out. */
     fun all(): List<Compound> = ROWS.map { it.compound } + TERNARY_ROWS.map { it.compound }
 
     /** The compound whose 3D sample is models/compounds/[id].glb. */

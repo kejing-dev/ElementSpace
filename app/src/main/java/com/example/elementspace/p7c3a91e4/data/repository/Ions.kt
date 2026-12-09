@@ -27,7 +27,7 @@ object Ions {
     /**
      * [lengths]: bond lengths of the model (Å) by sorted element pair ("Cr-O long" is a second length of one pair).
      * [book] and [line]: the textbook chapter and the one line shown for the ion in 碰一碰, where it is listed
-     * under the two elements it is made of ([line] is null for an ion of one or of three elements).
+     * under the two or three elements it is made of ([line] is null for an ion of one element).
      */
     data class Reference(val lengths: Map<String, Float>, val book: L10n, val line: L10n?)
 
@@ -204,6 +204,7 @@ object Ions {
                 L10n("小苏打 NaHCO₃ 里的离子。它既能和酸反应放出 CO₂，又能和碱反应变成碳酸根。受热分解：2NaHCO₃ = Na₂CO₃ + H₂O + CO₂↑，发酵粉让面团发起来靠的就是这些 CO₂。", "The ion of baking soda, NaHCO₃. It reacts with acids to give off CO₂ and with bases to become carbonate. Heating decomposes it, 2NaHCO₃ = Na₂CO₃ + H₂O + CO₂↑: this CO₂ is what makes dough rise with baking powder."),
                 mapOf("C-O" to HCO3_C_O, "C-O long" to HCO3_C_OH, "H-O" to MoleculeBuilder.O_H),
                 src(S_NA, paper("NaHCO₃", "Sass & Scheuerman, Acta Crystallogr. 15, 77 (1962)", "10.1107/S0365110X62000158"), paper("KHCO₃", "Thomas, Tellgren & Olovsson, Acta Crystallogr. B 30, 1155 (1974)", "10.1107/S0567740874004481")),
+                line = L10n("小苏打里的阴离子；遇酸放出二氧化碳，受热也分解出二氧化碳。", "The anion of baking soda; it gives off carbon dioxide with acid and on heating."),
                 group = L10n("带氢的氧 —OH", "The oxygen that carries the hydrogen, –OH"),
                 compareWith = "carbonate", compareNote = L10n("多一个 H：三个 C—O 键不再一样长", "One H more: the three C–O bonds are no longer equal"),
             ),
@@ -341,6 +342,7 @@ object Ions {
                 L10n("遇 Fe³⁺ 溶液立刻变成血红色：Fe³⁺ + 3SCN⁻ ⇌ Fe(SCN)₃，这是检验 Fe³⁺ 最常用的方法；Fe²⁺ 没有这个反应。", "It turns a solution of Fe³⁺ blood-red at once, Fe³⁺ + 3SCN⁻ ⇌ Fe(SCN)₃: the usual test for Fe³⁺. Fe²⁺ does not react this way."),
                 mapOf("C-S" to 1.645f, "C-N" to 1.173f),
                 src(S_FE, paper("NaSCN", "Bats, Coppens & Kvick, Acta Crystallogr. B 33, 1534 (1977)", "10.1107/S0567740877006451"), paper("NH₄SCN（81 K）", "Bats & Coppens, Acta Crystallogr. B 33, 1542 (1977)", "10.1107/S0567740877006463")),
+                line = L10n("遇 Fe³⁺ 变血红色，用来检验 Fe³⁺。", "Turns blood-red with Fe³⁺: the test for Fe³⁺."),
                 compareWith = "azide", compareNote = L10n("两头不同：两个键不一样长", "Different ends: two unequal bonds"),
             ),
             entry(
@@ -367,7 +369,24 @@ object Ions {
             ),
         )
 
-    val ALL: List<Molecule> = ENTRIES.map { it.molecule }
+    /** Reactions of the library that make, use up or test for the ion (v1.81.0); the card offers them as buttons. */
+    private val REACTIONS: Map<String, List<String>> =
+        mapOf(
+            "ammonium" to listOf("n_6", "n_8", "n_12"),
+            "hydroxide" to listOf("na_19", "cu_3"),
+            "hydrogencarbonate" to listOf("na_5", "na_13", "na_14"),
+            "carbonate" to listOf("ca_1", "na_12", "na_21"),
+            "nitrate" to listOf("n_4", "n_14"),
+            "nitrite" to listOf("n_15"),
+            "sulfite" to listOf("s_12"),
+            "chlorate" to listOf("o_3", "cl_11"),
+            "sulfate" to listOf("ba_1", "s_11"),
+            "permanganate" to listOf("o_2", "mn_6"),
+            "dichromate" to listOf("cr_3"),
+            "peroxide_ion" to listOf("na_2", "na_4", "na_11"),
+        )
+
+    val ALL: List<Molecule> = ENTRIES.map { e -> REACTIONS[e.molecule.id]?.let { e.molecule.copy(reactionIds = it) } ?: e.molecule }
 
     val REFERENCE: Map<String, Reference> = ENTRIES.associate { it.molecule.id to it.reference }
 }

@@ -87,8 +87,8 @@ class CompoundsTest {
             list.forEach { c ->
                 assertEquals("$key ${c.formula}", key, ChemicalFormula.count(c.formula!!).keys)
                 listOf(c.name, c.note, c.source).forEach { assertTrue(c.formula, it.zh.isNotBlank() && it.en.isNotBlank()) }
-                // A formula written another way still has the same atoms.
-                c.shown?.takeIf { "·" !in it && "=" !in it && ")n" !in it }?.let { assertEquals(c.formula, ChemicalFormula.count(c.formula), ChemicalFormula.count(it)) }
+                // A formula written another way still has the same atoms (an ion's charge, v1.81.0, is not an atom).
+                c.shown?.takeIf { "·" !in it && "=" !in it && ")n" !in it }?.let { assertEquals(c.formula, ChemicalFormula.count(c.formula), ChemicalFormula.count(it.trimEnd('²', '³', '⁺', '⁻'))) }
                 c.moleculeId?.let { assertEquals(it, ChemicalFormula.count(c.formula), ChemicalFormula.count(molecules.getValue(it).formula)) }
             }
         }
