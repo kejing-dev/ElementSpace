@@ -961,6 +961,9 @@ object Crystals {
 
     // ---- v1.76.0: cells whose operators and sites are read by program from the database entries (CellData) ----
 
+    /** bcc sulfur lattice of sulfur hydride at 150 GPa, room temperature: Einaga et al., arXiv:1509.03156 (a = 3.089(1) Å). */
+    private const val H3S_EDGE = 3.089f
+
     private fun shape(d: CellData.Source) = Shape(d.a, d.b, d.c, d.alpha, d.beta, d.gamma)
 
     private fun sites(d: CellData.Source) = orbit(d.atoms.map { Site(it.symbol, it.x, it.y, it.z) }, d.operations)
@@ -1182,6 +1185,82 @@ object Crystals {
                 note(L10n("Li⁺ 能在这种晶体里很快地移动，所以氮化锂是研究得很多的固体锂离子导体。", "Li⁺ moves quickly through this crystal, so lithium nitride is a much studied solid conductor of lithium ions."), whole("每个 N 的 8 个 Li", "the eight Li of each N")),
                 src(S_WELLS, cod("Kawada et al.", 1986, 1544904), L10n("Gregory 等（2002），AFLOW RYZL", "Gregory et al. (2002), AFLOW RYZL")),
                 whole = listOf(Stick("N", "Li", 0f, 2.15f)),
+            ),
+            // ---- v1.77.0: structures the frontier topics name ----
+            measured(
+                CellData.YBA2CU3O7, "yba2cu3o7", L10n("钇钡铜氧 YBa₂Cu₃O₇ 晶胞", "YBa₂Cu₃O₇ (YBCO) unit cell"), "YBa2Cu3O7", listOf(Stick("Cu", "O", 1.8f, 2.35f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.YBA2CU3O7.a)} Å，b = ${two(CellData.YBA2CU3O7.b)} Å，c = ${two(CellData.YBA2CU3O7.c)} Å，像三个钙钛矿小格子沿 c 叠在一起：中间一格的中心是 Y，上下两格的中心是 Ba，Cu 在顶点，但有些 O 的位置空着。Cu 有两种：靠近 Y 的两层 Cu 周围 5 个 O，成四方锥，锥底的 4 个 O 把 Cu 连成 CuO₂ 平面；晶胞上下底面的 Cu 周围 4 个 O，成平面四边形，沿 b 方向连成 Cu–O 链。Cu–O 的长度有 ${each(cell.lengths("Cu", "O"), true)}，最长的是平面上的 Cu 到锥顶那个 O。一个晶胞含 1 个 Y、2 个 Ba、3 个 Cu 和 7 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.YBA2CU3O7.a)} Å, b = ${two(CellData.YBA2CU3O7.b)} Å, c = ${two(CellData.YBA2CU3O7.c)} Å, like three small perovskite cells stacked along c: Y is at the centre of the middle one, Ba at the centres of the other two, Cu at the corners, and some of the O places are empty. There are two kinds of Cu. The Cu in the two layers next to Y has five O around it, a square pyramid, and the four O of the base join the Cu into CuO₂ planes. The Cu on the bottom and top faces of the cell has four O in a flat square, joined along b into Cu–O chains. The Cu–O lengths are ${each(cell.lengths("Cu", "O"), false)}; the longest is from a Cu of the plane to the O at the top of its pyramid. One cell holds 1 Y, 2 Ba, 3 Cu and 7 O.",
+                    )
+                },
+                note(
+                    L10n(
+                        "它在约 93 K 以下超导，是第一种转变温度高过液氮沸点（77 K）的超导体。链上的 O 可以失去一部分（写成 YBa₂Cu₃O₇₋ₓ）：失去得越多，转变温度越低，到 YBa₂Cu₃O₆ 就不超导了。",
+                        "It superconducts below about 93 K, the first superconductor with a transition above the boiling point of liquid nitrogen (77 K). Some of the chain O can be lost (written YBa₂Cu₃O₇₋ₓ): the more is lost the lower the transition, and YBa₂Cu₃O₆ does not superconduct.",
+                    ),
+                    L10n("连线只画 Cu–O；Y 和 Ba 是离子，没有画线。", "Sticks are drawn only for Cu–O; Y and Ba are ions and carry no stick.").let { L10n(it.zh + PART.zh, it.en + " " + PART.en) },
+                ),
+                src(cod("Beech et al.", 1987, 1008353), cod("Williams et al.", 1988, 1000030)),
+            ),
+            measured(
+                CellData.LA2CUO4, "la2cuo4", L10n("镧铜氧 La₂CuO₄ 晶胞", "La₂CuO₄ unit cell"), "La2CuO4", listOf(Stick("Cu", "O", 1.85f, 2.5f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.LA2CUO4.a)} Å，b = ${two(CellData.LA2CUO4.b)} Å，c = ${two(CellData.LA2CUO4.c)} Å。CuO₂ 平面和 La–O 层沿 c 交替叠起来。每个 Cu 周围 6 个 O，成拉长的八面体（Cu–O ${each(cell.lengths("Cu", "O"), true)}）：平面里的 4 个近，上下 2 个远。八面体都略微歪向一边，所以晶胞是正交的。一个晶胞含 8 个 La、4 个 Cu 和 16 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.LA2CUO4.a)} Å, b = ${two(CellData.LA2CUO4.b)} Å, c = ${two(CellData.LA2CUO4.c)} Å. CuO₂ planes and La–O layers are stacked in turn along c. Each Cu has six O around it in a stretched octahedron (Cu–O ${each(cell.lengths("Cu", "O"), false)}): the four in the plane are near, the two above and below are far. The octahedra all lean slightly to one side, which is why the cell is orthorhombic. One cell holds 8 La, 4 Cu and 16 O.",
+                    )
+                },
+                note(
+                    L10n(
+                        "它本身不超导，是绝缘体。把一部分 La³⁺ 换成 Ba²⁺ 或 Sr²⁺，CuO₂ 平面里少了一些电子，才变成超导体：1986 年贝德诺尔茨和米勒看到 30 K 上下超导迹象的，就是掺钡的这类材料。",
+                        "By itself it is an insulator, not a superconductor. Replace some of the La³⁺ by Ba²⁺ or Sr²⁺ and the CuO₂ planes lose some electrons; only then does it superconduct. The material in which Bednorz and Müller saw signs of superconductivity around 30 K in 1986 was of this kind, with barium.",
+                    ),
+                    whole("每个 Cu 的 6 个 O", "the six O of each Cu"),
+                ),
+                src(cod("Tuilier et al.", 1992, 1008541), L10n("Reehuis 等（2006），AFLOW Y6BX", "Reehuis et al. (2006), AFLOW Y6BX")),
+                whole = listOf(Stick("Cu", "O", 0f, 2.5f)),
+            ),
+            measured(
+                CellData.LIFEPO4, "lifepo4", L10n("磷酸铁锂晶胞", "Lithium iron phosphate unit cell"), "LiFePO4", listOf(Stick("P", "O", 1.45f, 1.65f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.LIFEPO4.a)} Å，b = ${two(CellData.LIFEPO4.b)} Å，c = ${two(CellData.LIFEPO4.c)} Å（橄榄石型，和镁橄榄石 Mg₂SiO₄ 是同一种结构：Li 和 Fe 各占 Mg 的一种位置，P 占 Si 的位置）。PO₄ 四面体（P–O ${each(cell.lengths("P", "O"), true)}）互不相连。Fe²⁺ 和 Li⁺ 周围都是 6 个 O，成八面体（Fe–O 2.06–2.25 Å，Li–O 2.09–2.19 Å）。Li⁺ 沿 b 方向排成一列列，相邻两个相距 ${two(CellData.LIFEPO4.b / 2f)} Å。一个晶胞含 4 个 Li、4 个 Fe、4 个 P 和 16 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.LIFEPO4.a)} Å, b = ${two(CellData.LIFEPO4.b)} Å, c = ${two(CellData.LIFEPO4.c)} Å (the olivine type, the structure of forsterite Mg₂SiO₄ with Li and Fe each on one of the two kinds of Mg place and P in place of Si). The PO₄ tetrahedra (P–O ${each(cell.lengths("P", "O"), false)}) are separate from one another. Fe²⁺ and Li⁺ each have six O around them, an octahedron (Fe–O 2.06–2.25 Å, Li–O 2.09–2.19 Å). The Li⁺ lie in rows along b, ${two(CellData.LIFEPO4.b / 2f)} Å apart. One cell holds 4 Li, 4 Fe, 4 P and 16 O.",
+                    )
+                },
+                note(
+                    L10n(
+                        "充电时 Li⁺ 顺着 b 方向离开晶体，Fe²⁺ 变成 Fe³⁺，剩下 FePO₄，骨架基本不变；放电时反过来。1997 年古迪纳夫小组提出用它做锂离子电池的正极：不含钴，便宜，也更耐热。",
+                        "On charging the Li⁺ leave the crystal along b and Fe²⁺ becomes Fe³⁺; what is left is FePO₄ with the framework nearly unchanged. On discharge the reverse happens. Goodenough's group proposed it as a positive electrode for lithium-ion batteries in 1997: no cobalt, cheap, and more stable when hot.",
+                    ),
+                    ONLY_GROUPS,
+                ),
+                src(cod("Streltsov et al.", 1993, 2100916), cod("Janssen et al.", 2013, 4001847), L10n("Padhi, Nanjundaswamy & Goodenough, J. Electrochem. Soc. 144, 1188（1997）", "Padhi, Nanjundaswamy & Goodenough, J. Electrochem. Soc. 144, 1188 (1997)")),
+                whole = listOf(Stick("O", "P", 0f, 1.65f), Stick("P", "O", 0f, 1.65f)),
+            ),
+            latticeEntry(
+                "h3s", L10n("高压下的 H₃S 晶胞", "H₃S unit cell under pressure"), "H3S", cubic(H3S_EDGE),
+                listOf(Site("S", 0f, 0f, 0f), Site("S", 0.5f, 0.5f, 0.5f), Site("H", 0.5f, 0f, 0f), Site("H", 0f, 0.5f, 0f), Site("H", 0f, 0f, 0.5f), Site("H", 0f, 0.5f, 0.5f), Site("H", 0.5f, 0f, 0.5f), Site("H", 0.5f, 0.5f, 0f)),
+                listOf(Stick("S", "H", 1.4f, 1.7f)),
+                { cell ->
+                    L10n(
+                        "立方晶胞：约 150 GPa（150 万个大气压）下边长 ${two(H3S_EDGE)} Å。S 在顶点和体心（体心立方）。H 在棱的中点和面心：每个 H 正好在沿棱方向相隔一个边长的两个 S 中间，S–H ${each(cell.lengths("S", "H"), true)}。每个 S 周围 6 个 H，每个 H 连 2 个 S，已经分不出一个个分子了。一个晶胞含 2 个 S 和 6 个 H。",
+                        "A cubic cell of edge ${two(H3S_EDGE)} Å at about 150 GPa (1.5 million atmospheres). S is at the corners and the body centre (body-centred cubic). H is at the middle of each edge and each face: every H lies exactly half-way between two S that are one cell edge apart, S–H ${each(cell.lengths("S", "H"), false)}. Each S has six H around it and each H is joined to two S; no separate molecules are left. One cell holds 2 S and 6 H.",
+                    )
+                },
+                note(
+                    L10n(
+                        "硫化氢 H₂S 在这样的压强下不再是原来的分子；一般认为 203 K 的超导来自这种 H₃S。X 射线只能定出 S 的位置，氢太轻，看不见：图里 H 的位置来自理论预测，并且按计算，压强低一些时 H 会略偏向两个 S 中的一个。",
+                        "At such pressures hydrogen sulfide H₂S is no longer the molecule it was; the superconductivity at 203 K is generally attributed to this H₃S. X-rays locate only the S atoms, hydrogen being too light to see: the H positions drawn here are the predicted ones, and by calculation the H sits slightly nearer one of its two S at somewhat lower pressure.",
+                    ),
+                    PART,
+                ),
+                L10n(
+                    "晶胞边长（S 的位置）：Einaga 等，Nature Physics（2016），X 射线衍射，数值读自 arXiv:1509.03156；H 的位置：Duan 等，Sci. Rep. 4, 6968（2014）的理论预测；超导：Drozdov 等，Nature 525, 73（2015）",
+                    "Cell edge (S positions): Einaga et al., Nature Physics (2016), X-ray diffraction, value read from arXiv:1509.03156; H positions: predicted by Duan et al., Sci. Rep. 4, 6968 (2014); superconductivity: Drozdov et al., Nature 525, 73 (2015)",
+                ),
             ),
         )
 

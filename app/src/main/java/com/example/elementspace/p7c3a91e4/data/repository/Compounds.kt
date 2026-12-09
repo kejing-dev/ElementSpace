@@ -158,6 +158,12 @@ object Compounds {
             molecular("HBr", "溴化氢", "Hydrogen bromide", "水溶液氢溴酸是强酸，酸性比盐酸强。", "Its solution, hydrobromic acid, is a strong acid, stronger than hydrochloric acid.", G_HAL, "hbr"),
             molecular("HI", "碘化氢", "Hydrogen iodide", "受热容易分解；水溶液氢碘酸是很强的酸，也是强还原剂。", "Decomposes easily on heating; its solution is a very strong acid and a strong reducing agent.", G_HAL, "hi"),
             molecular("H2S", "硫化氢", "Hydrogen sulfide", "臭鸡蛋气味的剧毒气体，火山气体和腐败的蛋白质里都有。", "A very toxic gas with the smell of rotten eggs, found in volcanic gas and rotting protein.", H_S, "h2s"),
+            metallic(
+                "H3S", "高压硫氢化物 H₃S", "Sulfur hydride H₃S (under pressure)",
+                "只在约 150 万个大气压下存在：硫化氢被压成这种金属，在 203 K（零下 70 ℃）以下超导。",
+                "Exists only at about 1.5 million atmospheres: hydrogen sulfide squeezed into this metal, which superconducts below 203 K (−70 °C).",
+                L10n("Drozdov 等，Nature 525, 73（2015）", "Drozdov et al., Nature 525, 73 (2015)"), crystal = "h3s",
+            ),
             molecular("PH3", "磷化氢", "Phosphine", "剧毒气体，用作粮仓熏蒸剂。", "A very toxic gas used to fumigate grain stores.", G_P, "ph3"),
             molecular("SiH4", "甲硅烷", "Silane", "在空气中自燃；受热分解出高纯硅，用于芯片和太阳能电池。", "Ignites in air; on heating it deposits pure silicon for chips and solar cells.", G_SI, "sih4"),
             molecular("B2H6", "乙硼烷", "Diborane", "两个硼原子靠两个「氢桥」连在一起：一对电子同时拉住三个原子（三中心两电子键）。", "Its two borons are held by two hydrogen bridges, each a single electron pair shared by three atoms (a three-centre two-electron bond).", G_B, molecule = "b2h6"),

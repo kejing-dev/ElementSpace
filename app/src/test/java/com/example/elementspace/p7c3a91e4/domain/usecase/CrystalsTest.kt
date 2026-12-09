@@ -19,7 +19,7 @@ class CrystalsTest {
 
     @Test
     fun `seventy-nine structures, in the library, with both languages and a source`() {
-        assertEquals(79, Crystals.ALL.size)
+        assertEquals(83, Crystals.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         Crystals.ALL.forEach { m ->
@@ -168,8 +168,8 @@ class CrystalsTest {
             }
         }
         // v1.77.0: a topic shows a model only of a substance its own text names, and 15 topics do.
-        assertEquals(15, Frontiers.ALL.count { it.models.isNotEmpty() })
-        val named = mapOf("cdse" to "硒化镉", "licoo2" to "钴酸锂", "h2s" to "硫化氢", "glycol" to "乙二醇", "co" to "一氧化碳", "methane" to "甲烷", "ethylene" to "乙烯", "nh3" to "氨", "tio2" to "二氧化钛", "acetylene" to "乙炔", "nai" to "碘化钠", "gan" to "氮化镓", "transplatin" to "反铂", "ccl2f2" to "氟利昂", "nacl" to "食盐")
+        assertEquals(16, Frontiers.ALL.count { it.models.isNotEmpty() })
+        val named = mapOf("cdse" to "硒化镉", "licoo2" to "钴酸锂", "h2s" to "硫化氢", "glycol" to "乙二醇", "co" to "一氧化碳", "methane" to "甲烷", "ethylene" to "乙烯", "nh3" to "氨", "tio2" to "二氧化钛", "acetylene" to "乙炔", "nai" to "碘化钠", "gan" to "氮化镓", "transplatin" to "反铂", "ccl2f2" to "氟利昂", "nacl" to "食盐", "yba2cu3o7" to "钇钡铜氧", "la2cuo4" to "镧", "lifepo4" to "磷酸铁锂", "h3s" to "硫化氢")
         Frontiers.ALL.forEach { t -> t.models.forEach { id -> named[id]?.let { word -> assertTrue("${t.id} $id", (t.title.zh + t.tagline.zh + t.what.zh + t.why.zh + t.open.zh).contains(word)) } } }
     }
 
@@ -196,6 +196,9 @@ class CrystalsTest {
                 "caso4" to mapOf("Ca" to 4, "S" to 4, "O" to 16), "mg2sio4" to mapOf("Mg" to 8, "Si" to 4, "O" to 16), "zrsio4" to mapOf("Zr" to 4, "Si" to 4, "O" to 16),
                 "si3n4" to mapOf("Si" to 6, "N" to 8), "fecl3" to mapOf("Fe" to 6, "Cl" to 18), "cus" to mapOf("Cu" to 6, "S" to 6), "pbo" to mapOf("Pb" to 2, "O" to 2),
                 "v2o5" to mapOf("V" to 4, "O" to 10), "nan3" to mapOf("Na" to 3, "N" to 9), "al4c3" to mapOf("Al" to 12, "C" to 9), "li3n" to mapOf("Li" to 3, "N" to 1),
+                // v1.77.0
+                "yba2cu3o7" to mapOf("Y" to 1, "Ba" to 2, "Cu" to 3, "O" to 7), "la2cuo4" to mapOf("La" to 8, "Cu" to 4, "O" to 16),
+                "lifepo4" to mapOf("Li" to 4, "Fe" to 4, "P" to 4, "O" to 16), "h3s" to mapOf("S" to 2, "H" to 6),
             )
         assertEquals(content, Crystals.CONTENT)
         assertEquals(content.keys, Crystals.STICKS.keys)
@@ -288,6 +291,25 @@ class CrystalsTest {
         all("fecl3", "Fe", mapOf("Cl" to 6))
         listOf("baso4" to "S", "caso4" to "S", "mg2sio4" to "Si", "zrsio4" to "Si").forEach { (id, centre) -> all(id, centre, mapOf("O" to 4)) }
         all("v2o5", "V", mapOf("O" to 5))
+        // v1.77.0. La2CuO4: every Cu in its stretched octahedron, four O near and two far. LiFePO4: whole phosphates, bare Li and Fe.
+        all("la2cuo4", "Cu", mapOf("O" to 6))
+        val lanthanum = byId.getValue("la2cuo4")
+        ofKind(lanthanum, "Cu").forEach { cu ->
+            val d = lanthanum.bonds.filter { it.a == cu || it.b == cu }.map { length(lanthanum, it) }.sorted()
+            assertEquals(1.90f, d[3], 0.02f)
+            assertEquals(2.42f, d[4], 0.03f)
+        }
+        all("lifepo4", "P", mapOf("O" to 4))
+        listOf("Li", "Fe").forEach { m -> ofKind(byId.getValue("lifepo4"), m).forEach { assertEquals(0, neighbours(byId.getValue("lifepo4"), it)) } }
+        ofKind(byId.getValue("lifepo4"), "O").forEach { assertEquals(1, neighbours(byId.getValue("lifepo4"), it)) }
+        // YBCO: the Cu–O lengths of the measured structure, chain and plane; the body-centre S of H3S has its six H, every H at most two S.
+        val ybco = byId.getValue("yba2cu3o7")
+        assertEquals(listOf(1.85f, 1.93f, 1.94f, 1.96f, 2.30f), ybco.bonds.map { Math.round(length(ybco, it) * 100f) / 100f }.distinct().sorted())
+        assertTrue(ofKind(ybco, "Y").size == 1 && ofKind(ybco, "Ba").size == 2)
+        val hydride = byId.getValue("h3s")
+        assertEquals(6, ofKind(hydride, "S").maxOf { neighbours(hydride, it) })
+        ofKind(hydride, "H").forEach { assertTrue(neighbours(hydride, it) in 1..2) }
+        hydride.bonds.forEach { assertEquals(1.5445f, length(hydride, it), 0.001f) }
         // No O of these is drawn without a stick: an O whose centre lies outside the cell gets that centre too.
         listOf("baso4", "caso4", "mg2sio4", "zrsio4", "v2o5", "catio3").forEach { id -> ofKind(byId.getValue(id), "O").forEach { assertTrue("$id O $it", neighbours(byId.getValue(id), it) >= 1) } }
         all("pbo", "Pb", mapOf("O" to 4))

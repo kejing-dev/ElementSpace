@@ -1,9 +1,9 @@
 package com.example.elementspace.p7c3a91e4.data.repository
 
 /**
- * Cells, symmetry operators and atom sites as the database entries give them (v1.76.0). Written by
- * polish/v1.76.0-gen.py of the factory from the fetched entries; do not edit by hand. Each entry's reference
- * is on its card (Crystals.kt) and in polish/v1.76.0-structure-sources.md.
+ * Cells, symmetry operators and atom sites as the database entries give them (v1.76.0, v1.77.0). Written by
+ * polish/v1.77.0-gen.py of the factory from the fetched entries; do not edit by hand. Each entry's reference
+ * is on its card (Crystals.kt) and in polish/v1.76.0- and v1.77.0-structure-sources.md.
  */
 internal object CellData {
     class Atom(val symbol: String, val x: Float, val y: Float, val z: Float)
@@ -183,5 +183,39 @@ internal object CellData {
                 "-y,-x,-z", "y,x,z", "-x+y,y,-z", "x-y,-y,z", "x,x-y,-z", "-x,-x+y,z",
             ),
             listOf(Atom("N", 0.0f, 0.0f, 0.0f), Atom("Li", 0.0f, 0.0f, 0.5f), Atom("Li", 0.33333f, 0.66667f, 0.0f)),
+        )
+
+    /** COD 1008353 — Beech, Miraglia, Santoro & Roth 1987 (oxygen content 7 per the CIF formula; all sites fully occupied) */
+    val YBA2CU3O7 =
+        Source(
+            3.8198f, 3.8849f, 11.6762f, 90.0f, 90.0f, 90.0f,
+            listOf(
+                "x,y,z", "-x,-y,z", "x,-y,-z", "-x,y,-z", "-x,-y,-z", "x,y,-z",
+                "-x,y,z", "x,-y,z",
+            ),
+            listOf(Atom("Ba", 0.5f, 0.5f, 0.1839f), Atom("Y", 0.5f, 0.5f, 0.5f), Atom("Cu", 0.0f, 0.0f, 0.0f), Atom("Cu", 0.0f, 0.0f, 0.3547f), Atom("O", 0.0f, 0.0f, 0.1581f), Atom("O", 0.5f, 0.0f, 0.3779f), Atom("O", 0.0f, 0.5f, 0.3776f), Atom("O", 0.0f, 0.5f, 0.0f)),
+        )
+
+    /** COD 1008541 — Tuilier, Chevalier, Tressaud, Brisson, Soubeyroux & Etourneau 1992, written `B m a b` */
+    val LA2CUO4 =
+        Source(
+            5.352f, 5.4f, 13.157f, 90.0f, 90.0f, 90.0f,
+            listOf(
+                "x,y,z", "x,-y,-z", "x,1/2+y,1/2-z", "x,1/2-y,1/2+z", "-x,-y,-z", "-x,y,z",
+                "-x,1/2-y,1/2+z", "-x,1/2+y,1/2-z", "1/2+x,y,1/2+z", "1/2+x,-y,1/2-z", "1/2+x,1/2+y,-z", "1/2+x,1/2-y,z",
+                "1/2-x,-y,1/2-z", "1/2-x,y,1/2+z", "1/2-x,1/2-y,z", "1/2-x,1/2+y,-z",
+            ),
+            listOf(Atom("La", 0.0f, 0.0068f, 0.3615f), Atom("Cu", 0.0f, 0.0f, 0.0f), Atom("O", 0.0f, 0.4673f, 0.3169f), Atom("O", 0.25f, 0.25f, 0.0066f)),
+        )
+
+    /** COD 2100916 — Streltsov, Belokoneva, Tsirelson & Hansen 1993 (single-crystal X-ray, triphylite) */
+    val LIFEPO4 =
+        Source(
+            10.332f, 6.01f, 4.692f, 90.0f, 90.0f, 90.0f,
+            listOf(
+                "x,y,z", "-x+1/2,-y,z+1/2", "x+1/2,-y+1/2,-z+1/2", "-x,y+1/2,-z", "-x,-y,-z", "x+1/2,y,-z+1/2",
+                "-x+1/2,y+1/2,z+1/2", "x,-y+1/2,z",
+            ),
+            listOf(Atom("Li", 0.0f, 0.0f, 0.0f), Atom("Fe", 0.28222f, 0.25f, 0.97472f), Atom("P", 0.09486f, 0.25f, 0.4182f), Atom("O", 0.09678f, 0.25f, 0.7428f), Atom("O", 0.4571f, 0.25f, 0.206f), Atom("O", 0.16558f, 0.04646f, 0.2848f)),
         )
 }

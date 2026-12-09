@@ -126,7 +126,7 @@ object Frontiers {
                 ),
                 elements = listOf(3, 27, 6, 26, 11),
                 papers = listOf(Paper("Mizushima, Jones, Wiseman, Goodenough", "LixCoO2 (0<x≤1): A new cathode material for batteries of high energy density", "Mater. Res. Bull. 15, 783–789", 1980, "10.1016/0025-5408(80)90012-4")),
-                models = listOf("licoo2"),
+                models = listOf("licoo2", "lifepo4"),
             ),
             FrontierTopic(
                 id = "perovskite",
@@ -283,7 +283,7 @@ object Frontiers {
                         Paper("Drozdov, Eremets, Troyan, Ksenofontov, Shylin", "Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system", "Nature 525, 73–76", 2015, "10.1038/nature14964"),
                         Paper("Drozdov, Kong, Minkov, Besedin et al.", "Superconductivity at 250 K in lanthanum hydride under high pressures", "Nature 569, 528–531", 2019, "10.1038/s41586-019-1201-8"),
                     ),
-                models = listOf("h2s"),
+                models = listOf("h2s", "h3s"),
             ),
             FrontierTopic(
                 id = "molecular_machines",
@@ -701,6 +701,7 @@ object Frontiers {
                         Paper("Bednorz, Müller", "Possible high Tc superconductivity in the Ba−La−Cu−O system", "Z. Phys. B 64, 189–193", 1986, "10.1007/BF01303701"),
                         Paper("Wu, Ashburn, Torng, Hor et al.", "Superconductivity at 93 K in a new mixed-phase Y-Ba-Cu-O compound system at ambient pressure", "Phys. Rev. Lett. 58, 908–910", 1987, "10.1103/PhysRevLett.58.908"),
                     ),
+                models = listOf("yba2cu3o7", "la2cuo4"),
             ),
             FrontierTopic(
                 id = "pfas",
