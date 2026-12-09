@@ -76,7 +76,7 @@ private fun FrontierList(language: AppLanguage, onEvent: (PeriodicTableEvent) ->
 private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, language: AppLanguage, onEvent: (PeriodicTableEvent) -> Unit, close: () -> Unit) {
     Card(width = 1320.dp) {
         Text(topic.title.get(language), style = PicoTheme.typography.headlineSmall, color = Ink)
-        // gate:allow button-gap the scrolling text of one topic; its buttons are the element chips and the two at the foot
+        // gate:allow button-gap the scrolling text of one topic; its buttons are the model and element chips below it and the two at the foot
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(topic.tagline.get(language), style = PicoTheme.typography.titleMedium, color = Ink)
             topic.prize?.let {
@@ -100,24 +100,25 @@ private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, lan
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
-            Text(str(R.string.frontier_elements), style = PicoTheme.typography.titleMedium, color = Soft, modifier = Modifier.padding(top = 8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                topic.models.mapNotNull { BundledMoleculeRepository.shared.molecule(it) }.forEach { model ->
-                    Button(onClick = { onEvent(PeriodicTableEvent.FrontierModelOpened(model.id)) }, modifier = NoFocus.height(64.dp)) {
-                        Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(str(R.string.frontier_see_3d, model.name.get(language)), maxLines = 1)
-                    }
+        }
+        // Outside the scrolling text (v1.78.0): the "see in 3D" buttons stay in view however long the topic is.
+        Text(str(R.string.frontier_elements), style = PicoTheme.typography.titleMedium, color = Soft)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            topic.models.mapNotNull { BundledMoleculeRepository.shared.molecule(it) }.forEach { model ->
+                Button(onClick = { onEvent(PeriodicTableEvent.FrontierModelOpened(model.id)) }, modifier = NoFocus.height(64.dp)) {
+                    Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(str(R.string.frontier_see_3d, model.name.get(language)), maxLines = 1)
                 }
-                topic.forms.forEach { form ->
-                    Button(onClick = { onEvent(PeriodicTableEvent.FrontierFormOpened(form.atomicNumber, form.id)) }, modifier = NoFocus.height(64.dp)) {
-                        Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(str(R.string.frontier_see_3d, form.name.get(language)), maxLines = 1)
-                    }
+            }
+            topic.forms.forEach { form ->
+                Button(onClick = { onEvent(PeriodicTableEvent.FrontierFormOpened(form.atomicNumber, form.id)) }, modifier = NoFocus.height(64.dp)) {
+                    Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(str(R.string.frontier_see_3d, form.name.get(language)), maxLines = 1)
                 }
-                topic.elements.mapNotNull { z -> elements.getOrNull(z - 1) }.forEach { element ->
-                    Button(onClick = { onEvent(PeriodicTableEvent.FrontierElementOpened(element.atomicNumber)) }, modifier = NoFocus.height(64.dp)) {
-                        Text("${element.symbol} ${element.name(language)}", maxLines = 1)
-                    }
+            }
+            topic.elements.mapNotNull { z -> elements.getOrNull(z - 1) }.forEach { element ->
+                Button(onClick = { onEvent(PeriodicTableEvent.FrontierElementOpened(element.atomicNumber)) }, modifier = NoFocus.height(64.dp)) {
+                    Text("${element.symbol} ${element.name(language)}", maxLines = 1)
                 }
             }
         }

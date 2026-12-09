@@ -82,6 +82,7 @@ object Frontiers {
                         Paper("Rostovtsev, Green, Fokin, Sharpless", "A Stepwise Huisgen Cycloaddition Process: Copper(I)-Catalyzed Regioselective “Ligation” of Azides and Terminal Alkynes", "Angew. Chem. Int. Ed. 41, 2596–2599", 2002, "10.1002/1521-3773(20020715)41:14<2596::AID-ANIE2596>3.0.CO;2-4"),
                         Paper("Tornøe, Christensen, Meldal", "Peptidotriazoles on Solid Phase: [1,2,3]-Triazoles by Regiospecific Copper(I)-Catalyzed 1,3-Dipolar Cycloadditions of Terminal Alkynes to Azides", "J. Org. Chem. 67, 3057–3064", 2002, "10.1021/jo011148j"),
                     ),
+                models = listOf("methyltriazole"),
             ),
             FrontierTopic(
                 id = "organocatalysis",
@@ -573,6 +574,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 1, 8),
                 papers = listOf(Paper("Gross, Mohn, Moll, Liljeroth, Meyer", "The Chemical Structure of a Molecule Resolved by Atomic Force Microscopy", "Science 325, 1110–1114", 2009, "10.1126/science.1176210")),
+                models = listOf("pentacene", "co"),
             ),
             FrontierTopic(
                 id = "cyclocarbon",
@@ -634,7 +636,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 1, 53),
                 papers = listOf(Paper("Shirakawa, Louis, MacDiarmid, Chiang, Heeger", "Synthesis of electrically conducting organic polymers: halogen derivatives of polyacetylene, (CH)x", "J. Chem. Soc., Chem. Commun. 1977, 578", 1977, "10.1039/C39770000578")),
-                models = listOf("acetylene"),
+                models = listOf("acetylene", "thiophene"),
             ),
             FrontierTopic(
                 id = "femtochemistry",
@@ -782,6 +784,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 7, 17),
                 papers = listOf(Paper("Dherange, Kelly, Liles, Sigman, Levin", "Carbon Atom Insertion into Pyrroles and Indoles Promoted by Chlorodiazirines", "J. Am. Chem. Soc. 143, 11337–11344", 2021, "10.1021/jacs.1c06287")),
+                models = listOf("pyrrole", "pyridine", "indole", "quinoline"),
             ),
             FrontierTopic(
                 id = "ozone",
@@ -925,6 +928,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 7, 8, 15),
                 papers = listOf(Paper("Rothemund", "Folding DNA to create nanoscale shapes and patterns", "Nature 440, 297–302", 2006, "10.1038/nature04586")),
+                models = listOf("adenine", "thymine", "methylguanine", "methylcytosine"),
             ),
             FrontierTopic(
                 id = "nickelate",
@@ -1058,6 +1062,7 @@ object Frontiers {
                 ),
                 elements = listOf(7, 6, 8, 15),
                 papers = listOf(Paper("Karikó, Buckstein, Ni, Weissman", "Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA", "Immunity 23, 165–175", 2005, "10.1016/j.immuni.2005.06.008")),
+                models = listOf("uracil"),
             ),
         )
 

@@ -26,6 +26,13 @@ object OrganicMolecules {
     private val B_LIFE9 = L10n("人教版九年级下册 第十二单元「化学与生活」", "PEP Chemistry Grade 9 Vol. 2, Unit 12 (Chemistry and life)")
     private val B_CHIRAL = pep("选择性必修2 第二章第三节「分子结构与物质的性质」", "Structure of Matter, Ch. 2 §3 (Molecular structure and properties)")
 
+    private fun clayden(chapter: Int, zh: String, en: String) =
+        L10n("Clayden, Greeves & Warren《Organic Chemistry》第 2 版 第 $chapter 章「$zh」", "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., ch. $chapter ($en)")
+
+    private val C_HETERO = clayden(29, "芳香杂环 1：反应", "Aromatic heterocycles 1: reactions")
+    private val C_HETERO_MAKE = clayden(30, "芳香杂环 2：合成", "Aromatic heterocycles 2: synthesis")
+    private val P_AFM = L10n("Gross 等，Science 325, 1110–1114（2009），doi:10.1126/science.1176210", "Gross et al., Science 325, 1110–1114 (2009), doi:10.1126/science.1176210")
+
     private fun source(book: L10n, cid: Int) =
         L10n("${book.zh}；3D 结构：PubChem CID $cid（MMFF94 计算构象）", "${book.en}; 3D structure: PubChem CID $cid (MMFF94 computed conformer)")
 
@@ -69,6 +76,8 @@ object OrganicMolecules {
     private val ALDEHYDE = L10n("醛基 —CHO", "Aldehyde group –CHO")
     private val CARBOXYL = L10n("羧基 —COOH", "Carboxyl –COOH")
     private val AMINO = L10n("氨基 —NH₂", "Amino group –NH₂")
+    private val RING_N = L10n("环上的氮原子", "Ring nitrogen")
+    private val KEKULE = L10n("图里画成单键、双键交替，只是一种写法：电子实际上在整个环系里离域。", "The picture shows single and double bonds in turn, which is only one way of writing it: the electrons are in fact delocalised over the whole ring system.")
     private val MIRROR = L10n("互为镜像，不能重合", "Mirror images that cannot be superimposed")
 
     val ALL: List<Molecule> by lazy {
@@ -213,6 +222,52 @@ object OrganicMolecules {
                 L10n("(R)-香芹酮的镜像：原子的连接顺序完全一样，空间排列正好相反。", "The mirror image of (R)-carvone: the atoms are joined in exactly the same order, arranged the opposite way in space."),
                 L10n("葛缕子和莳萝的气味。同一个分子式、同样的键，只因为左右手不同，闻起来就是两种东西。", "The smell of caraway and dill. The same formula and the same bonds, yet a different smell, only because the hand is different."), B_CHIRAL,
                 compareWith = "r_carvone", compareNote = L10n("葛缕子味", "Smells of caraway")),
+            // ---- v1.78.0: aromatic heterocycles, fused aromatic hydrocarbons, the other nucleobases ----------
+            build("pyridine", L10n("吡啶", "Pyridine"), "C5H5N", Skeleton.RING, RING_N,
+                L10n("和苯一样是平面六元环，只是一个 CH 换成了 N；6 个 π 电子在环上离域，有芳香性。", "A flat six-membered ring like benzene with one CH replaced by N; six π electrons are delocalised round the ring, so it is aromatic."),
+                L10n("有难闻气味的无色液体，能和水混溶。氮上的孤对电子留在环平面里，不参加环上的离域，所以吡啶显弱碱性，常用作碱性溶剂。", "A colourless liquid with an unpleasant smell that mixes with water. The lone pair on nitrogen lies in the plane of the ring and takes no part in the delocalisation, so pyridine is a weak base and a common basic solvent."), C_HETERO),
+            build("pyrrole", L10n("吡咯", "Pyrrole"), "C4H5N", Skeleton.RING, RING_N,
+                L10n("平面五元环：4 个碳和 1 个氮。氮上的一对电子加上两个双键的 4 个电子，一共 6 个 π 电子在环上离域，所以也有芳香性。", "A flat five-membered ring of four carbons and one nitrogen. The nitrogen's lone pair and the four electrons of the two double bonds make six π electrons delocalised round the ring, so it too is aromatic."),
+                L10n("氮的那对电子已经用在环上，所以吡咯几乎没有碱性，和吡啶正相反。血红素和叶绿素的大环都由 4 个吡咯环连成。", "Its nitrogen's lone pair is already used in the ring, so pyrrole is hardly basic at all, the opposite of pyridine. The large rings of haem and chlorophyll are each made of four pyrrole rings."), C_HETERO),
+            build("furan", L10n("呋喃", "Furan"), "C4H4O", Skeleton.RING, L10n("环上的氧原子", "Ring oxygen"),
+                L10n("平面五元环：4 个碳和 1 个氧。氧的一对电子参加环上的离域，凑成 6 个 π 电子。", "A flat five-membered ring of four carbons and one oxygen. One lone pair of the oxygen joins the delocalisation and makes up six π electrons."),
+                L10n("沸点只有 31 ℃ 的无色液体。它的芳香性比吡咯、噻吩弱，能像二烯一样发生狄尔斯–阿尔德反应。它的醛（糠醛）可以用玉米芯、麦秆来制。", "A colourless liquid boiling at only 31 °C. It is less aromatic than pyrrole or thiophene and can react as a diene in the Diels–Alder reaction. Its aldehyde, furfural, is made from maize cobs and straw."), C_HETERO),
+            build("thiophene", L10n("噻吩", "Thiophene"), "C4H4S", Skeleton.RING, L10n("环上的硫原子", "Ring sulfur"),
+                L10n("平面五元环：4 个碳和 1 个硫。硫的一对电子参加环上的离域，凑成 6 个 π 电子。", "A flat five-membered ring of four carbons and one sulfur. One lone pair of the sulfur joins the delocalisation and makes up six π electrons."),
+                L10n("无色液体，沸点 84 ℃，和苯（80 ℃）很接近，煤焦油里的苯常混有少量噻吩。把许多噻吩环连成长链，就是能导电的聚噻吩。", "A colourless liquid boiling at 84 °C, close to benzene (80 °C); benzene from coal tar often contains a little of it. Many thiophene rings joined in a long chain make polythiophene, a plastic that conducts electricity."), C_HETERO),
+            build("imidazole", L10n("咪唑", "Imidazole"), "C3H4N2", Skeleton.RING, L10n("环上的两个氮原子", "The two ring nitrogens"),
+                L10n("平面五元环，两个氮之间隔着一个碳。带氢的那个氮像吡咯的氮，把一对电子交给环；另一个氮像吡啶的氮，孤对电子留在环平面里。", "A flat five-membered ring with two nitrogens separated by one carbon. The nitrogen that carries H is like pyrrole's and gives its lone pair to the ring; the other is like pyridine's, with its lone pair in the plane of the ring."),
+                L10n("所以它既能接受 H⁺，又能给出 H⁺。组氨酸的侧链就是咪唑环，许多酶靠它传递质子。", "So it can both accept and give up H⁺. The side chain of histidine is an imidazole ring, and many enzymes use it to pass protons on."), C_HETERO),
+            build("methyltriazole", L10n("1-甲基-1,2,3-三唑", "1-Methyl-1,2,3-triazole"), "C3H5N3", Skeleton.RING, L10n("环上的三个氮原子", "The three ring nitrogens"),
+                L10n("平面五元环：三个氮连在一起，另外两个是碳；甲基连在边上的一个氮（1 位）上。", "A flat five-membered ring: three nitrogens in a row and two carbons; the methyl group is on one of the end nitrogens (position 1)."),
+                L10n("点击化学连出来的就是这种环：叠氮的三个氮和炔的两个碳合成一个环（见「前沿」）。实际的产物里，甲基的位置和 4 位的碳上各连着要扣在一起的一个分子。这个环很稳定，不容易水解。", "This is the ring that click chemistry makes: the three nitrogens of an azide and the two carbons of an alkyne close into one ring (see Frontier). In a real product the place of the methyl group and the carbon at position 4 each carry one of the two molecules being joined. The ring is very stable and does not hydrolyse easily."), C_HETERO_MAKE),
+            build("indole", L10n("吲哚", "Indole"), "C8H7N", Skeleton.RING, RING_N,
+                L10n("一个苯环和一个吡咯环共用一条边，整个分子是平的。", "A benzene ring and a pyrrole ring sharing one edge; the whole molecule is flat."),
+                L10n("色氨酸的侧链是吲哚环；植物生长素（吲哚乙酸）和靛蓝染料的骨架里也有它。浓的时候有粪臭味，极稀时却是花香，茉莉花香里就有。", "The side chain of tryptophan is an indole ring, and the plant hormone auxin (indoleacetic acid) and the dye indigo are built on it. Concentrated it smells of faeces, very dilute of flowers; it is part of the scent of jasmine."), C_HETERO),
+            build("quinoline", L10n("喹啉", "Quinoline"), "C9H7N", Skeleton.RING, RING_N,
+                L10n("一个苯环和一个吡啶环共用一条边，可以看成萘的一个 CH 换成了 N。${KEKULE.zh}", "A benzene ring and a pyridine ring sharing one edge: naphthalene with one CH replaced by N. ${KEKULE.en}"),
+                L10n("无色油状液体，显弱碱性。抗疟药奎宁和氯喹的分子里都有喹啉环。", "A colourless oily liquid and a weak base. The antimalarial drugs quinine and chloroquine both contain a quinoline ring."), C_HETERO),
+            build("naphthalene", L10n("萘", "Naphthalene"), "C10H8", Skeleton.RING, null,
+                L10n("两个苯环共用一条边，10 个碳都在一个平面里，10 个 π 电子在两个环上离域。${KEKULE.zh}", "Two benzene rings sharing one edge, all ten carbons in one plane, with ten π electrons delocalised over both rings. ${KEKULE.en}"),
+                L10n("白色片状晶体，容易升华，有特殊气味；过去的卫生球（樟脑丸）就是它。从煤焦油里得到，用来制邻苯二甲酸酐，再做增塑剂和染料。", "White flaky crystals that sublime easily and have a characteristic smell: the old mothballs. Obtained from coal tar and made into phthalic anhydride for plasticisers and dyes."), B_HC),
+            build("anthracene", L10n("蒽", "Anthracene"), "C14H10", Skeleton.RING, null,
+                L10n("三个苯环并排连成一条直线，14 个碳共平面。${KEKULE.zh}", "Three benzene rings fused side by side in a straight line, all fourteen carbons in one plane. ${KEKULE.en}"),
+                L10n("无色晶体，在紫外光下发蓝色荧光。从煤焦油里得到，氧化成蒽醌后用来制染料。它的同分异构体菲，三个环是拐着弯连的。", "Colourless crystals with a blue fluorescence under ultraviolet light. Obtained from coal tar and oxidised to anthraquinone for dyes. In its isomer phenanthrene the three rings are joined at an angle."), B_HC),
+            build("pentacene", L10n("并五苯", "Pentacene"), "C22H14", Skeleton.RING, null,
+                L10n("五个苯环并排连成一条直线，22 个碳共平面，分子长约 1.4 nm。${KEKULE.zh}", "Five benzene rings fused side by side in a straight line, all twenty-two carbons in one plane; the molecule is about 1.4 nm long. ${KEKULE.en}"),
+                L10n("深蓝紫色的晶体，是研究得最多的有机半导体之一，用来做有机薄膜晶体管。并排的环越多越容易被氧化：它在光照下会和空气里的氧气反应。2009 年，人们第一次用原子力显微镜直接看到了它的五个环（见「前沿」）。", "Dark blue-purple crystals, one of the most studied organic semiconductors, used in organic thin-film transistors. The more rings in a row, the more easily such a molecule is oxidised: in light it reacts with the oxygen of the air. In 2009 its five rings were the first to be seen directly with an atomic force microscope (see Frontier)."), P_AFM),
+            build("methylguanine", L10n("鸟嘌呤（9-甲基鸟嘌呤）", "Guanine (as 9-methylguanine)"), "C6H7N5O", Skeleton.LIFE, L10n("羰基、氨基和环上的氮", "Carbonyl, amino group and ring nitrogens"),
+                L10n("嘌呤骨架：六元环和五元环共用一条边。图里是 9-甲基鸟嘌呤：甲基占的是 DNA 里连脱氧核糖的位置，这样环上各个氢的位置就和 DNA 里一样。", "The purine skeleton: a six- and a five-membered ring sharing an edge. Shown is 9-methylguanine: the methyl group stands where DNA has the deoxyribose, so every ring hydrogen is where it is in DNA."),
+                L10n("DNA 和 RNA 的碱基之一（G）。它和胞嘧啶（C）之间有三个氢键：羰基的 O、环上的 N—H 和氨基的 N—H 各参与一个。G–C 对比 A–T 对多一个氢键，结合得更牢。", "One of the bases of DNA and RNA (G). It pairs with cytosine (C) through three hydrogen bonds: the carbonyl O, the ring N–H and an N–H of the amino group take part in one each. A G–C pair has one more hydrogen bond than an A–T pair and holds more firmly."), B_BIO),
+            build("methylcytosine", L10n("胞嘧啶（1-甲基胞嘧啶）", "Cytosine (as 1-methylcytosine)"), "C5H7N3O", Skeleton.LIFE, L10n("羰基、氨基和环上的氮", "Carbonyl, amino group and ring nitrogens"),
+                L10n("嘧啶骨架：含两个氮的六元环，带一个羰基和一个氨基。图里是 1-甲基胞嘧啶：甲基占的是 DNA 里连脱氧核糖的位置，这样环上各个氢的位置就和 DNA 里一样。", "The pyrimidine skeleton: a six-membered ring with two nitrogens, carrying a carbonyl and an amino group. Shown is 1-methylcytosine: the methyl group stands where DNA has the deoxyribose, so every ring hydrogen is where it is in DNA."),
+                L10n("DNA 和 RNA 的碱基之一（C），和鸟嘌呤（G）靠三个氢键配对：氨基的 N—H、环上不带氢的那个 N 和羰基的 O 各参与一个。", "One of the bases of DNA and RNA (C). It pairs with guanine (G) through three hydrogen bonds: an N–H of the amino group, the ring N that carries no hydrogen and the carbonyl O take part in one each."), B_BIO),
+            build("thymine", L10n("胸腺嘧啶", "Thymine"), "C5H6N2O2", Skeleton.LIFE, L10n("两个羰基和环上的 N—H", "Two carbonyls and the ring N–H"),
+                L10n("嘧啶骨架：含两个氮的六元环，带两个羰基和一个甲基；环是平的。", "The pyrimidine skeleton: a six-membered ring with two nitrogens, carrying two carbonyls and a methyl group; the ring is flat."),
+                L10n("DNA 的碱基之一（T），和腺嘌呤（A）靠两个氢键配对。RNA 里没有它，换成了少一个甲基的尿嘧啶。紫外线能让 DNA 链上相邻的两个胸腺嘧啶连在一起，这是晒伤损害 DNA 的一种方式。", "One of the bases of DNA (T), paired with adenine (A) through two hydrogen bonds. RNA has uracil, which lacks the methyl group, in its place. Ultraviolet light can join two neighbouring thymines of a DNA strand to each other, one of the ways sunburn damages DNA."), B_BIO),
+            build("uracil", L10n("尿嘧啶", "Uracil"), "C4H4N2O2", Skeleton.LIFE, L10n("两个羰基和环上的 N—H", "Two carbonyls and the ring N–H"),
+                L10n("和胸腺嘧啶只差一个甲基：含两个氮的六元环，带两个羰基。", "Thymine without its methyl group: a six-membered ring with two nitrogens, carrying two carbonyls."),
+                L10n("RNA 的碱基之一（U），在 RNA 里代替胸腺嘧啶和腺嘌呤配对。它连上核糖就是尿苷；新冠 mRNA 疫苗把尿苷换成了一种修饰过的形式，细胞就不容易把这段 mRNA 当成入侵者（见「前沿」）。", "One of the bases of RNA (U), where it pairs with adenine in place of thymine. Joined to ribose it is uridine; the COVID-19 mRNA vaccines replace uridine with a modified form, so that cells are less likely to treat the mRNA as an invader (see Frontier)."), B_BIO),
         ).map { molecule -> MECHANISMS[molecule.id]?.let { molecule.copy(reactionIds = it) } ?: molecule }
     }
 

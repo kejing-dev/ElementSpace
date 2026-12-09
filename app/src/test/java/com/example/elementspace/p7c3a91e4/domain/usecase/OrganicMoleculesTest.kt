@@ -19,14 +19,14 @@ class OrganicMoleculesTest {
     private fun valence(m: Molecule, i: Int) = m.bonds.filter { it.a == i || it.b == i }.sumOf { it.valence.toDouble() }
 
     @Test
-    fun `forty-three molecules, unique in the library, with both languages, a textbook and a PubChem source`() {
-        assertEquals(43, all.size)
+    fun `fifty-eight molecules, unique in the library, with both languages, a book or paper and a PubChem source`() {
+        assertEquals(58, all.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         all.forEach { m ->
             assertTrue(m.id, m.id in library)
             listOf(m.name, m.geometry, m.property, m.source).forEach { assertTrue(m.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
-            assertTrue(m.id, m.source.zh.contains("人教版") && m.source.zh.contains("PubChem CID") && m.source.en.contains("PubChem CID"))
+            assertTrue(m.id, listOf("人教版", "Clayden", "Science 325").any { m.source.zh.contains(it) } && m.source.zh.contains("PubChem CID") && m.source.en.contains("PubChem CID"))
         }
     }
 
@@ -42,7 +42,7 @@ class OrganicMoleculesTest {
 
     @Test
     fun `every atom has a sensible number of bonds and every bond a sensible length`() {
-        val expected = mapOf("H" to setOf(1.0), "C" to setOf(4.0), "O" to setOf(2.0), "N" to setOf(3.0, 4.0), "Cl" to setOf(1.0), "F" to setOf(1.0))
+        val expected = mapOf("H" to setOf(1.0), "C" to setOf(4.0), "O" to setOf(2.0), "N" to setOf(3.0, 4.0), "Cl" to setOf(1.0), "F" to setOf(1.0), "S" to setOf(2.0))
         all.forEach { m ->
             m.atoms.indices.forEach { i ->
                 val v = valence(m, i)
@@ -71,6 +71,52 @@ class OrganicMoleculesTest {
             assertEquals(id, 6, m.bonds.count { it.order == MolBond.AROMATIC })
         }
         assertTrue(byId.getValue("propane").aromaticRing.isEmpty())
+        // v1.78.0. One six-membered ring: marked, pyridine's nitrogen included. Fused six-membered rings: left as written, not half marked.
+        listOf("pyridine", "indole").forEach { id ->
+            assertEquals(id, 6, byId.getValue(id).aromaticRing.size)
+            assertEquals(id, 6, byId.getValue(id).bonds.count { it.order == MolBond.AROMATIC })
+        }
+        listOf("naphthalene", "anthracene", "pentacene", "quinoline").forEach { id ->
+            assertTrue(id, byId.getValue(id).aromaticRing.isEmpty())
+            assertEquals(id, 0, byId.getValue(id).bonds.count { it.order == MolBond.AROMATIC })
+        }
+        // All the new rings are flat (a methyl group's hydrogens apart).
+        listOf("pyridine", "pyrrole", "furan", "thiophene", "imidazole", "indole", "quinoline", "naphthalene", "anthracene", "pentacene", "uracil").forEach { id ->
+            assertTrue(id, byId.getValue(id).atoms.all { kotlin.math.abs(it.position.z) < 0.05f })
+        }
+    }
+
+    /** How many hydrogens atom [i] carries. */
+    private fun hydrogens(m: Molecule, i: Int) = neighbours(m, i).count { m.atoms[it].symbol == "H" }
+
+    @Test
+    fun `the bases have their hydrogens where DNA has them and the triazole its methyl where a click product has a substituent`() {
+        fun ringNitrogens(m: Molecule) = m.atoms.indices.filter { m.atoms[it].symbol == "N" && hydrogens(m, it) < 2 }
+        fun methyl(m: Molecule) = m.atoms.indices.single { m.atoms[it].symbol == "C" && hydrogens(m, it) == 3 && neighbours(m, it).any { n -> m.atoms[n].symbol == "N" } }
+        // 1-Methylcytosine: the amino group apart, no nitrogen carries hydrogen; the methyl is on a ring N next to the C=O carbon and a CH.
+        val c = byId.getValue("methylcytosine")
+        assertEquals(listOf(0, 0), ringNitrogens(c).map { hydrogens(c, it) })
+        val n1 = neighbours(c, methyl(c)).single { c.atoms[it].symbol == "N" }
+        assertEquals(listOf(0, 1), neighbours(c, n1).filter { it != methyl(c) }.map { hydrogens(c, it) }.sorted())
+        // 9-Methylguanine: exactly one ring N–H, between the C=O carbon and the carbon that carries NH2; the methyl on the five-membered ring.
+        val g = byId.getValue("methylguanine")
+        val nh = ringNitrogens(g).single { hydrogens(g, it) == 1 }
+        val beside = neighbours(g, nh).filter { g.atoms[it].symbol == "C" }
+        assertTrue(beside.any { cAtom -> neighbours(g, cAtom).any { g.atoms[it].symbol == "O" } })
+        assertTrue(beside.any { cAtom -> neighbours(g, cAtom).any { g.atoms[it].symbol == "N" && hydrogens(g, it) == 2 } })
+        val n9 = neighbours(g, methyl(g)).single { g.atoms[it].symbol == "N" }
+        assertTrue(neighbours(g, n9).any { g.atoms[it].symbol == "C" && hydrogens(g, it) == 1 })
+        // Thymine and uracil: both ring nitrogens carry H (the diketo form).
+        listOf("thymine", "uracil").forEach { id -> assertEquals(id, listOf(1, 1), ringNitrogens(byId.getValue(id)).map { hydrogens(byId.getValue(id), it) }) }
+        // 1-Methyl-1,2,3-triazole: three nitrogens in a row, the methyl on an end one.
+        val t = byId.getValue("methyltriazole")
+        val n = neighbours(t, methyl(t)).single { t.atoms[it].symbol == "N" }
+        assertEquals(1, neighbours(t, n).count { t.atoms[it].symbol == "N" })
+        assertEquals(3, t.atoms.count { it.symbol == "N" })
+        // Pyrrole's and imidazole's N–H, and no hydrogen on the nitrogen of pyridine or quinoline.
+        assertEquals(1, hydrogens(byId.getValue("pyrrole"), byId.getValue("pyrrole").atoms.indexOfFirst { it.symbol == "N" }))
+        assertEquals(listOf(0, 1), ringNitrogens(byId.getValue("imidazole")).map { hydrogens(byId.getValue("imidazole"), it) }.sorted())
+        listOf("pyridine", "quinoline").forEach { id -> assertEquals(id, 0, hydrogens(byId.getValue(id), byId.getValue(id).atoms.indexOfFirst { it.symbol == "N" })) }
     }
 
     /** Which way round the four groups of the chiral carbon go: the sign of the volume they span. */

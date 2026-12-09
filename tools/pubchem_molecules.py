@@ -30,6 +30,13 @@ SPEC = [
     ("caffeine", "caffeine"), ("aspirin", "aspirin"), ("paracetamol", "acetaminophen"),
     ("vanillin", "vanillin"), ("menthol", "L-menthol"), ("r_carvone", 439570), ("s_carvone", 16724),
     ("adenine", "adenine"),
+    # v1.78.0: aromatic heterocycles, fused aromatic hydrocarbons, the other nucleobases
+    ("pyridine", "pyridine"), ("pyrrole", "pyrrole"), ("furan", "furan"), ("thiophene", "thiophene"), ("imidazole", "imidazole"),
+    # PubChem keeps one tautomer per compound: its 1,2,3-triazole is the 2H form, its cytosine and guanine carry the
+    # ring hydrogen where DNA has none. The N-methyl compounds have the hydrogens where a click product and DNA have them.
+    ("methyltriazole", 140119), ("indole", "indole"), ("quinoline", "quinoline"),
+    ("naphthalene", "naphthalene"), ("anthracene", "anthracene"), ("pentacene", "pentacene"),
+    ("methylguanine", 135403591), ("methylcytosine", 79143), ("thymine", "thymine"), ("uracil", "uracil"),
 ]
 
 SYMBOLS = {1: "H", 6: "C", 7: "N", 8: "O", 9: "F", 15: "P", 16: "S", 17: "Cl", 35: "Br", 53: "I"}
@@ -50,8 +57,9 @@ def hill(symbols):
     return "".join(k + (str(counts[k]) if counts[k] > 1 else "") for k in order if k in counts)
 
 
-def benzene_rings(symbols, bonds):
-    """Six-membered rings of C / N whose bonds alternate double and single, as lists of atom indices in order."""
+def benzene_rings(symbols, bonds, alternating=True):
+    """Six-membered rings of C / N whose bonds alternate double and single, as lists of atom indices in order.
+    With alternating=False: every six-membered ring of C / N, whatever its bonds."""
     near = {}
     order = {}
     for a, b, o in bonds:
@@ -64,7 +72,7 @@ def benzene_rings(symbols, bonds):
         if len(path) == 6:
             if path[0] in near[path[-1]]:
                 orders = [order[frozenset((path[i], path[(i + 1) % 6]))] for i in range(6)]
-                if sorted(orders) == [1, 1, 1, 2, 2, 2] and all(orders[i] != orders[(i + 1) % 6] for i in range(6)):
+                if not alternating or (sorted(orders) == [1, 1, 1, 2, 2, 2] and all(orders[i] != orders[(i + 1) % 6] for i in range(6))):
                     rings.add(tuple(path))
             return
         for n in near.get(path[-1], []):
@@ -104,7 +112,9 @@ def main():
         cx, cy, cz = (sum(p[k] for p in xyz) / len(xyz) for k in range(3))
         bonds = [(index[a], index[b], o) for a, b, o in zip(c["bonds"]["aid1"], c["bonds"]["aid2"], c["bonds"]["order"])]
         rings = benzene_rings(symbols, bonds)
-        ring = list(rings[0]) if len(rings) == 1 else []
+        # Fused six-membered rings (naphthalene, quinoline, pentacene) stay as PubChem writes them, single and double
+        # bonds in turn: marking the one ring that happens to alternate would draw the rings of one molecule two ways.
+        ring = list(rings[0]) if len(rings) == 1 and len(benzene_rings(symbols, bonds, alternating=False)) == 1 else []
         if ring:
             members = {frozenset((ring[i], ring[(i + 1) % 6])) for i in range(6)}
             bonds = [(a, b, 4 if frozenset((a, b)) in members else o) for a, b, o in bonds]
