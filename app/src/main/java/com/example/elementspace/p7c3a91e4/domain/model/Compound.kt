@@ -11,6 +11,9 @@ enum class CompoundKind(val zh: String, val en: String) {
 
     /** A charged group of atoms of the two elements (v1.80.0): not a substance on its own, it is found in salts and solutions. */
     ION("离子 · 原子团", "Polyatomic ion"),
+
+    /** A metal ion with the ligands bonded to it (v1.82.0), e.g. [Cu(NH₃)₄]²⁺: like [ION], found in salts and solutions. */
+    COMPLEX("配离子", "Complex ion"),
 }
 
 /**

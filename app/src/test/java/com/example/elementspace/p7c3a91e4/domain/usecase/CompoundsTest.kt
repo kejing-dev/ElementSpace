@@ -88,11 +88,12 @@ class CompoundsTest {
                 assertEquals("$key ${c.formula}", key, ChemicalFormula.count(c.formula!!).keys)
                 listOf(c.name, c.note, c.source).forEach { assertTrue(c.formula, it.zh.isNotBlank() && it.en.isNotBlank()) }
                 // A formula written another way still has the same atoms (an ion's charge, v1.81.0, is not an atom).
-                c.shown?.takeIf { "·" !in it && "=" !in it && ")n" !in it }?.let { assertEquals(c.formula, ChemicalFormula.count(c.formula), ChemicalFormula.count(it.trimEnd('²', '³', '⁺', '⁻'))) }
+                c.shown?.takeIf { "·" !in it && "=" !in it && ")n" !in it }?.let { assertEquals(c.formula, ChemicalFormula.count(c.formula), ChemicalFormula.count(it.trimEnd('²', '³', '⁴', '⁺', '⁻').removePrefix("[").removeSuffix("]"))) }
                 c.moleculeId?.let { assertEquals(it, ChemicalFormula.count(c.formula), ChemicalFormula.count(molecules.getValue(it).formula)) }
             }
         }
-        assertEquals(all.size, all.map { it.formula }.toSet().size)
+        // [Fe(CN)6]³⁻ and [Fe(CN)6]⁴⁻ (v1.82.0) have the same atoms: what is written tells them apart.
+        assertEquals(all.size, all.map { it.shown ?: it.formula }.toSet().size)
     }
 
     @Test

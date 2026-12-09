@@ -500,10 +500,17 @@ object Compounds {
             Row(m.symbols, Compound(m.formula, m.name, CompoundKind.ION, reference.line ?: error("${m.id}: no line"), reference.book, moleculeId = m.id, shown = m.condensed))
         }
 
-    val ALL: Map<Set<String>, List<Compound>> = (ROWS + ionRows(2)).groupBy({ it.pair }, { it.compound })
+    /** The complex ions of [elements] elements (v1.82.0): Co and Cl also make [CoCl₄]²⁻; Cu, N and H make [Cu(NH₃)₄]²⁺. */
+    private fun complexRows(elements: Int): List<Row> =
+        Complexes.ALL.filter { it.symbols.size == elements }.mapNotNull { m ->
+            val reference = Complexes.REFERENCE.getValue(m.id)
+            reference.line?.let { Row(m.symbols, Compound(m.formula, m.name, CompoundKind.COMPLEX, it, reference.book!!, moleculeId = m.id, shown = m.condensed)) }
+        }
 
-    /** Compounds of exactly three elements, by the three symbols; the ions of three elements (HCO₃⁻, SCN⁻) come last (v1.81.0). */
-    val TERNARY: Map<Set<String>, List<Compound>> = (TERNARY_ROWS + ionRows(3)).groupBy({ it.pair }, { it.compound })
+    val ALL: Map<Set<String>, List<Compound>> = (ROWS + complexRows(2) + ionRows(2)).groupBy({ it.pair }, { it.compound })
+
+    /** Compounds of exactly three elements, by the three symbols; the complex ions (v1.82.0) and then the ions of three elements (HCO₃⁻, SCN⁻, v1.81.0) come last. */
+    val TERNARY: Map<Set<String>, List<Compound>> = (TERNARY_ROWS + complexRows(3) + ionRows(3)).groupBy({ it.pair }, { it.compound })
 
     /**
      * What [a] and [b] make with one more element: the third symbol and the compounds of the three, in

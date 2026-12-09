@@ -36,7 +36,8 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Collide**: pick two or three elements from the table and learn whether they react, why,
   and what forms; open its molecule, unit cell or a real-world sample.
 - **Molecules and crystals**: organic and inorganic molecules as ball-and-stick or
-  space-filling models (bond lengths and angles with sources), coordination complexes,
+  space-filling models (bond lengths and angles with sources), 27 coordination complexes (aqua ions, ammines,
+  cyanides, chloro and fluoro complexes, ferrioxalate ...) with metal–ligand distances measured in crystals,
   the common polyatomic ions (nitrate, sulfate, permanganate ...) with bond lengths measured in their salts,
   unit cells of 83 solids, most drawn from measured atom positions in the Crystallography Open Database.
 - **Everyday things**: 64 objects as textured 3D models.
@@ -105,7 +106,7 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
 - **有机反应机理**：酯化、羟醛缩合、硝化、加成等，逐键画出。
 - **碰一碰**：在周期表里选两三种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物。
-- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、配合物、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
+- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
 - **生活里的它**：64 样常见物品的 3D 模型，带贴图。
 - **实验台**：42 个实验（焰色、原电池、电解、银镜、酸碱滴定等），有火焰、气泡、沉淀和声音（CC0 录音）。
 - **前沿**：49 个研究专题，附论文；其中 21 个能直接打开所讲物质的 3D 模型（钇钡铜氧、磷酸铁锂、并五苯、DNA 碱基等）。
