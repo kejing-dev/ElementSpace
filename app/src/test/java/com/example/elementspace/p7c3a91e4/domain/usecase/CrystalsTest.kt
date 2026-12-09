@@ -155,7 +155,11 @@ class CrystalsTest {
     @Test
     fun `the structures a frontier topic names exist`() {
         Frontiers.ALL.forEach { t -> t.models.forEach { assertNotNull("${t.id} -> $it", BundledMoleculeRepository().molecule(it)) } }
-        assertEquals(listOf("perovskite"), Frontiers.topic("perovskite")!!.models)
+        assertEquals(listOf("perovskite", "catio3"), Frontiers.topic("perovskite")!!.models)
+        // v1.77.0: a topic shows a model only of a substance its own text names, and 15 topics do.
+        assertEquals(15, Frontiers.ALL.count { it.models.isNotEmpty() })
+        val named = mapOf("cdse" to "硒化镉", "licoo2" to "钴酸锂", "h2s" to "硫化氢", "glycol" to "乙二醇", "co" to "一氧化碳", "methane" to "甲烷", "ethylene" to "乙烯", "nh3" to "氨", "tio2" to "二氧化钛", "acetylene" to "乙炔", "nai" to "碘化钠", "gan" to "氮化镓", "transplatin" to "反铂", "ccl2f2" to "氟利昂", "nacl" to "食盐")
+        Frontiers.ALL.forEach { t -> t.models.forEach { id -> named[id]?.let { word -> assertTrue("${t.id} $id", (t.title.zh + t.tagline.zh + t.what.zh + t.why.zh + t.open.zh).contains(word)) } } }
     }
 
     private fun length(m: Molecule, b: com.example.elementspace.p7c3a91e4.domain.model.MolBond) = m.atoms[b.a].position.distanceTo(m.atoms[b.b].position)

@@ -55,6 +55,7 @@ object Frontiers {
                 ),
                 elements = listOf(48, 34, 49, 15),
                 papers = listOf(Paper("Murray, Norris, Bawendi", "Synthesis and characterization of nearly monodisperse CdE (E = sulfur, selenium, tellurium) semiconductor nanocrystallites", "J. Am. Chem. Soc. 115, 8706–8715", 1993, "10.1021/ja00072a025")),
+                models = listOf("cdse"),
             ),
             FrontierTopic(
                 id = "click",
@@ -124,6 +125,7 @@ object Frontiers {
                 ),
                 elements = listOf(3, 27, 6, 26, 11),
                 papers = listOf(Paper("Mizushima, Jones, Wiseman, Goodenough", "LixCoO2 (0<x≤1): A new cathode material for batteries of high energy density", "Mater. Res. Bull. 15, 783–789", 1980, "10.1016/0025-5408(80)90012-4")),
+                models = listOf("licoo2"),
             ),
             FrontierTopic(
                 id = "perovskite",
@@ -144,7 +146,7 @@ object Frontiers {
                 ),
                 elements = listOf(82, 53, 55, 50),
                 papers = listOf(Paper("Kojima, Teshima, Shirai, Miyasaka", "Organometal Halide Perovskites as Visible-Light Sensitizers for Photovoltaic Cells", "J. Am. Chem. Soc. 131, 6050–6051", 2009, "10.1021/ja809598r")),
-                models = listOf("perovskite"),
+                models = listOf("perovskite", "catio3"),
             ),
             FrontierTopic(
                 id = "graphene",
@@ -209,6 +211,7 @@ object Frontiers {
                 ),
                 elements = listOf(78, 26, 8, 46),
                 papers = listOf(Paper("Qiao, Wang, Yang, Allard et al.", "Single-atom catalysis of CO oxidation using Pt1/FeOx", "Nature Chemistry 3, 634–641", 2011, "10.1038/nchem.1095")),
+                models = listOf("co"),
             ),
             FrontierTopic(
                 id = "superheavy",
@@ -277,6 +280,7 @@ object Frontiers {
                         Paper("Drozdov, Eremets, Troyan, Ksenofontov, Shylin", "Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system", "Nature 525, 73–76", 2015, "10.1038/nature14964"),
                         Paper("Drozdov, Kong, Minkov, Besedin et al.", "Superconductivity at 250 K in lanthanum hydride under high pressures", "Nature 569, 528–531", 2019, "10.1038/s41586-019-1201-8"),
                     ),
+                models = listOf("h2s"),
             ),
             FrontierTopic(
                 id = "molecular_machines",
@@ -402,6 +406,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 8, 1),
                 papers = listOf(Paper("Yoshida, Hiraga, Takehana, Taniguchi, Yamaji, Maeda, Toyohara, Miyamoto, Kimura, Oda", "A bacterium that degrades and assimilates poly(ethylene terephthalate)", "Science 351, 1196–1199", 2016, "10.1126/science.aad6359")),
+                models = listOf("glycol"),
             ),
             FrontierTopic(
                 id = "co2_reduction",
@@ -422,6 +427,7 @@ object Frontiers {
                 ),
                 elements = listOf(29, 6, 8, 79, 47),
                 papers = listOf(Paper("Hori, Kikuchi, Suzuki", "Production of CO and CH4 in electrochemical reduction of CO2 at metal electrodes in aqueous hydrogencarbonate solution", "Chem. Lett. 14, 1695–1698", 1985, "10.1246/cl.1985.1695")),
+                models = listOf("co2", "co", "methane", "ethylene"),
             ),
             FrontierTopic(
                 id = "green_ammonia",
@@ -442,6 +448,7 @@ object Frontiers {
                 ),
                 elements = listOf(7, 1, 3, 26),
                 papers = listOf(Paper("Andersen, Čolić, Yang, Schwalbe, Nielander, McEnaney, … Chorkendorff", "A rigorous electrochemical ammonia synthesis protocol with quantitative isotope measurements", "Nature 570, 504–508", 2019, "10.1038/s41586-019-1260-x")),
+                models = listOf("n2", "h2", "nh3"),
             ),
             FrontierTopic(
                 id = "metathesis",
@@ -542,6 +549,7 @@ object Frontiers {
                 ),
                 elements = listOf(22, 8, 1, 78),
                 papers = listOf(Paper("Fujishima, Honda", "Electrochemical Photolysis of Water at a Semiconductor Electrode", "Nature 238, 37–38", 1972, "10.1038/238037a0")),
+                models = listOf("tio2", "water"),
             ),
             FrontierTopic(
                 id = "afm_bonds",
@@ -602,6 +610,7 @@ object Frontiers {
                 ),
                 elements = listOf(11, 6, 26, 25),
                 papers = listOf(Paper("Yabuuchi, Kubota, Dahbi, Komaba", "Research Development on Sodium-Ion Batteries", "Chem. Rev. 114, 11636–11682", 2014, "10.1021/cr500192f")),
+                models = listOf("nacl"),
             ),
             FrontierTopic(
                 id = "conducting_polymers",
@@ -622,6 +631,7 @@ object Frontiers {
                 ),
                 elements = listOf(6, 1, 53),
                 papers = listOf(Paper("Shirakawa, Louis, MacDiarmid, Chiang, Heeger", "Synthesis of electrically conducting organic polymers: halogen derivatives of polyacetylene, (CH)x", "J. Chem. Soc., Chem. Commun. 1977, 578", 1977, "10.1039/C39770000578")),
+                models = listOf("acetylene"),
             ),
             FrontierTopic(
                 id = "femtochemistry",
@@ -642,6 +652,7 @@ object Frontiers {
                 ),
                 elements = listOf(53, 11, 6, 7),
                 papers = listOf(Paper("Zewail", "Femtochemistry: Atomic-Scale Dynamics of the Chemical Bond", "J. Phys. Chem. A 104, 5660–5694", 2000, "10.1021/jp001460h")),
+                models = listOf("nai"),
             ),
             FrontierTopic(
                 id = "blue_led",
@@ -662,6 +673,7 @@ object Frontiers {
                 ),
                 elements = listOf(31, 7, 49, 13, 12),
                 papers = listOf(Paper("Nakamura, Mukai, Senoh", "Candela-class high-brightness InGaN/AlGaN double-heterostructure blue-light-emitting diodes", "Appl. Phys. Lett. 64, 1687–1689", 1994, "10.1063/1.111832")),
+                models = listOf("gan"),
             ),
             FrontierTopic(
                 id = "cuprates",
@@ -786,6 +798,7 @@ object Frontiers {
                 ),
                 elements = listOf(17, 8, 9, 6),
                 papers = listOf(Paper("Molina, Rowland", "Stratospheric sink for chlorofluoromethanes: chlorine atom-catalysed destruction of ozone", "Nature 249, 810–812", 1974, "10.1038/249810a0")),
+                models = listOf("ccl2f2", "o2"),
             ),
             FrontierTopic(
                 id = "gfp",
@@ -998,7 +1011,7 @@ object Frontiers {
                         Paper("Rosenberg, Van Camp, Krigas", "Inhibition of Cell Division in Escherichia coli by Electrolysis Products from a Platinum Electrode", "Nature 205, 698–699", 1965, "10.1038/205698a0"),
                         Paper("Rosenberg, VanCamp, Trosko, Mansour", "Platinum Compounds: a New Class of Potent Antitumour Agents", "Nature 222, 385–386", 1969, "10.1038/222385a0"),
                     ),
-                models = listOf("cisplatin"),
+                models = listOf("cisplatin", "transplatin"),
             ),
             FrontierTopic(
                 id = "artemisinin",
