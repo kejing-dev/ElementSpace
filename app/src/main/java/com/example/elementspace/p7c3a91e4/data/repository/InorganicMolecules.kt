@@ -208,7 +208,7 @@ object InorganicMolecules {
                 "co", L10n("一氧化碳", "Carbon monoxide"), "CO", "C ≡ O", diatomic("C", "O", 1.128f, order = 3),
                 L10n("C 和 O 之间是三键（其中一对电子全由 O 提供），键长 1.13 Å，和 N₂ 是等电子体。", "C and O are joined by a triple bond (one pair comes entirely from O), 1.13 Å; it is isoelectronic with N₂."),
                 L10n("无色无味的有毒气体，和血红蛋白结合的能力比氧气强得多；可燃，能还原氧化铁（炼铁）。", "A colourless, odourless, toxic gas that binds to haemoglobin far more strongly than oxygen; burns, and reduces iron oxide in the blast furnace."),
-                mapOf("C-O" to 1.128f), source = src(L10n("人教版九年级上册 第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 Vol. 1, Unit 6 (Carbon and its oxides)"), S_CRC),
+                mapOf("C-O" to 1.128f), source = src(L10n("人教版九年级上册（2012）第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 6 (Carbon and its oxides)"), S_CRC),
             ),
             entry(
                 "no", L10n("一氧化氮", "Nitric oxide"), "NO", "N = O", diatomic("N", "O", 1.151f, order = 2),
@@ -271,7 +271,7 @@ object InorganicMolecules {
                 L10n("两个 O 之间是单键（过氧键，1.48 Å）；两个 O—H 不在同一平面，像一本半开的书，夹角约 111.5°。", "The two O atoms are joined by a single bond (the peroxide bond, 1.48 Å); the two O–H bonds are not in one plane but lie like a half-open book, about 111.5° apart."),
                 L10n("水溶液俗称双氧水，用于消毒和漂白；在 MnO₂ 催化下分解成水和氧气。", "Its solution is used to disinfect and bleach; MnO₂ catalyses its decomposition into water and oxygen."),
                 mapOf("O-O" to 1.475f, "H-O" to 0.95f), 94.8f,
-                source = src(L10n("人教版九年级上册 第二单元 课题3「制取氧气」", "PEP Chemistry Grade 9 Vol. 1, Unit 2 Topic 3 (Making oxygen)"), S_CRC),
+                source = src(L10n("人教版九年级上册（2012）第二单元 课题3「制取氧气」", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 2 Topic 3 (Making oxygen)"), S_CRC),
             ),
             // ---- three ligands -----------------------------------------------------------------
             entry(

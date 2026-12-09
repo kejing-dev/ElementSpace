@@ -43,7 +43,7 @@ object Ions {
     private val S_N = pep("高中化学 必修第二册 第五章第二节「氮及其化合物」", "High-school Chemistry Book 2, Ch. 5 §2 (Nitrogen and its compounds)")
     private val S_FOOD = pep("高中化学 必修第二册 第八章第二节「化学品的合理使用」", "High-school Chemistry Book 2, Ch. 8 §2 (Using chemicals sensibly)")
     private val S_RATE = pep("高中化学 选择性必修1 第二章「化学反应速率与化学平衡」", "Principles of Chemical Reactions, Ch. 2 (Rates and equilibrium)")
-    private val S_O2 = pep("九年级上册 第二单元「我们周围的空气」", "Chemistry Grade 9 Vol. 1, Unit 2 (The air around us)")
+    private val S_O2 = pep("九年级上册（2012）第二单元「我们周围的空气」", "Chemistry Grade 9 (2012) Vol. 1, Unit 2 (The air around us)")
     private val S_COMPLEX = pep("高中化学 选择性必修2 第三章第四节「配合物与超分子」", "Structure of Matter, Ch. 3 §4 (Complexes and supramolecules)")
     private val S_VSEPR = L10n("价层电子对互斥模型：Gillespie & Hargittai, The VSEPR Model of Molecular Geometry (1991)", "VSEPR: Gillespie & Hargittai, The VSEPR Model of Molecular Geometry (1991)")
 

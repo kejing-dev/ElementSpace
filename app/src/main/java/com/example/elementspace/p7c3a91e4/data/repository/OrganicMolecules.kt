@@ -23,7 +23,7 @@ object OrganicMolecules {
     private val B_DERIV = pep("选择性必修3 第三章「烃的衍生物」", "Organic Chemistry, Ch. 3 (Derivatives of hydrocarbons)")
     private val B_BIO = pep("选择性必修3 第四章「生物大分子」", "Organic Chemistry, Ch. 4 (Biological macromolecules)")
     private val B_POLY = pep("选择性必修3 第五章「合成高分子」", "Organic Chemistry, Ch. 5 (Synthetic polymers)")
-    private val B_LIFE9 = L10n("人教版九年级下册 第十二单元「化学与生活」", "PEP Chemistry Grade 9 Vol. 2, Unit 12 (Chemistry and life)")
+    private val B_LIFE9 = L10n("人教版九年级下册（2012）第十二单元「化学与生活」", "PEP Chemistry Grade 9 (2012) Vol. 2, Unit 12 (Chemistry and life)")
     private val B_CHIRAL = pep("选择性必修2 第二章第三节「分子结构与物质的性质」", "Structure of Matter, Ch. 2 §3 (Molecular structure and properties)")
 
     private fun clayden(chapter: Int, zh: String, en: String) =

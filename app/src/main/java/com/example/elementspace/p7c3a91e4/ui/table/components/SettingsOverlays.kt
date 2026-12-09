@@ -34,6 +34,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideWhy
 import com.example.elementspace.p7c3a91e4.ui.reaction.components.EquationLine
 import com.example.elementspace.p7c3a91e4.ui.table.CollideOutcome
 import com.example.elementspace.p7c3a91e4.ui.table.PeriodicTableEvent
@@ -234,7 +235,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                 }
                 is CollideResult.NoReaction -> {
                     Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
-                    Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    Text(collideWhy(result, outcome.compounds).get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                 }
                 is CollideResult.NoExperiment -> Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                 CollideResult.NoCommonReaction -> {

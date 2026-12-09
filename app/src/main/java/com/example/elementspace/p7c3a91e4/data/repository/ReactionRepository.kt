@@ -302,8 +302,8 @@ class BundledReactionRepository : ReactionRepository {
                     ),
                 source =
                     L10n(
-                        "人教版九年级上册 第四单元「自然界的水」课题 3「水的组成」；高中必修第一册 第四章第三节「化学键」",
-                        "PEP Chemistry Grade 9 Vol. 1, Unit 4 (Composition of water); Senior Compulsory Book 1, Ch. 4 §3",
+                        "人教版九年级上册（2012）第四单元「自然界的水」课题 3「水的组成」；高中必修第一册 第四章第三节「化学键」",
+                        "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 4 (Composition of water); Senior Compulsory Book 1, Ch. 4 §3",
                     ),
             )
 
@@ -409,8 +409,8 @@ class BundledReactionRepository : ReactionRepository {
                     ),
                 source =
                     L10n(
-                        "人教版九年级下册 第八单元 课题 2「金属的化学性质」；高中必修第一册 第一章第三节「氧化还原反应」",
-                        "PEP Chemistry Grade 9 Vol. 2, Unit 8 §2 (Properties of metals); Senior Compulsory Book 1, Ch. 1 §3 (Redox)",
+                        "人教版九年级下册（2012）第八单元 课题 2「金属的化学性质」；高中必修第一册 第一章第三节「氧化还原反应」",
+                        "PEP Chemistry Grade 9 (2012) Vol. 2, Unit 8 §2 (Properties of metals); Senior Compulsory Book 1, Ch. 1 §3 (Redox)",
                     ),
             )
 

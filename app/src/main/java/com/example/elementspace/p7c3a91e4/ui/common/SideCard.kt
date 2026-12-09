@@ -11,6 +11,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideWhy
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.example.elementspace.p7c3a91e4.ui.navigation.WindowIds
@@ -223,7 +224,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             val why =
                 when (val result = outcome.result) {
                     is CollideResult.Reacts -> result.why.get(language)
-                    is CollideResult.NoReaction -> result.why.get(language)
+                    is CollideResult.NoReaction -> collideWhy(result, outcome.compounds).get(language)
                     is CollideResult.NoExperiment -> result.why.get(language)
                     CollideResult.NoCommonReaction -> str(R.string.collide_unknown_line)
                 }

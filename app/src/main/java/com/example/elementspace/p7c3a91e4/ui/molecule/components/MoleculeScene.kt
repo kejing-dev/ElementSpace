@@ -24,6 +24,8 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Vector3
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
+import com.example.elementspace.p7c3a91e4.domain.usecase.CrowdedCell
+import com.example.elementspace.p7c3a91e4.domain.usecase.GroupLabelAnchor
 import com.example.elementspace.p7c3a91e4.domain.usecase.MoleculeBuilder
 import kotlin.math.max
 
@@ -134,7 +136,7 @@ class MoleculeScene {
         holder.components[TransformComponent::class.java]?.setPosition(offset.v3())
         val fill = spec.mode == MoleculeMode.SPACE_FILLING
         m.atoms.withIndex().groupBy { it.value.symbol }.forEach { (symbol, atoms) ->
-            val radius = if (fill) BallStick.fill(symbol) else BallStick.ball(symbol)
+            val radius = if (fill) BallStick.fill(symbol) else BallStick.ball(symbol) * CrowdedCell.ball(m)
             val color = spec.colors[symbol] ?: Color.Gray
             holder.addChild(BallStick.sphereEntity("atom_${index}_$symbol", sphere(), lit(color), atoms.map { it.value.position }, radius))
             if (spec.showLabels) {
@@ -167,13 +169,11 @@ class MoleculeScene {
             }
             // Name the group in 3D, just outside it, so the toggle visibly says what it marks.
             val name = m.group?.get(spec.language)
-            if (name != null && marked.isNotEmpty()) {
-                val at = marked.fold(Vec3.ZERO) { acc, a -> acc + a.position } * (1f / marked.size)
-                val out = at - centre
-                val dir = if (out.length() < 0.6f) Vec3(0f, 1f, 0f) else MoleculeBuilder.norm(out)
-                // A complex's group is centred on the metal, where the angle label already sits: name it under the molecule.
-                val where = if (m.skeleton == Skeleton.COMPLEX) Vec3(centre.x, m.atoms.minOf { it.position.y } - 0.75f, centre.z) else at + dir * 1.35f
-                holder.addChild(labels.label(name, where, height = 0.34f, lift = 0.55f, style = SceneLabels.Style.TAG))
+            // v1.84.0: clear of the other atoms (GroupLabelAnchor); a complex's group is centred on the metal, where the
+            // angle label already sits, so it is named under the molecule.
+            val where = name?.let { GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(it), under = m.skeleton == Skeleton.COMPLEX) }
+            if (name != null && where != null) {
+                holder.addChild(labels.label(name, where, height = GroupLabelAnchor.HEIGHT, lift = 0.55f, style = SceneLabels.Style.TAG))
             }
         }
         if (spec.showAngles) {

@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.molecule.components
 
+import com.example.elementspace.p7c3a91e4.domain.usecase.CrowdedCell
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -47,12 +48,14 @@ fun MoleculeSceneView(
 
     var yaw by remember { mutableFloatStateOf(START_YAW) }
     var pitch by remember { mutableFloatStateOf(START_PITCH) }
-    var zoom by remember { mutableFloatStateOf(1f) }
+    // v1.84.0: a crowded unit cell opens a little enlarged (CrowdedCell).
+    val startZoom = CrowdedCell.startZoom(spec.molecules)
+    var zoom by remember(startZoom) { mutableFloatStateOf(startZoom) }
 
     LaunchedEffect(resetToken) {
         yaw = START_YAW
         pitch = START_PITCH
-        zoom = 1f
+        zoom = startZoom
     }
     DisposableEffect(scene) { onDispose { scene.destroy() } }
 

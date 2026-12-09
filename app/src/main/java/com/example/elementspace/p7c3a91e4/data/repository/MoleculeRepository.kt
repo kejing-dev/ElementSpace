@@ -45,9 +45,9 @@ class BundledMoleculeRepository : MoleculeRepository {
     companion object {
         val shared: MoleculeRepository by lazy { BundledMoleculeRepository() }
 
-        private val S_JUNIOR_FUEL = L10n("人教版九年级上册 第七单元「燃料及其利用」课题2", "PEP Chemistry Grade 9 Vol. 1, Unit 7 Topic 2 (Fuels)")
-        private val S_JUNIOR_CARBON = L10n("人教版九年级上册 第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 Vol. 1, Unit 6 (Carbon and its oxides)")
-        private val S_JUNIOR_WATER = L10n("人教版九年级上册 第四单元 课题3「水的组成」", "PEP Chemistry Grade 9 Vol. 1, Unit 4 Topic 3 (Composition of water)")
+        private val S_JUNIOR_FUEL = L10n("人教版九年级上册（2012）第七单元「燃料及其利用」课题2", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 7 Topic 2 (Fuels)")
+        private val S_JUNIOR_CARBON = L10n("人教版九年级上册（2012）第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 6 (Carbon and its oxides)")
+        private val S_JUNIOR_WATER = L10n("人教版九年级上册（2012）第四单元 课题3「水的组成」", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 4 Topic 3 (Composition of water)")
         private val S_ORG_1 = L10n("人教版高中化学 必修第二册 第七章第一节「认识有机化合物」", "PEP High-school Chemistry Book 2, Ch. 7 §1 (Organic compounds)")
         private val S_ORG_2 = L10n("人教版高中化学 必修第二册 第七章第二节「乙烯与有机高分子材料」", "PEP High-school Chemistry Book 2, Ch. 7 §2 (Ethylene and polymers)")
         private val S_ORG_3 = L10n("人教版高中化学 必修第二册 第七章第三节「乙醇与乙酸」", "PEP High-school Chemistry Book 2, Ch. 7 §3 (Ethanol and acetic acid)")

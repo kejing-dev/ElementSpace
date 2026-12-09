@@ -17,13 +17,13 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
 object Compounds {
     private fun pep(zh: String, en: String) = L10n("人教版$zh", "PEP $en")
 
-    private val J_WATER = pep("九年级上册 第四单元「自然界的水」", "Chemistry Grade 9 Vol. 1, Unit 4 (Water)")
-    private val J_O2 = pep("九年级上册 第二单元「我们周围的空气」", "Chemistry Grade 9 Vol. 1, Unit 2 (The air around us)")
-    private val J_CARBON = pep("九年级上册 第六单元「碳和碳的氧化物」", "Chemistry Grade 9 Vol. 1, Unit 6 (Carbon and its oxides)")
-    private val J_FUEL = pep("九年级上册 第七单元「燃料及其利用」", "Chemistry Grade 9 Vol. 1, Unit 7 (Fuels)")
-    private val J_METAL = pep("九年级下册 第八单元「金属和金属材料」", "Chemistry Grade 9 Vol. 2, Unit 8 (Metals and metallic materials)")
-    private val J_ACID = pep("九年级下册 第十单元「酸和碱」", "Chemistry Grade 9 Vol. 2, Unit 10 (Acids and bases)")
-    private val J_SALT = pep("九年级下册 第十一单元「盐 化肥」", "Chemistry Grade 9 Vol. 2, Unit 11 (Salts and fertilisers)")
+    private val J_WATER = pep("九年级上册（2012）第四单元「自然界的水」", "Chemistry Grade 9 (2012) Vol. 1, Unit 4 (Water)")
+    private val J_O2 = pep("九年级上册（2012）第二单元「我们周围的空气」", "Chemistry Grade 9 (2012) Vol. 1, Unit 2 (The air around us)")
+    private val J_CARBON = pep("九年级上册（2012）第六单元「碳和碳的氧化物」", "Chemistry Grade 9 (2012) Vol. 1, Unit 6 (Carbon and its oxides)")
+    private val J_FUEL = pep("九年级上册（2012）第七单元「燃料及其利用」", "Chemistry Grade 9 (2012) Vol. 1, Unit 7 (Fuels)")
+    private val J_METAL = pep("九年级下册（2012）第八单元「金属和金属材料」", "Chemistry Grade 9 (2012) Vol. 2, Unit 8 (Metals and metallic materials)")
+    private val J_ACID = pep("九年级下册（2012）第十单元「酸和碱」", "Chemistry Grade 9 (2012) Vol. 2, Unit 10 (Acids and bases)")
+    private val J_SALT = pep("九年级下册（2012）第十一单元「盐 化肥」", "Chemistry Grade 9 (2012) Vol. 2, Unit 11 (Salts and fertilisers)")
     private val H_NA = pep("高中化学 必修第一册 第二章第一节「钠及其化合物」", "High-school Chemistry Book 1, Ch. 2 §1 (Sodium and its compounds)")
     private val H_CL = pep("高中化学 必修第一册 第二章第二节「氯及其化合物」", "High-school Chemistry Book 1, Ch. 2 §2 (Chlorine and its compounds)")
     private val H_FE = pep("高中化学 必修第一册 第三章第一节「铁及其化合物」", "High-school Chemistry Book 1, Ch. 3 §1 (Iron and its compounds)")
@@ -366,7 +366,7 @@ object Compounds {
 
     private val O3 = pep("高中化学 选择性必修3「有机化学基础」", "Organic Chemistry (Selective Compulsory 3)")
     private val H_ORG4 = pep("高中化学 必修第二册 第七章第四节「基本营养物质」", "High-school Chemistry Book 2, Ch. 7 §4 (Basic nutrients)")
-    private val J_LIFE = pep("九年级下册 第十二单元「化学与生活」", "Chemistry Grade 9 Vol. 2, Unit 12 (Chemistry and life)")
+    private val J_LIFE = pep("九年级下册（2012）第十二单元「化学与生活」", "Chemistry Grade 9 (2012) Vol. 2, Unit 12 (Chemistry and life)")
 
     private fun three(kind: CompoundKind, formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, shown: String? = null, molecule: String? = null, crystal: String? = null) =
         Row(ChemicalFormula.count(formula).keys, Compound(formula, L10n(zh, en), kind, L10n(noteZh, noteEn), source, molecule, crystal, shown = shown, sample = SAMPLES[formula]))

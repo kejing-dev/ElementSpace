@@ -13,7 +13,8 @@ sealed interface CollideResult {
     data class Reacts(val reactions: List<Reaction>, val why: L10n) : CollideResult
 
     /** They do not react, and we can say why. */
-    data class NoReaction(val why: L10n) : CollideResult
+    /** [twoMetals]: the reason is "both are metals"; what melting them together gives is added by [collideWhy]. */
+    data class NoReaction(val why: L10n, val twoMetals: Boolean = false) : CollideResult
 
     /** One of them only exists as a few atoms: no experiment to show. */
     data class NoExperiment(val why: L10n) : CollideResult
@@ -41,6 +42,26 @@ fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVer
                 else -> CollideVerdict.NOT_DIRECTLY
             }
     }
+
+/**
+ * The reason shown under a "no reaction" verdict (v1.84.0). For two metals the sentence about melting them together
+ * follows what is listed for the pair, so that the text never promises an alloy the verdict does not show
+ * (Au + Pt, Na + Au and Li + Au said "no reaction" above "melted together they form an alloy").
+ */
+fun collideWhy(result: CollideResult.NoReaction, compounds: List<Compound>): L10n {
+    if (!result.twoMetals) return result.why
+    val listed = compounds.any { it.kind == CompoundKind.ALLOY || it.kind == CompoundKind.INTERMETALLIC }
+    val more =
+        if (listed) {
+            L10n("把它们熔在一起得到的是合金，见下面。", " Melted together they form an alloy: see below.")
+        } else {
+            L10n(
+                "两种金属熔在一起，有的互相溶解成合金，有的生成金属间化合物，也有的互不相溶；这一对这里没有收录。",
+                " Melted together, two metals may dissolve in each other as an alloy, form an intermetallic compound, or not mix at all; this pair is not listed here.",
+            )
+        }
+    return L10n(result.why.zh + more.zh, result.why.en + more.en)
+}
 
 /**
  * Rules, in order: a library reaction between the two simple substances; elements with no
@@ -91,9 +112,10 @@ class CollideElementsUseCase(
         if (a.isMetal() && b.isMetal()) {
             return CollideResult.NoReaction(
                 L10n(
-                    "${a.nameZh}和${b.nameZh}都是金属，原子都倾向于失去电子，没有谁来接收，所以不发生化学反应。把它们熔在一起得到的是合金。",
-                    "${a.nameEn} and ${b.nameEn} are both metals: both tend to give electrons away and neither takes them, so there is no chemical reaction. Melted together they form an alloy.",
-                )
+                    "${a.nameZh}和${b.nameZh}都是金属，原子都倾向于失去电子，没有谁来接收，所以不发生化学反应。",
+                    "${a.nameEn} and ${b.nameEn} are both metals: both tend to give electrons away and neither takes them, so there is no chemical reaction.",
+                ),
+                twoMetals = true,
             )
         }
         return CollideResult.NoCommonReaction

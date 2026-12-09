@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `forty-nine topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(49, Frontiers.ALL.size)
-        assertEquals(49, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `fifty-six topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(56, Frontiers.ALL.size)
+        assertEquals(56, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -31,5 +31,7 @@ class FrontiersTest {
         assertTrue(Frontiers.forElement(6).size >= 5)
         assertTrue(Frontiers.forElement(2).isEmpty())
         assertEquals("perovskite", Frontiers.topic("perovskite")?.id)
+        // v1.84.0: elements that had no topic before.
+        listOf(90 to "nuclear_clock", 61 to "promethium", 97 to "berkelocene", 66 to "single_molecule_magnets").forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
     }
 }

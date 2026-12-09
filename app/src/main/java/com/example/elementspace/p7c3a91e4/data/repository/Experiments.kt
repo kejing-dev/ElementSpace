@@ -20,16 +20,16 @@ object Experiments {
 
     private fun v(x: Float, y: Float, z: Float = 0f) = Vec3(x, y, z)
 
-    private val J2 = L10n("人教版九年级《化学》第二单元「我们周围的空气」", "PEP Chemistry Grade 9, Unit 2 (The air around us)")
-    private val J5 = L10n("人教版九年级《化学》第五单元「化学方程式」", "PEP Chemistry Grade 9, Unit 5 (Chemical equations)")
-    private val J6 = L10n("人教版九年级《化学》第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9, Unit 6 (Carbon and its oxides)")
-    private val J8 = L10n("人教版九年级《化学》第八单元「金属和金属材料」", "PEP Chemistry Grade 9, Unit 8 (Metals)")
-    private val J10 = L10n("人教版九年级《化学》第十单元「酸和碱」", "PEP Chemistry Grade 9, Unit 10 (Acids and bases)")
+    private val J2 = L10n("人教版九年级《化学》（2012）第二单元「我们周围的空气」", "PEP Chemistry Grade 9 (2012), Unit 2 (The air around us)")
+    private val J5 = L10n("人教版九年级《化学》（2012）第五单元「化学方程式」", "PEP Chemistry Grade 9 (2012), Unit 5 (Chemical equations)")
+    private val J6 = L10n("人教版九年级《化学》（2012）第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 (2012), Unit 6 (Carbon and its oxides)")
+    private val J8 = L10n("人教版九年级《化学》（2012）第八单元「金属和金属材料」", "PEP Chemistry Grade 9 (2012), Unit 8 (Metals)")
+    private val J10 = L10n("人教版九年级《化学》（2012）第十单元「酸和碱」", "PEP Chemistry Grade 9 (2012), Unit 10 (Acids and bases)")
     private val S1_21 = L10n("人教版高中《化学》必修第一册 第二章第一节「钠及其化合物」", "PEP High-school Chemistry Book 1, Ch. 2 §1 (Sodium and its compounds)")
     private val S2_52 = L10n("人教版高中《化学》必修第二册 第五章第二节「氮及其化合物」", "PEP High-school Chemistry Book 2, Ch. 5 §2 (Nitrogen and its compounds)")
     private val S2_81 = L10n("人教版高中《化学》必修第二册 第八章第一节「自然资源的开发利用」", "PEP High-school Chemistry Book 2, Ch. 8 §1 (Using natural resources)")
 
-    private val J11 = L10n("人教版九年级《化学》第十一单元「盐 化肥」", "PEP Chemistry Grade 9, Unit 11 (Salts and fertilisers)")
+    private val J11 = L10n("人教版九年级《化学》（2012）第十一单元「盐 化肥」", "PEP Chemistry Grade 9 (2012), Unit 11 (Salts and fertilisers)")
     private val S1_31 = L10n("人教版高中《化学》必修第一册 第三章第一节「铁及其化合物」", "PEP High-school Chemistry Book 1, Ch. 3 §1 (Iron and its compounds)")
     private val X1_34 = L10n("人教版高中《化学》选择性必修1 第三章第四节「沉淀溶解平衡」", "PEP High-school Chemistry Selective Compulsory 1, Ch. 3 §4 (Solubility equilibria)")
     private val S1_23 = L10n("人教版高中《化学》必修第一册 第二章第三节「物质的量」", "PEP High-school Chemistry Book 1, Ch. 2 §3 (Amount of substance)")

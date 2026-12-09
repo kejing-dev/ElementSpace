@@ -8,7 +8,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.Paper
 /**
  * 前沿 (v1.21.0; 49 topics since v1.65.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07). Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09). Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1066,6 +1066,160 @@ object Frontiers {
                 elements = listOf(7, 6, 8, 15),
                 papers = listOf(Paper("Karikó, Buckstein, Ni, Weissman", "Suppression of RNA Recognition by Toll-like Receptors: The Impact of Nucleoside Modification and the Evolutionary Origin of RNA", "Immunity 23, 165–175", 2005, "10.1016/j.immuni.2005.06.008")),
                 models = listOf("uracil"),
+            ),
+            // ---- v1.84.0: seven topics. Numbers are those of the cited abstracts (Crossref, 2026-12-09). ----
+            FrontierTopic(
+                id = "nuclear_clock",
+                title = L10n("钍核钟：用激光拨动原子核", "The thorium nuclear clock: a laser that moves a nucleus"),
+                tagline = L10n("原子钟数的是电子的跳动；钍-229 让人第一次能去数原子核的跳动。", "Atomic clocks count the jumps of electrons; thorium-229 lets us count the jumps of a nucleus for the first time."),
+                prize = null,
+                what = L10n(
+                    "原子钟靠电子在两个能级之间跳跃时吸收的光的频率来计时。原子核也有能级，但要让它跳上去，通常得用 X 射线或 γ 射线，能量比激光高出成千上万倍。钍-229 是个例外：它的原子核有一个只高出约 8.4 电子伏的激发态，对应波长约 148 纳米的真空紫外光，激光够得着。2024 年，一个研究组把钍-229 掺进氟化钙晶体，用桌面大小的可调激光器照射，第一次看到了原子核被激光激发后发出的荧光；换成钍-232 的对照晶体就没有信号。测得的共振波长是 148.3821 纳米。同年另一组把这个核跃迁的频率直接和锶原子钟作了比较。",
+                    "An atomic clock keeps time by the frequency of light that electrons absorb when they jump between two levels. A nucleus has levels too, but lifting it to one normally takes X-rays or gamma rays, thousands of times beyond the energy of any laser. Thorium-229 is the exception: its nucleus has an excited state only about 8.4 electronvolts up, which corresponds to vacuum-ultraviolet light of about 148 nanometres, within reach of a laser. In 2024 one group put thorium-229 into crystals of calcium fluoride, shone a tabletop tunable laser on them and saw, for the first time, the glow of nuclei excited by a laser; a control crystal with thorium-232 gave no signal. The resonance was measured at 148.3821 nanometres. In the same year another group compared the frequency of this nuclear transition directly with a strontium atomic clock.",
+                ),
+                why = L10n(
+                    "原子核比原子小得多，外面又有电子层层挡着，外界的电场、磁场很难扰动它，所以用核跃迁做的钟有希望比现在的原子钟更稳。它还能做在固体晶体里，一小块晶体里就有极多的原子核同时在「走」。更准的钟不只是报时：可以用来检验物理学里的基本常数是不是真的一成不变。",
+                    "A nucleus is far smaller than an atom and sits behind layers of electrons, so outside electric and magnetic fields hardly disturb it; a clock built on a nuclear transition could be steadier than today's atomic clocks. It could also be a solid: one small crystal holds an enormous number of nuclei all ticking at once. A better clock is more than a timekeeper: it can test whether the fundamental constants of physics really never change.",
+                ),
+                open = L10n(
+                    "这还不是一台钟。真空紫外激光很难做得又稳又窄，跃迁的频率也要测得更准；晶体环境对原子核的细微影响还在研究。钍-229 自然界里没有，要从铀-233 的衰变产物里一点点分离出来。",
+                    "This is not a clock yet. A vacuum-ultraviolet laser that is both steady and narrow is hard to build, and the frequency has to be pinned down more precisely; how the crystal around a nucleus shifts it slightly is still being studied. Thorium-229 does not occur in nature and has to be separated, a little at a time, from the decay products of uranium-233.",
+                ),
+                elements = listOf(90, 38),
+                papers =
+                    listOf(
+                        Paper("Tiedau, Okhapkin, Zhang, Thielking, Zitzer, Peik, Schaden, Pronebner et al.", "Laser Excitation of the Th-229 Nucleus", "Physical Review Letters 132, 182501", 2024, "10.1103/PhysRevLett.132.182501"),
+                        Paper("Zhang, Ooi, Higgins, Doyle, von der Wense, Beeks, Leitner, Kazakov et al.", "Frequency ratio of the 229mTh nuclear isomeric transition and the 87Sr atomic clock", "Nature 633, 63–70", 2024, "10.1038/s41586-024-07839-6"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "promethium",
+                title = L10n("钷：镧系里最后一个被看清的元素", "Promethium: the last lanthanide to be seen clearly"),
+                tagline = L10n("61 号元素没有稳定的同位素；2024 年人们才第一次测出它在溶液里的键长。", "Element 61 has no stable isotope; only in 2024 was a bond length of it measured in solution."),
+                prize = null,
+                what = L10n(
+                    "镧系十五个元素里，只有钷没有稳定的同位素，地壳里几乎找不到，1945 年才从核反应堆的裂变产物里分离出来。因为放射性强、量又极少，它的化学一直是镧系里的空白。2024 年，美国橡树岭国家实验室的研究组用一种新合成的有机配体（二甘醇酰胺）在水溶液里把钷-147（半衰期 2.62 年）稳稳地包住，再用同步辐射 X 射线吸收谱测出了钷和配体之间的键长。这样，从镧到镥整套结构相同的配合物第一次全部有了实验数据。",
+                    "Of the fifteen lanthanides only promethium has no stable isotope; there is almost none in the Earth's crust, and it was first separated in 1945 from the fission products of a nuclear reactor. Strongly radioactive and available only in tiny amounts, it stayed the blank in lanthanide chemistry. In 2024 a group at Oak Ridge National Laboratory held promethium-147 (half-life 2.62 years) firmly in water with a newly made organic ligand, a diglycolamide, and measured the length of the bonds between promethium and the ligand by synchrotron X-ray absorption spectroscopy. With that, a full set of complexes of the same structure, from lanthanum to lutetium, had experimental data for the first time.",
+                ),
+                why = L10n(
+                    "课本里讲「镧系收缩」：从镧到镥，原子序数增加，离子半径却一路变小。有了钷这一环，这条规律第一次完全靠溶液里的实验画了出来；数据还显示，键长在镧系的前半段缩得更快。稀土元素彼此性质太像，分离很难，知道键长怎样逐个变化，对设计分离稀土的配体有用。",
+                    "Textbooks describe the lanthanide contraction: from lanthanum to lutetium the atomic number rises but the ions shrink. With promethium in place, the trend was drawn for the first time from experiments in solution alone, and the data show the bonds shortening faster in the first half of the series. The rare earths are so alike that separating them is hard; knowing how the bond lengths change from one to the next helps in designing ligands that tell them apart.",
+                ),
+                open = L10n(
+                    "这次测的是溶液里的一种配合物；钷的大多数化合物仍然没有结构数据。能用的钷-147 很少，实验只能在有防护的专门实验室里做。",
+                    "This was one complex in solution; most compounds of promethium still have no structural data. Very little promethium-147 is available, and the experiments can only be done in specially shielded laboratories.",
+                ),
+                elements = listOf(61),
+                papers = listOf(Paper("Driscoll, White, Pramanik, Einkauf, Ravel, Bykov, Roy, Mayes et al.", "Observation of a promethium complex in solution", "Nature 629, 819–823", 2024, "10.1038/s41586-024-07267-6")),
+            ),
+            FrontierTopic(
+                id = "berkelocene",
+                title = L10n("锫茂：0.3 毫克做出的夹心分子", "Berkelocene: a sandwich molecule made from 0.3 milligrams"),
+                tagline = L10n("97 号元素夹在两个碳环之间，人们看到了锫和碳之间的键。", "Element 97 between two rings of carbon: a look at bonds between berkelium and carbon."),
+                prize = null,
+                what = L10n(
+                    "二茂铁是铁原子夹在两个五元碳环之间的「夹心」分子；铀也有类似的铀茂，夹它的是两个八元碳环（环辛四烯）。比钚更重的元素只能在反应堆里一点点造出来，又有强放射性，它们的金属有机化合物很少有人做成。2025 年，一个研究组只用 0.3 毫克锫-249，在隔绝空气的条件下合成了「锫茂」，并用单晶 X 射线衍射测出了结构：一个 +4 价的锫离子夹在两个带取代基的环辛四烯环之间，和铀茂很像。",
+                    "Ferrocene is a sandwich: an iron atom between two five-membered rings of carbon. Uranium has a similar uranocene, held between two eight-membered rings (cyclooctatetraene). Elements heavier than plutonium can only be made a little at a time in reactors and are strongly radioactive, so their organometallic compounds have rarely been made. In 2025 a group used just 0.3 milligrams of berkelium-249 to make berkelocene with air kept out, and determined its structure by single-crystal X-ray diffraction: a berkelium ion in the +4 state between two substituted cyclooctatetraene rings, much like uranocene.",
+                ),
+                why = L10n(
+                    "锕系元素的 5f 电子到底参不参与成键，是重元素化学的老问题。计算表明，锫茂里锫的 5f 轨道和碳环的 π 电子有共价重叠；+4 价的锫正好是 5f 轨道半充满的稳定排布，所以它从碳环得到的电子比铀茂里的铀少。周期表最下面一行的元素怎样成键，关系到核燃料后处理时怎样把它们分开。",
+                    "Whether the 5f electrons of the actinides take part in bonding is an old question of heavy-element chemistry. Calculations show that in berkelocene the 5f orbitals of berkelium overlap covalently with the π electrons of the rings; berkelium in the +4 state has the stable half-filled 5f arrangement, so it takes less electron density from the rings than uranium does in uranocene. How the elements of the bottom row of the table bond matters for separating them when spent nuclear fuel is reprocessed.",
+                ),
+                open = L10n(
+                    "锫-249 很难得到，放射性又会很快破坏样品，实验必须又快又省。比锫更重的锎、锿能不能做出同样的夹心分子，还没有答案。",
+                    "Berkelium-249 is hard to obtain and its radioactivity soon damages a sample, so the experiments must be quick and frugal. Whether the heavier californium and einsteinium can form the same sandwich is not yet known.",
+                ),
+                elements = listOf(97, 6, 92),
+                papers = listOf(Paper("Russo, Gaiser, Price, Sergentu, Wacker, Katzer, Peterson, Branson et al.", "Berkelium–carbon bonding in a tetravalent berkelocene", "Science 387, 974–978", 2025, "10.1126/science.adr3346")),
+            ),
+            FrontierTopic(
+                id = "single_molecule_magnets",
+                title = L10n("单分子磁体：一个分子就是一块磁铁", "Single-molecule magnets: one molecule, one magnet"),
+                tagline = L10n("普通磁铁靠无数原子齐心协力；这里一个分子自己就能记住磁化方向。", "An ordinary magnet needs countless atoms acting together; here a single molecule remembers which way it was magnetised."),
+                prize = null,
+                what = L10n(
+                    "磁铁能记住磁化方向，通常是大量原子的磁矩互相「拉着」的结果。1993 年，人们发现一种含 12 个锰原子的分子簇（Mn₁₂）在极低温下，单个分子就表现出磁滞：加过磁场再撤掉，它仍保持原来的方向。这类分子叫单分子磁体。难处是温度：早期的只能在液氦温度下工作。2018 年，一种镝的夹心配合物（镝离子夹在两个五元碳环之间）把出现磁滞的温度提高到了 80 K，第一次超过液氮的沸点 77 K。",
+                    "A magnet remembers its direction because the magnetic moments of a great many atoms hold one another in line. In 1993 a cluster molecule with twelve manganese atoms (Mn₁₂) was found to show magnetic hysteresis as a single molecule at very low temperature: put it in a field, take the field away, and it keeps its direction. Such molecules are called single-molecule magnets. The difficulty is temperature: the early ones worked only at liquid-helium temperatures. In 2018 a sandwich complex of dysprosium, the ion held between two five-membered carbon rings, raised the temperature at which hysteresis is seen to 80 K, above the boiling point of liquid nitrogen (77 K) for the first time.",
+                ),
+                why = L10n(
+                    "如果一个分子就能存一位信息，存储密度会比现在的硬盘高出许多。液氮比液氦便宜得多，也容易得到，所以越过 77 K 是一道重要的坎。镝这样的镧系离子磁矩大、方向性强，把配体排成合适的形状，就能让磁矩更难翻转：这是用化学合成去「设计」磁性。",
+                    "If one molecule can hold one bit, data could be stored far more densely than on today's hard disks. Liquid nitrogen is much cheaper and easier to get than liquid helium, so passing 77 K was an important threshold. Lanthanide ions such as dysprosium have large, strongly directional moments, and arranging the ligands in the right shape makes the moment harder to flip: magnetism designed by chemical synthesis.",
+                ),
+                open = L10n(
+                    "80 K 离室温还很远。这些分子大多怕空气和水；怎样把它们整齐地排在表面上，又怎样读写单个分子，都还没有解决。",
+                    "80 K is still far from room temperature. Most of these molecules cannot stand air or water; how to line them up on a surface, and how to read and write a single one, are unsolved.",
+                ),
+                elements = listOf(66, 25),
+                papers =
+                    listOf(
+                        Paper("Sessoli, Gatteschi, Caneschi, Novak", "Magnetic bistability in a metal-ion cluster", "Nature 365, 141–143", 1993, "10.1038/365141a0"),
+                        Paper("Guo, Day, Chen, Tong, Mansikkamäki, Layfield", "Magnetic hysteresis up to 80 kelvin in a dysprosium metallocene single-molecule magnet", "Science 362, 1400–1403", 2018, "10.1126/science.aav0652"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "lk99",
+                title = L10n("LK-99：一场几周内被查清的「室温超导」", "LK-99: a claim of room-temperature superconductivity, settled within weeks"),
+                tagline = L10n("全世界的实验室一起重复实验，最后发现起作用的是一种杂质。", "Laboratories around the world repeated the experiment and found that an impurity was doing the work."),
+                prize = null,
+                what = L10n(
+                    "2023 年夏天，有研究者宣称，一种掺铜的铅磷灰石 Pb₁₀₋ₓCuₓ(PO₄)₆O（称为 LK-99）在常压、室温以上就能超导，还有样品在磁铁上半悬浮的视频。如果是真的，这会是百年一遇的发现，于是各国实验室立刻动手重复。几周之内答案就清楚了：样品里混有硫化亚铜 Cu₂S，它在一百摄氏度上下有一个结构相变，电阻会突然大幅变化，看上去像超导转变。有研究组长出了不含杂质的 LK-99 单晶：它是透明的，电阻极高，是绝缘体，没有超导。",
+                    "In the summer of 2023 researchers claimed that a copper-doped lead apatite, Pb₁₀₋ₓCuₓ(PO₄)₆O, called LK-99, superconducts at ambient pressure above room temperature, with a video of a sample half floating over a magnet. If true it would have been the discovery of a century, and laboratories everywhere set about repeating it at once. Within weeks the answer was clear: the samples contained copper(I) sulfide, Cu₂S, which has a structural phase transition at around a hundred degrees Celsius where its resistance changes sharply, and that looks like a superconducting transition. One group grew single crystals of LK-99 free of the impurity: they are transparent, highly resistive insulators, with no superconductivity.",
+                ),
+                why = L10n(
+                    "超导体电阻为零，可以无损耗地输电、做强磁体；现在的超导体都要低温或高压。这件事也是科学怎样自我纠错的一个例子：论文一公开，别人就去重复；合成固体时杂质很常见，一个漂亮的信号要先排除杂质的贡献；纯净的单晶比混着杂相的粉末更能说明问题。",
+                    "A superconductor has zero resistance and could carry electricity without loss or make strong magnets; every one known needs low temperature or high pressure. The episode also shows how science corrects itself: once a claim is public, others repeat it; impurities are common when solids are made, and a striking signal must first be cleared of them; a pure single crystal tells more than a powder with other phases mixed in.",
+                ),
+                open = L10n(
+                    "常压下的室温超导体至今没有找到。高压下的氢化物、铜氧化物和镍氧化物是目前转变温度最高的几类（见相关专题）。",
+                    "No superconductor that works at room temperature and ambient pressure has been found. Hydrides under high pressure, the cuprates and the nickelates are the families with the highest transition temperatures so far (see their topics).",
+                ),
+                elements = listOf(82, 29, 15, 16),
+                papers =
+                    listOf(
+                        Paper("Puphal, Akbar, Hepting, Goering, Isobe, Nugroho, Keimer", "Single crystal synthesis, structure, and magnetism of Pb10−xCux(PO4)6O", "APL Materials 11, 101128", 2023, "10.1063/5.0172755"),
+                        Paper("Jain", "Superionic Phase Transition of Copper(I) Sulfide and Its Implication for Purported Superconductivity of LK-99", "The Journal of Physical Chemistry C 127, 18253–18255", 2023, "10.1021/acs.jpcc.3c05684"),
+                        Paper("Zhu, Wu, Li, Luo", "First-order transition in LK-99 containing Cu2S", "Matter 6, 4401–4407", 2023, "10.1016/j.matt.2023.11.001"),
+                    ),
+            ),
+            FrontierTopic(
+                id = "protac",
+                title = L10n("PROTAC：不去堵住蛋白质，而是让细胞把它拆掉", "PROTACs: do not block the protein, have the cell take it apart"),
+                tagline = L10n("一个两头都能抓东西的分子，把致病蛋白拉到细胞的「回收站」跟前。", "A molecule with a grip at each end drags a disease protein up to the cell's own recycling machinery."),
+                prize = null,
+                what = L10n(
+                    "多数药物是小分子，嵌进蛋白质的活性口袋把它堵住。可是许多致病蛋白没有合适的口袋。细胞自己有一套清除蛋白质的办法：一种叫泛素连接酶的酶给要清除的蛋白质挂上「泛素」标签，带标签的蛋白质就会被降解（这套机制的发现获 2004 年诺贝尔化学奖）。2001 年，有人设计了一种两头的分子，叫 PROTAC：一头抓住目标蛋白，另一头抓住泛素连接酶，中间用一段链连起来。第一个这样的分子 Protac-1 把目标蛋白拉到连接酶旁边，目标蛋白果然被挂上泛素并降解了。",
+                    "Most drugs are small molecules that sit in the active pocket of a protein and block it. Many disease proteins, though, have no suitable pocket. The cell has its own way to clear proteins: enzymes called ubiquitin ligases tag a protein with ubiquitin, and a tagged protein is degraded (the discovery of this system won the 2004 Nobel Prize in Chemistry). In 2001 a two-ended molecule was designed, a PROTAC: one end grips the target protein, the other grips a ubiquitin ligase, with a chain between them. The first such molecule, Protac-1, brought its target next to the ligase, and the target was indeed tagged with ubiquitin and degraded.",
+                ),
+                why = L10n(
+                    "这是换了一种思路：不要求分子堵住活性口袋，只要能抓住目标蛋白的任何一处就行，所以过去「无药可用」的蛋白质也有了办法。目标蛋白被拆掉以后，PROTAC 分子可以放出来再去抓下一个。按这个思路设计的药物已经进入治疗癌症的临床试验。",
+                    "It is a different way of thinking: the molecule need not block the active pocket, only hold on to the target somewhere, so proteins once thought beyond the reach of drugs come within it. After the target is destroyed the PROTAC can be released to catch the next one. Drugs designed this way have entered clinical trials against cancers.",
+                ),
+                open = L10n(
+                    "PROTAC 分子比一般的药大得多，不容易做成口服药，也不容易进入细胞。人体里有几百种泛素连接酶，目前用得上的只有少数几种；肿瘤也可能产生耐药。",
+                    "A PROTAC is much larger than a usual drug, hard to make into a pill and slow to enter cells. The body has several hundred ubiquitin ligases, of which only a few can be used so far; tumours may also become resistant.",
+                ),
+                elements = listOf(7, 6, 8),
+                papers = listOf(Paper("Sakamoto, Kim, Kumagai, Mercurio, Crews, Deshaies", "Protacs: Chimeric molecules that target proteins to the Skp1–Cullin–F box complex for ubiquitination and degradation", "Proceedings of the National Academy of Sciences 98, 8554–8559", 2001, "10.1073/pnas.141230798")),
+            ),
+            FrontierTopic(
+                id = "one_electron_bond",
+                title = L10n("单电子键：两个碳原子只共用一个电子", "The one-electron bond: two carbon atoms sharing a single electron"),
+                tagline = L10n("课本说共价键是一对共用电子；2024 年，人们直接看到了只有一个电子的碳碳键。", "Textbooks say a covalent bond is a shared pair of electrons; in 2024 a carbon–carbon bond with only one was seen directly."),
+                prize = null,
+                what = L10n(
+                    "共价键通常是两个原子共用一对电子。鲍林在 1931 年就提出，两个原子之间只有一个电子也可以成键；最简单的例子是氢分子离子 H₂⁺。可是在碳和碳之间，这样的键一直没有直接的实验证据。2024 年，日本的研究组选了一种分子，其中两个碳原子之间的单键被周围庞大的基团拉得特别长、特别弱。把这个分子氧化，拿走这条键上的一个电子，得到的晶体可以用 X 射线衍射测定结构：两个碳原子仍然靠剩下的那一个电子连在一起。",
+                    "A covalent bond is normally a pair of electrons shared by two atoms. Linus Pauling proposed as early as 1931 that a single electron between two atoms can also make a bond; the simplest case is the hydrogen molecular ion, H₂⁺. Between two carbon atoms, however, there had been no direct experimental evidence of such a bond. In 2024 a group in Japan chose a molecule in which the single bond between two carbon atoms is stretched unusually long and weak by the bulky groups around it. Oxidising the molecule takes one electron out of that bond, and the crystals so obtained could be studied by X-ray diffraction: the two carbon atoms are still held together by the one electron that remains.",
+                ),
+                why = L10n(
+                    "「一对电子一条键」是化学里最基本的图像之一；知道它的边界在哪里，才算真正懂得什么是化学键。单电子键很弱，很可能出现在一些反应的中间阶段，看清它有助于理解键是怎样形成和断开的。",
+                    "One pair of electrons, one bond, is among the most basic pictures in chemistry; knowing where it stops is part of understanding what a chemical bond is. One-electron bonds are weak and probably appear part-way through some reactions, so seeing one clearly helps in understanding how bonds form and break.",
+                ),
+                open = L10n(
+                    "目前只在这一类专门设计的分子里看到。别的元素之间、别的碳骨架上能不能做出稳定的单电子键，这样的键能用来做什么，还有待研究。",
+                    "So far it has been seen only in molecules designed for the purpose. Whether stable one-electron bonds can be made between other elements or on other carbon frameworks, and what they might be good for, remains to be found out.",
+                ),
+                elements = listOf(6, 1),
+                papers = listOf(Paper("Shimajiri, Kawaguchi, Suzuki, Ishigaki", "Direct evidence for a carbon–carbon one-electron σ-bond", "Nature 634, 347–351", 2024, "10.1038/s41586-024-07965-1")),
             ),
         )
 

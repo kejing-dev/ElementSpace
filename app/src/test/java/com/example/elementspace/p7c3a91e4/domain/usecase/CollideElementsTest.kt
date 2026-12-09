@@ -33,7 +33,7 @@ class CollideElementsTest {
         assertTrue((hit("He", "O") as CollideResult.NoReaction).why.zh.contains("最外层 2 个电子已经排满"))
         assertTrue((hit("Ar", "Na") as CollideResult.NoReaction).why.zh.contains("最外层 8 个电子"))
         assertTrue((hit("Xe", "O") as CollideResult.NoReaction).why.zh.contains("只有氟"))
-        assertTrue((hit("Fe", "Cu") as CollideResult.NoReaction).why.zh.contains("合金"))
+        assertTrue((hit("Fe", "Cu") as CollideResult.NoReaction).twoMetals)
         // Caesium and gold make an ionic compound (CsAu): the card must not say "an alloy, no reaction".
         assertTrue(hit("Cs", "Au") is CollideResult.NoCommonReaction)
         assertTrue(hit("Og", "H") is CollideResult.NoExperiment)
@@ -51,6 +51,17 @@ class CollideElementsTest {
         assertEquals(CollideVerdict.NOT_DIRECTLY, verdict("Xe", "O"))
         assertEquals(CollideVerdict.UNKNOWN, verdict("Cs", "Au"))
         assertEquals(CollideVerdict.NO_EXPERIMENT, verdict("Og", "H"))
+        // v1.84.0 (QA #12): the reason promises an alloy only where the verdict shows one.
+        fun why(a: String, b: String) = collideWhy(hit(a, b) as CollideResult.NoReaction, com.example.elementspace.p7c3a91e4.data.repository.Compounds.between(a, b))
+        listOf("Cu" to "Zn", "Fe" to "Ni", "Os" to "Ir").forEach { (a, b) ->
+            assertEquals(CollideVerdict.ALLOY, verdict(a, b))
+            assertTrue("$a+$b", why(a, b).zh.contains("得到的是合金") && why(a, b).en.contains("they form an alloy"))
+        }
+        listOf("Au" to "Pt", "Na" to "Au", "Li" to "Au").forEach { (a, b) ->
+            assertEquals(CollideVerdict.NO_REACTION, verdict(a, b))
+            assertTrue("$a+$b", !why(a, b).zh.contains("得到的是合金") && why(a, b).zh.contains("这里没有收录") && why(a, b).en.contains("not listed here"))
+        }
+        assertEquals((hit("He", "O") as CollideResult.NoReaction).why, why("He", "O"))
         // Every pair of elements: "no reaction" stands alone only where nothing is listed below it.
         val all = elements.values.toList()
         for (i in all.indices) for (j in i + 1 until all.size) {

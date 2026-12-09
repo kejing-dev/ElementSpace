@@ -68,7 +68,7 @@ object Oxoacids {
                 "h2co3", L10n("碳酸", "Carbonic acid"), "H2CO3", "(HO)2CO",
                 L10n("碳在中心，3 个氧在同一平面围成三角形：两个 —OH，一个 C=O。", "Carbon at the centre with three oxygens round it in one plane: two –OH and one C=O."),
                 L10n("二氧化碳溶于水生成的二元弱酸，很不稳定，稍一加热就分解成 CO₂ 和水：汽水开盖冒泡就是它在分解。雨水因为溶了 CO₂，pH 约 5.6。", "The weak diprotic acid formed when carbon dioxide dissolves in water. It is very unstable and breaks down to CO₂ and water on slight warming: the fizz of an opened drink. Rain has a pH of about 5.6 because of dissolved CO₂."),
-                L10n("人教版九年级上册 第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 Vol. 1, Unit 6 (Carbon and its oxides)"),
+                L10n("人教版九年级上册（2012）第六单元「碳和碳的氧化物」", "PEP Chemistry Grade 9 (2012) Vol. 1, Unit 6 (Carbon and its oxides)"),
             ),
             build(
                 "hclo", L10n("次氯酸", "Hypochlorous acid"), "HClO", "HOCl",
