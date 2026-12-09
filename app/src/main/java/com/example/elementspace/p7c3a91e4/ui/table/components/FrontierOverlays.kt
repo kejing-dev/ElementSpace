@@ -108,6 +108,12 @@ private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, lan
                         Text(str(R.string.frontier_see_3d, model.name.get(language)), maxLines = 1)
                     }
                 }
+                topic.forms.forEach { form ->
+                    Button(onClick = { onEvent(PeriodicTableEvent.FrontierFormOpened(form.atomicNumber, form.id)) }, modifier = NoFocus.height(64.dp)) {
+                        Icon(painterResource(R.drawable.ic_player_play), contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(str(R.string.frontier_see_3d, form.name.get(language)), maxLines = 1)
+                    }
+                }
                 topic.elements.mapNotNull { z -> elements.getOrNull(z - 1) }.forEach { element ->
                     Button(onClick = { onEvent(PeriodicTableEvent.FrontierElementOpened(element.atomicNumber)) }, modifier = NoFocus.height(64.dp)) {
                         Text("${element.symbol} ${element.name(language)}", maxLines = 1)

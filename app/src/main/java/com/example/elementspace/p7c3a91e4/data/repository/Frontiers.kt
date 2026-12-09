@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.data.repository
 
+import com.example.elementspace.p7c3a91e4.domain.model.ElementForm
 import com.example.elementspace.p7c3a91e4.domain.model.FrontierTopic
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
@@ -171,6 +172,7 @@ object Frontiers {
                         Paper("Novoselov, Geim, Morozov, Jiang et al.", "Electric Field Effect in Atomically Thin Carbon Films", "Science 306, 666–669", 2004, "10.1126/science.1102896"),
                         Paper("Cao, Fatemi, Fang, Watanabe et al.", "Unconventional superconductivity in magic-angle graphene superlattices", "Nature 556, 43–50", 2018, "10.1038/nature26160"),
                     ),
+                forms = listOf(ElementForm(6, "graphite", L10n("石墨", "Graphite"))),
             ),
             FrontierTopic(
                 id = "c60",
@@ -191,6 +193,7 @@ object Frontiers {
                 ),
                 elements = listOf(6),
                 papers = listOf(Paper("Kroto, Heath, O'Brien, Curl, Smalley", "C60: Buckminsterfullerene", "Nature 318, 162–163", 1985, "10.1038/318162a0")),
+                forms = listOf(ElementForm(6, "c60", L10n("富勒烯", "Fullerene"))),
             ),
             FrontierTopic(
                 id = "single_atom",
@@ -799,6 +802,7 @@ object Frontiers {
                 elements = listOf(17, 8, 9, 6),
                 papers = listOf(Paper("Molina, Rowland", "Stratospheric sink for chlorofluoromethanes: chlorine atom-catalysed destruction of ozone", "Nature 249, 810–812", 1974, "10.1038/249810a0")),
                 models = listOf("ccl2f2", "o2"),
+                forms = listOf(ElementForm(8, "o3", L10n("臭氧", "Ozone"))),
             ),
             FrontierTopic(
                 id = "gfp",
@@ -899,6 +903,7 @@ object Frontiers {
                 ),
                 elements = listOf(6),
                 papers = listOf(Paper("Iijima", "Helical microtubules of graphitic carbon", "Nature 354, 56–58", 1991, "10.1038/354056a0")),
+                forms = listOf(ElementForm(6, "graphite", L10n("石墨", "Graphite"))),
             ),
             FrontierTopic(
                 id = "dna_origami",

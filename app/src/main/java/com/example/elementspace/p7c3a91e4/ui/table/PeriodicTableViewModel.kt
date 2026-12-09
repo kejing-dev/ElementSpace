@@ -12,6 +12,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.Frontiers
 import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
 import com.example.elementspace.p7c3a91e4.data.repository.Experiments
 import com.example.elementspace.p7c3a91e4.data.repository.GuidePaths
+import com.example.elementspace.p7c3a91e4.domain.model.AtomAction
 import com.example.elementspace.p7c3a91e4.domain.model.AtomCommand
 import com.example.elementspace.p7c3a91e4.domain.model.GuideAction
 import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
@@ -143,6 +144,11 @@ class PeriodicTableViewModel(
                 _state.update { it.copy(frontierOpen = false, frontierTopic = null, collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
                 openAtom(event.atomicNumber)
             }
+            is PeriodicTableEvent.FrontierFormOpened -> {
+                _state.update { it.copy(frontierOpen = false, frontierTopic = null, collideMode = false, collidePicks = emptyList(), collideOutcome = null) }
+                val index = elementRepository.allotropes(event.atomicNumber).indexOfFirst { it.id == event.id }
+                if (index >= 0) atomCommand(AtomCommand(event.atomicNumber, AtomAction.Allotrope(index))) else openAtom(event.atomicNumber)
+            }
             is PeriodicTableEvent.CollideMoleculeOpened -> {
                 sessionRepository.showMolecule(event.id)
                 _state.update { it.copy(auxWindow = AuxWindow.MOLECULE) }
@@ -190,17 +196,7 @@ class PeriodicTableViewModel(
         when (val action = step.action) {
             is GuideAction.OpenAtom -> openAtom(action.atomicNumber)
             is GuideAction.Atom -> {
-                val command = AtomCommand(action.atomicNumber, action.action)
-                // In front already: act at once. Parked at the side or closed: bring it to the front first (v1.18.2).
-                if (action.atomicNumber in sessionRepository.openAtoms.value && atomInFront(action.atomicNumber)) sessionRepository.sendAtomCommand(command)
-                else {
-                    // The atom's window was closed since an earlier step: open it again and give it time to start listening.
-                    openAtom(action.atomicNumber)
-                    viewModelScope.launch {
-                        kotlinx.coroutines.delay(1500)
-                        sessionRepository.sendAtomCommand(command)
-                    }
-                }
+                atomCommand(AtomCommand(action.atomicNumber, action.action))
             }
             is GuideAction.Reaction -> {
                 sessionRepository.showReaction(action.id)
@@ -254,6 +250,20 @@ class PeriodicTableViewModel(
 
     private fun selectTrend(trend: TrendProperty) {
         _state.update { it.copy(trend = trend, trendScale = trendScale(it.elements, trend)) }
+    }
+
+    /** Sends [command] to its atom's window, opening it or bringing it to the front first. */
+    private fun atomCommand(command: AtomCommand) {
+        // In front already: act at once. Parked at the side or closed: bring it to the front first (v1.18.2).
+        if (command.atomicNumber in sessionRepository.openAtoms.value && atomInFront(command.atomicNumber)) sessionRepository.sendAtomCommand(command)
+        else {
+            // The atom's window was closed: open it again and give it time to start listening.
+            openAtom(command.atomicNumber)
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(1500)
+                sessionRepository.sendAtomCommand(command)
+            }
+        }
     }
 
     private fun openAtom(atomicNumber: Int) {

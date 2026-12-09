@@ -135,6 +135,9 @@ sealed interface PeriodicTableEvent {
     /** An element button on a topic: closes 前沿 and opens the atom. */
     data class FrontierElementOpened(val atomicNumber: Int) : PeriodicTableEvent
 
+    /** A topic's "see in 3D" button for a form of an element: opens that atom and shows the allotrope (v1.77.0). */
+    data class FrontierFormOpened(val atomicNumber: Int, val id: String) : PeriodicTableEvent
+
     /** [看分子] on a compound of the result card. */
     data class CollideMoleculeOpened(val id: String) : PeriodicTableEvent
 

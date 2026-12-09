@@ -24,4 +24,9 @@ data class FrontierTopic(
     val papers: List<Paper>,
     /** Ids in the molecule library of 3D structures that belong to the topic (v1.22.0). */
     val models: List<String> = emptyList(),
+    /** Forms of an element that the atom window can build (graphite, C₆₀, ozone) and the topic's text names (v1.77.0). */
+    val forms: List<ElementForm> = emptyList(),
 )
+
+/** One allotrope of an element: [id] is the [Allotrope.id] among those of [atomicNumber]; [name] is what the button says. */
+data class ElementForm(val atomicNumber: Int, val id: String, val name: L10n)
