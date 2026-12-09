@@ -9,16 +9,18 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.18.8** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.18.8)).
+Current release: **v1.74.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
 | ![Periodic table](docs/screenshots/table.jpg) | ![Atom with guided path](docs/screenshots/atom-guide.jpg) |
 | Periodic table window | An atom opened from a guided path |
 | ![Reaction](docs/screenshots/reaction.jpg) | ![Collide](docs/screenshots/collide.jpg) |
-| Reaction window: 3Fe + 2O₂ → Fe₃O₄, electrons in gold | Collide two elements: will they react, and why |
-| ![Lab bench](docs/screenshots/lab.jpg) | ![Molecule](docs/screenshots/molecule.jpg) |
-| Lab bench: iron wire burning in oxygen | Molecule window: ethanol, hydroxyl highlighted |
+| Reaction window: 3Fe + 2O₂ → Fe₃O₄, electrons in gold | Sodium and chlorine: Na⁺ and Cl⁻ form NaCl |
+| ![Molecule](docs/screenshots/molecule.jpg) | ![Unit cell](docs/screenshots/crystal.jpg) |
+| Diborane B₂H₆ with its bond angles | Magnesium oxide unit cell (rock salt) |
+| ![Lab bench](docs/screenshots/lab.jpg) | |
+| Lab bench: acid-base titration | |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -30,12 +32,17 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Reactions**: common reactions for every element, balanced and shown step by step:
   electrons moving, bonds breaking and forming, conditions (ignite, heat, light) drawn in 3D,
   each with its textbook source.
-- **Collide**: pick two elements from the table and learn whether they react and why.
-- **Molecules**: 14 organic molecules (chains, branches, rings) as ball-and-stick or
-  space-filling models, with bond angles, functional groups and side-by-side comparison.
-- **Everyday things**: 17 objects as 3D models; light the match, open the soda, switch the bulb.
-- **Lab bench**: 19 experiments with flames, bubbles, precipitates and sound (CC0 recordings).
-- **Learn step by step**: 11 short guided paths; content depth Intro / School / University.
+- **Organic mechanisms**: esterification, aldol, nitration, additions and more, drawn bond by bond.
+- **Collide**: pick two or three elements from the table and learn whether they react, why,
+  and what forms; open its molecule, unit cell or a real-world sample.
+- **Molecules and crystals**: organic and inorganic molecules as ball-and-stick or
+  space-filling models (bond lengths and angles with sources), coordination complexes,
+  unit cells of 46 common solids.
+- **Everyday things**: 64 objects as textured 3D models.
+- **Lab bench**: 42 experiments (flame tests, cells, electrolysis, silver mirror, titration)
+  with flames, bubbles, precipitates and sound (CC0 recordings).
+- **Frontier**: 49 research topics with their papers.
+- **Learn step by step**: short guided paths; content depth Intro / School / University.
 - Settings: language (Chinese / English), how to use, exit app. Fully offline, no account.
 
 New windows open in front of you and the previous one moves aside, so nothing stacks or
@@ -43,13 +50,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.18.8.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.18.8). It is the
+Download `ElementSpace-v1.74.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.18.8.apk
+adb install -r ElementSpace-v1.74.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -66,8 +73,10 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 9 passed on v1.18.8 (cold starts and window opening measured 15 times,
-  longest main-thread stall 295 ms, no ANR or crash). **Not yet tested on a headset.**
+- Emulator QA round 11 passed on v1.74.0 (cold starts and window opening measured 15 times,
+  longest main-thread stall 431 ms on a cold start, no ANR or crash). **Not yet tested on a headset.**
+- Known minor issues: the OsO₄ sample is a grey placeholder model (the text says so); in the
+  aluminium hydroxide experiment the first step's liquid is hard to see; one atom letter each on B₂H₆ and N₂H₄ is hidden behind an angle label or another atom.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -86,30 +95,33 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.18.8**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.18.8)）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.74.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
 - **看原子**：壳层、原子核、电子云、单个 s / p / d / f 轨道（相位、节面、坐标轴）、同素异形体；一点就拿走或加上一个电子，变成离子。
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
-- **碰一碰**：在周期表里选两个元素，告诉你会不会反应、为什么。
-- **分子**：14 个有机分子（链、支链、环），球棍 / 比例模型，键角、官能团，可并排对比。
-- **生活里的它**：17 样常见物品的 3D 模型，火柴能划着、汽水能开盖、灯泡能开关。
-- **实验台**：19 个实验，有火焰、气泡、沉淀和声音（CC0 录音）。
-- **跟我学**：11 条短路线；内容分入门 / 中学 / 大学三档。
+- **有机反应机理**：酯化、羟醛缩合、硝化、加成等，逐键画出。
+- **碰一碰**：在周期表里选两三种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物。
+- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、配合物、46 个常见固体的晶胞。
+- **生活里的它**：64 样常见物品的 3D 模型，带贴图。
+- **实验台**：42 个实验（焰色、原电池、电解、银镜、酸碱滴定等），有火焰、气泡、沉淀和声音（CC0 录音）。
+- **前沿**：49 个研究专题，附论文。
+- **跟我学**：短路线；内容分入门 / 中学 / 大学三档。
 - 设置里有语言（中文 / 英文）、怎么操作、退出应用；全部本机运行，不联网、不需要账号。
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.18.8) 下载 `ElementSpace-v1.18.8.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0) 下载 `ElementSpace-v1.74.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.18.8.apk
+adb install -r ElementSpace-v1.74.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.18.8 通过模拟器 QA 第 9 轮（冷启动和开窗测 15 遍，主线程最长停顿 295 ms，0 ANR / 崩溃）。**还没在头显上验证。**
+- v1.74.0 通过模拟器 QA 第 11 轮（冷启动和开窗测 15 遍，主线程最长停顿 431 ms（冷启动），0 ANR / 崩溃）。**还没在头显上验证。**
+- 已知小问题：OsO₄ 样品模型是灰色示意（文案已注明）；氢氧化铝实验第 1 步液面几乎看不见；B₂H₆、N₂H₄ 个别原子字母被键角标或别的原子挡住。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
