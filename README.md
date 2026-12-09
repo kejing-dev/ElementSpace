@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.74.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.78.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.78.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -19,8 +19,10 @@ Current release: **v1.74.0** ([release notes](https://github.com/kejing-dev/Elem
 | Reaction window: 3Fe + 2O₂ → Fe₃O₄, electrons in gold | Sodium and chlorine: Na⁺ and Cl⁻ form NaCl |
 | ![Molecule](docs/screenshots/molecule.jpg) | ![Unit cell](docs/screenshots/crystal.jpg) |
 | Diborane B₂H₆ with its bond angles | Magnesium oxide unit cell (rock salt) |
-| ![Lab bench](docs/screenshots/lab.jpg) | |
-| Lab bench: acid-base titration | |
+| ![Lab bench](docs/screenshots/lab.jpg) | ![Frontier topic](docs/screenshots/frontier-3d.jpg) |
+| Lab bench: acid-base titration | Frontier topic with See in 3D buttons (new in v1.77) |
+| ![YBCO unit cell](docs/screenshots/cell-ybco.jpg) | ![Pentacene](docs/screenshots/pentacene.jpg) |
+| YBa₂Cu₃O₇ unit cell (new in v1.77) | Pentacene, one of 15 ring molecules (new in v1.78) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -51,13 +53,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.74.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0). It is the
+Download `ElementSpace-v1.78.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.78.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.74.0.apk
+adb install -r ElementSpace-v1.78.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -74,10 +76,13 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 11 passed on v1.74.0 (cold starts and window opening measured 15 times,
-  longest main-thread stall 431 ms on a cold start, no ANR or crash). **Not yet tested on a headset.**
-- Known minor issues: the OsO₄ sample is a grey placeholder model (the text says so); in the
-  aluminium hydroxide experiment the first step's liquid is hard to see; one atom letter each on B₂H₆ and N₂H₄ is hidden behind an angle label or another atom.
+- Emulator QA round 12 passed on v1.78.0 (all 45 See in 3D buttons in the frontier topics clicked,
+  221 screenshots checked for empty space, longest main-thread stall outside cold start 339 ms,
+  no ANR or crash). One cold start took 790 ms in the SDK's native library loading and did not
+  reproduce in 10 retries (max 480 ms); left for the headset. **Not yet tested on a headset.**
+- Known minor issues: Au + Pt, Na + Au and Li + Au say "No reaction" while the explanation talks
+  about alloys; on four nucleobase molecules a functional-group label is partly hidden by an atom;
+  the La₂CuO₄ and spinel cells are crowded.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -96,7 +101,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.74.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.78.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.78.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -113,16 +118,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.74.0) 下载 `ElementSpace-v1.74.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.78.0) 下载 `ElementSpace-v1.78.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.74.0.apk
+adb install -r ElementSpace-v1.78.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.74.0 通过模拟器 QA 第 11 轮（冷启动和开窗测 15 遍，主线程最长停顿 431 ms（冷启动），0 ANR / 崩溃）。**还没在头显上验证。**
-- 已知小问题：OsO₄ 样品模型是灰色示意（文案已注明）；氢氧化铝实验第 1 步液面几乎看不见；B₂H₆、N₂H₄ 个别原子字母被键角标或别的原子挡住。
+- v1.78.0 通过模拟器 QA 第 12 轮（前沿 45 个 [看 3D] 按钮逐个真点，221 张截图查空白，冷启动以外主线程最长停顿 339 ms，0 ANR / 崩溃）。冷启动有一次 790 ms（SDK 原生库加载），10 次重测最大 480 ms，留待真机。**还没在头显上验证。**
+- 已知小问题：Au + Pt、Na + Au、Li + Au 结论写「不反应」，解释里却说能成合金；4 个碱基分子的官能团标签被原子挡住一部分；La₂CuO₄ 和尖晶石晶胞偏挤。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
