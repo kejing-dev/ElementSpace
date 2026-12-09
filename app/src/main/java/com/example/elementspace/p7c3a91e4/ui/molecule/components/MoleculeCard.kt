@@ -34,6 +34,7 @@ import com.example.elementspace.p7c3a91e4.ui.common.CardTag
 import com.example.elementspace.p7c3a91e4.ui.common.PagedCard
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
+import com.example.elementspace.p7c3a91e4.domain.model.Skeleton
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
 import com.example.elementspace.p7c3a91e4.ui.molecule.MoleculeEvent
 import com.example.elementspace.p7c3a91e4.ui.molecule.MoleculeUiState
@@ -47,9 +48,10 @@ import com.pico.spatial.ui.design.Text
 
 private val NoFocus = Modifier.focusProperties { canFocus = false }
 
-/** "C₂H₆O · CH₃CH₂OH" */
+/** "C₂H₆O · CH₃CH₂OH"; an ion is written once, with its charge: "SO₄²⁻". */
 fun Molecule.formulaLine(): String =
-    if (formula == condensed) ChemicalFormula.display(formula) else "${ChemicalFormula.display(formula)} · ${ChemicalFormula.display(condensed)}"
+    if (skeleton == Skeleton.ION) ChemicalFormula.display(condensed)
+    else if (formula == condensed) ChemicalFormula.display(formula) else "${ChemicalFormula.display(formula)} · ${ChemicalFormula.display(condensed)}"
 
 /** Card beside the molecule Volume: one molecule on two pages, or the comparison table when two are shown. */
 @Composable

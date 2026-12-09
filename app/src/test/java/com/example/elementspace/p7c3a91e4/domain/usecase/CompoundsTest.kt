@@ -36,7 +36,8 @@ class CompoundsTest {
                 if (c.kind == CompoundKind.ALLOY) assertNull("$pair ${c.name.en}", c.formula)
                 else assertEquals("$pair ${c.formula}", pair, ChemicalFormula.count(c.formula!!).keys)
             }
-            assertEquals("duplicate in $pair", list.size, list.map { it.formula ?: it.name.en }.toSet().size)
+            // As written on the row: the charge tells the nitrite ion NO2⁻ from NO2 (v1.80.0).
+            assertEquals("duplicate in $pair", list.size, list.map { it.shown ?: it.formula ?: it.name.en }.toSet().size)
         }
     }
 
@@ -69,7 +70,7 @@ class CompoundsTest {
     @Test
     fun `lookup works in either order and is empty for a pair with nothing`() {
         assertEquals(listOf("NaCl"), Compounds.between("Cl", "Na").map { it.formula })
-        assertEquals(listOf("CO", "CO2"), Compounds.between("C", "O").map { it.formula })
+        assertEquals(listOf("CO", "CO2", "CO3²⁻"), Compounds.between("C", "O").map { it.shown ?: it.formula })
         assertTrue(Compounds.between("He", "O").isEmpty())
         assertEquals(CompoundKind.ALLOY, Compounds.between("Zn", "Cu").single().kind)
     }

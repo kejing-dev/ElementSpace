@@ -28,6 +28,8 @@ object InorganicMolecules {
     private val S_CRC = L10n("键长、键角：CRC Handbook of Chemistry and Physics「气相分子的键长和键角」", "Bond lengths and angles: CRC Handbook of Chemistry and Physics, \"Bond Lengths and Angles in Gas-Phase Molecules\"")
     private val S_VSEPR = L10n("价层电子对互斥模型：Gillespie & Hargittai, The VSEPR Model of Molecular Geometry (1991)", "VSEPR: Gillespie & Hargittai, The VSEPR Model of Molecular Geometry (1991)")
 
+    private val S_NIST = L10n("键长、键角：NIST 计算化学比较与基准数据库（CCCBDB）「实验几何结构」", "Bond lengths and angles: NIST Computational Chemistry Comparison and Benchmark Database (CCCBDB), experimental geometries")
+
     private fun src(vararg parts: L10n) = L10n(parts.joinToString("；") { it.zh }, parts.joinToString("; ") { it.en })
 
     private fun rad(degrees: Float) = degrees * PI.toFloat() / 180f
@@ -135,12 +137,12 @@ object InorganicMolecules {
     private fun entry(
         id: String, name: L10n, formula: String, structural: String, builder: MoleculeBuilder,
         geometry: L10n, property: L10n, lengths: Map<String, Float>, angle: Float? = null,
-        source: L10n = src(S_SHAPE, S_CRC), condensed: String = formula,
+        source: L10n = src(S_SHAPE, S_CRC), condensed: String = formula, compareWith: String? = null, compareNote: L10n? = null,
     ) = Entry(
         Molecule(
             id = id, name = name, formula = formula, condensed = condensed, structural = structural, skeleton = Skeleton.INORGANIC,
             atoms = builder.atoms.toList(), bonds = builder.bonds.toList(), angles = builder.angles.toList(),
-            geometry = geometry, group = null, property = property, source = source,
+            geometry = geometry, group = null, property = property, compareWith = compareWith, compareNote = compareNote, source = source,
         ),
         Reference(lengths, angle),
     )
@@ -298,10 +300,17 @@ object InorganicMolecules {
                 mapOf("Cl-P" to 2.04f), 100.3f, source = src(S_VSEPR, S_CRC),
             ),
             entry(
+                "pf3", L10n("三氟化磷", "Phosphorus trifluoride"), "PF3", "    F\n    |\nF — P — F", pyramidal("P", "F", 1.561f, 97.7f),
+                L10n("三角锥形，P—F 1.561 Å，键角 97.7°；P 上有一对孤电子对。", "Trigonal pyramidal, P–F 1.561 Å, bond angle 97.7°, with a lone pair on P."),
+                L10n("无色无味的有毒气体：像一氧化碳一样能和血红蛋白里的铁结合。它也像一氧化碳一样能做配体，和镍形成 Ni(PF₃)₄。", "A colourless, odourless, toxic gas: like carbon monoxide it binds to the iron of haemoglobin. Like carbon monoxide it is also a ligand, forming Ni(PF₃)₄ with nickel."),
+                mapOf("F-P" to 1.561f), 97.7f, source = src(S_VSEPR, S_NIST),
+            ),
+            entry(
                 "bf3", L10n("三氟化硼", "Boron trifluoride"), "BF3", "    F\n    |\nF — B — F", trigonalPlanar("B", "F", 1.307f),
                 L10n("平面三角形，键角 120°；B 周围只有 6 个电子，不满 8 个。", "Trigonal planar, bond angle 120°; B has only six electrons around it, short of an octet."),
                 L10n("无色气体。因为缺电子，很容易接受别的分子给出的一对电子（路易斯酸），是常用的催化剂。", "A colourless gas. Being electron-deficient it readily accepts a pair of electrons from another molecule (a Lewis acid) and is a common catalyst."),
                 mapOf("B-F" to 1.307f), 120f,
+                compareWith = "tetrafluoroborate", compareNote = L10n("3 个 F：平面三角形，B—F 1.307 Å", "Three F: a flat triangle, B–F 1.307 Å"),
             ),
             entry(
                 "so3", L10n("三氧化硫", "Sulfur trioxide"), "SO3", "    O\n    ‖\nO = S = O", trigonalPlanar("S", "O", 1.42f, order = 2),
@@ -358,6 +367,13 @@ object InorganicMolecules {
                 L10n("气态分子是三角双锥形：赤道上 3 个 Cl 互成 120°，上下 2 个 Cl 和赤道成 90°，而且键更长。", "The gas-phase molecule is a trigonal bipyramid: three equatorial Cl at 120° to each other, two axial Cl at 90° to them and with longer bonds."),
                 L10n("淡黄色固体；P 周围有 10 个电子，超过了 8 个。氯气充足时磷燃烧的产物。", "A pale yellow solid; P has ten electrons around it, more than an octet. Formed when phosphorus burns in plenty of chlorine."),
                 mapOf("Cl-P" to 2.08f), 120f, source = src(S_VSEPR, S_CRC),
+            ),
+            entry(
+                "pf5", L10n("五氟化磷", "Phosphorus pentafluoride"), "PF5", "PF5", bipyramid("P", "F", 1.534f, 1.577f),
+                L10n("三角双锥形：赤道上 3 个 F 互成 120°（P—F 1.534 Å），上下 2 个 F 和赤道成 90°，键更长（1.577 Å）。", "A trigonal bipyramid: three equatorial F at 120° to each other (P–F 1.534 Å), two axial F at 90° to them with longer bonds (1.577 Å)."),
+                L10n("无色气体，遇水剧烈水解。它再接受一个 F⁻ 就成了正八面体的 PF₆⁻：和氟化锂反应生成锂离子电池电解液里的 LiPF₆。", "A colourless gas that is hydrolysed violently by water. Accepting one more F⁻ turns it into the octahedral PF₆⁻: with lithium fluoride it gives LiPF₆, the salt in lithium-ion battery electrolyte."),
+                mapOf("F-P" to 1.555f), 120f, source = src(S_VSEPR, S_NIST),
+                compareWith = "hexafluorophosphate", compareNote = L10n("5 个 F：三角双锥，键长有两种（1.534 和 1.577 Å）", "Five F: a trigonal bipyramid, two bond lengths (1.534 and 1.577 Å)"),
             ),
             entry(
                 "sf6", L10n("六氟化硫", "Sulfur hexafluoride"), "SF6", "SF6", octahedral("S", "F", 1.561f),

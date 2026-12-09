@@ -409,7 +409,7 @@ class BundledMoleculeRepository : MoleculeRepository {
             )
 
         /** The school library above, the small inorganic molecules (v1.19.0) and the crystal structures (v1.22.0). */
-        val EVERYTHING: List<Molecule> by lazy { LIBRARY + OrganicMolecules.ALL + InorganicMolecules.ALL + CovalentMolecules.ALL + Oxoacids.ALL + Complexes.ALL + Crystals.ALL }
+        val EVERYTHING: List<Molecule> by lazy { LIBRARY + OrganicMolecules.ALL + InorganicMolecules.ALL + CovalentMolecules.ALL + Oxoacids.ALL + Complexes.ALL + Crystals.ALL + Ions.ALL }
 
         /** Building blocks reused by the organic reaction frames (fresh copies each call). */
         fun build(id: String): MoleculeBuilder =

@@ -247,6 +247,8 @@ object Compounds {
             molecular("SiF4", "四氟化硅", "Silicon tetrafluoride", "氢氟酸腐蚀玻璃时放出的气体。", "The gas given off when hydrofluoric acid etches glass.", G_SI, "sif4"),
             molecular("PCl3", "三氯化磷", "Phosphorus trichloride", "磷在不足量的氯气里燃烧生成它，是无色液体。", "A colourless liquid formed when phosphorus burns in a limited supply of chlorine.", G_P, "pcl3"),
             molecular("PCl5", "五氯化磷", "Phosphorus pentachloride", "磷在足量的氯气里燃烧生成它，是淡黄色固体。", "A pale yellow solid formed when phosphorus burns in plenty of chlorine.", G_P, "pcl5"),
+            molecular("PF3", "三氟化磷", "Phosphorus trifluoride", "无色无味的有毒气体：像一氧化碳一样能和血红蛋白里的铁结合。", "A colourless, odourless, toxic gas: like carbon monoxide it binds to the iron of haemoglobin.", G_P, "pf3"),
+            molecular("PF5", "五氟化磷", "Phosphorus pentafluoride", "无色气体，分子是三角双锥；和氟化锂反应生成锂离子电池电解液里的 LiPF₆。", "A colourless gas with trigonal-bipyramidal molecules; with lithium fluoride it gives LiPF₆, the salt in lithium-ion battery electrolyte.", G_P, "pf5"),
             molecular("SF6", "六氟化硫", "Sulfur hexafluoride", "极不活泼、比空气重 5 倍的气体，高压开关里的绝缘气。", "An extremely inert gas five times denser than air: the insulating gas of high-voltage switchgear.", G_S, "sf6"),
             molecular("BF3", "三氟化硼", "Boron trifluoride", "硼周围只有 6 个电子，很容易再接受一对：常用的催化剂。", "Boron has only six electrons around it and readily accepts another pair: a common catalyst.", both(X_SHAPE, G_B), "bf3"),
             molecular("BeCl2", "氯化铍", "Beryllium chloride", "气态分子是直线形；铍虽是金属，氯化铍却是共价化合物。", "The gas-phase molecule is linear; beryllium is a metal, yet its chloride is covalent.", both(X_SHAPE, G_ALKALINE), "becl2"),
@@ -488,7 +490,17 @@ object Compounds {
         )
 
     /** Compounds and alloys by the pair of element symbols, in the order written above. */
-    val ALL: Map<Set<String>, List<Compound>> = ROWS.groupBy({ it.pair }, { it.compound })
+    /**
+     * The polyatomic ions made of two elements (v1.80.0), listed after the compounds of the pair: N and O also make
+     * NO₃⁻ and NO₂⁻. [Compound.shown] carries the charge, which also tells NO₂⁻ from NO₂ and SO₃²⁻ from SO₃.
+     */
+    private val ION_ROWS: List<Row> =
+        Ions.ALL.filter { it.symbols.size == 2 }.map { m ->
+            val reference = Ions.REFERENCE.getValue(m.id)
+            Row(m.symbols, Compound(m.formula, m.name, CompoundKind.ION, reference.line ?: error("${m.id}: no line"), reference.book, moleculeId = m.id, shown = m.condensed))
+        }
+
+    val ALL: Map<Set<String>, List<Compound>> = (ROWS + ION_ROWS).groupBy({ it.pair }, { it.compound })
 
     /** Compounds of exactly three elements, by the three symbols. */
     val TERNARY: Map<Set<String>, List<Compound>> = TERNARY_ROWS.groupBy({ it.pair }, { it.compound })

@@ -204,7 +204,7 @@ class PeriodicTableViewModelTest {
         viewModel.onEvent(PeriodicTableEvent.ElementSelected(8))
         val outcome = viewModel.state.value.collideOutcome
         assertNotNull(outcome)
-        assertEquals(listOf("CO", "CO2"), outcome!!.compounds.map { it.formula })
+        assertEquals(listOf("CO", "CO2", "CO3²⁻"), outcome!!.compounds.map { it.shown ?: it.formula })
 
         viewModel.onEvent(PeriodicTableEvent.CollideMoleculeOpened("co2"))
         assertEquals("co2", session.openMolecule.value?.id)

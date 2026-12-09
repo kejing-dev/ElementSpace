@@ -1090,6 +1090,23 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.80.0 (branch `next`, 2026-12-08): 21 polyatomic ions with measured bond lengths, listed in 碰一碰; PF₃ and PF₅
+
+Not to QA yet (round 12 is on v1.78.0, which is what `main` holds). No Tripo credits used (total 9890, balance 13400).
+
+- **`Ions.kt`** (new, `Skeleton.ION` "离子 · 原子团", after `INORGANIC` so the atom window lists them there): `ammonium`, `hydroxide`, `hydrogencarbonate`, `carbonate`, `nitrate`, `nitrite`, `sulfite`, `chlorate`, `sulfate`, `phosphate`, `perchlorate`, `permanganate`, `chromate`, `dichromate`, `thiosulfate`, `tetrafluoroborate`, `hexafluorophosphate`, `thiocyanate`, `azide`, `triiodide`, `peroxide_ion`. `formula` is the atoms ("SO4"), `condensed` carries the charge ("SO4²⁻"); the card header shows only the charged form (`formulaLine`).
+- **Where the numbers come from**: `polish/v1.80.0-ion-sources.md` (factory): bond lengths and angles computed from the coordinates of COD entries of salts of each ion. Rule as for the cells: two determinations from different papers whose means agree within about 0.02 Å. The ion is drawn with its ideal symmetry and the mean; each card cites two of the papers. Looser, and the card says so: dichromate's Cr–O–Cr (126° in K₂Cr₂O₇, 123–135° across salts), triiodide (2.84 + 3.04 Å in CsI₃), sulfite (two papers, one salt).
+- **Hydrogencarbonate's hydrogen is not measured**: X-ray positions disagree (1.10 and 0.95 Å in one paper), so it is drawn at the usual 0.96 Å and C–O–H 109°, and the card says that.
+- **Left out** (in the same file): H₃O⁺ and ClO⁻ (no usable determination found), CN⁻ and [Al(OH)₄]⁻ (one source each), O₂⁻ (the 1.28 Å found is flagged as probably too short).
+- **Equal bonds are drawn as equal single sticks** (nitrate, carbonate, sulfate, phosphate, permanganate ...): no resonance form is chosen, and the card says none of them is "the double bond". Azide is drawn N=N=N and thiocyanate S–C≡N; the thiocyanate card says that is only one way of writing it.
+- **碰一碰 lists the 16 ions made of two elements** after the compounds of the pair (`ION_ROWS` in `Compounds.kt`, built from `Ions.ALL`; `CompoundKind.ION`, button "看离子 / See ion"). `Compound.shown` carries the charge, which also tells NO₂⁻ from NO₂ and SO₃²⁻ from SO₃ (the duplicate check in `CompoundsTest` now compares what is written). Ions of one element (N₃⁻, I₃⁻, O₂²⁻) and of three (HCO₃⁻, SCN⁻) are reached from the atom window only.
+- **PF₃ and PF₅** (`InorganicMolecules.kt`): P + F had no row at all, and an ion must not be the only thing a pair lists. Geometry from the NIST CCCBDB experimental-geometry pages, fetched this round (PF₃ 1.561 Å, 97.7°; PF₅ 1.534 equatorial, 1.577 axial). `InorganicMolecules.entry` takes `compareWith` now: BF₃ ↔ BF₄⁻, PF₅ ↔ PF₆⁻. Other compare pairs: carbonate ↔ nitrate, sulfite ↔ sulfate, chlorate ↔ perchlorate, chromate ↔ dichromate, thiocyanate ↔ azide; hydrogencarbonate → carbonate.
+- **DOIs**: every DOI on the ion cards resolved at Crossref to the cited authors, journal, volume and pages this round. Three papers have none registered and are cited without (Markgraf & Reeder 1985, Hawthorne & Ferguson 1975, Müller 1972).
+- **From memory, not checked against a source this round**: all property sentences (uses, tests, colours, the airbag and battery remarks, haemoglobin binding of PF₃, Ni(PF₃)₄), the comparison lengths on two cards (O₂ 1.21 Å; "S–C shorter than a single bond, C–N a little longer than a triple bond") and which PEP chapter each ion is met in.
+- **Tests**: `IonsTest` (5): count and wording, every bond within 0.005 Å of `Ions.REFERENCE` and every reference length used, shapes (tetrahedra, flat triangles, pyramids, the octahedron, the bent bridge of dichromate), compare targets, and that each two-element ion is listed under a pair that already had compounds, after them.
+- **Looked at on emulator-5562**: all 21 ions, PF₃ and PF₅, five compare cards and the collide lists of B+F, P+F, N+H, Cr+O in Chinese; four ions, one compare card and two collide lists in English. The screenshot script logged one busy period of 322 ms, during a cold start.
+- **Not done**: no headset run; no stall script; buttons looked at, not tapped.
+
 ## v1.79.0 (branch `next`, 2026-12-08): 19 molecules of food, medicine and the senses
 
 Not to QA yet (round 12 is on v1.78.0, which is what `main` holds). No Tripo credits used (total 9890, balance 13400).

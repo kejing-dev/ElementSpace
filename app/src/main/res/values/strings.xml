@@ -240,6 +240,7 @@
     <string name="collide_compounds">Together they make</string>
     <string name="collide_compounds_note">Not all of these form when the two elements simply meet; many are made by other routes.</string>
     <string name="collide_see_molecule">See molecule</string>
+    <string name="collide_see_ion">See ion</string>
     <string name="collide_third">Add one more element</string>
     <string name="collide_see_sample">See it</string>
     <string name="sample_what">What the model shows</string>

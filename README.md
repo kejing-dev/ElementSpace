@@ -37,6 +37,7 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
   and what forms; open its molecule, unit cell or a real-world sample.
 - **Molecules and crystals**: organic and inorganic molecules as ball-and-stick or
   space-filling models (bond lengths and angles with sources), coordination complexes,
+  the common polyatomic ions (nitrate, sulfate, permanganate ...) with bond lengths measured in their salts,
   unit cells of 83 solids, most drawn from measured atom positions in the Crystallography Open Database.
 - **Everyday things**: 64 objects as textured 3D models.
 - **Lab bench**: 42 experiments (flame tests, cells, electrolysis, silver mirror, titration)
