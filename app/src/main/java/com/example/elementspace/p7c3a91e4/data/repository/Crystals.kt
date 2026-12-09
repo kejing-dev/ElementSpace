@@ -959,6 +959,232 @@ object Crystals {
             ),
         )
 
+    // ---- v1.76.0: cells whose operators and sites are read by program from the database entries (CellData) ----
+
+    private fun shape(d: CellData.Source) = Shape(d.a, d.b, d.c, d.alpha, d.beta, d.gamma)
+
+    private fun sites(d: CellData.Source) = orbit(d.atoms.map { Site(it.symbol, it.x, it.y, it.z) }, d.operations)
+
+    /** "1.58 Å、1.78 Å": every distinct length with its unit. */
+    private fun each(lengths: List<String>, zh: Boolean) = lengths.joinToString(if (zh) "、" else ", ") { "$it Å" }
+
+    private val ONLY_GROUPS =
+        L10n(
+            "连线只画酸根里面的共价键；金属离子和 O 之间是离子键，没有画线。图里是一个晶胞里的原子，再加上把每个酸根补全所需的 O。",
+            "Sticks are drawn only for the covalent bonds inside each oxo-anion; between the metal ions and O the bonding is ionic and no stick is drawn. The picture shows the atoms of one cell and the few more O that make each anion whole.",
+        )
+
+    // A [whole] list of two, (O, centre) then (centre, O), first gives an O whose centre lies outside the cell that
+    // centre and then every centre all its O: no O is left without a stick.
+    private fun measured(d: CellData.Source, id: String, name: L10n, formula: String, sticks: List<Stick>, geometry: (Cell) -> L10n, property: L10n, source: L10n, whole: List<Stick> = emptyList()) =
+        latticeEntry(id, name, formula, shape(d), sites(d), sticks, geometry, property, source, whole)
+
+    private val MEASURED: List<Entry> =
+        listOf(
+            rockSaltEntry(
+                "nah", L10n("氢化钠", "Sodium hydride"), "NaH", "Na⁺", "H⁻", 4.880f,
+                L10n(
+                    "和氯化钠是同一种结构，只是阴离子换成了 H⁻：氢在这里得到电子，是阴离子。碱金属的氢化物都是这种结构。",
+                    "The same structure as sodium chloride with H⁻ in place of Cl⁻: here hydrogen has gained an electron and is the anion. All the alkali metal hydrides have this structure.",
+                ),
+                source = src(S_WELLS, S_CELL, L10n("Mao 等，Materials 8, 2191（2015）测得 4.8826 Å", "Mao et al., Materials 8, 2191 (2015) measured 4.8826 Å")),
+            ),
+            measured(
+                CellData.LANI5, "lani5", L10n("镧镍合金 LaNi₅ 晶胞", "LaNi₅ unit cell"), "LaNi5", listOf(Stick("Ni", "Ni", 2.4f, 2.55f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞：a = ${two(CellData.LANI5.a)} Å，c = ${two(CellData.LANI5.c)} Å（CaCu₅ 型）。La 在晶胞的顶点。Ni 有两种位置：2 个和 La 在同一层，3 个在半高的那一层；相邻的 Ni 相距 ${each(cell.lengths("Ni", "Ni"), true)}。每个 La 周围最近的是同层的 6 个 Ni（2.89 Å），上下两层还各有 6 个（3.20 Å）。一个晶胞含 1 个 La 和 5 个 Ni。",
+                        "A hexagonal cell: a = ${two(CellData.LANI5.a)} Å, c = ${two(CellData.LANI5.c)} Å (the CaCu₅ type). La is at the corners of the cell. Ni has two kinds of place: 2 in the same layer as La and 3 in the layer at half height; neighbouring Ni are ${each(cell.lengths("Ni", "Ni"), false)} apart. Nearest to each La are the 6 Ni of its own layer (2.89 Å), then 6 more in each of the layers above and below (3.20 Å). One cell holds 1 La and 5 Ni.",
+                    )
+                },
+                note(
+                    L10n("吸氢时，氢原子钻进金属原子之间的空隙，晶胞随之胀大；放氢后又缩回去。", "When it takes up hydrogen, the hydrogen atoms go into the holes between the metal atoms and the cell swells; it shrinks back when the hydrogen leaves."),
+                    L10n("连线只表示相邻的 Ni，金属里并没有一根根的键。", "The sticks only mark neighbouring Ni; a metal has no separate bonds."),
+                ),
+                src(S_WELLS, cod("Kisi, Buckley & Gray", 1992, 1000025), cod("Burnasheva et al.", 1984, 4031653)),
+            ),
+            measured(
+                CellData.CATIO3, "catio3", L10n("钛酸钙（钙钛矿）晶胞", "Calcium titanate (perovskite) unit cell"), "CaTiO3", listOf(Stick("Ti", "O", 1.9f, 2f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.CATIO3.a)} Å，b = ${two(CellData.CATIO3.b)} Å，c = ${two(CellData.CATIO3.c)} Å。每个 Ti 周围 6 个 O（${each(cell.lengths("Ti", "O"), true)}），成八面体；八面体共用顶点上的 O，连成三维骨架。Ca²⁺ 在骨架的大空隙里，较近的 O 有 8 个（2.35–2.67 Å）。和理想的立方钙钛矿相比，这里的八面体略微倾斜：Ti–O–Ti 的夹角是 156°，不是 180°。一个晶胞含 4 个 Ca、4 个 Ti 和 12 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.CATIO3.a)} Å, b = ${two(CellData.CATIO3.b)} Å, c = ${two(CellData.CATIO3.c)} Å. Each Ti has six O around it (${each(cell.lengths("Ti", "O"), false)}), an octahedron; the octahedra share the O at their corners and form a framework in three dimensions. Ca²⁺ sits in its large holes, with 8 nearer O (2.35–2.67 Å). Compared with the ideal cubic perovskite the octahedra here are slightly tilted: the Ti–O–Ti angle is 156°, not 180°. One cell holds 4 Ca, 4 Ti and 12 O.",
+                    )
+                },
+                note(
+                    L10n("「钙钛矿型结构」（通式 ABX₃）就是以这种矿物命名的；钛酸钡和钙钛矿太阳能电池的吸光材料都属于这一类。", "The perovskite structure type (general formula ABX₃) is named after this mineral; barium titanate and the light absorbers of perovskite solar cells belong to it."),
+                    whole("每个 TiO₆ 八面体", "each TiO₆ octahedron"),
+                ),
+                src(S_WELLS, cod("Ali & Yashima", 2005, 1567488), cod("Knight", 2009, 9013383)),
+                whole = listOf(Stick("Ti", "O", 0f, 2f)),
+            ),
+            measured(
+                CellData.BASO4, "baso4", L10n("硫酸钡（重晶石）晶胞", "Barium sulfate (barite) unit cell"), "BaSO4", listOf(Stick("S", "O", 1.4f, 1.55f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.BASO4.a)} Å，b = ${two(CellData.BASO4.b)} Å，c = ${two(CellData.BASO4.c)} Å。SO₄²⁻ 是四面体（S–O ${each(cell.lengths("S", "O"), true)}），一个个互不相连；Ba²⁺ 在它们之间，周围有 12 个 O（2.78–3.32 Å）。一个晶胞含 4 个 Ba²⁺ 和 4 个 SO₄²⁻。",
+                        "An orthorhombic cell: a = ${two(CellData.BASO4.a)} Å, b = ${two(CellData.BASO4.b)} Å, c = ${two(CellData.BASO4.c)} Å. The SO₄²⁻ ions are tetrahedra (S–O ${each(cell.lengths("S", "O"), false)}) that do not touch one another; Ba²⁺ lies between them with 12 O around it (2.78–3.32 Å). One cell holds 4 Ba²⁺ and 4 SO₄²⁻.",
+                    )
+                },
+                note(L10n("大的 Ba²⁺ 和 SO₄²⁻ 靠得紧、结合得牢，所以它既不溶于水也不溶于酸。", "The large Ba²⁺ and the SO₄²⁻ ions pack closely and hold together strongly, which is why it dissolves in neither water nor acids."), ONLY_GROUPS),
+                src(S_WELLS, cod("Jacobsen et al.", 1998, 9004485), cod("Hill", 1977, 9004122)),
+                whole = listOf(Stick("O", "S", 0f, 1.55f), Stick("S", "O", 0f, 1.55f)),
+            ),
+            measured(
+                CellData.CASO4, "caso4", L10n("硫酸钙（硬石膏）晶胞", "Calcium sulfate (anhydrite) unit cell"), "CaSO4", listOf(Stick("S", "O", 1.4f, 1.55f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a 和 b 几乎相等，都约 ${two(CellData.CASO4.a)} Å，c = ${two(CellData.CASO4.c)} Å。SO₄²⁻ 是四面体（S–O ${each(cell.lengths("S", "O"), true)}），互不相连；每个 Ca²⁺ 周围 8 个 O（2.34–2.56 Å）。一个晶胞含 4 个 Ca²⁺ 和 4 个 SO₄²⁻。",
+                        "An orthorhombic cell: a and b are almost equal, both about ${two(CellData.CASO4.a)} Å, and c = ${two(CellData.CASO4.c)} Å. The SO₄²⁻ ions are separate tetrahedra (S–O ${each(cell.lengths("S", "O"), false)}); each Ca²⁺ has 8 O around it (2.34–2.56 Å). One cell holds 4 Ca²⁺ and 4 SO₄²⁻.",
+                    )
+                },
+                note(L10n("这是不含结晶水的硫酸钙（硬石膏）。石膏 CaSO₄·2H₂O 是另一种结构，里面还有水分子。", "This is calcium sulfate without water of crystallisation (anhydrite). Gypsum, CaSO₄·2H₂O, has a different structure with water molecules in it."), ONLY_GROUPS),
+                src(S_WELLS, cod("Hawthorne & Ferguson", 1975, 9004096), cod("Kirfel & Will", 1980, 9017312)),
+                whole = listOf(Stick("O", "S", 0f, 1.55f), Stick("S", "O", 0f, 1.55f)),
+            ),
+            measured(
+                CellData.MG2SIO4, "mg2sio4", L10n("镁橄榄石晶胞", "Forsterite unit cell"), "Mg2SiO4", listOf(Stick("Si", "O", 1.55f, 1.7f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.MG2SIO4.a)} Å，b = ${two(CellData.MG2SIO4.b)} Å，c = ${two(CellData.MG2SIO4.c)} Å。SiO₄ 四面体（Si–O ${each(cell.lengths("Si", "O"), true)}）一个个互不相连，这类硅酸盐叫岛状硅酸盐。Mg²⁺ 有两种位置，周围都是 6 个 O（2.05–2.21 Å），成八面体。一个晶胞含 8 个 Mg、4 个 Si 和 16 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.MG2SIO4.a)} Å, b = ${two(CellData.MG2SIO4.b)} Å, c = ${two(CellData.MG2SIO4.c)} Å. The SiO₄ tetrahedra (Si–O ${each(cell.lengths("Si", "O"), false)}) are separate from one another; silicates of this kind are called island silicates. Mg²⁺ has two kinds of place, each with six O around it (2.05–2.21 Å), an octahedron. One cell holds 8 Mg, 4 Si and 16 O.",
+                    )
+                },
+                note(L10n("和石英不同：石英里每个 O 连着两个 Si，四面体连成一整块；这里四面体之间靠 Mg²⁺ 隔开。", "Unlike quartz, where every O joins two Si and the tetrahedra form one network, here the tetrahedra are held apart by Mg²⁺."), ONLY_GROUPS),
+                src(S_WELLS, cod("Smyth & Hazen", 1973, 9000319), cod("Fujino et al.", 1981, 9016385)),
+                whole = listOf(Stick("O", "Si", 0f, 1.7f), Stick("Si", "O", 0f, 1.7f)),
+            ),
+            measured(
+                CellData.ZRSIO4, "zrsio4", L10n("锆石晶胞", "Zircon unit cell"), "ZrSiO4", listOf(Stick("Si", "O", 1.55f, 1.7f)),
+                { cell ->
+                    L10n(
+                        "四方晶胞：a = ${two(CellData.ZRSIO4.a)} Å，c = ${two(CellData.ZRSIO4.c)} Å。SiO₄ 四面体（Si–O ${each(cell.lengths("Si", "O"), true)}）互不相连；每个 Zr 周围 8 个 O，4 个近（2.13 Å）、4 个稍远（2.27 Å）。一个晶胞含 4 个 Zr、4 个 Si 和 16 个 O。",
+                        "A tetragonal cell: a = ${two(CellData.ZRSIO4.a)} Å, c = ${two(CellData.ZRSIO4.c)} Å. The SiO₄ tetrahedra (Si–O ${each(cell.lengths("Si", "O"), false)}) are separate; each Zr has 8 O around it, 4 nearer (2.13 Å) and 4 a little farther (2.27 Å). One cell holds 4 Zr, 4 Si and 16 O.",
+                    )
+                },
+                note(L10n("微量的铀能替换 Zr 进入晶格，铅却进不去；所以锆石里的铅几乎都是铀衰变来的，可以用来测年。", "Traces of uranium can take the place of Zr in the lattice but lead cannot, so nearly all the lead in a zircon came from the decay of uranium and can be used to date it."), ONLY_GROUPS),
+                src(S_WELLS, cod("Hazen & Finger", 1979, 9000684), cod("Kolesov et al.", 2001, 9005518)),
+                whole = listOf(Stick("O", "Si", 0f, 1.7f), Stick("Si", "O", 0f, 1.7f)),
+            ),
+            measured(
+                CellData.SI3N4, "si3n4", L10n("氮化硅（β 型）晶胞", "Silicon nitride (β form) unit cell"), "Si3N4", listOf(Stick("Si", "N", 1.65f, 1.8f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞：a = ${two(CellData.SI3N4.a)} Å，c = ${two(CellData.SI3N4.c)} Å。每个 Si 连 4 个 N（四面体），每个 N 连 3 个 Si，并且和它们几乎在同一个平面上；Si–N ${each(cell.lengths("Si", "N"), true)}。整块晶体是共价键连成的一个三维网络。一个晶胞含 6 个 Si 和 8 个 N。",
+                        "A hexagonal cell: a = ${two(CellData.SI3N4.a)} Å, c = ${two(CellData.SI3N4.c)} Å. Each Si is joined to four N (a tetrahedron) and each N to three Si, lying almost in one plane with them; Si–N ${each(cell.lengths("Si", "N"), false)}. The whole crystal is one network of covalent bonds in three dimensions. One cell holds 6 Si and 8 N.",
+                    )
+                },
+                note(
+                    L10n("到处都是又短又强的 Si–N 键，所以它又硬又耐高温。键长取自 2004 年的同步辐射测定；更早的两次测定在 1.70–1.79 Å 之间。", "Short, strong Si–N bonds run all through it, which makes it hard and able to stand high temperatures. The bond lengths are from a synchrotron study of 2004; two earlier studies gave 1.70–1.79 Å."),
+                    whole("每个 Si 的 4 个 N", "the four N of each Si"),
+                ),
+                src(S_WELLS, cod("du Boulay et al.", 2004, 2102550), cod("Billy et al.", 1983, 1001244)),
+                whole = listOf(Stick("Si", "N", 0f, 1.8f)),
+            ),
+            measured(
+                CellData.FECL3, "fecl3", L10n("氯化铁晶胞", "Iron(III) chloride unit cell"), "FeCl3", listOf(Stick("Fe", "Cl", 2.3f, 2.45f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞（三方晶系）：a = ${two(CellData.FECL3.a)} Å，c = ${two(CellData.FECL3.c)} Å，层状结构（BiI₃ 型）。每个 Fe 周围 6 个 Cl（${each(cell.lengths("Fe", "Cl"), true)}），成八面体；每个 Cl 连 2 个 Fe。同一层里每个 Fe 有 3 个 Fe 邻居，排成蜂窝状。一个晶胞含 6 个 Fe 和 18 个 Cl。",
+                        "A hexagonal cell (trigonal system): a = ${two(CellData.FECL3.a)} Å, c = ${two(CellData.FECL3.c)} Å; a layer structure (the BiI₃ type). Each Fe has six Cl around it (${each(cell.lengths("Fe", "Cl"), false)}), an octahedron; each Cl is joined to two Fe. Within a layer every Fe has three Fe neighbours, in a honeycomb. One cell holds 6 Fe and 18 Cl.",
+                    )
+                },
+                note(
+                    L10n("层和层之间只隔着 Cl，结合得弱；所以它熔点低、容易升华，蒸气里是 Fe₂Cl₆ 分子。", "Only Cl faces Cl between the layers and they hold weakly, so it melts at a low temperature and sublimes easily; the vapour consists of Fe₂Cl₆ molecules."),
+                    whole("每个 FeCl₆ 八面体", "each FeCl₆ octahedron"),
+                ),
+                src(S_WELLS, cod("Hashimoto, Forster & Moss", 1989, 9012000), cod("Troyanov", 1993, 1535681)),
+                whole = listOf(Stick("Fe", "Cl", 0f, 2.45f)),
+            ),
+            measured(
+                CellData.CUS, "cus", L10n("硫化铜（铜蓝）晶胞", "Copper(II) sulfide (covellite) unit cell"), "CuS", listOf(Stick("Cu", "S", 2.1f, 2.4f), Stick("S", "S", 2f, 2.15f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞：a = ${two(CellData.CUS.a)} Å，c = ${two(CellData.CUS.c)} Å。Cu 有两种位置：三分之一的 Cu 周围只有 3 个 S，和它在同一平面上成三角形；三分之二的 Cu 周围 4 个 S，成四面体（Cu–S ${each(cell.lengths("Cu", "S"), true)}）。S 也有两种：三分之一是单个的，三分之二两两相连成 S₂（S–S ${each(cell.lengths("S", "S"), true)}）。一个晶胞含 6 个 Cu 和 6 个 S。",
+                        "A hexagonal cell: a = ${two(CellData.CUS.a)} Å, c = ${two(CellData.CUS.c)} Å. Cu has two kinds of place: one third of the Cu have only three S around them, in one plane with the Cu, a triangle; two thirds have four S, a tetrahedron (Cu–S ${each(cell.lengths("Cu", "S"), false)}). S is of two kinds as well: one third are single and two thirds are joined in pairs, S₂ (S–S ${each(cell.lengths("S", "S"), false)}). One cell holds 6 Cu and 6 S.",
+                    )
+                },
+                note(
+                    L10n("化学式写作 CuS，晶体里却有成对的 S，所以它不能简单地看成 Cu²⁺ 和 S²⁻ 堆成的。S–S 的长度三次测定在 2.00–2.09 Å 之间，这里用的是 1976 年的数据。", "The formula is written CuS, yet the crystal contains pairs of S, so it cannot simply be seen as a packing of Cu²⁺ and S²⁻. Three studies put the S–S length between 2.00 and 2.09 Å; the one drawn is from 1976."),
+                    whole("每个 Cu 的邻居和每对 S₂ ", "the neighbours of each Cu and each S₂ pair"),
+                ),
+                src(S_WELLS, cod("Evans & Konnert", 1976, 9000523), cod("Fjellvåg et al.", 1988, 9008388)),
+                whole = listOf(Stick("Cu", "S", 0f, 2.4f), Stick("S", "S", 0f, 2.15f)),
+            ),
+            measured(
+                CellData.PBO, "pbo", L10n("氧化铅（四方晶型，密陀僧）晶胞", "Lead(II) oxide (litharge) unit cell"), "PbO", listOf(Stick("Pb", "O", 2.25f, 2.4f)),
+                { cell ->
+                    L10n(
+                        "四方晶胞：a = ${two(CellData.PBO.a)} Å，c = ${two(CellData.PBO.c)} Å，层状结构。O 排成一个平面的方格，Pb 交替地在它的上面和下面：每个 Pb 连 4 个 O（${each(cell.lengths("Pb", "O"), true)}），4 个 O 都在它的同一侧，Pb 在四方锥的顶上；每个 O 连 4 个 Pb（四面体）。一个晶胞含 2 个 Pb 和 2 个 O。",
+                        "A tetragonal cell: a = ${two(CellData.PBO.a)} Å, c = ${two(CellData.PBO.c)} Å; a layer structure. The O atoms form a flat square net with Pb alternately above and below it: each Pb is joined to four O (${each(cell.lengths("Pb", "O"), false)}), all on one side of it, so that Pb is at the top of a square pyramid; each O is joined to four Pb (a tetrahedron). One cell holds 2 Pb and 2 O.",
+                    )
+                },
+                note(
+                    L10n("Pb²⁺ 的另一侧没有邻居，那里是它的一对孤对电子；层和层就以这一侧相对。氧化铅还有一种正交晶型。", "On its other side Pb²⁺ has no neighbour: its lone pair of electrons is there, and the layers face one another with these sides. Lead(II) oxide also has an orthorhombic form."),
+                    whole("每个 Pb 的 4 个 O", "the four O of each Pb"),
+                ),
+                src(S_WELLS, cod("Boher et al.", 1985, 9012700), cod("Byström", 1945, 1537982)),
+                whole = listOf(Stick("Pb", "O", 0f, 2.4f)),
+            ),
+            measured(
+                CellData.V2O5, "v2o5", L10n("五氧化二钒晶胞", "Vanadium pentoxide unit cell"), "V2O5", listOf(Stick("V", "O", 1.5f, 2.1f)),
+                { cell ->
+                    L10n(
+                        "正交晶胞：a = ${two(CellData.V2O5.a)} Å，b = ${two(CellData.V2O5.b)} Å，c = ${two(CellData.V2O5.c)} Å，层状结构。每个 V 周围 5 个 O，成四方锥，V–O 有 ${each(cell.lengths("V", "O"), true)} 四种：最短的那个朝着层外，只连这一个 V；其余的 O 连 2 个或 3 个 V，把四方锥连成层。第 6 个 O 在相邻的层上，远在 2.79 Å。一个晶胞含 4 个 V 和 10 个 O。",
+                        "An orthorhombic cell: a = ${two(CellData.V2O5.a)} Å, b = ${two(CellData.V2O5.b)} Å, c = ${two(CellData.V2O5.c)} Å; a layer structure. Each V has five O around it, a square pyramid, with four V–O lengths: ${each(cell.lengths("V", "O"), false)}. The shortest points out of the layer and belongs to this V alone; the other O are joined to two or three V and link the pyramids into layers. A sixth O, in the next layer, is as far away as 2.79 Å. One cell holds 4 V and 10 O.",
+                    )
+                },
+                note(
+                    L10n("层和层之间结合得弱。那个特别短的 V–O 一般看作 V=O 双键。", "The layers hold to one another only weakly. The very short V–O is usually regarded as a V=O double bond."),
+                    whole("每个 V 的 5 个 O", "the five O of each V"),
+                ),
+                src(S_WELLS, cod("Enjalbert & Galy", 1986, 2020756), cod("Shklover et al.", 1996, 9012221)),
+                whole = listOf(Stick("O", "V", 0f, 2.1f), Stick("V", "O", 0f, 2.1f)),
+            ),
+            measured(
+                CellData.NAN3, "nan3", L10n("叠氮化钠晶胞", "Sodium azide unit cell"), "NaN3", listOf(Stick("N", "N", 1.1f, 1.25f), Stick("Na", "N", 2.45f, 2.6f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞（三方晶系）：a = ${two(CellData.NAN3.a)} Å，c = ${two(CellData.NAN3.c)} Å。N₃⁻ 是直线形的，两个 N–N 键一样长（${each(cell.lengths("N", "N"), true)}），全都平行于 c 轴。Na⁺ 的层和 N₃⁻ 的层沿 c 轴交替；每个 Na⁺ 周围是 6 个 N₃⁻ 的端头 N（${each(cell.lengths("Na", "N"), true)}）。一个晶胞含 3 个 Na⁺ 和 3 个 N₃⁻。",
+                        "A hexagonal cell (trigonal system): a = ${two(CellData.NAN3.a)} Å, c = ${two(CellData.NAN3.c)} Å. The N₃⁻ ion is straight with two equal N–N bonds (${each(cell.lengths("N", "N"), false)}), and all of them lie parallel to c. Layers of Na⁺ alternate with layers of N₃⁻ along c; each Na⁺ has the end N of six N₃⁻ ions around it (${each(cell.lengths("Na", "N"), false)}). One cell holds 3 Na⁺ and 3 N₃⁻.",
+                    )
+                },
+                note(
+                    L10n("N–N 的长度在氮气的三键（1.10 Å）和单键之间。", "The N–N length lies between that of the triple bond of nitrogen gas (1.10 Å) and a single bond."),
+                    whole("每个 N₃⁻ ", "each N₃⁻ ion"),
+                ),
+                src(S_WELLS, cod("Stevens & Hope", 1977, 2310494), cod("Frevel", 1936, 1010392)),
+                whole = listOf(Stick("N", "N", 0f, 1.25f), Stick("N", "N", 0f, 1.25f)),
+            ),
+            measured(
+                CellData.AL4C3, "al4c3", L10n("碳化铝晶胞", "Aluminium carbide unit cell"), "Al4C3", listOf(Stick("Al", "C", 1.85f, 2.25f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞（三方晶系）：a = ${two(CellData.AL4C3.a)} Å，c = ${two(CellData.AL4C3.c)} Å，又细又高。每个 Al 周围 4 个 C（四面体）；C 有两种位置，一种周围 6 个 Al，另一种周围 5 个 Al。Al–C 有 ${each(cell.lengths("Al", "C"), true)} 几种。C 原子互不相连，最近的两个也相隔 3.16 Å。一个晶胞含 12 个 Al 和 9 个 C。",
+                        "A hexagonal cell (trigonal system): a = ${two(CellData.AL4C3.a)} Å, c = ${two(CellData.AL4C3.c)} Å, tall and thin. Each Al has four C around it (a tetrahedron); C has two kinds of place, one with six Al around it and one with five. The Al–C lengths are ${each(cell.lengths("Al", "C"), false)}. No C is joined to another C: the nearest two are 3.16 Å apart. One cell holds 12 Al and 9 C.",
+                    )
+                },
+                note(
+                    L10n("晶体里的碳都是单个的，所以它遇水生成的是只含一个碳原子的甲烷；碳化钙里碳成对（C₂²⁻），遇水生成的就是乙炔。1934 年的测定和这里用的 1995 年数据，键长相差不到 0.05 Å。", "The carbon atoms in the crystal are all single, which is why water turns it into methane, with one carbon atom; in calcium carbide the carbon is in pairs (C₂²⁻) and water gives ethyne. The bond lengths of a study of 1934 differ from those of 1995 drawn here by less than 0.05 Å."),
+                    whole("每个 C 周围的 Al ", "the Al around each C"),
+                ),
+                src(S_WELLS, L10n("晶胞和原子坐标：Gesing & Jeitschko, Z. Naturforsch. B 50, 196（1995），取自 AFLOW 晶体结构原型库 YAHB", "Cell and atom positions: Gesing & Jeitschko, Z. Naturforsch. B 50, 196 (1995), from the AFLOW library of crystallographic prototypes, YAHB"), cod("von Stackelberg & Schnorrenberg", 1934, 1540874)),
+                whole = listOf(Stick("C", "Al", 0f, 2.25f)),
+            ),
+            measured(
+                CellData.LI3N, "li3n", L10n("氮化锂晶胞", "Lithium nitride unit cell"), "Li3N", listOf(Stick("Li", "N", 1.9f, 2.15f)),
+                { cell ->
+                    L10n(
+                        "六方晶胞：a = ${two(CellData.LI3N.a)} Å，c = ${two(CellData.LI3N.c)} Å。N 在晶胞的顶点。Li 有两种位置：2 个和 N 在同一层，每个 N 周围有 6 个这样的 Li，组成 Li₂N 层；另 1 个在上下两层的 N 正中间，把层连起来。所以每个 N 周围共 8 个 Li（Li–N ${each(cell.lengths("Li", "N"), true)}）。一个晶胞含 3 个 Li 和 1 个 N。",
+                        "A hexagonal cell: a = ${two(CellData.LI3N.a)} Å, c = ${two(CellData.LI3N.c)} Å. N is at the corners of the cell. Li has two kinds of place: 2 in the same layer as N, where each N has six of them around it, making Li₂N layers; and 1 half-way between the N of one layer and the next, joining the layers. So each N has 8 Li around it in all (Li–N ${each(cell.lengths("Li", "N"), false)}). One cell holds 3 Li and 1 N.",
+                    )
+                },
+                note(L10n("Li⁺ 能在这种晶体里很快地移动，所以氮化锂是研究得很多的固体锂离子导体。", "Li⁺ moves quickly through this crystal, so lithium nitride is a much studied solid conductor of lithium ions."), whole("每个 N 的 8 个 Li", "the eight Li of each N")),
+                src(S_WELLS, cod("Kawada et al.", 1986, 1544904), L10n("Gregory 等（2002），AFLOW RYZL", "Gregory et al. (2002), AFLOW RYZL")),
+                whole = listOf(Stick("N", "Li", 0f, 2.15f)),
+            ),
+        )
+
     private val ENTRIES: List<Entry> =
         listOf(
             entry(
@@ -1015,7 +1241,7 @@ object Crystals {
                 L10n("锌、钛、钴也是这种结构。能滑动的方向比面心立方少，所以镁不如铝容易加工。连线只表示最近的邻居。", "Zinc, titanium and cobalt have this structure too. It has fewer directions of easy slip than the face-centred cubic packing, so magnesium is harder to work than aluminium. The sticks only mark nearest neighbours."),
                 src(S_IONIC, S_CELL),
             ),
-        ) + MORE + LATTICES
+        ) + MORE + LATTICES + MEASURED
 
     val ALL: List<Molecule> = ENTRIES.map { it.molecule }
 

@@ -18,8 +18,8 @@ class CrystalsTest {
     private fun neighbours(m: Molecule, i: Int) = m.bonds.count { it.a == i || it.b == i }
 
     @Test
-    fun `sixty-four structures, in the library, with both languages and a source`() {
-        assertEquals(64, Crystals.ALL.size)
+    fun `seventy-nine structures, in the library, with both languages and a source`() {
+        assertEquals(79, Crystals.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         Crystals.ALL.forEach { m ->
@@ -89,7 +89,7 @@ class CrystalsTest {
         val rockSalt =
             listOf(
                 "lih" to "Li H", "mgo" to "Mg O", "cao" to "Ca O", "feo" to "Fe O", "lif" to "Li F", "naf" to "Na F", "nabr" to "Na Br",
-                "nai" to "Na I", "kcl" to "K Cl", "kbr" to "K Br", "ki" to "K I", "agcl" to "Ag Cl", "agbr" to "Ag Br", "pbs" to "Pb S", "tin" to "Ti N", "bao" to "Ba O",
+                "nai" to "Na I", "kcl" to "K Cl", "kbr" to "K Br", "ki" to "K I", "agcl" to "Ag Cl", "agbr" to "Ag Br", "pbs" to "Pb S", "tin" to "Ti N", "bao" to "Ba O", "nah" to "Na H",
             )
         rockSalt.forEach { (id, kinds) ->
             val (corner, centre) = kinds.split(" ")
@@ -176,6 +176,11 @@ class CrystalsTest {
                 "fetio3" to mapOf("Fe" to 6, "Ti" to 6, "O" to 18), "mgal2o4" to mapOf("Mg" to 8, "Al" to 16, "O" to 32), "fe3o4" to mapOf("Fe" to 24, "O" to 32),
                 "fecr2o4" to mapOf("Fe" to 8, "Cr" to 16, "O" to 32), "licoo2" to mapOf("Li" to 3, "Co" to 3, "O" to 6), "wc" to mapOf("W" to 1, "C" to 1),
                 "sio2" to mapOf("Si" to 3, "O" to 6), "cufes2" to mapOf("Cu" to 4, "Fe" to 4, "S" to 8), "cuo" to mapOf("Cu" to 4, "O" to 4), "caoh2" to mapOf("Ca" to 1, "O" to 2, "H" to 2),
+                // v1.76.0: operators and sites read by program from the database entries (CellData).
+                "lani5" to mapOf("La" to 1, "Ni" to 5), "catio3" to mapOf("Ca" to 4, "Ti" to 4, "O" to 12), "baso4" to mapOf("Ba" to 4, "S" to 4, "O" to 16),
+                "caso4" to mapOf("Ca" to 4, "S" to 4, "O" to 16), "mg2sio4" to mapOf("Mg" to 8, "Si" to 4, "O" to 16), "zrsio4" to mapOf("Zr" to 4, "Si" to 4, "O" to 16),
+                "si3n4" to mapOf("Si" to 6, "N" to 8), "fecl3" to mapOf("Fe" to 6, "Cl" to 18), "cus" to mapOf("Cu" to 6, "S" to 6), "pbo" to mapOf("Pb" to 2, "O" to 2),
+                "v2o5" to mapOf("V" to 4, "O" to 10), "nan3" to mapOf("Na" to 3, "N" to 9), "al4c3" to mapOf("Al" to 12, "C" to 9), "li3n" to mapOf("Li" to 3, "N" to 1),
             )
         assertEquals(content, Crystals.CONTENT)
         assertEquals(content.keys, Crystals.STICKS.keys)
@@ -263,6 +268,58 @@ class CrystalsTest {
             val cosine = (p.x * q.x + p.y * q.y + p.z * q.z) / (p.length() * q.length())
             assertEquals(143.6, Math.toDegrees(kotlin.math.acos(cosine.toDouble())), 0.3)
         }
+        // v1.76.0. Whole groups: every Ti, Fe has its six, every S, Si its four, every V its five, every Pb its four on one side.
+        all("catio3", "Ti", mapOf("O" to 6))
+        all("fecl3", "Fe", mapOf("Cl" to 6))
+        listOf("baso4" to "S", "caso4" to "S", "mg2sio4" to "Si", "zrsio4" to "Si").forEach { (id, centre) -> all(id, centre, mapOf("O" to 4)) }
+        all("v2o5", "V", mapOf("O" to 5))
+        // No O of these is drawn without a stick: an O whose centre lies outside the cell gets that centre too.
+        listOf("baso4", "caso4", "mg2sio4", "zrsio4", "v2o5", "catio3").forEach { id -> ofKind(byId.getValue(id), "O").forEach { assertTrue("$id O $it", neighbours(byId.getValue(id), it) >= 1) } }
+        all("pbo", "Pb", mapOf("O" to 4))
+        val litharge = byId.getValue("pbo")
+        ofKind(litharge, "Pb").forEach { pb ->
+            val o = litharge.bonds.filter { it.a == pb || it.b == pb }.map { litharge.atoms[if (it.a == pb) it.b else it.a].position - litharge.atoms[pb].position }
+            // All four on one side: their sum is far from zero and every one leans the same way.
+            val sum = o.reduce { a, b -> a + b }
+            o.forEach { assertTrue(it.x * sum.x + it.y * sum.y + it.z * sum.z > 0f) }
+        }
+        // The metal ions of the sulfates and silicates carry no stick.
+        listOf("baso4" to "Ba", "caso4" to "Ca", "mg2sio4" to "Mg", "zrsio4" to "Zr", "catio3" to "Ca").forEach { (id, metal) -> ofKind(byId.getValue(id), metal).forEach { assertEquals(id, 0, neighbours(byId.getValue(id), it)) } }
+        // Perovskite: the octahedra are tilted, Ti–O–Ti is 156°.
+        val perovskite = byId.getValue("catio3")
+        val between = ofKind(perovskite, "O").filter { neighbours(perovskite, it) == 2 }
+        assertTrue(between.size >= 12)
+        between.forEach { o ->
+            val (p, q) = perovskite.bonds.filter { it.a == o || it.b == o }.map { perovskite.atoms[if (it.a == o) it.b else it.a].position - perovskite.atoms[o].position }
+            assertEquals(156.0, Math.toDegrees(kotlin.math.acos(((p.x * q.x + p.y * q.y + p.z * q.z) / (p.length() * q.length())).toDouble())), 0.6)
+        }
+        // Silicon nitride: Si with four N, N with at most three Si. Covellite: three- and four-fold Cu, and S in pairs.
+        all("si3n4", "Si", mapOf("N" to 4))
+        assertEquals(3, most("si3n4", "N"))
+        val covellite = byId.getValue("cus")
+        assertEquals(setOf(3, 4), ofKind(covellite, "Cu").map { around(covellite, it)["S"] ?: 0 }.toSet())
+        ofKind(covellite, "Cu").filter { around(covellite, it)["S"] == 3 }.forEach { cu ->
+            // The three S of a three-fold Cu lie in one plane with it.
+            val v = covellite.bonds.filter { it.a == cu || it.b == cu }.map { covellite.atoms[if (it.a == cu) it.b else it.a].position - covellite.atoms[cu].position }
+            assertEquals(0f, (v[0] + v[1] + v[2]).length(), 0.02f)
+        }
+        val paired = ofKind(covellite, "S").count { around(covellite, it)["S"] == 1 }
+        assertTrue("$paired", paired >= 4 && paired % 2 == 0)
+        assertTrue(ofKind(covellite, "S").none { (around(covellite, it)["S"] ?: 0) > 1 })
+        // Sodium azide: every azide ion whole and straight; lithium nitride: N with eight Li; LaNi5: only Ni–Ni sticks.
+        val azide = byId.getValue("nan3")
+        val middles = ofKind(azide, "N").filter { around(azide, it)["N"] == 2 }
+        assertEquals(ofKind(azide, "N").size, middles.size * 3)
+        middles.forEach { n ->
+            val ends = azide.bonds.filter { (it.a == n || it.b == n) && kinds(azide, it) == setOf("N") }.map { azide.atoms[if (it.a == n) it.b else it.a].position - azide.atoms[n].position }
+            assertEquals(0f, (ends[0] + ends[1]).length(), 0.01f)
+        }
+        all("li3n", "N", mapOf("Li" to 8))
+        ofKind(byId.getValue("lani5"), "La").forEach { assertEquals(0, neighbours(byId.getValue("lani5"), it)) }
+        // Aluminium carbide: no C is joined to a C, and a C has up to six Al.
+        val carbide = byId.getValue("al4c3")
+        assertEquals(setOf(mapOf("Al" to 5), mapOf("Al" to 6)), ofKind(carbide, "C").map { around(carbide, it) }.toSet())
+        assertEquals(4, most("al4c3", "Al"))
         // Copper(II) oxide: the four O of a Cu are in one plane with it.
         val cuo = byId.getValue("cuo")
         ofKind(cuo, "Cu").forEach { cu ->

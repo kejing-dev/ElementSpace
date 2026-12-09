@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.76.0 (branch `next`, 2026-12-08): 15 more unit cells read from database entries, and a collide verdict that fits the list under it
+
+- **Collide verdict** (`collideVerdict` in `CollideElementsUseCase.kt`): two metals listed with an alloy say "No reaction · they alloy"; a pair whose compounds are made another way (Xe + O) says "No direct reaction"; plain "No reaction" only where nothing is listed below. A unit test walks every pair of elements.
+- **`CellData.kt` is generated, do not edit it by hand.** `polish/v1.76.0-gen.py` (factory, `apps/element-space/polish/`) copies cell, symmetry operators and atom sites of the chosen database entries out of `polish/v1.76.0-structure-sources.md`, which holds the fetched CIF blocks verbatim. To add a structure: add its entry to that file, add a line to `CHOSEN` in the generator, run it, then write a `measured(...)` entry in `Crystals.kt` (`MEASURED`). `polish/cif-check.py <sources.md>` prints atoms per cell and neighbour distances of every entry; `polish/v1.76.0-neighbours.py` prints each site's neighbours and the angles the cards state.
+- **New cells** (64 → 79 structures): `nah` (rock salt, 4.880 Å), `lani5`, `catio3` (orthorhombic, Ti–O–Ti 156°), `baso4`, `caso4` (anhydrite), `mg2sio4`, `zrsio4`, `si3n4` (β), `fecl3`, `cus` (covellite), `pbo` (litharge), `v2o5`, `nan3`, `al4c3`, `li3n`. Each `Compounds.kt` row points at its cell; `compounds-without-model.txt` is 15 shorter.
+- **Rule for what went in**: two independent refinements whose bond lengths agree within about 0.02 Å after the checker has filled the cell from each. Three are looser and say so on the card: Si₃N₄ (Si–N 1.70–1.79 Å across three studies), CuS (S–S 2.00–2.09 Å), Al₄C₃ (1934 vs 1995 within 0.05 Å).
+- **Drawing choices**: sulfates and silicates draw sticks only inside the anion (S–O, Si–O); the metal ions carry none and the card says so. `whole = listOf(Stick("O", centre), Stick(centre, "O"))` first gives a lone O its centre, then every centre all its O, so no O floats without a stick. Li₃N draws the 8 Li of every corner N; Al₄C₃ the Al around every C; CuS every Cu's S and every S₂ pair.
+- **Left out** (sources disagree or single source; details at the end of the sources file): MoS₂, Nb₃Sn, BaO₂, CaC₂, MgCl₂, NH₄Cl, Mg(OH)₂, Na₂O₂, Ag₂O, HgS, TiFe, NiTi, SmCo₅, LiOH, NaOH, KNO₃, KMnO₄, KO₂, CaCl₂, CuCl₂, PbI₂, Fe₃C, CaH₂ (only the deuteride has two entries, and their cells differ by 0.02 Å).
+- **From memory, not checked against a source this round**: the property sentences (hydrogen uptake of LaNi₅, Fe₂Cl₆ vapour, U/Pb in zircon, lone pair of Pb²⁺, V=O, Li⁺ conduction in Li₃N, N≡N 1.10 Å) and the structure-type names. The papers themselves were not opened; the numbers are the database entries'.
+- **Not done**: no headset run; stalls measured only with debug-command opens on the emulator (`polish/v1.76.0-stalls.md`).
+
 ## v1.75.0 (branch `next`, 2026-12-08): 18 more unit cells from measured atom positions, and N₂O₅
 
 Not yet to QA (round 11 is on v1.74.0). No Tripo credits used (total 9890, balance 13400).

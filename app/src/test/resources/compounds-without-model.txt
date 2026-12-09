@@ -6,15 +6,12 @@ B2O3
 Na2O2
 KO2
 BaO2
-V2O5
 WO3
-PbO
 HgO
 Ag2O
 MgCl2
 CaCl2
 FeCl2
-FeCl3
 CuCl2
 ZnCl2
 Hg2Cl2
@@ -22,17 +19,12 @@ PbI2
 XeF6
 FeS
 Cu2S
-CuS
 HgS
 Ag2S
 MoS2
 P4S3
 Mg3N2
-Li3N
-NaN3
-Si3N4
 CaC2
-Al4C3
 Fe3C
 B4C
 C3N4
@@ -49,7 +41,6 @@ Aluminium–lithium alloy
 Magnesium–aluminium alloy
 Titanium alloy
 NiTi
-LaNi5
 TiFe
 Nb3Sn
 Niobium–titanium alloy
@@ -80,8 +71,6 @@ Na2CO3
 K2CO3
 BaCO3
 Na2SO4
-CaSO4
-BaSO4
 CuSO4
 FeSO4
 ZnSO4
@@ -115,9 +104,5 @@ Na3AlF6
 NaCN
 NaBH4
 LiAlH4
-CaTiO3
-Mg2SiO4
-ZrSiO4
 C12H22O11
 C6H10O5
-NaH

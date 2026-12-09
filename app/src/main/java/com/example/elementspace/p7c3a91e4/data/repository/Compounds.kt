@@ -135,7 +135,8 @@ object Compounds {
 
     private fun metallic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, crystal: String? = null) = row(CompoundKind.INTERSTITIAL, formula, zh, en, noteZh, noteEn, source, crystal = crystal)
 
-    private fun intermetallic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) = row(CompoundKind.INTERMETALLIC, formula, zh, en, noteZh, noteEn, source)
+    private fun intermetallic(formula: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n, crystal: String? = null) =
+        row(CompoundKind.INTERMETALLIC, formula, zh, en, noteZh, noteEn, source, crystal = crystal)
 
     private fun alloy(a: String, b: String, zh: String, en: String, noteZh: String, noteEn: String, source: L10n) =
         Row(setOf(a, b), Compound(null, L10n(zh, en), CompoundKind.ALLOY, L10n(noteZh, noteEn), source, sample = SAMPLES["$a+$b"]))
@@ -160,7 +161,7 @@ object Compounds {
             molecular("PH3", "磷化氢", "Phosphine", "剧毒气体，用作粮仓熏蒸剂。", "A very toxic gas used to fumigate grain stores.", G_P, "ph3"),
             molecular("SiH4", "甲硅烷", "Silane", "在空气中自燃；受热分解出高纯硅，用于芯片和太阳能电池。", "Ignites in air; on heating it deposits pure silicon for chips and solar cells.", G_SI, "sih4"),
             molecular("B2H6", "乙硼烷", "Diborane", "两个硼原子靠两个「氢桥」连在一起：一对电子同时拉住三个原子（三中心两电子键）。", "Its two borons are held by two hydrogen bridges, each a single electron pair shared by three atoms (a three-centre two-electron bond).", G_B, molecule = "b2h6"),
-            ionic("NaH", "氢化钠", "Sodium hydride", "这里氢得到电子变成 H⁻；遇水立刻放出氢气。", "Here hydrogen gains an electron to become H⁻; it releases hydrogen at once in water.", G_H),
+            ionic("NaH", "氢化钠", "Sodium hydride", "这里氢得到电子变成 H⁻；遇水立刻放出氢气。", "Here hydrogen gains an electron to become H⁻; it releases hydrogen at once in water.", G_H, crystal = "nah"),
             ionic("LiH", "氢化锂", "Lithium hydride", "很轻的储氢材料；1 kg 遇水能放出约 2.8 m³ 氢气。", "A very light hydrogen store: 1 kg gives about 2.8 m³ of hydrogen with water.", G_H, crystal = "lih"),
             ionic("CaH2", "氢化钙", "Calcium hydride", "遇水放出氢气，野外用它制氢，实验室用它干燥溶剂。", "Gives hydrogen with water: a field source of hydrogen and a laboratory drying agent.", G_H),
             // ---- oxides of non-metals --------------------------------------------------------------
@@ -199,9 +200,9 @@ object Compounds {
             ionic("TiO2", "二氧化钛", "Titanium dioxide", "俗称钛白，最常用的白色颜料；在光照下能催化分解有机物和水。", "Titanium white, the commonest white pigment; under light it catalyses the breakdown of organic matter and of water.", G_TI, crystal = "tio2"),
             ionic("MnO2", "二氧化锰", "Manganese dioxide", "黑色粉末；过氧化氢、氯酸钾分解制氧气的催化剂，干电池的正极材料。", "A black powder; the catalyst for making oxygen from hydrogen peroxide or potassium chlorate, and the positive electrode of dry cells.", J_O2, crystal = "mno2"),
             ionic("Cr2O3", "三氧化二铬", "Chromium(III) oxide", "绿色固体，俗称铬绿，用作颜料。", "A green solid used as the pigment chrome green.", G_CR, crystal = "cr2o3"),
-            ionic("V2O5", "五氧化二钒", "Vanadium pentoxide", "橙黄色固体；工业制硫酸时把 SO₂ 氧化成 SO₃ 的催化剂。", "An orange-yellow solid; the catalyst that oxidises SO₂ to SO₃ in making sulfuric acid.", both(H_S, G_V)),
+            ionic("V2O5", "五氧化二钒", "Vanadium pentoxide", "橙黄色固体；工业制硫酸时把 SO₂ 氧化成 SO₃ 的催化剂。", "An orange-yellow solid; the catalyst that oxidises SO₂ to SO₃ in making sulfuric acid.", both(H_S, G_V), crystal = "v2o5"),
             ionic("WO3", "三氧化钨", "Tungsten trioxide", "黄色固体；用氢气还原它得到金属钨。通电能变色，用在调光玻璃上。", "A yellow solid; reducing it with hydrogen gives tungsten metal. It changes colour under a voltage and is used in smart glass.", G_CR),
-            ionic("PbO", "氧化铅", "Lead(II) oxide", "黄色固体，俗称密陀僧；用于制铅玻璃。", "A yellow solid, litharge; used in lead glass.", G_SN),
+            ionic("PbO", "氧化铅", "Lead(II) oxide", "黄色固体，俗称密陀僧；用于制铅玻璃。", "A yellow solid, litharge; used in lead glass.", G_SN, crystal = "pbo"),
             ionic("PbO2", "二氧化铅", "Lead dioxide", "棕黑色固体；铅蓄电池的正极。", "A dark brown solid; the positive plate of the lead–acid battery.", G_SN, crystal = "pbo2"),
             ionic("SnO2", "二氧化锡", "Tin dioxide", "锡石的主要成分，炼锡的原料；也用在气体传感器里。", "The main part of cassiterite, the ore of tin; also used in gas sensors.", G_SN, crystal = "sno2"),
             ionic("HgO", "氧化汞", "Mercury(II) oxide", "红色粉末，加热分解成汞和氧气。拉瓦锡就是用它研究出空气的成分。", "A red powder that splits into mercury and oxygen on heating. Lavoisier used it to work out what air is made of.", J_O2),
@@ -222,7 +223,7 @@ object Compounds {
             ionic("CaF2", "氟化钙", "Calcium fluoride", "天然矿物叫萤石，是制氢氟酸的原料；有些萤石在紫外线下会发光（荧光一词由此而来）。", "The mineral fluorite, the raw material for hydrofluoric acid; some fluorite glows under ultraviolet light, which is where the word fluorescence comes from.", both(X_IONIC, G_ALKALINE), crystal = "caf2"),
             molecular("AlCl3", "氯化铝", "Aluminium chloride", "虽然是金属和非金属组成的，却是共价化合物：气态时两个分子结合成 Al₂Cl₆，熔融时不导电。", "Although made of a metal and a non-metal it is covalent: in the gas two molecules join as Al₂Cl₆, and the melt does not conduct.", both(H_BOND, G_AL), molecule = "al2cl6"),
             ionic("FeCl2", "氯化亚铁", "Iron(II) chloride", "溶液浅绿色；铁和盐酸反应得到它。", "Its solution is pale green; formed from iron and hydrochloric acid.", H_FE),
-            ionic("FeCl3", "氯化铁", "Iron(III) chloride", "铁在氯气中燃烧的产物；溶液棕黄色，能腐蚀铜，用来刻蚀电路板。带明显的共价性，气态时是 Fe₂Cl₆。", "Formed when iron burns in chlorine; its brown-yellow solution dissolves copper and etches circuit boards. It is markedly covalent: the vapour is Fe₂Cl₆.", H_FE),
+            ionic("FeCl3", "氯化铁", "Iron(III) chloride", "铁在氯气中燃烧的产物；溶液棕黄色，能腐蚀铜，用来刻蚀电路板。带明显的共价性，气态时是 Fe₂Cl₆。", "Formed when iron burns in chlorine; its brown-yellow solution dissolves copper and etches circuit boards. It is markedly covalent: the vapour is Fe₂Cl₆.", H_FE, crystal = "fecl3"),
             ionic("CuCl2", "氯化铜", "Copper(II) chloride", "铜在氯气中燃烧冒出棕黄色的烟就是它；浓溶液绿色，稀溶液蓝色。", "The brown-yellow smoke of copper burning in chlorine; its concentrated solution is green, the dilute one blue.", H_CL),
             ionic("CuCl", "氯化亚铜", "Copper(I) chloride", "白色固体，难溶于水；有机合成的催化剂。", "A white solid, insoluble in water; a catalyst in organic synthesis.", G_CU, crystal = "cucl"),
             ionic("AgCl", "氯化银", "Silver chloride", "白色沉淀，不溶于稀硝酸：检验氯离子靠的就是它。", "A white precipitate that does not dissolve in dilute nitric acid: this is the test for chloride ions.", H_CL, crystal = "agcl"),
@@ -257,7 +258,7 @@ object Compounds {
             ionic("FeS", "硫化亚铁", "Iron(II) sulfide", "铁粉和硫粉混合加热生成的黑色固体；和稀酸反应放出硫化氢。", "The black solid formed on heating iron filings with sulfur; with dilute acid it gives hydrogen sulfide.", H_S),
             ionic("FeS2", "二硫化亚铁", "Iron disulfide", "黄铁矿，金黄色、有金属光泽，俗称「愚人金」；制硫酸的原料。", "Pyrite, brassy yellow with a metallic lustre: \"fool's gold\"; a raw material for sulfuric acid.", H_S, crystal = "fes2"),
             ionic("Cu2S", "硫化亚铜", "Copper(I) sulfide", "铜和硫加热生成的黑色固体：硫的氧化性不强，只能把铜氧化到 +1 价。", "The black solid formed on heating copper with sulfur: sulfur is a mild oxidiser and takes copper only to +1.", H_S),
-            ionic("CuS", "硫化铜", "Copper(II) sulfide", "黑色沉淀，连稀硫酸、稀盐酸都溶不了它。", "A black precipitate that not even dilute sulfuric or hydrochloric acid dissolves.", G_CU),
+            ionic("CuS", "硫化铜", "Copper(II) sulfide", "黑色沉淀，连稀硫酸、稀盐酸都溶不了它。", "A black precipitate that not even dilute sulfuric or hydrochloric acid dissolves.", G_CU, crystal = "cus"),
             ionic("ZnS", "硫化锌", "Zinc sulfide", "闪锌矿的主要成分；掺入少量铜或银后受激发会发光，用在荧光屏和夜光材料里。", "The main part of zinc blende; with a trace of copper or silver it glows when excited, as in screens and luminous paint.", G_ZN, crystal = "zns"),
             ionic("CdS", "硫化镉", "Cadmium sulfide", "黄色固体，颜料「镉黄」；也是光敏电阻的材料。", "A yellow solid, the pigment cadmium yellow; also the material of light-dependent resistors.", G_ZN, crystal = "cds"),
             ionic("CdSe", "硒化镉", "Cadmium selenide", "做成几纳米大的颗粒（量子点）后，颗粒越小发出的光越蓝。量子点获得 2023 年诺贝尔化学奖。", "Made into particles a few nanometres across (quantum dots), the smaller the particle the bluer its light. Quantum dots won the 2023 Nobel Prize in Chemistry.", both(G_SE, L10n("诺贝尔奖委员会 2023 年化学奖公告", "Nobel Committee, Chemistry Prize announcement 2023")), crystal = "cdse"),
@@ -269,16 +270,16 @@ object Compounds {
             molecular("P4S3", "三硫化四磷", "Tetraphosphorus trisulfide", "「随处划」火柴头里的可燃物。", "The fuel in the heads of strike-anywhere matches.", G_P),
             // ---- nitrides, carbides, phosphides ----------------------------------------------------
             ionic("Mg3N2", "氮化镁", "Magnesium nitride", "镁在空气里燃烧时，除了氧化镁还生成少量氮化镁；遇水放出氨气。", "When magnesium burns in air a little of this forms beside the oxide; with water it gives ammonia.", G_ALKALINE),
-            ionic("Li3N", "氮化锂", "Lithium nitride", "锂是唯一在常温下就能和氮气直接化合的碱金属。", "Lithium is the only alkali metal that combines with nitrogen at room temperature.", G_ALKALI),
-            ionic("NaN3", "叠氮化钠", "Sodium azide", "汽车安全气囊里的气体发生剂：受撞击后瞬间分解出大量氮气。剧毒。", "The gas generator in car airbags: on impact it decomposes at once into a large volume of nitrogen. Very toxic.", G_N),
-            network("Si3N4", "氮化硅", "Silicon nitride", "又硬又耐高温的陶瓷，用来做轴承滚珠和发动机部件。", "A hard ceramic that withstands high temperature, used for bearing balls and engine parts.", H_SI),
+            ionic("Li3N", "氮化锂", "Lithium nitride", "锂是唯一在常温下就能和氮气直接化合的碱金属。", "Lithium is the only alkali metal that combines with nitrogen at room temperature.", G_ALKALI, crystal = "li3n"),
+            ionic("NaN3", "叠氮化钠", "Sodium azide", "汽车安全气囊里的气体发生剂：受撞击后瞬间分解出大量氮气。剧毒。", "The gas generator in car airbags: on impact it decomposes at once into a large volume of nitrogen. Very toxic.", G_N, crystal = "nan3"),
+            network("Si3N4", "氮化硅", "Silicon nitride", "又硬又耐高温的陶瓷，用来做轴承滚珠和发动机部件。", "A hard ceramic that withstands high temperature, used for bearing balls and engine parts.", H_SI, crystal = "si3n4"),
             network("BN", "氮化硼", "Boron nitride", "和碳是等电子体：六方氮化硼像石墨，又白又滑；立方氮化硼像金刚石，硬度仅次于金刚石。", "Isoelectronic with carbon: hexagonal boron nitride is like graphite, white and slippery; cubic boron nitride is like diamond and second only to it in hardness.", G_B, crystal = "bn"),
             network("AlN", "氮化铝", "Aluminium nitride", "导热好又绝缘的陶瓷，用作芯片的散热基板。", "A ceramic that conducts heat well yet insulates, used as a heat-spreading base for chips.", G_AL, crystal = "aln"),
             network("GaN", "氮化镓", "Gallium nitride", "蓝光 LED 的材料（2014 年诺贝尔物理学奖），白光 LED 灯由此而来；快充充电器里用的也是它。", "The material of the blue LED (Nobel Prize in Physics, 2014), which made white LED lighting possible; also used in fast chargers.", both(G_AL, L10n("诺贝尔奖委员会 2014 年物理学奖公告", "Nobel Committee, Physics Prize announcement 2014")), crystal = "gan"),
             metallic("TiN", "氮化钛", "Titanium nitride", "金黄色、非常硬；钻头和刀具上那层金色涂层就是它。", "Golden yellow and very hard: the gold-coloured coating on drill bits and cutting tools.", G_TI, crystal = "tin"),
             network("SiC", "碳化硅", "Silicon carbide", "俗称金刚砂，结构和金刚石相似，硬度很高；用作磨料，也是电动车里的耐高压半导体。", "Carborundum, with a diamond-like structure and great hardness; an abrasive, and a high-voltage semiconductor in electric cars.", both(H_SI, X_COVALENT), crystal = "sic"),
             ionic("CaC2", "碳化钙", "Calcium carbide", "俗称电石；遇水放出乙炔，从前的矿灯就靠它。", "Calcium carbide; with water it gives acetylene, the fuel of old miners' lamps.", G_C),
-            ionic("Al4C3", "碳化铝", "Aluminium carbide", "黄色固体，遇水放出甲烷。", "A yellow solid that gives methane with water.", G_C),
+            ionic("Al4C3", "碳化铝", "Aluminium carbide", "黄色固体，遇水放出甲烷。", "A yellow solid that gives methane with water.", G_C, crystal = "al4c3"),
             metallic("Fe3C", "碳化三铁", "Iron carbide", "又叫渗碳体，又硬又脆；钢里碳的主要存在形式，它的多少和分布决定了钢的硬度。", "Cementite, hard and brittle; the form most of the carbon in steel takes, and its amount and distribution set the steel's hardness.", G_FE),
             metallic("WC", "碳化钨", "Tungsten carbide", "硬度接近金刚石；和钴烧结成硬质合金，做钻头、刀具和圆珠笔的笔珠。", "Nearly as hard as diamond; sintered with cobalt it makes drill bits, cutting tools and the balls of ballpoint pens.", G_CR, crystal = "wc"),
             network("B4C", "碳化硼", "Boron carbide", "最硬的材料之一，又很轻，用于防弹装甲；也能吸收中子，用在核反应堆的控制棒里。", "One of the hardest materials and very light, used in body armour; it also absorbs neutrons in reactor control rods.", G_B),
@@ -299,7 +300,7 @@ object Compounds {
             alloy("Al", "Mg", "镁铝合金", "Magnesium–aluminium alloy", "又轻又结实，用来做笔记本电脑和相机的外壳、汽车轮毂。", "Light and strong: used for laptop and camera bodies and car wheels.", G_AL),
             alloy("Ti", "Al", "钛合金", "Titanium alloy", "钛里加铝（和钒）；强度高、密度小、耐腐蚀，和人体相容，用于飞机发动机和人造关节。", "Titanium with aluminium (and vanadium); strong, light, corrosion-resistant and compatible with the body, used in jet engines and artificial joints.", H_ALLOY),
             intermetallic("NiTi", "镍钛合金", "Nitinol", "形状记忆合金：变形后一加热就恢复原来的形状。用于牙齿矫正丝和血管支架。", "A shape-memory alloy: bend it, warm it, and it returns to its original shape. Used for orthodontic wires and stents.", H_ALLOY),
-            intermetallic("LaNi5", "镧镍合金", "Lanthanum–nickel alloy", "储氢合金：能大量吸收氢气，稍一加热又放出来；镍氢电池的负极材料。", "A hydrogen-storage alloy: it soaks up large amounts of hydrogen and releases it on gentle heating; the negative electrode of nickel–metal hydride batteries.", H_ALLOY),
+            intermetallic("LaNi5", "镧镍合金", "Lanthanum–nickel alloy", "储氢合金：能大量吸收氢气，稍一加热又放出来；镍氢电池的负极材料。", "A hydrogen-storage alloy: it soaks up large amounts of hydrogen and releases it on gentle heating; the negative electrode of nickel–metal hydride batteries.", H_ALLOY, crystal = "lani5"),
             intermetallic("TiFe", "钛铁合金", "Titanium–iron alloy", "储氢合金，在室温下就能可逆地吸收和放出氢气。", "A hydrogen-storage alloy that takes up and releases hydrogen reversibly at room temperature.", H_ALLOY),
             intermetallic("Nb3Sn", "铌三锡", "Niobium–tin", "低温超导体（18 K 以下电阻为零）；国际热核聚变实验堆 ITER 的强磁体线圈用它绕成。", "A low-temperature superconductor (zero resistance below 18 K); the strong magnet coils of the ITER fusion reactor are wound from it.", G_V),
             alloy("Nb", "Ti", "铌钛合金", "Niobium–titanium alloy", "用得最多的超导材料：医院核磁共振仪和大型强子对撞机的磁体都用它。", "The most widely used superconductor: the magnets of hospital MRI scanners and of the Large Hadron Collider are made of it.", G_V),
@@ -401,8 +402,8 @@ object Compounds {
             salt("MgCO3", "碳酸镁", "Magnesium carbonate", "菱镁矿的主要成分；体操运动员手上抹的「镁粉」就是它。", "The main part of magnesite; the chalk gymnasts put on their hands.", G_ALKALINE, crystal = "mgco3"),
             salt("BaCO3", "碳酸钡", "Barium carbonate", "不溶于水，却能溶于胃酸放出有毒的 Ba²⁺，所以不能代替硫酸钡做「钡餐」。", "Insoluble in water, yet it dissolves in stomach acid to release toxic Ba²⁺, so it cannot replace barium sulfate in a barium meal.", G_ALKALINE),
             salt("Na2SO4", "硫酸钠", "Sodium sulfate", "带 10 个结晶水的晶体叫芒硝；用于造纸、玻璃和洗衣粉。", "The crystals with ten molecules of water are Glauber's salt; used in paper, glass and washing powder.", G_S),
-            salt("CaSO4", "硫酸钙", "Calcium sulfate", "带 2 个结晶水的是石膏：加热失去一部分水成熟石膏，加水又凝固，用来做模型、打石膏；点豆腐也用它。", "With two molecules of water it is gypsum: heated, it loses part of the water to give plaster of Paris, which sets again with water for casts and models; it also sets tofu.", H_S),
-            salt("BaSO4", "硫酸钡", "Barium sulfate", "不溶于水也不溶于酸的白色固体；X 射线透不过它，所以做胃肠检查时喝的「钡餐」就是它。", "A white solid insoluble in water and in acids; X-rays do not pass through it, so it is the barium meal swallowed for stomach examinations.", H_S),
+            salt("CaSO4", "硫酸钙", "Calcium sulfate", "带 2 个结晶水的是石膏：加热失去一部分水成熟石膏，加水又凝固，用来做模型、打石膏；点豆腐也用它。", "With two molecules of water it is gypsum: heated, it loses part of the water to give plaster of Paris, which sets again with water for casts and models; it also sets tofu.", H_S, crystal = "caso4"),
+            salt("BaSO4", "硫酸钡", "Barium sulfate", "不溶于水也不溶于酸的白色固体；X 射线透不过它，所以做胃肠检查时喝的「钡餐」就是它。", "A white solid insoluble in water and in acids; X-rays do not pass through it, so it is the barium meal swallowed for stomach examinations.", H_S, crystal = "baso4"),
             salt("CuSO4", "硫酸铜", "Copper(II) sulfate", "无水的是白色粉末，遇水变蓝（检验水）；带 5 个结晶水的蓝色晶体叫胆矾。和石灰乳配成波尔多液杀菌。", "Anhydrous it is a white powder that turns blue with water (a test for water); the blue crystals with five molecules of water are blue vitriol. With lime it makes Bordeaux mixture, a fungicide.", both(J_SALT, H_S)),
             salt("FeSO4", "硫酸亚铁", "Iron(II) sulfate", "带 7 个结晶水的浅绿色晶体叫绿矾；补铁剂的常见成分。", "The pale green crystals with seven molecules of water are green vitriol; a common iron supplement.", H_FE),
             salt("ZnSO4", "硫酸锌", "Zinc sulfate", "锌和稀硫酸反应的产物；带 7 个结晶水的晶体叫皓矾。", "Formed from zinc and dilute sulfuric acid; the crystals with seven molecules of water are white vitriol.", J_METAL),
@@ -439,15 +440,15 @@ object Compounds {
             salt("LiAlH4", "氢化铝锂", "Lithium aluminium hydride", "很强的还原剂，遇水剧烈反应放出氢气。", "A powerful reducing agent that reacts violently with water, giving hydrogen.", G_AL),
             // ---- mixed oxides and minerals ----------------------------------------------------------------
             salt("LiCoO2", "钴酸锂", "Lithium cobalt oxide", "手机电池的正极材料：锂离子在一层层的钴氧骨架之间嵌进、脱出（见「前沿」里的锂离子电池）。", "The positive electrode of phone batteries: lithium ions slip in and out between layers of cobalt and oxygen (see lithium-ion batteries under Frontier).", L10n("Mizushima 等，Mater. Res. Bull. 15, 783–789 (1980)，doi:10.1016/0025-5408(80)90012-4", "Mizushima et al., Mater. Res. Bull. 15, 783–789 (1980), doi:10.1016/0025-5408(80)90012-4"), crystal = "licoo2"),
-            salt("CaTiO3", "钛酸钙", "Calcium titanate", "矿物「钙钛矿」本尊：钙钛矿型结构就是以它命名的。", "The mineral perovskite itself, after which the perovskite structure is named.", G_TI),
+            salt("CaTiO3", "钛酸钙", "Calcium titanate", "矿物「钙钛矿」本尊：钙钛矿型结构就是以它命名的。", "The mineral perovskite itself, after which the perovskite structure is named.", G_TI, crystal = "catio3"),
             salt("BaTiO3", "钛酸钡", "Barium titanate", "钙钛矿型结构；受压会产生电压（压电），是电容器和超声探头里的陶瓷。", "A perovskite; it gives a voltage when squeezed (piezoelectric) and is the ceramic of capacitors and ultrasound probes.", G_TI, crystal = "batio3"),
             salt("CsPbI3", "碘化铅铯", "Caesium lead iodide", "全无机的钙钛矿太阳能电池材料（见「前沿」）。", "An all-inorganic perovskite for solar cells (see Frontier).", L10n("Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008)，doi:10.1016/j.jpcs.2008.05.007", "Trots & Myagkota, J. Phys. Chem. Solids 69, 2520–2526 (2008), doi:10.1016/j.jpcs.2008.05.007"), crystal = "perovskite"),
             salt("MgAl2O4", "镁铝尖晶石", "Spinel", "天然晶体是宝石，红色的常被误认作红宝石；也是耐火材料。", "The natural crystal is a gemstone, the red kind long mistaken for ruby; also a refractory.", G_AL, crystal = "mgal2o4"),
             salt("FeTiO3", "钛铁矿", "Ilmenite", "提炼钛和生产钛白粉的主要矿石；月球的岩石里也有不少。", "The main ore for titanium metal and titanium white; lunar rock holds a good deal of it too.", G_TI, crystal = "fetio3"),
             salt("FeCr2O4", "铬铁矿", "Chromite", "铬唯一有开采价值的矿石；不锈钢里的铬就来自它。", "The only ore of chromium worth mining; the chromium in stainless steel comes from it.", G_CR, crystal = "fecr2o4"),
             salt("CuFeS2", "黄铜矿", "Chalcopyrite", "最重要的铜矿石，金黄色、有金属光泽。", "The most important copper ore, brass-yellow with a metallic lustre.", H_RES, crystal = "cufes2"),
-            salt("Mg2SiO4", "镁橄榄石", "Forsterite", "橄榄石的一种；地球上地幔的主要矿物。", "A kind of olivine, the main mineral of the Earth's upper mantle.", G_SI),
-            salt("ZrSiO4", "锆石", "Zircon", "非常耐风化；里面微量的铀会衰变成铅，地质学家靠它测出了地球上最古老岩石的年龄。", "Extremely resistant to weathering; the trace of uranium in it decays to lead, which lets geologists date the oldest rocks on Earth.", G_TI),
+            salt("Mg2SiO4", "镁橄榄石", "Forsterite", "橄榄石的一种；地球上地幔的主要矿物。", "A kind of olivine, the main mineral of the Earth's upper mantle.", G_SI, crystal = "mg2sio4"),
+            salt("ZrSiO4", "锆石", "Zircon", "非常耐风化；里面微量的铀会衰变成铅，地质学家靠它测出了地球上最古老岩石的年龄。", "Extremely resistant to weathering; the trace of uranium in it decays to lead, which lets geologists date the oldest rocks on Earth.", G_TI, crystal = "zrsio4"),
             // ---- small molecules of three elements -----------------------------------------------------------
             acid("SiHCl3", "三氯氢硅", "Trichlorosilane", "粗硅和氯化氢反应生成它，提纯后用氢气还原，得到做芯片用的高纯硅。", "Made from crude silicon and hydrogen chloride; purified and reduced with hydrogen, it gives the very pure silicon for chips.", H_SI, molecule = "sihcl3"),
             acid("COCl2", "碳酰氯", "Phosgene", "俗称光气，剧毒，一战时用作毒气；今天是生产聚碳酸酯塑料的原料。", "Phosgene: extremely toxic, a poison gas of the First World War; today a feedstock for polycarbonate plastics.", G_C, molecule = "phosgene"),
