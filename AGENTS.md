@@ -1090,6 +1090,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.97.0 (branch `next`, 2026-12-11): 碰一碰 answers 119 more pairs with the textbook's family rule
+
+Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).
+
+- **A new answer, `CollideResult.ReactsByRule`** (verdict `BY_RULE`, chip 「会化合 · 一般规律」 / "They react · general rule"): the textbook states a rule for the whole family and the library has no equation for the pair. The card gives the rule and its source, names no product, says "the equation for this pair is not in the library yet", and offers the two elements' own reactions (the same two buttons as the "no common direct reaction" card). A library equation always wins: the rule is tried after the library, the no-experiment notes, the noble gases and `NO_DIRECT`.
+- **109 pairs of a d- or f-block metal with F, Cl, Br or I** that answered "no common direct reaction", which contradicted OpenStax, *Chemistry 2e*, §19.1 ("Anhydrous halides of each of the transition elements can be prepared by the direct reaction of the metal with halogens"). With fluorine the card adds that fluorine generally takes a metal to its highest oxidation state.
+- **10 pairs of an alkali metal with P or Se**, from §18.1.
+- **What is mine, not the book's** (factory `polish/v1.97.0-rule-sources.md` has the sentences): applying a family rule to one pair is an inference, which is why the chip does not say 「会反应」; §18.1 says "all the nonmetals" and the card says "most", used for P and Se only (C and N keep their old answer: I doubt Na or K combine directly with nitrogen or graphite and have no read source); Tc, Pm, Ac, Pa, Np, Pu and Am are left out; so are the iodides of Mo, Ru, Rh, Re, Os and Ir, which I doubt are made from the elements.
+- **Found and not changed**: §19.1 says heated oxygen reacts with all transition elements except Pd, Pt, Ag and Au; the library has 2Pd + O₂ → 2PdO.
+- **Tests**: 235. `CollideElementsTest` checks the wording per family, the sources, the left-out pairs and the count (119); `CollideAuditTest` writes a `byRule` column to `build/collide-audit.txt`.
+- **Looked at on emulator-5562** (`polish/v1.97.0-rule-cards-zh.jpg`, `-en.jpg`, `v1.97.0-detail.jpg`), all through the debug `collide` command on the table: in Chinese Ti + F, Ti + Br, Nd + I, U + Br, Cd + Br, Hg + F, Au + Br, Na + P, K + Se, W + F (with its WF₆ compound row below the rule), the left-out Mo + I, Na + N and Tc + Cl (unchanged cards), and Fe + Cl (still the library's equation); in English Ti + F, Nd + I, Cd + Br, Na + P, U + Br, Mo + I. Not looked at: the same answer in `SideCard.kt` (the card beside a 3D model), real taps, the two element buttons' targets. One 370 ms busy period was logged in the run.
+
 ## v1.96.0 (branch `next`, 2026-12-11): antimony, boron, silicon and arsenic halides in 碰一碰; three pairs that do not combine
 
 Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).

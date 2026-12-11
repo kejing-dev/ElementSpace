@@ -206,6 +206,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
         val (label, tone, chip) =
             when (collideVerdict(outcome.result, outcome.compounds)) {
                 CollideVerdict.REACTS -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
+                CollideVerdict.BY_RULE -> Triple(R.string.collide_by_rule, Color(0xFF1F9D55), Color(0xFFE3F6EA))
                 CollideVerdict.NO_REACTION -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
                 CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                 CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
@@ -226,10 +227,12 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                     is CollideResult.Reacts -> result.why.get(language)
                     is CollideResult.NoReaction -> collideWhy(result, outcome.compounds).get(language)
                     is CollideResult.NoExperiment -> result.why.get(language)
+                    is CollideResult.ReactsByRule -> result.why.get(language)
                     CollideResult.NoCommonReaction -> str(R.string.collide_unknown_line)
                 }
-            if (outcome.result is CollideResult.Reacts || outcome.result is CollideResult.NoReaction) Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = soft)
+            if (outcome.result is CollideResult.Reacts || outcome.result is CollideResult.NoReaction || outcome.result is CollideResult.ReactsByRule) Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = soft)
             Text(why, style = PicoTheme.typography.bodyLargeMultiline, color = ink)
+            (outcome.result as? CollideResult.ReactsByRule)?.let { Text(str(R.string.rx_source, it.source.get(language)), style = PicoTheme.typography.labelLarge, color = soft) }
             (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(16.dp),

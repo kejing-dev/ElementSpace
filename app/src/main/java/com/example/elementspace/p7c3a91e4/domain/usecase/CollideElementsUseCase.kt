@@ -19,12 +19,18 @@ sealed interface CollideResult {
     /** One of them only exists as a few atoms: no experiment to show. */
     data class NoExperiment(val why: L10n) : CollideResult
 
+    /**
+     * The textbook states a rule for the two families and the library has no equation for this pair (v1.97.0):
+     * the card says the rule and where it is from, and names no product.
+     */
+    data class ReactsByRule(val why: L10n, val source: L10n) : CollideResult
+
     /** No common direct reaction in the textbooks or the reference; the card links each element's own reactions. */
     data object NoCommonReaction : CollideResult
 }
 
 /** The few words beside the two names: a [CollideResult] read together with what the two elements can make. */
-enum class CollideVerdict { REACTS, NO_REACTION, ALLOY, NOT_DIRECTLY, NO_EXPERIMENT, UNKNOWN }
+enum class CollideVerdict { REACTS, BY_RULE, NO_REACTION, ALLOY, NOT_DIRECTLY, NO_EXPERIMENT, UNKNOWN }
 
 /**
  * "No reaction" alone is wrong above a list of compounds or alloys (v1.76.0): two metals that are listed with an
@@ -33,6 +39,7 @@ enum class CollideVerdict { REACTS, NO_REACTION, ALLOY, NOT_DIRECTLY, NO_EXPERIM
 fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVerdict =
     when (result) {
         is CollideResult.Reacts -> CollideVerdict.REACTS
+        is CollideResult.ReactsByRule -> CollideVerdict.BY_RULE
         is CollideResult.NoExperiment -> CollideVerdict.NO_EXPERIMENT
         CollideResult.NoCommonReaction -> CollideVerdict.UNKNOWN
         is CollideResult.NoReaction ->
@@ -65,8 +72,9 @@ fun collideWhy(result: CollideResult.NoReaction, compounds: List<Compound>): L10
 
 /**
  * Rules, in order: a library reaction between the two simple substances; elements with no
- * chemistry to show; noble gases; two metals; otherwise "no common direct reaction". It never
- * guesses a product: only reactions in the sourced library are shown as reactions.
+ * chemistry to show; noble gases; pairs known not to combine; a family rule from the textbook;
+ * two metals; otherwise "no common direct reaction". It never guesses a product: only reactions
+ * in the sourced library are shown as reactions, and a family rule is shown as a rule.
  */
 class CollideElementsUseCase(
     private val reactions: List<Reaction>,
@@ -106,6 +114,8 @@ class CollideElementsUseCase(
             )
         }
 
+        byRule(a, b)?.let { return it }
+
         // Caesium and gold are two metals that do make a compound (CsAu, with Au⁻): do not say "an alloy, no reaction".
         if (pair == setOf("Cs", "Au")) return CollideResult.NoCommonReaction
 
@@ -121,7 +131,64 @@ class CollideElementsUseCase(
         return CollideResult.NoCommonReaction
     }
 
+    /**
+     * v1.97.0: what OpenStax Chemistry 2e says of a whole family, for the pairs without an equation
+     * (sentences and what was left out: factory polish/v1.97.0-rule-sources.md).
+     */
+    private fun byRule(a: Element, b: Element): CollideResult.ReactsByRule? {
+        val metal = listOf(a, b).firstOrNull { it.category in RULE_METALS } ?: return null
+        val other = if (metal === a) b else a
+        val missing = L10n("这一对的方程式这里还没有收录。", " The equation for this pair is not in the library yet.")
+        if (metal.category == ElementCategory.ALKALI_METAL) {
+            if (other.symbol !in ALKALI_PARTNERS) return null
+            return CollideResult.ReactsByRule(
+                L10n(
+                    "${metal.nameZh}是碱金属。碱金属很活泼，能和大多数非金属直接化合，生成含 +1 价金属离子的二元离子化合物。" + missing.zh,
+                    "${metal.nameEn} is an alkali metal. The alkali metals are very reactive: they combine directly with most nonmetals, giving binary ionic compounds that contain 1+ metal ions." + missing.en,
+                ),
+                OPENSTAX_18_1,
+            )
+        }
+        if (other.symbol !in HALOGENS || metal.symbol in RULE_LEFT_OUT || (other.symbol == "I" && metal.symbol in IODIDE_LEFT_OUT)) return null
+        val (kindZh, kindEn) =
+            when {
+                metal.category == ElementCategory.LANTHANIDE -> "镧系金属（f 区元素）" to "a lanthanide (an f-block element)"
+                metal.category == ElementCategory.ACTINIDE -> "锕系金属（f 区元素）" to "an actinide (an f-block element)"
+                metal.group == 12 -> " d 区金属" to "a d-block metal"
+                else -> "过渡金属（d 区元素）" to "a transition metal (a d-block element)"
+            }
+        val fluorine = other.symbol == "F"
+        return CollideResult.ReactsByRule(
+            L10n(
+                "${metal.nameZh}是$kindZh。d 区和 f 区的金属能和卤素直接化合，生成卤化物，往往需要加热。生成哪一种卤化物，取决于金属和卤素的用量，也取决于卤素的氧化能力" +
+                    (if (fluorine) "；氟通常把金属氧化到最高价态" else "") + "。" + missing.zh,
+                "${metal.nameEn} is $kindEn. The d- and f-block metals react directly with the halogens to form halides; heating is often required. " +
+                    "Which halide forms depends on the relative amounts of metal and halogen and on how strong an oxidising agent the halogen is" +
+                    (if (fluorine) "; fluorine generally takes a metal to its highest oxidation state" else "") + "." + missing.en,
+            ),
+            OPENSTAX_19_1,
+        )
+    }
+
     private companion object {
+        val RULE_METALS = setOf(ElementCategory.ALKALI_METAL, ElementCategory.TRANSITION_METAL, ElementCategory.LANTHANIDE, ElementCategory.ACTINIDE)
+        val HALOGENS = setOf("F", "Cl", "Br", "I")
+
+        /** §18.1 says "all the nonmetals"; carbon and nitrogen are left to their own answers (my doubt, see the sources file). */
+        val ALKALI_PARTNERS = setOf("P", "Se")
+
+        /** No stable isotope and rarely handled as the metal: left at "no common direct reaction". */
+        val RULE_LEFT_OUT = setOf("Tc", "Pm", "Ac", "Pa", "Np", "Pu", "Am")
+
+        /** Iodides I doubt are made from the elements and have no read source for: left out. */
+        val IODIDE_LEFT_OUT = setOf("Mo", "Ru", "Rh", "Re", "Os", "Ir")
+        val OPENSTAX_19_1 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 19.1 节「Occurrence, Preparation, and Properties of Transition Metals and Their Compounds」",
+                "OpenStax, Chemistry 2e, §19.1 (Occurrence, Preparation, and Properties of Transition Metals and Their Compounds)",
+            )
+        val OPENSTAX_18_1 = L10n("OpenStax《Chemistry 2e》第 18.1 节「Periodicity」", "OpenStax, Chemistry 2e, §18.1 (Periodicity)")
+
         /** Well-known pairs that do not combine directly, with the textbook reason. */
         val NO_DIRECT: Map<Set<String>, L10n> =
             mapOf(

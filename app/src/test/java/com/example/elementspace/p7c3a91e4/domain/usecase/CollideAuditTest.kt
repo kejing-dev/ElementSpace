@@ -16,17 +16,18 @@ class CollideAuditTest {
         val collide = CollideElementsUseCase(BundledReactionRepository().all(), ElementReactions.NOTES)
         val out = StringBuilder()
         elements.forEach { a ->
-            val reacts = ArrayList<String>(); val unknown = ArrayList<String>()
+            val reacts = ArrayList<String>(); val unknown = ArrayList<String>(); val rule = ArrayList<String>()
             var no = 0; var none = 0
             elements.filter { it != a }.forEach { b ->
                 when (val r = collide(a, b)) {
                     is CollideResult.Reacts -> reacts += b.symbol + "(" + r.reactions.joinToString("/") { it.products[0].formula } + ")"
+                    is CollideResult.ReactsByRule -> rule += b.symbol
                     is CollideResult.NoReaction -> no++
                     is CollideResult.NoExperiment -> none++
                     CollideResult.NoCommonReaction -> unknown += b.symbol
                 }
             }
-            out.append("${a.atomicNumber} ${a.symbol} ${a.category} | reacts ${reacts.size}: ${reacts.joinToString(" ")} | noReaction $no | noExperiment $none | unknown ${unknown.size}: ${unknown.joinToString(",")}\n")
+            out.append("${a.atomicNumber} ${a.symbol} ${a.category} | reacts ${reacts.size}: ${reacts.joinToString(" ")} | byRule ${rule.size}: ${rule.joinToString(",")} | noReaction $no | noExperiment $none | unknown ${unknown.size}: ${unknown.joinToString(",")}\n")
         }
         File("build").mkdirs(); File("build/collide-audit.txt").writeText(out.toString())
     }

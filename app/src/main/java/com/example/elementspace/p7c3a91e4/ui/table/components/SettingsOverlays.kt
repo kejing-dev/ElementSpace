@@ -188,6 +188,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                 val (label, ink, chip) =
                     when (collideVerdict(outcome.result, outcome.compounds)) {
                         CollideVerdict.REACTS -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
+                        CollideVerdict.BY_RULE -> Triple(R.string.collide_by_rule, Color(0xFF1F9D55), Color(0xFFE3F6EA))
                         CollideVerdict.NO_REACTION -> Triple(R.string.collide_no, Color(0xFFD03A2F), Color(0xFFFDE8E6))
                         CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                         CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
@@ -237,14 +238,20 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                     Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
                     Text(collideWhy(result, outcome.compounds).get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                 }
+                is CollideResult.ReactsByRule -> {
+                    Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
+                    Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    Text(str(R.string.rx_source, result.source.get(language)), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary)
+                }
                 is CollideResult.NoExperiment -> Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
-                CollideResult.NoCommonReaction -> {
-                    Text(str(R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        listOf(outcome.a, outcome.b).forEach { element ->
-                            Button(onClick = { onEvent(PeriodicTableEvent.CollideElementOpened(element.atomicNumber)) }, modifier = NoFocus.weight(1f).height(64.dp)) {
-                                Text(str(R.string.collide_see, element.name(language)), maxLines = 1)
-                            }
+                CollideResult.NoCommonReaction -> Text(str(R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+            }
+            // Neither card has an equation to open, so both offer the two elements' own reactions (v1.97.0 added the rule card).
+            if (outcome.result is CollideResult.ReactsByRule || outcome.result == CollideResult.NoCommonReaction) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    listOf(outcome.a, outcome.b).forEach { element ->
+                        Button(onClick = { onEvent(PeriodicTableEvent.CollideElementOpened(element.atomicNumber)) }, modifier = NoFocus.weight(1f).height(64.dp)) {
+                            Text(str(R.string.collide_see, element.name(language)), maxLines = 1)
                         }
                     }
                 }

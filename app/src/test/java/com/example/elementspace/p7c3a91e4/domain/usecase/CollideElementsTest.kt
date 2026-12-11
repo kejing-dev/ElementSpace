@@ -76,6 +76,31 @@ class CollideElementsTest {
     }
 
     @Test
+    fun `a family rule from the textbook answers pairs the library has no equation for`() {
+        val ti = hit("Ti", "F") as CollideResult.ReactsByRule
+        assertTrue(ti.why.zh, ti.why.zh.contains("过渡金属") && ti.why.zh.contains("最高价态"))
+        assertTrue(ti.source.en, ti.source.en.contains("§19.1"))
+        assertTrue(!(hit("Br", "Ti") as CollideResult.ReactsByRule).why.zh.contains("最高价态"))
+        assertTrue((hit("Nd", "I") as CollideResult.ReactsByRule).why.en.contains("lanthanide"))
+        assertTrue((hit("U", "Br") as CollideResult.ReactsByRule).why.en.contains("actinide"))
+        assertTrue((hit("Cd", "Br") as CollideResult.ReactsByRule).why.zh.contains("镉是 d 区金属"))
+        val na = hit("P", "Na") as CollideResult.ReactsByRule
+        assertTrue(na.why.zh, na.why.zh.contains("钠是碱金属") && na.source.en.contains("§18.1"))
+        assertEquals(CollideVerdict.BY_RULE, collideVerdict(na, emptyList()))
+        // The library's own equation wins over the rule.
+        assertTrue(hit("Fe", "Cl") is CollideResult.Reacts)
+        // Left out on purpose: see factory polish/v1.97.0-rule-sources.md.
+        for ((a, b) in listOf("Tc" to "Cl", "Pu" to "F", "Mo" to "I", "Os" to "I", "Na" to "N", "K" to "C", "Mg" to "P")) {
+            assertEquals("$a + $b", CollideResult.NoCommonReaction, hit(a, b))
+        }
+        assertTrue(hit("At", "Ti") is CollideResult.NoExperiment)
+        val all = elements.values.toList()
+        var byRule = 0
+        for (i in all.indices) for (j in i + 1 until all.size) if (collide(all[i], all[j]) is CollideResult.ReactsByRule) byRule++
+        assertEquals(119, byRule)
+    }
+
+    @Test
     fun `the common elements give plenty of reacting pairs`() {
         val common = listOf("H", "C", "N", "O", "F", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "K", "Ca", "Fe", "Cu", "Zn", "Br", "I")
         var reacting = 0
