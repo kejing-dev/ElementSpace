@@ -1090,6 +1090,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.95.0 (branch `next`, 2026-12-11): nine frontier topics for elements that had none
+
+Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).
+
+- **Nine new topics in 前沿 / Frontier** (75 in all), for elements whose cards had no topic: `arsenic_leukemia` (arsenic trioxide in relapsed acute promyelocytic leukaemia, 1997), `zirconium_mof` (a zirconium building brick for MOFs stable above 500 °C, 2008), `krypton_dating` (krypton-81 dating of Antarctic ice, 2014), `xenon_mri` (hyperpolarised xenon-129 MRI of mouse lungs, 1994), `phase_change_memory` (Ge₂Sb₂Te₅; two papers, 2004 and 2007; Te, Sb, Ge), `rubidium_perovskite` (Rb⁺ in perovskite solar cells, 2016), `vanadium_nitrogenase` (it reduces CO to hydrocarbons, 2010), `lithium_niobate` (integrated electro-optic modulators, 2018; Nb, Li), `potassium_channel` (the 1998 structure; Nobel Prize in Chemistry 2003 line).
+- **Written from the abstracts only**, as in v1.91.0 and v1.92.0. The raw Crossref/PubMed output for the ten papers is in the factory's `polish/v1.95.0-frontier-abstracts.txt`; `polish/v1.95.0-frontier-sources.md` lists every phrase on the cards that is not a restatement of an abstract. Two things are not from an abstract: the safety sentence on the arsenic card ("arsenic trioxide is highly toxic", which the app's own As₂O₃ compound card already says), and the potassium card's prize line, read from the Nobel Foundation's API record for 2003 (the record names MacKinnon's work on ion channels, not this paper). The papers themselves were not read.
+- **Left out on purpose** because the abstracts do not say it: the name of the zirconium MOF, the formula of lithium niobate, the half-life of krypton-81, where the vanadium sits in the enzyme, how a phase-change disc is written and read.
+- **No 3D models** for the nine topics.
+- **Tests**: 233 (no new test; `FrontiersTest` now counts 75 and checks that each of the eleven elements finds its topic). Beryllium is still the "element with no topic" example.
+- **Looked at on emulator-5562**: all nine cards in Chinese and in English (`polish/v1.95.0-frontier-cards-zh.jpg`, `-en.jpg`, cropped at the right edge by the sheet script; close-ups of six in `polish/v1.95.0-frontier-detail.jpg`). Each fits its card without scrolling; ⁸¹, ¹²⁹, 10⁵, Zr₆, μ₃ and "Lončar" are drawn. **Not looked at**: whether the atom cards of the eleven elements show the new topic (only the unit test covers `forElement`); the topic list beyond its first screen. The run logged one 438 ms busy period before the first card was opened (after installing, during the cold start, `reset` or the switch of language); I did not find out which.
+- **Still without a topic among the first 56 elements**: Be, Sc, Br, Tc, Rh. From 57 on: Ce, Pr, Sm, Eu, Gd, Tb, Ho, Er, Tm, Yb, Hf, Ta, W, Re, Os, Tl, Po, At, Rn, Fr, Ra, Pa, Np, Pu, Am, Cm, Fm, Md, No, Lr and the transactinides except Og.
+
 ## v1.94.0 (branch `next`, 2026-12-11): the four findings of QA round 14
 
 QA round 14 passed v1.85.0 and left four findings that did not block it. This version is those four; no new content. `main` (the showcase station's README commit `bb2ed57`) was merged into `next` first, with a merge commit. No Tripo credits used (total 9890, balance 13400).

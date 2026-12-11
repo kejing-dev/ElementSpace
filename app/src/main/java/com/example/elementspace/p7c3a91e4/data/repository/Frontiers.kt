@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 66 topics since v1.92.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 75 topics since v1.95.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0 and the seven of v1.92.0 on 2026-12-11). The ten of v1.91.0 and v1.92.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0 and the nine of v1.95.0 on 2026-12-11). The nineteen of v1.91.0, v1.92.0 and v1.95.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1448,6 +1448,244 @@ object Frontiers {
                 ),
                 elements = listOf(14, 3),
                 papers = listOf(Paper("Chan, Peng, Liu, McIlwrath, Zhang, Huggins, Cui", "High-performance lithium battery anodes using silicon nanowires", "Nature Nanotechnology 3, 31–35", 2008, "10.1038/nnano.2007.411")),
+            ),
+            FrontierTopic(
+                id = "arsenic_leukemia",
+                title = L10n("三氧化二砷治白血病：15 个复发的病人，14 个完全缓解", "Arsenic trioxide against leukaemia: 14 of 15 relapsed patients in complete remission"),
+                tagline = L10n("一种含砷的化合物，静脉给药，用在维甲酸和化疗都不再起效的病人身上。", "A compound of arsenic, given into a vein to patients for whom retinoic acid and chemotherapy no longer work."),
+                prize = null,
+                what = L10n(
+                    "急性早幼粒细胞白血病（APL）的病人，可以用全反式维甲酸（ATRA）诱导、再用化疗维持，达到完全缓解，但有人会复发。1997 年发表的一项研究评估了三氧化二砷（As₂O₃）对 15 名这样复发的病人的疗效：每天静脉给药 10 毫克。单用三氧化二砷的 10 人里有 9 人达到临床完全缓解；另外 5 人合用了小剂量化疗药或 ATRA，也都达到完全缓解。",
+                    "Patients with acute promyelocytic leukaemia (APL) can reach complete remission with all-trans retinoic acid (ATRA) followed by chemotherapy, but some relapse. A study published in 1997 evaluated arsenic trioxide (As₂O₃) in 15 such relapsed patients, given into a vein at 10 mg a day. Nine of the ten treated with arsenic trioxide alone reached clinical complete remission, and so did the other five, who also received low-dose chemotherapy drugs or ATRA.",
+                ),
+                why = L10n(
+                    "治疗期间没有出现骨髓抑制，副作用有限。研究者还在 8 名病人身上跟踪了砷的去向：血浆里的砷达到 5.54–7.30 μmol/L 的峰值后很快被清除，连续给药不改变这一规律；每天从尿里排出的砷约占当天剂量的 1%–8%；头发和指甲里的砷含量升高，停药后下降。论文的结论是：对 ATRA 和常规化疗都无效的 APL 病人，三氧化二砷是一种有效而且相对安全的药。",
+                    "There was no bone-marrow depression during treatment and only limited side effects. In eight patients the researchers also followed where the arsenic went: plasma arsenic peaked at 5.54–7.30 μmol/L and was then rapidly eliminated, and continued dosing did not change this; the urine carried away about 1% to 8% of the day's dose each day; arsenic in hair and nails rose, and fell again after the drug was stopped. The paper concludes that arsenic trioxide is an effective and relatively safe drug for APL patients who no longer respond to ATRA and conventional chemotherapy.",
+                ),
+                open = L10n(
+                    "这是 15 名病人的结果，摘要里没有提到对照组，也没有说缓解能维持多久。三氧化二砷剧毒，这里说的是医院里由医生静脉给药。之后的进展不在这篇论文里，这里不写。",
+                    "These are the results for 15 patients; the abstract mentions no control group and does not say how long the remissions lasted. Arsenic trioxide is highly toxic: this is a drug given into a vein by doctors in a hospital. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(33),
+                papers =
+                    listOf(
+                        Paper(
+                            "Shen, Chen, Ni, Li, Xiong, Qiu, Zhu, Tang, Sun, Yang, Chen, Zhou, Fang, Wang, Ma, Zhang, Zhang, Chen, Chen, Wang",
+                            "Use of Arsenic Trioxide (As₂O₃) in the Treatment of Acute Promyelocytic Leukemia (APL): II. Clinical Efficacy and Pharmacokinetics in Relapsed Patients", "Blood 89, 3354–3360", 1997, "10.1182/blood.V89.9.3354",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "zirconium_mof",
+                title = L10n("锆基 MOF：500 ℃ 以上才分解的多孔晶体", "Zirconium MOFs: porous crystals that hold up to more than 500 °C"),
+                tagline = L10n("强的 Zr–O 键，加上一个能可逆重排的 Zr₆ 簇。", "Strong Zr–O bonds, and a Zr₆ cluster that can rearrange and come back."),
+                prize = null,
+                what = L10n(
+                    "多孔晶体是石油化工、催化、气体储存和选择性分离里的重要材料，但沸石这类氧化物材料的孔比较小，一般只有中等大小的分子那么大。金属有机框架（MOF）在这一点上是个突破。新的 MOF 出现得越来越快，可是新的、稳定的无机结构单元很少见。2008 年发表的一项工作报道了一种新的锆基无机结构单元，用它能合成比表面积很高、稳定性前所未有的 MOF。",
+                    "Porous crystals are strategic materials in petrochemistry, catalysis, gas storage and selective separation, but zeolites and similar oxide materials have rather small pores, typically the size of medium-sized molecules. Metal–organic frameworks (MOFs) were a breakthrough here. New MOFs appear at an increasing pace, yet new, stable inorganic building bricks are rare. A paper of 2008 presented a new zirconium-based inorganic building brick that allows MOFs of very high surface area and unprecedented stability to be made.",
+                ),
+                why = L10n(
+                    "论文说，大多数 MOF 的热稳定性、化学稳定性和机械稳定性都弱，这大概是限制它们大规模工业应用的最重要的一点。这种锆基 MOF 的分解温度在 500 ℃ 以上，能耐受大多数化学品，受到 10 吨/平方厘米的外压之后仍然是晶体。稳定性来自两点：Zr–O 键强；里面的 Zr₆ 簇在失去或加上 μ₃-OH 基团时能可逆地重排，而连接它的羧酸根不变。",
+                    "The paper says that the weak thermal, chemical and mechanical stability of most MOFs is probably the most important property limiting their use on a large industrial scale. These zirconium MOFs decompose only above 500 °C, resist most chemicals and stay crystalline after 10 tons/cm² of external pressure. The stability rests on two things: strong Zr–O bonds, and an inner Zr₆ cluster that rearranges reversibly when μ₃-OH groups are removed or added, with no change in the carboxylates that connect it.",
+                ),
+                open = L10n(
+                    "摘要说这类材料具备工业应用所需的强度，但没有给出具体的应用。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract says these materials have the toughness needed for industrial applications, but names no application. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(40),
+                papers =
+                    listOf(
+                        Paper(
+                            "Cavka, Jakobsen, Olsbye, Guillou, Lamberti, Bordiga, Lillerud",
+                            "A New Zirconium Inorganic Building Brick Forming Metal Organic Frameworks with Exceptional Stability", "Journal of the American Chemical Society 130, 13850–13851", 2008, "10.1021/ja8057953",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "krypton_dating",
+                title = L10n("氪-81 测年：给十二万年前的南极冰定年龄", "Krypton-81 dating: putting an age on 120,000-year-old Antarctic ice"),
+                tagline = L10n("从约 350 公斤冰的气泡里提取氪，用原子阱痕量分析来测。", "Krypton is drawn from the air bubbles in about 350 kg of ice and measured by Atom Trap Trace Analysis."),
+                prize = null,
+                what = L10n(
+                    "极地的冰不断堆积，连同封在里面的空气，记录了地球过去的气候和大气成分。露出地表的冰是容易取到的古老冰样，但很难可靠地定年。2014 年发表的一项工作用氪-81 的放射性给古老的极地冰定了年龄：研究者从南极麦克默多干谷泰勒冰川的四块各约 350 公斤的冰样的气泡里提取氪，用原子阱痕量分析（ATTA）测定。得到的年龄和地层学方法独立估计的年龄相符，平均绝对偏差是 6 ± 2.5 千年。",
+                    "Polar ice keeps accumulating and, with the air trapped in it, records Earth's past climate and atmosphere. Ice that crops out at the surface is an accessible archive of old ice but is hard to date reliably. A paper of 2014 dated ancient polar ice by the radioactivity of krypton-81: krypton was extracted from the air bubbles in four ice samples of about 350 kg each from Taylor Glacier in the McMurdo Dry Valleys, Antarctica, and measured by Atom Trap Trace Analysis (ATTA). The ages agree with independent estimates from stratigraphic dating, with a mean absolute offset of 6 ± 2.5 thousand years.",
+                ),
+                why = L10n(
+                    "论文说，这种方法可以准确测定最老到 150 万年的冰。研究者用氪-85 和氩-39 的分析确认样品没有混入现代空气，又用含气量的测量确认冰里的气体没有丢失。他们发现，泰勒冰川靠近表面的地方有大量上一个间冰期（距今 13 万到 11.5 万年）的冰。",
+                    "The paper says the technique allows accurate dating of ice up to 1.5 million years old. Analyses of krypton-85 and argon-39 showed that the samples were free of modern air, and measurements of air content showed that the ice had not lost gas. Ice from the previous interglacial period (130,000 to 115,000 years ago) turned out to be abundant near the surface of Taylor Glacier.",
+                ),
+                open = L10n(
+                    "论文说，眼下一次氪-81 分析需要 40–80 公斤冰；随着所需的样品量继续减少，给冰芯定年是将来可能做到的事。",
+                    "For now, the paper says, one krypton-81 analysis needs 40–80 kg of ice; as the sample needed keeps shrinking, dating ice cores is a future possibility.",
+                ),
+                elements = listOf(36),
+                papers =
+                    listOf(
+                        Paper(
+                            "Buizert, Baggenstos, Jiang, Purtschert, Petrenko, Lu, Müller, Kuhl, Lee, Severinghaus, Brook",
+                            "Radiometric ⁸¹Kr dating identifies 120,000-year-old ice at Taylor Glacier, Antarctica", "Proceedings of the National Academy of Sciences 111, 6876–6881", 2014, "10.1073/pnas.1320329111",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "xenon_mri",
+                title = L10n("超极化氙-129：让磁共振看见肺里的气体", "Hyperpolarised xenon-129: letting MRI see the gas in the lungs"),
+                tagline = L10n("用激光把氙原子核的磁化强度提高到约十万倍。", "Laser light raises the magnetisation of xenon nuclei about a hundred thousand times."),
+                prize = null,
+                what = L10n(
+                    "磁共振成像（MRI）靠的是组织里水分子的质子发出的信号。可是在一些生物环境里质子很难成像，尤其是肺，以及脑里那样的脂双层膜。1994 年发表的一项工作表明，用激光光泵和自旋交换把氙-129 原子核的自旋极化提高之后，氙气就可以用来做高分辨率的 MRI。这样得到的「超极化」氙-129，磁化强度增强到约 10⁵ 倍。",
+                    "Magnetic resonance imaging (MRI) relies on the signal from the protons of water molecules in tissue. But protons are hard to image in some biological environments, notably the lungs and lipid bilayer membranes such as those in the brain. A paper of 1994 showed that xenon-129 gas can be used for high-resolution MRI once the nuclear-spin polarisation of its atoms is raised by laser optical pumping and spin exchange. In this 'hyperpolarised' xenon-129 the magnetisation is enhanced by a factor of about 10⁵.",
+                ),
+                why = L10n(
+                    "研究者把超极化的氙-129 送进小鼠的肺，得到了肺里气体空间的图像，速度和分辨率都好于质子 MRI 或发射断层成像。论文说，氙是一种安全的全身麻醉剂，会迅速而安全地从肺进入血液，再到其他组织，在脂质和蛋白质成分里富集，所以循环系统、脑和其他重要器官的图像也可以得到；氙-129 的磁学行为对周围环境很敏感，又和水里的质子不同，应该能带来不一样的组织对比。",
+                    "Introduced into mouse lungs, hyperpolarised xenon-129 gave images of the lung gas space with a speed and resolution better than proton MRI or emission tomography. The paper notes that xenon, a safe general anaesthetic, passes rapidly and safely from the lungs to the blood and on to other tissues, where it concentrates in lipid and protein components, so images of the circulatory system, the brain and other vital organs can also be obtained; and because the magnetic behaviour of xenon-129 is very sensitive to its surroundings and differs from that of the protons in water, it should give distinct tissue contrast.",
+                ),
+                open = L10n(
+                    "这篇论文里拍到的是小鼠的肺；血液、脑和其他器官的成像，在摘要里是展望。之后的进展不在这篇论文里，这里不写。",
+                    "What this paper imaged was the lungs of mice; imaging of blood, brain and other organs is an outlook in the abstract. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(54),
+                papers =
+                    listOf(
+                        Paper(
+                            "Albert, Cates, Driehuys, Happer, Saam, Springer, Wishnia",
+                            "Biological magnetic resonance imaging using laser-polarized ¹²⁹Xe", "Nature 370, 199–201", 1994, "10.1038/370199a0",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "phase_change_memory",
+                title = L10n("相变存储材料：锗锑碲合金在晶态和非晶态之间来回切换", "Phase-change materials: a Ge–Sb–Te alloy that switches between crystalline and amorphous"),
+                tagline = L10n("DVD-RAM 用的 Ge₂Sb₂Te₅，能反复切换一千万次以上。", "Ge₂Sb₂Te₅, the material of DVD-RAM, can be switched more than ten million times."),
+                prize = null,
+                what = L10n(
+                    "可擦写的相变光盘用的是相变材料：它的非晶态和晶态在光学性质上有反差。DVD-RAM 选用的材料是 Ge₂Sb₂Te₅。2004 年发表的一项工作研究了它的结构：激光把它变成非晶态时，共价键明显变短，短程有序的程度反而大大提高，这和一般共价固体的非晶化正好相反。论文认为，这种有序—无序转变来自锗原子的一次「翻伞」：从八面体位置翻到四面体位置，而强的共价键并不断开。",
+                    "Rewritable phase-change optical discs use phase-change materials, whose amorphous and crystalline states differ in their optical properties. The material of choice in DVD-RAM is Ge₂Sb₂Te₅. A paper of 2004 studied its structure: when a laser makes it amorphous, the covalent bonds become markedly shorter and the short-range order increases substantially, in sharp contrast to the amorphisation of typical covalently bonded solids. The paper attributes this order–disorder transition to an 'umbrella flip' of germanium atoms from an octahedral position into a tetrahedral one, without breaking strong covalent bonds.",
+                ),
+                why = L10n(
+                    "论文说，正是这种转变只有两个状态的特点，保证了 DVD 的速度和一千万次以上的可重复切换。2007 年的一篇综述说，相变材料已经用在可擦写的光存储里，作为新兴的非易失性电子存储器也很有潜力；弄清了它们的化学键（由 p 轨道促成），就可以设计出具有所需性质的相变合金。",
+                    "It is this two-state nature of the transformation, the paper says, that ensures fast DVD performance and repeatable switching over ten million cycles. A review of 2007 says that phase-change materials are already used in rewritable optical storage and have great potential as an emerging non-volatile electronic memory, and that from an understanding of their chemical bonding, which is promoted by p orbitals, phase-change alloys with desired properties can be designed.",
+                ),
+                open = L10n(
+                    "晶态到底是什么结构，两篇摘要的说法并不一样：2004 年的论文说 Ge₂Sb₂Te₅ 并不是当时公认的岩盐结构，更可能由取向随机的刚性结构单元组成；2007 年的综述说晶态常常是类似八面体的原子排布，伴有明显的晶格畸变和大量空位。这里不替它们下结论。",
+                    "What the crystalline state actually is, the two abstracts do not put the same way: the 2004 paper says that Ge₂Sb₂Te₅ does not have the rocksalt structure of the consensus of the time, but more likely consists of rigid building blocks randomly oriented; the 2007 review says the crystalline state often shows an octahedral-like arrangement of atoms with pronounced lattice distortions and huge concentrations of vacancies. This card does not decide between them.",
+                ),
+                elements = listOf(52, 51, 32),
+                papers =
+                    listOf(
+                        Paper(
+                            "Kolobov, Fons, Frenkel, Ankudinov, Tominaga, Uruga",
+                            "Understanding the phase-change mechanism of rewritable optical media", "Nature Materials 3, 703–708", 2004, "10.1038/nmat1215",
+                        ),
+                        Paper(
+                            "Wuttig, Yamada",
+                            "Phase-change materials for rewriteable data storage", "Nature Materials 6, 824–832", 2007, "10.1038/nmat2009",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "rubidium_perovskite",
+                title = L10n("铷进钙钛矿：在太阳能电池的阳离子里再加一种", "Rubidium in perovskites: one more cation in the solar cell"),
+                tagline = L10n("小面积上稳定效率最高 21.6%，85 ℃ 光照 500 小时后还剩 95%。", "Up to 21.6% stabilised efficiency on small areas, and 95% left after 500 hours in the light at 85 °C."),
+                prize = null,
+                what = L10n(
+                    "论文开头说，当时用在钙钛矿太阳能电池里的阳离子，都符合进入晶格所要求的容忍因子。2016 年发表的这项工作表明，体积小、不易被氧化的铷离子（Rb⁺）可以嵌进一个「阳离子级联」里，得到材料性质优异的钙钛矿。小面积电池的稳定效率最高达到 21.6%（平均 20.2%），0.5 平方厘米的电池稳定效率为 19.0%，电致发光为 3.8%。",
+                    "The paper opens by saying that all the cations then used in perovskite solar cells abide by the tolerance factor for incorporation into the lattice. This work of 2016 shows that the small and oxidation-stable rubidium cation (Rb⁺) can be embedded into a 'cation cascade' to give perovskite materials with excellent properties. Stabilised efficiencies reached up to 21.6% (average 20.2%) on small areas and 19.0% on a cell of 0.5 cm², with an electroluminescence of 3.8%.",
+                ),
+                why = L10n(
+                    "带隙 1.63 eV 时开路电压达到 1.24 V，电势损失是 0.39 V；论文拿来比较的商用硅电池是 0.4 V。包了聚合物的电池在 85 ℃、全光照、最大功率点跟踪的条件下工作 500 小时后，仍保持初始性能的 95%。",
+                    "An open-circuit voltage of 1.24 V at a band gap of 1.63 eV means a loss in potential of 0.39 V, against the 0.4 V the paper quotes for commercial silicon cells. Polymer-coated cells kept 95% of their initial performance after 500 hours at 85 °C under full illumination and maximum-power-point tracking.",
+                ),
+                open = L10n(
+                    "这些是小面积实验室电池的数字，稳定性测试是 500 小时。之后的进展不在这篇论文里，这里不写。",
+                    "These are figures for small laboratory cells, and the stability test ran for 500 hours. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(37),
+                papers =
+                    listOf(
+                        Paper(
+                            "Saliba, Matsui, Domanski, Seo, Ummadisingu, Zakeeruddin, Correa-Baena, Tress, Abate, Hagfeldt, Grätzel",
+                            "Incorporation of rubidium cations into perovskite solar cells improves photovoltaic performance", "Science 354, 206–209", 2016, "10.1126/science.aah5557",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "vanadium_nitrogenase",
+                title = L10n("钒固氮酶：能固氮的酶，也能把一氧化碳变成烃", "Vanadium nitrogenase: the enzyme that fixes nitrogen also turns carbon monoxide into hydrocarbons"),
+                tagline = L10n("乙烯、乙烷和丙烷，出自一种名字里带钒的酶。", "Ethylene, ethane and propane, from an enzyme with vanadium in its name."),
+                prize = null,
+                what = L10n(
+                    "钒固氮酶能把氮气（N₂）还原成氨。2010 年《科学》上一篇只有一页的论文报道，它还能把一氧化碳（CO）还原成乙烯、乙烷和丙烷。摘要一共两句话，这是第一句。",
+                    "Vanadium nitrogenase reduces dinitrogen (N₂) to ammonia. A one-page paper in Science in 2010 reported that it also reduces carbon monoxide (CO) to ethylene, ethane and propane. The abstract is two sentences long, and that is the first.",
+                ),
+                why = L10n(
+                    "摘要的第二句话是：这两个反应的相似，提示地球上的碳循环和氮循环在机理和演化上可能存在联系。",
+                    "The second sentence: the parallelism between the two reactions suggests a potential link, in mechanism and in evolution, between the carbon and nitrogen cycles on Earth.",
+                ),
+                open = L10n(
+                    "摘要没有给出产率和反应条件，也没有说这个反应是怎么进行的。碳循环和氮循环的联系，在摘要里是「提示」，不是结论。",
+                    "The abstract gives no yields or conditions and does not say how the reaction goes. The link between the carbon and nitrogen cycles is something the abstract says the result suggests, not a conclusion.",
+                ),
+                elements = listOf(23),
+                papers =
+                    listOf(
+                        Paper(
+                            "Lee, Hu, Ribbe",
+                            "Vanadium Nitrogenase Reduces CO", "Science 329, 642", 2010, "10.1126/science.1191455",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "lithium_niobate",
+                title = L10n("铌酸锂光芯片：把电信号变成光信号的调制器做到芯片上", "Lithium niobate photonics: the modulator that turns electrical signals into light, on a chip"),
+                tagline = L10n("每秒 210 吉比特，驱动电压和 CMOS 兼容。", "210 gigabits per second, at CMOS-compatible voltages."),
+                prize = null,
+                what = L10n(
+                    "电光调制器把高速的电信号转成光信号，是现代通信网络里的关键器件。铌酸锂调制器几十年来一直是光电子产业的主力，但铌酸锂很难做微结构加工，所以一直难以集成到芯片上；现有的铌酸锂调制器体积大、价格贵、带宽有限，还需要很高的驱动电压。硅、磷化铟或聚合物做的集成调制器，又因为材料本身的限制，没能同时满足电压、带宽和损耗几方面的要求。2018 年发表的一项工作做出了单片集成的铌酸锂电光调制器。",
+                    "Electro-optic modulators translate high-speed electronic signals into the optical domain and are critical components of modern telecommunication networks. Lithium niobate modulators have been the workhorse of the optoelectronic industry for decades, but the material is hard to microstructure, so it has been difficult to integrate on a chip; the current generation is bulky, expensive, limited in bandwidth and needs high drive voltages. Integrated modulators based on silicon, indium phosphide or polymers have not met the requirements for voltage, bandwidth and loss all at once, because of the intrinsic limits of those materials. A paper of 2018 demonstrated monolithically integrated lithium niobate electro-optic modulators.",
+                ),
+                why = L10n(
+                    "这些调制器的驱动电压和 CMOS 兼容，数据速率最高到每秒 210 吉比特，芯片上的光损耗小于 0.5 分贝。论文说，这种可以规模化的器件可以为下一代光通信网络和微波光子系统提供成本低、功耗低、速度极高的方案。",
+                    "The modulators work at a CMOS-compatible drive voltage, support data rates up to 210 gigabits per second and lose less than 0.5 decibels of light on the chip. The paper says such scalable devices could provide cost-effective, low-power and ultra-high-speed solutions for next-generation optical communication networks and microwave photonic systems.",
+                ),
+                open = L10n(
+                    "论文还说，这条路线可能通向大规模、超低损耗、能在皮秒时间里重新配置的光子线路，用于量子和经典的各种用途；在摘要里这是展望。",
+                    "The paper adds that the approach could lead to large-scale, ultra-low-loss photonic circuits reconfigurable on a picosecond timescale, for quantum and classical applications; in the abstract this is an outlook.",
+                ),
+                elements = listOf(41, 3),
+                papers =
+                    listOf(
+                        Paper(
+                            "Wang, Zhang, Chen, Bertrand, Shams-Ansari, Chandrasekhar, Winzer, Lončar",
+                            "Integrated lithium niobate electro-optic modulators operating at CMOS-compatible voltages", "Nature 562, 101–104", 2018, "10.1038/s41586-018-0551-y",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "potassium_channel",
+                title = L10n("钾离子通道：为什么让钾过去，却拦住更小的钠", "The potassium channel: why it lets potassium through and stops the smaller sodium"),
+                tagline = L10n("一段只有 12 埃长的「选择性过滤器」，里面有两个 K⁺。", "A 'selectivity filter' only 12 ångströms long, with two K⁺ ions inside."),
+                prize = nobel(2003, "Chemistry", "化学", "Roderick MacKinnon (one half; the other half to Peter Agre)", "罗德里克·麦金农（获一半；另一半授予彼得·阿格雷）"),
+                what = L10n(
+                    "1998 年发表的这项工作用 X 射线测出了一种钾离子通道的结构，数据的分辨率到 3.2 埃。这个通道来自链霉菌 Streptomyces lividans，是一种膜蛋白，序列和所有已知的钾通道相似，孔道区尤其相似。四个相同的亚基围成一个倒过来的圆锥，在孔道靠外的一端托着「选择性过滤器」。过滤器很窄，只有 12 埃长；孔道的其余部分较宽，内壁是疏水的氨基酸。",
+                    "This work of 1998 determined the structure of a potassium channel by X-ray analysis, with data to 3.2 ångströms. The channel, from Streptomyces lividans, is an integral membrane protein whose sequence resembles that of all known K⁺ channels, particularly in the pore region. Four identical subunits form an inverted cone that cradles the selectivity filter at the outer end of the pore. The filter is narrow and only 12 ångströms long; the rest of the pore is wider and lined with hydrophobic amino acids.",
+                ),
+                why = L10n(
+                    "过滤器的内壁是蛋白质主链上的羰基氧原子，来自钾通道特有的那段序列；结构上的约束使它保持张开，能和 K⁺ 配位，却不能和更小的 Na⁺ 配位。过滤器里有两个 K⁺，相距约 7.5 埃：它们之间的排斥帮助克服过滤器对离子的吸引，从而促进离子的传导。孔道里还有一个充满水的大空腔，加上螺旋的偶极，帮离子越过膜中央这道静电上不利的关口。",
+                    "The filter is lined by main-chain carbonyl oxygen atoms from the K⁺ channel signature sequence, and structural constraints hold it open so that it coordinates K⁺ ions but not the smaller Na⁺ ions. It contains two K⁺ ions about 7.5 ångströms apart: the repulsion between them helps to overcome the attraction between the ions and the filter, which promotes conduction. A large water-filled cavity and helix dipoles help an ion past the electrostatically unfavourable centre of the membrane.",
+                ),
+                open = L10n(
+                    "这是一个通道在 3.2 埃分辨率下的结构。通道怎样打开和关闭，摘要里没有说。之后的进展不在这篇论文里，这里不写。",
+                    "This is the structure of one channel at 3.2 ångströms. How the channel opens and closes is not in the abstract. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(19),
+                papers =
+                    listOf(
+                        Paper(
+                            "Doyle, Morais Cabral, Pfuetzner, Kuo, Gulbis, Cohen, Chait, MacKinnon",
+                            "The Structure of the Potassium Channel: Molecular Basis of K⁺ Conduction and Selectivity", "Science 280, 69–77", 1998, "10.1126/science.280.5360.69",
+                        ),
+                    ),
             ),
         )
 

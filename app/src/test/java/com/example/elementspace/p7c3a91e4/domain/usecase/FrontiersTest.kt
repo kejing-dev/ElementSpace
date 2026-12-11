@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `sixty-six topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(66, Frontiers.ALL.size)
-        assertEquals(66, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `seventy-five topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(75, Frontiers.ALL.size)
+        assertEquals(75, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -38,5 +38,10 @@ class FrontiersTest {
         // v1.92.0: seven topics chosen for elements that had none.
         listOf(71 to "radioligand", 89 to "radioligand", 60 to "neodymium_magnet", 83 to "bismuth_decay", 2 to "helium_compound", 80 to "mercury_relativity", 99 to "einsteinium", 14 to "silicon_anode")
             .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
+        // v1.95.0: nine more, for arsenic, zirconium, krypton, xenon, antimony and tellurium, rubidium, vanadium, niobium and potassium.
+        listOf(
+            33 to "arsenic_leukemia", 40 to "zirconium_mof", 36 to "krypton_dating", 54 to "xenon_mri", 51 to "phase_change_memory", 52 to "phase_change_memory",
+            37 to "rubidium_perovskite", 23 to "vanadium_nitrogenase", 41 to "lithium_niobate", 19 to "potassium_channel",
+        ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
     }
 }
