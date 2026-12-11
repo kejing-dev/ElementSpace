@@ -689,6 +689,113 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- Grignard addition: CH3CHO + CH3MgBr, then H2O → (CH3)2CHOH + HOMgBr (v1.89.0) -----------------
+
+    private fun grignard(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "hc" to "H", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H",
+                "cm" to "C", "k1" to "H", "k2" to "H", "k3" to "H", "mg" to "Mg", "br" to "Br", "ow" to "O", "hw1" to "H", "hw2" to "H",
+                tilt = VIEW_TILT,
+            )
+        val methylIds = listOf("m1", "m2", "m3")
+        val anionIds = listOf("k1", "k2", "k3")
+        // Laid out like the cyanohydrin: C=O in the xz plane, O to the right, the carbanion coming down from +y. The reagent
+        // is drawn the way the textbook's figure draws it, as a carbanion and MgX with a positive charge. Magnesium sits in the carbonyl plane on the
+        // side of the aldehyde H; the water waits below, bonded to nothing, and comes in only after the addition.
+        val shift = Vec3(-1.4f, 0f, 0.9f)
+        fun placed(positions: Map<String, Vec3>) = positions.mapValues { (_, p) -> p + shift }
+        val c1 = Vec3.ZERO
+        val up = Vec3(0f, 1f, 0f)
+        val carbonylO = Vec3(1.21f, 0f, 0f)
+        val flatC2 = Vec3(-0.5f, 0f, 0.866f) * 1.50f
+        val aldehyde = mapOf("c1" to c1, "o" to carbonylO, "c2" to flatC2, "hc" to Vec3(-0.5f, 0f, -0.866f) * 1.10f) + methyl(methylIds, flatC2, c1)
+        // From oxygen to magnesium, and on to bromine.
+        val out = Vec3(0.643f, 0f, -0.766f)
+        fun halide(oxygen: Vec3, gap: Float) = (oxygen + out * gap).let { mg -> mapOf("mg" to mg, "br" to mg + out * 2.33f) }
+        fun anion(carbon: Vec3) = mapOf("cm" to carbon) + methyl(anionIds, carbon, c1)
+        fun water(oxygen: Vec3, first: Vec3, second: Vec3) = mapOf("ow" to oxygen, "hw1" to oxygen + first * 0.96f, "hw2" to oxygen + second * 0.96f)
+        val aside = water(Vec3(2.6f, -3.2f, 1.2f), Vec3(-0.79f, 0.61f, 0f), Vec3(0.79f, 0.61f, 0f))
+        val far = Vec3(-0.4f, 3.3f, 0f)
+        val start = aldehyde + anion(far) + halide(carbonylO, 2.9f) + aside
+        val meeting = aldehyde + anion(far) + halide(carbonylO, 2.45f) + aside
+        val attack = aldehyde + anion(Vec3(-0.5f, 2.5f, 0f)) + halide(carbonylO, 1.95f) + aside
+        // Tetrahedral carbon: O stays on +x, the new methyl group is on top, the old one stays on the +z side.
+        val around = tripod(X * -1f)
+        val c2 = around[2] * 1.54f
+        val tetra = mapOf("c1" to c1, "c2" to c2, "hc" to around[1] * 1.10f) + methyl(methylIds, c2, c1) + anion(around[0] * 1.54f)
+        val oxygen = Vec3(1.43f, 0f, 0f)
+        val alkoxide = tetra + mapOf("o" to oxygen) + halide(oxygen, 1.95f) + aside
+        // Hydrolysis: water comes up from below; its oxygen goes to magnesium and one hydrogen to the alkoxide oxygen.
+        val side = MoleculeBuilder.cross(out, up)
+        val arriving = oxygen + out * 1.355f - up * 2.22f
+        val handed = oxygen + out * 0.834f - up * 1.366f
+        val hydrolysis = tetra + mapOf("o" to oxygen) + halide(oxygen, 1.95f) + mapOf("ow" to arriving, "hw1" to handed, "hw2" to arriving + (out * 0.45f + up * 0.1f + side * 0.89f) * 0.96f)
+        val mg = Vec3(4.5f, -1.8f, -1.9f)
+        val axis = Vec3(0.55f, 0.35f, -0.76f)
+        val hydroxide = mg - axis * 1.9f
+        val done =
+            tetra + mapOf("o" to oxygen, "hw1" to oxygen + Vec3(0.309f, -0.951f, 0f) * 0.96f, "mg" to mg, "br" to mg + axis * 2.33f, "ow" to hydroxide, "hw2" to hydroxide + MoleculeBuilder.norm(Vec3(-0.2f, -0.9f, 0.4f)) * 0.96f)
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c1", "hc"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"),
+                bond("cm", "k1"), bond("cm", "k2"), bond("cm", "k3"), bond("mg", "br"), bond("ow", "hw2"),
+            )
+        val wet = bond("ow", "hw1")
+        return reaction(
+            "mech_grignard",
+            listOf(Term(1, "C2H4O", "CH3CHO"), Term(1, "CH3MgBr"), Term(1, "H2O")), listOf(Term(1, "C3H8O", "(CH3)2CHOH"), Term(1, "HOMgBr")),
+            L10n("乙醚溶液；加成之后才加水", "ether solution; water only after the addition"), ConditionKind.NOTE, listOf(ReactionType.ADDITION),
+            listOf(
+                step("乙醛和甲基溴化镁", "Acetaldehyde and methylmagnesium bromide",
+                    "格氏试剂里 C—Mg 键是极化的，碳既有亲核性又有碱性。教材把它写成带负电的 R 和带正电的 MgX，这里照这样画：一个带负电的甲基，一个带正电的 MgBr。下面那个水分子现在还不在瓶里，要等加成结束才加：格氏试剂必须隔绝水分，否则会被质子化而破坏。",
+                    "In a Grignard reagent the C–Mg bond is polarised, which makes the carbon both nucleophilic and basic. The textbook writes the reagent as a negative R group and a positive MgX, and it is drawn that way here: a negative methyl group and a positive MgBr. The water molecule below is not in the flask yet; it is added only after the addition is over, because a Grignard reagent has to be protected from moisture or it is protonated and destroyed.",
+                    cast.frame(placed(start), base + wet + bond("c1", "o", order = 2), charges = mapOf("cm" to -1, "mg" to 1), partial = mapOf("c1" to 1, "o" to -1))),
+                step("镁先配位到羰基氧上", "Magnesium first complexes with the carbonyl oxygen",
+                    "镁是路易斯酸，先和醛的带碱性的氧形成酸碱配合物（金色虚线）。这样羰基就成了更好的亲电体。",
+                    "Magnesium is a Lewis acid: it first forms an acid–base complex with the basic oxygen of the aldehyde (gold dashes). This makes the carbonyl group a better electrophile.",
+                    cast.frame(placed(meeting), base + wet + bond("c1", "o", order = 2) + bond("o", "mg", mark = BondMark.FORMING), charges = mapOf("cm" to -1, "mg" to 1))),
+                step("甲基进攻羰基碳", "The methyl group attacks the carbonyl carbon",
+                    "氧连上镁之后带正电。带负电的烷基对羰基碳做亲核加成（金色虚线），C=O 的一对电子同时退到氧上（红色虚线）。",
+                    "With magnesium on it the oxygen is positive. The negative alkyl group adds to the carbonyl carbon as a nucleophile (gold dashes), while one pair of the C=O electrons moves onto oxygen (red dashes).",
+                    cast.frame(
+                        placed(attack),
+                        base + wet + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("o", "mg", mark = BondMark.NEW) + bond("cm", "c1", mark = BondMark.FORMING),
+                        charges = mapOf("cm" to -1, "o" to 1),
+                    )),
+                step("四面体中间体：镁的醇盐", "The tetrahedral intermediate: a magnesium alkoxide",
+                    "得到一个四面体的镁醇盐中间体：碳上多了一个甲基，氧连着镁。格氏加成实际上不可逆，因为碳负离子是很差的离去基团，不会在逆反应里被赶出来。",
+                    "The result is a tetrahedral magnesium alkoxide intermediate: the carbon has gained a methyl group and the oxygen is bonded to magnesium. Grignard additions are effectively irreversible, because a carbanion is too poor a leaving group to be expelled in a reverse step.",
+                    cast.frame(placed(alkoxide), base + wet + bond("c1", "o") + bond("o", "mg", mark = BondMark.NEW) + bond("cm", "c1", mark = BondMark.NEW))),
+                step("另外一步：加水", "A separate step: water is added",
+                    "加成完成之后，才在单独的一步里加水（或稀的酸水溶液），中间体发生水解：氧接上水的一个氢（金色虚线），镁换到 OH 上。",
+                    "Only when the addition is over is water (or dilute aqueous acid) added, in a separate step, and the intermediate is hydrolysed: the oxygen takes a hydrogen from water (gold dashes) and magnesium goes over to the OH.",
+                    cast.frame(
+                        placed(hydrolysis),
+                        base + bond("c1", "o") + bond("cm", "c1") + bond("o", "mg", mark = BondMark.BREAK) + bond("ow", "hw1", mark = BondMark.BREAK) +
+                            bond("o", "hw1", mark = BondMark.FORMING) + bond("ow", "mg", mark = BondMark.FORMING),
+                    )),
+                step("2-丙醇和 HOMgBr", "2-Propanol and HOMgBr",
+                    "最后得到中性的醇和 HOMgBr。乙醛多了一个甲基，成了 2-丙醇：醛和格氏试剂反应得到仲醇，酮得到叔醇，甲醛得到伯醇。",
+                    "The final products are a neutral alcohol and HOMgBr. Acetaldehyde has gained a methyl group and become 2-propanol: aldehydes give secondary alcohols with Grignard reagents, ketones give tertiary alcohols and formaldehyde gives primary alcohols.",
+                    cast.frame(placed(done), base + bond("c1", "o") + bond("cm", "c1", mark = BondMark.NEW) + bond("o", "hw1", mark = BondMark.NEW) + bond("ow", "mg", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "格氏试剂 RMgX 由卤代烃和金属镁在乙醚或四氢呋喃（THF）里反应得到，以发现者 Victor Grignard 命名，他获得了 1912 年诺贝尔化学奖。R 可以是伯、仲、叔烷基，也可以是烯基或芳基；卤素可以是 Cl、Br、I，氯代物不如溴代物和碘代物活泼，氟代物很少和镁反应。它对醛、酮的羰基做亲核加成，生成醇。",
+                "A Grignard reagent, RMgX, is made from an organohalide and magnesium metal in ether or tetrahydrofuran (THF), and is named after its discoverer, Victor Grignard, who received the 1912 Nobel Prize in Chemistry. R can be a primary, secondary or tertiary alkyl group, or an alkenyl or aryl group; the halogen can be Cl, Br or I, chlorides being less reactive than bromides and iodides, and fluorides rarely react with magnesium. It adds to the carbonyl group of aldehydes and ketones as a nucleophile and gives alcohols.",
+            ),
+            L10n(
+                "有机镁化合物碱性太强，不能存在于水里：遇水就被质子化，R–Mg–X + H₂O → R–H + HO–Mg–X。所以分子里同时带有 —COOH、—OH、—NH₂ 这类酸性氢的卤代物做不成格氏试剂；同时带酮羰基的也不行，它会自己和自己反应。酯和格氏试剂反应得到叔醇，连着羟基的碳上有两个基团来自格氏试剂。",
+                "Organomagnesium compounds are too strongly basic to exist in water: water protonates them, R–Mg–X + H₂O → R–H + HO–Mg–X. So a Grignard reagent cannot be made from a halide that also carries an acidic hydrogen, as in –COOH, –OH or –NH₂, nor from one that also has a ketone group, which would react with itself. Esters react with Grignard reagents to give tertiary alcohols in which two of the groups on the hydroxyl-bearing carbon come from the Grignard reagent.",
+            ),
+            both(
+                both(openstax("19.7", "Nucleophilic Addition of Hydride and Grignard Reagents: Alcohol Formation"), openstax("10.6", "Reactions of Alkyl Halides: Grignard Reagents")),
+                openstax("17.5", "Alcohols from Carbonyl Compounds: Grignard Reaction"),
+            ),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
     // ---- Radical chain: CH4 + Cl2 → CH3Cl + HCl (drawn with a second Cl2 so that the chain can be seen) ----
 
     private fun radicalChain(): Reaction {
@@ -1464,5 +1571,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
 }

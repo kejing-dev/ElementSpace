@@ -42,6 +42,7 @@ class ConditionsAndLabelsTest {
                 "mech_bromobenzene" to listOf(ConditionKind.CATALYST),
                 "mech_cyanohydrin" to emptyList(),
                 "mech_imine" to listOf(ConditionKind.CATALYST),
+                "mech_grignard" to listOf(ConditionKind.NOTE),
                 "mech_radical" to listOf(ConditionKind.LIGHT),
                 "mech_diels_alder" to listOf(ConditionKind.HEAT),
                 "mech_polyethylene" to listOf(ConditionKind.CATALYST),

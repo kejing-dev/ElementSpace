@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.89.0 (branch `next`, 2026-12-11): the Grignard addition
+
+Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **One new mechanism, `mech_grignard`** (18 in all): CH₃CHO + CH₃MgBr + H₂O → (CH₃)₂CHOH + HOMgBr in six steps, following Figure 19.6 of the textbook: the reagent drawn as a carbanion and MgBr⁺, magnesium complexing with the carbonyl oxygen, the methyl group attacking the carbonyl carbon, the tetrahedral magnesium alkoxide, water added in a separate step, 2-propanol and HOMgBr. Placed after `mech_imine`; the acetaldehyde card links it.
+- **The section was read before the card was written** (the rule since v1.88.0): McMurry, Organic Chemistry (OpenStax, 2023) §19.7, §10.6, §17.5 through a fetch agent, and Figure 19.6 by my own eyes in the browser. Every statement on the card is matched to a quote or to the figure in the factory's `polish/v1.89.0-mechanism-sources.md`, which also lists what is not from the text: the example (the book has no acetaldehyde + CH₃MgBr), which atoms pair up in the hydrolysis step, all geometry.
+- **The water is in every picture** because the player draws every atom of the equation in every step, although a Grignard reagent must be kept dry. Step 1's text and the condition chip ("ether solution; water only after the addition", `ConditionKind.NOTE`) say so, and the unit test checks that in steps 1 to 4 the water is bonded to nothing else and more than 3.5 Å from magnesium.
+- **Tests**: 228 (the Grignard checks went into existing tests). `OrganicMechanismsTest`'s valence table has Mg (2 bonds, 1 as MgX⁺); `universityOnly` has three ids.
+- **Looked at on emulator-5562**: all six steps in Chinese and in English with the card open (`polish/v1.89.0-mech-grignard-zh.jpg`, `-en.jpg`). After the first look "R:⁻ ⁺MgX" was taken out of the text (a superscript sign before a letter reads as an apostrophe) and HOMgBr was moved further from the alcohol. Not looked at: the "phenomenon and principle" tab, the link from the acetaldehyde card by a real tap.
+- **Next**: conjugate addition (read OpenStax §19.13 first; **that number is from memory**).
+
 ## v1.88.0 (branch `next`, 2026-12-11): the E1 and imine cards say only what was read
 
 Not handed to QA. No Tripo credits used (total 9890, balance 13400). No new content: the two mechanisms of v1.86.0 and v1.87.0 were rewritten after the factory controller's note of 2026-12-11 (what is written from memory does not go into a release; a chapter whose title alone was checked is not a source).

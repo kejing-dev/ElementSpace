@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -26,7 +26,7 @@ class OrganicMechanismsTest {
     /** A picture with a bond half made: a transition state, or the approach just before one. */
     private fun halfWay(frame: ReactionFrame) = frame.bonds.any { it.mark == BondMark.FORMING }
 
-    /** Bonds an atom has with this charge: C 4 (3 when charged), N 3, O 2 (1 when −, 3 when +), H 1 (0 as H⁺), halogen 1 (0 as X⁻). */
+    /** Bonds an atom has with this charge: C 4 (3 when charged), N 3, O 2 (1 when −, 3 when +), H 1 (0 as H⁺), halogen 1 (0 as X⁻), Mg 2 (1 as ⁺MgX). */
     private fun expected(symbol: String, charge: Int): Int =
         when (symbol) {
             "C" -> if (charge == 0) 4 else 3
@@ -34,13 +34,14 @@ class OrganicMechanismsTest {
             "O" -> 2 + charge
             "H" -> if (charge == 1) 0 else 1
             "Br", "Cl" -> if (charge == -1) 0 else 1
+            "Mg" -> 2 - charge
             else -> error("no valence for $symbol")
         }
 
     @Test
-    fun `seventeen mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `eighteen mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -175,6 +176,23 @@ class OrganicMechanismsTest {
             // The catalyst: a bare H⁺ at the start, on the water that leaves at the end.
             assertEquals("H⁺", steps.first().frame.atoms.first { it.id == "hx" }.label)
             assertEquals(3, f.bonds.count { it.a == "o" || it.b == "o" })
+        }
+        // Grignard: drawn as R:⁻ and ⁺MgX; oxygen is positive once magnesium is on it; the carbon is tetrahedral in the
+        // magnesium alkoxide; the water is bonded to nothing else and stays away from magnesium until the addition is over,
+        // and then its hydrogen ends on the alcohol's oxygen while magnesium keeps the OH.
+        byId.getValue("mech_grignard").steps.let { steps ->
+            fun label(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }.label
+            fun joined(s: Int, a: String, b: String) = steps[s].frame.bonds.any { setOf(it.a, it.b) == setOf(a, b) }
+            assertEquals("C⁻", label(0, "cm"))
+            assertEquals("Mg⁺", label(0, "mg"))
+            assertEquals("O⁺", label(2, "o"))
+            assertEquals(4, steps[3].frame.bonds.count { it.a == "c1" || it.b == "c1" })
+            assertTrue(joined(3, "o", "mg") && steps[3].frame.atoms.all { it.label == null })
+            (0..3).forEach { s ->
+                assertEquals(setOf("hw1", "hw2"), steps[s].frame.bonds.filter { it.a == "ow" || it.b == "ow" }.map { if (it.a == "ow") it.b else it.a }.toSet())
+                assertTrue((y(steps[s].frame, "ow") - y(steps[s].frame, "mg")).length() / OrganicReactions.SCALE > 3.5f)
+            }
+            assertTrue(joined(5, "o", "hw1") && joined(5, "ow", "mg") && joined(5, "c1", "cm") && !joined(5, "o", "mg") && !joined(5, "ow", "hw1"))
         }
         // E2: the H that leaves and Br are on opposite sides of the C–C bond, and ethylene ends up flat.
         byId.getValue("mech_e2").steps.let { steps ->
