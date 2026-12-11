@@ -269,6 +269,10 @@
     <string name="first_free">Explore freely</string>
     <string name="first_guided">Learn: why sodium explodes in water</string>
     <string name="tab_life">Everyday</string>
+    <string name="tab_frontier">Frontier %1$d</string>
+    <string name="frontier_read">Read on</string>
+    <string name="frontier_more_below">Scroll down: there is more ↓</string>
+    <string name="frontier_fold">Show less</string>
     <string name="thing_show">Show in 3D</string>
     <string name="thing_back">Back to the atom</string>
     <string name="lab">Lab</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -76,8 +77,9 @@ private fun FrontierList(language: AppLanguage, onEvent: (PeriodicTableEvent) ->
 private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, language: AppLanguage, onEvent: (PeriodicTableEvent) -> Unit, close: () -> Unit) {
     Card(width = 1320.dp) {
         Text(topic.title.get(language), style = PicoTheme.typography.headlineSmall, color = Ink)
+        val scroll = rememberScrollState()
         // gate:allow button-gap the scrolling text of one topic; its buttons are the model and element chips below it and the two at the foot
-        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(topic.tagline.get(language), style = PicoTheme.typography.titleMedium, color = Ink)
             topic.prize?.let {
                 Text(
@@ -100,6 +102,17 @@ private fun FrontierTopicCard(topic: FrontierTopic, elements: List<Element>, lan
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
+        }
+        // QA q15-4: a topic with two papers showed half a line of the second one and nothing said there was more. The
+        // line is there whenever the text scrolls at all (so the text does not jump at the end) and seen while more is below.
+        if (scroll.maxValue in 1 until Int.MAX_VALUE) {
+            Text(
+                str(R.string.frontier_more_below),
+                style = PicoTheme.typography.labelLarge,
+                color = Soft,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().alpha(if (scroll.canScrollForward) 1f else 0f),
+            )
         }
         // Outside the scrolling text (v1.78.0): the "see in 3D" buttons stay in view however long the topic is.
         Text(str(R.string.frontier_elements), style = PicoTheme.typography.titleMedium, color = Soft)

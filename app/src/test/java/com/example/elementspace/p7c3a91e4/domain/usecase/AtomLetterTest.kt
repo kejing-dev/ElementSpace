@@ -110,14 +110,18 @@ class AtomLetterTest {
         // As the viewer sees them: nearer is larger. Atoms one behind the other at the top of the cell are side by side.
         val near = turned.map { AtomLetter.VIEWER / (AtomLetter.VIEWER - it.z) }
         val half = cell.atoms.indices.map { AtomLetter.half(cell.atoms[it].symbol, AtomLetter.LEAST * near[it]) }
-        for (i in kept.indices) for (j in i + 1 until kept.size) {
+        // QA q15-2: from every height of the eyes in AtomLetter.EYES, not only level with the middle of the Volume.
+        assertEquals(listOf(0f, 0.35f, -0.35f), AtomLetter.EYES)
+        for (eye in AtomLetter.EYES) for (i in kept.indices) for (j in i + 1 until kept.size) {
             val a = kept[i]
             val b = kept[j]
             assertTrue(
+                "$eye: $a and $b",
                 kotlin.math.abs(turned[a].x * near[a] - turned[b].x * near[b]) >= half[a].first + half[b].first ||
-                    kotlin.math.abs(turned[a].y * near[a] - turned[b].y * near[b]) >= half[a].second + half[b].second,
+                    kotlin.math.abs((eye + (turned[a].y - eye) * near[a]) - (eye + (turned[b].y - eye) * near[b])) >= half[a].second + half[b].second,
             )
         }
+        println("Al4C3 letters kept: ${kept.size} of ${cell.atoms.size}")
         assertEquals(2.05f, AtomLetter.VIEWER, 0.01f)
         // Both elements are still named somewhere.
         assertEquals(setOf("Al", "C"), kept.map { cell.atoms[it].symbol }.toSet())

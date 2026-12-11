@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,9 +35,11 @@ import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.ui.common.PagedCard
 import com.example.elementspace.p7c3a91e4.ui.common.CardBody
 import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
+import com.example.elementspace.p7c3a91e4.data.repository.Frontiers
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.AtomViewMode
 import com.example.elementspace.p7c3a91e4.domain.model.Element
+import com.example.elementspace.p7c3a91e4.domain.model.FrontierTopic
 import com.example.elementspace.p7c3a91e4.domain.model.Isotope
 import com.example.elementspace.p7c3a91e4.domain.model.Subshell
 import com.example.elementspace.p7c3a91e4.domain.model.LearningLevel
@@ -84,6 +90,7 @@ private const val SHELL_BAR_FULL = 32f
 @Composable
 fun AtomInfoPanel(state: AtomUiState, onEvent: (AtomEvent) -> Unit, modifier: Modifier = Modifier) {
     val element = state.element ?: return
+    val frontier = Frontiers.forElement(element.atomicNumber)
     // One kind of content per page (v1.3.0); pages without content are left out.
     val pages =
         buildList {
@@ -96,6 +103,8 @@ fun AtomInfoPanel(state: AtomUiState, onEvent: (AtomEvent) -> Unit, modifier: Mo
             if (state.molecules.isNotEmpty()) add(AtomPage.MOLECULES)
             if (state.things.isNotEmpty() || state.experiments.isNotEmpty()) add(AtomPage.LIFE)
             add(AtomPage.PROPERTIES)
+            // Last, so that the tabs a student uses first keep their places (v1.99.0).
+            if (frontier.isNotEmpty()) add(AtomPage.FRONTIER)
         }
     val tabs =
         pages.map { page ->
@@ -106,6 +115,7 @@ fun AtomInfoPanel(state: AtomUiState, onEvent: (AtomEvent) -> Unit, modifier: Mo
                 AtomPage.MOLECULES -> str(R.string.tab_molecules, state.molecules.size)
                 AtomPage.PROPERTIES -> str(R.string.tab_properties)
                 AtomPage.LIFE -> str(R.string.tab_life)
+                AtomPage.FRONTIER -> str(R.string.tab_frontier, frontier.size)
             }
         }
     val reactions = reactionsFor(state)
@@ -128,6 +138,7 @@ fun AtomInfoPanel(state: AtomUiState, onEvent: (AtomEvent) -> Unit, modifier: Mo
             }
             AtomPage.PROPERTIES -> Section(str(R.string.properties)) { PropertyTable(element) }
             AtomPage.LIFE -> LifePage(state, onEvent)
+            AtomPage.FRONTIER -> FrontierPage(element.atomicNumber, frontier, state.language)
         }
     }
 }
@@ -204,6 +215,39 @@ private fun LifePage(state: AtomUiState, onEvent: (AtomEvent) -> Unit) {
 }
 
 /**
+ * "前沿" (v1.99.0): the research topics that turn on this element, read on its own card. One topic
+ * is open at a time; closed, a topic is its title and its one-line summary.
+ */
+@Composable
+private fun FrontierPage(atomicNumber: Int, topics: List<FrontierTopic>, language: AppLanguage) {
+    var open by rememberSaveable(atomicNumber) { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        topics.forEach { topic ->
+            val expanded = open == topic.id
+            Column(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(PicoTheme.colorScheme.fillTertiary).padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(topic.title.get(language), style = PicoTheme.typography.titleLarge, color = PicoTheme.colorScheme.labelPrimary)
+                Text(topic.tagline.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                topic.prize?.let { Text(it.get(language), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary) }
+                if (expanded) {
+                    listOf(R.string.frontier_what to topic.what, R.string.frontier_why to topic.why, R.string.frontier_open to topic.open).forEach { (heading, text) ->
+                        Text(str(heading), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
+                        Text(text.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    }
+                    Text(str(R.string.frontier_papers), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
+                    topic.papers.forEach { paper -> Text(paper.line, style = PicoTheme.typography.bodyLarge, color = PicoTheme.colorScheme.labelSecondary) }
+                }
+                Button(onClick = { open = if (expanded) null else topic.id }, modifier = NoFocus.height(56.dp)) {
+                    Text(str(if (expanded) R.string.frontier_fold else R.string.frontier_read), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/**
  * Reactions for the chosen level: beginner = junior-school and hand-animated ones (at least three
  * when the element has that many), school = junior + senior, university = everything. A level that
  * would be empty falls through to the next one, so no element loses its list.
@@ -221,7 +265,7 @@ private fun reactionsFor(state: AtomUiState): List<com.example.elementspace.p7c3
     }
 }
 
-private enum class AtomPage { ORBITALS, STRUCTURE, REACTIONS, MOLECULES, LIFE, PROPERTIES }
+private enum class AtomPage { ORBITALS, STRUCTURE, REACTIONS, MOLECULES, LIFE, PROPERTIES, FRONTIER }
 
 /** What the atom is made of; the sections follow the selected view. */
 @Composable

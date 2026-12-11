@@ -139,6 +139,19 @@ class CollideElementsUseCase(
         val metal = listOf(a, b).firstOrNull { it.category in RULE_METALS } ?: return null
         val other = if (metal === a) b else a
         val missing = L10n("这一对的方程式这里还没有收录。", " The equation for this pair is not in the library yet.")
+        if (other.symbol == "S") {
+            // Alkali and alkaline-earth metals have their own equations with sulfur; this is for the others.
+            if (metal.category == ElementCategory.ALKALI_METAL || metal.symbol in RULE_LEFT_OUT || metal.symbol in SULFIDE_LEFT_OUT) return null
+            return CollideResult.ReactsByRule(
+                L10n(
+                    "${metal.nameZh}是金属。硫和氧一样，表现出明显的非金属性：它能氧化金属，生成各种二元硫化物，硫在其中显 −2 价。" + missing.zh,
+                    "${metal.nameEn} is a metal. Like oxygen, sulfur behaves as a distinct nonmetal: it oxidises metals, giving a variety of binary sulfides in which sulfur has the oxidation state 2−." + missing.en,
+                ),
+                OPENSTAX_18_10,
+            )
+        }
+        // The two rules below are stated for the alkali metals and for the d- and f-block only.
+        if (metal.category == ElementCategory.POST_TRANSITION) return null
         if (metal.category == ElementCategory.ALKALI_METAL) {
             if (other.symbol !in ALKALI_PARTNERS) return null
             return CollideResult.ReactsByRule(
@@ -171,7 +184,7 @@ class CollideElementsUseCase(
     }
 
     private companion object {
-        val RULE_METALS = setOf(ElementCategory.ALKALI_METAL, ElementCategory.TRANSITION_METAL, ElementCategory.LANTHANIDE, ElementCategory.ACTINIDE)
+        val RULE_METALS = setOf(ElementCategory.ALKALI_METAL, ElementCategory.TRANSITION_METAL, ElementCategory.POST_TRANSITION, ElementCategory.LANTHANIDE, ElementCategory.ACTINIDE)
         val HALOGENS = setOf("F", "Cl", "Br", "I")
 
         /** §18.1 says "all the nonmetals"; carbon and nitrogen are left to their own answers (my doubt, see the sources file). */
@@ -186,6 +199,13 @@ class CollideElementsUseCase(
             L10n(
                 "OpenStax《Chemistry 2e》第 19.1 节「Occurrence, Preparation, and Properties of Transition Metals and Their Compounds」",
                 "OpenStax, Chemistry 2e, §19.1 (Occurrence, Preparation, and Properties of Transition Metals and Their Compounds)",
+            )
+        /** Sulfides I doubt are made from the elements (gold) or that nobody makes (polonium): left out, no read source either way. */
+        val SULFIDE_LEFT_OUT = setOf("Au", "Po")
+        val OPENSTAX_18_10 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.10 节「Occurrence, Preparation, and Properties of Sulfur」",
+                "OpenStax, Chemistry 2e, §18.10 (Occurrence, Preparation, and Properties of Sulfur)",
             )
         val OPENSTAX_18_1 = L10n("OpenStax《Chemistry 2e》第 18.1 节「Periodicity」", "OpenStax, Chemistry 2e, §18.1 (Periodicity)")
 

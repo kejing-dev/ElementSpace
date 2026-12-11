@@ -87,6 +87,13 @@ class CollideElementsTest {
         val na = hit("P", "Na") as CollideResult.ReactsByRule
         assertTrue(na.why.zh, na.why.zh.contains("钠是碱金属") && na.source.en.contains("§18.1"))
         assertEquals(CollideVerdict.BY_RULE, collideVerdict(na, emptyList()))
+        // v1.99.0: a metal with sulfur, from §18.10.
+        val w = hit("S", "W") as CollideResult.ReactsByRule
+        assertTrue(w.why.zh, w.why.zh.contains("钨是金属") && w.why.zh.contains("二元硫化物") && w.source.en.contains("§18.10"))
+        assertTrue(hit("Bi", "S") is CollideResult.ReactsByRule)
+        assertEquals(CollideResult.NoCommonReaction, hit("Au", "S"))
+        // A post-transition metal is not given the d-block sentence about halogens.
+        assertTrue(hit("Tl", "F") !is CollideResult.ReactsByRule)
         // The library's own equation wins over the rule.
         assertTrue(hit("Fe", "Cl") is CollideResult.Reacts)
         // Left out on purpose: see factory polish/v1.97.0-rule-sources.md.
@@ -97,7 +104,7 @@ class CollideElementsTest {
         val all = elements.values.toList()
         var byRule = 0
         for (i in all.indices) for (j in i + 1 until all.size) if (collide(all[i], all[j]) is CollideResult.ReactsByRule) byRule++
-        assertEquals(119, byRule)
+        assertEquals(159, byRule)
     }
 
     @Test

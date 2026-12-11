@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.elementspace.p7c3a91e4"
         minSdk = 35
         targetSdk = 35
-        versionCode = 115
-        versionName = "1.98.0"
+        versionCode = 116
+        versionName = "1.99.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters.add("arm64-v8a") }
@@ -37,6 +37,11 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // v1.99.0 (QA q15-1): the fonts lie uncompressed in the APK so that AppFonts can map them instead of inflating
+    // 17.8 MB while the app starts. The APK grows by about 6.8 MB.
+    androidResources {
+        noCompress += "ttf"
     }
 }
 

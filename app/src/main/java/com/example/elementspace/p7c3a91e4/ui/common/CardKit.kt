@@ -32,6 +32,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus
@@ -132,32 +134,60 @@ fun PagedCard(
     }
 }
 
+/**
+ * The page tabs of a card. In one row while every label fits its share of it; otherwise in two rows (v1.99.0: the
+ * atom card got a sixth tab, 前沿, and in English "Reactions 47" and "Molecules 116" lost their numbers: a label that
+ * does not fit wraps, and the second line is not shown).
+ */
 @Composable
 fun CardTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    Layout(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(PicoTheme.colorScheme.fillTertiary).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        tabs.forEachIndexed { index, label ->
-            val on = index == selected
-            Box(
-                modifier =
-                    Modifier.weight(1f)
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(if (on) PicoTheme.colorScheme.fillPrimary.copy(alpha = 0.9f) else Color.Transparent)
-                        .then(NoFocus)
-                        .clickable { onSelect(index) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    label,
-                    style = PicoTheme.typography.titleSmall,
-                    // The selected pill is dark, so its label is white (v1.5.0 headset: dark text vanished on it).
-                    color = if (on) Color.White else PicoTheme.colorScheme.labelSecondary,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                )
+        content = {
+            tabs.forEachIndexed { index, label ->
+                val on = index == selected
+                Box(
+                    modifier =
+                        Modifier.height(52.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(if (on) PicoTheme.colorScheme.fillPrimary.copy(alpha = 0.9f) else Color.Transparent)
+                            .then(NoFocus)
+                            .clickable { onSelect(index) }
+                            .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        style = PicoTheme.typography.titleSmall,
+                        // The selected pill is dark, so its label is white (v1.5.0 headset: dark text vanished on it).
+                        color = if (on) Color.White else PicoTheme.colorScheme.labelSecondary,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        val gap = 4.dp.roundToPx()
+        val count = measurables.size
+        val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+        val perRow = if (count <= 1 || (constraints.maxWidth - gap * (count - 1)) / count >= widest) count.coerceAtLeast(1) else (count + 1) / 2
+        val rows = measurables.chunked(perRow)
+        val placed =
+            rows.map { row ->
+                val each = ((constraints.maxWidth - gap * (row.size - 1)) / row.size).coerceAtLeast(0)
+                row.map { it.measure(Constraints.fixedWidth(each)) }
+            }
+        val tall = placed.sumOf { row -> row.maxOfOrNull { it.height } ?: 0 } + gap * (placed.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, tall) {
+            var y = 0
+            placed.forEach { row ->
+                var x = 0
+                row.forEach { tab ->
+                    tab.placeRelative(x, y)
+                    x += tab.width + gap
+                }
+                y += (row.maxOfOrNull { it.height } ?: 0) + gap
             }
         }
     }

@@ -71,6 +71,10 @@ object WindowPlacer {
         covered = navigator != null && windows.isNotEmpty()
     }
 
+    /** The Volume that stands straight ahead, in front of the table window, as (window id, tag); null when none does. */
+    @Synchronized
+    fun front(): Pair<String, String>? = if (covered) null else windows.entries.firstOrNull { it.value.slot == 0 }?.let { it.value.id to it.key }
+
     /** True when some Volume stands straight ahead, in front of the table window. */
     @Synchronized
     fun anyFront(): Boolean = !covered && windows.values.any { it.slot == 0 }

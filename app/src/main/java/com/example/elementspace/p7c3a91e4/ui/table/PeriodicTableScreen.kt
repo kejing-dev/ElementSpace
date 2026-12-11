@@ -83,6 +83,13 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         viewModel.onEvent(PeriodicTableEvent.AuxWindowHandled)
     }
 
+    // QA q15-5: 前沿 opened while a Volume stands in front of the table. The system dims the table then, and the
+    // Volume's model stands in front of the text of the card. The Volume in front is closed; parked ones stay.
+    LaunchedEffect(state.frontierOpen) {
+        if (!state.frontierOpen) return@LaunchedEffect
+        WindowPlacer.front()?.let { (id, tag) -> runCatching { navigator.closeWindowContainer(id, tag) } }
+    }
+
     // First launch only: a card with three things to try (v1.7.0).
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("element_space", android.content.Context.MODE_PRIVATE)

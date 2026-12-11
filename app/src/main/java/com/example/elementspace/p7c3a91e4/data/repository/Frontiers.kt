@@ -1389,8 +1389,8 @@ object Frontiers {
                 tagline = L10n("模拟表明，相对论效应把汞的熔点降低了 105 K。", "Simulations show that relativistic effects lower the melting point of mercury by 105 K."),
                 prize = null,
                 what = L10n(
-                    "汞是常温下呈液态的金属。它的熔点为什么这么低，论文称之为一个「老问题」。2013 年，研究者用蒙特卡罗方法模拟了大块的汞；模拟用的 diatomic-in-molecule 方法，来自对 Hg₂ 基态和激发态的精确相对论计算。",
-                    "Mercury is a metal that is liquid at room temperature. Why its melting point is so low is, the paper says, an old problem. In 2013 researchers simulated bulk mercury by the Monte Carlo method, using the diatomic-in-molecule method derived from accurate relativistic calculations of the ground and excited states of Hg₂.",
+                    "汞的熔点为什么这么低，论文称之为一个「老问题」。2013 年，研究者用蒙特卡罗方法模拟了大块的汞；模拟用的 diatomic-in-molecule 方法，来自对 Hg₂ 基态和激发态的精确相对论计算。",
+                    "Why mercury melts at so low a temperature is, the paper says, an old problem. In 2013 researchers simulated bulk mercury by the Monte Carlo method, using the diatomic-in-molecule method derived from accurate relativistic calculations of the ground and excited states of Hg₂.",
                 ),
                 why = L10n(
                     "结果是：相对论效应使大块汞的熔点降低了 105 K。",

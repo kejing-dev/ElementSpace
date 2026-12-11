@@ -79,6 +79,9 @@ object AtomLetter {
     /** See [lettered]. */
     const val ROOM = 1.2f
 
+    /** See [lettered]: heights of the viewer's eyes above the middle of the Volume, scene units (the viewer is [VIEWER] away, so 0.35 is about ten degrees). */
+    val EYES = listOf(0f, 0.35f, -0.35f)
+
     /**
      * [uncovered] as the viewer sees it. [seen]: each atom in scene units, turned as the picture opens, the middle of the
      * Volume at the origin; [planes]: the height of each label plane and [balls]: the radius of each ball, scene units.
@@ -87,7 +90,12 @@ object AtomLetter {
      */
     fun lettered(texts: List<String>, seen: List<Vec3>, planes: List<Float>, balls: List<Float>): Set<Int> {
         val near = seen.map { VIEWER / (VIEWER - it.z).coerceAtLeast(0.2f) }
-        return uncovered(seen.mapIndexed { i, p -> Vec3(p.x * near[i], p.y * near[i], p.z) }, texts.indices.map { half(texts[it], planes[it] * near[it] * ROOM) }, balls.indices.map { balls[it] * near[it] })
+        val half = texts.indices.map { half(texts[it], planes[it] * near[it] * ROOM) }
+        val wide = balls.indices.map { balls[it] * near[it] }
+        // QA q15-2: with the eyes taken to be level with the middle of the Volume, two letters at the foot of the Al₄C₃
+        // cell still touched ("AlC"). Where the eyes are is not known, so a letter is kept only when it is clear from
+        // every height in [EYES]: seen from higher up, what is nearer moves down the picture, and the other way round.
+        return EYES.map { eye -> uncovered(seen.mapIndexed { i, p -> Vec3(p.x * near[i], eye + (p.y - eye) * near[i], p.z) }, half, wide) }.reduce { all, one -> all intersect one }
     }
 
     /** Width and height of the letters of [text] on a ball of [radius], scene units. */

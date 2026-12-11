@@ -2,6 +2,8 @@ package com.example.elementspace.p7c3a91e4.ui.theme
 
 import android.content.Context
 import android.graphics.Typeface
+import android.os.SystemClock
+import android.util.Log
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontStyle
 import androidx.compose.ui.text.font.AndroidFont
@@ -10,9 +12,13 @@ import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
+import java.io.FileInputStream
 import java.nio.ByteBuffer
+import java.nio.MappedByteBuffer
+import java.nio.channels.FileChannel
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.FutureTask
 
 /**
@@ -40,6 +46,8 @@ object AppFonts {
     private val families = ConcurrentHashMap<AppLanguage, FutureTask<FontFamily?>>()
 
     /** The reading that the thread of [warm] does: nobody else runs it. */
+    private val mapped = CopyOnWriteArrayList<MappedByteBuffer>()
+
     @Volatile
     private var warming: FutureTask<FontFamily?>? = null
 
@@ -65,14 +73,21 @@ object AppFonts {
     fun warm(context: Context, language: AppLanguage) {
         val task = task(context.applicationContext, language)
         warming = task
-        Thread({ task.run() }, "warm-fonts").apply { isDaemon = true }.start()
+        Thread({
+            val from = SystemClock.uptimeMillis()
+            val cpu = SystemClock.currentThreadTimeMillis()
+            task.run()
+            val ready = SystemClock.uptimeMillis()
+            // The typefaces are usable now. Bring the mapped pages into memory here, so that laying out the first text
+            // does not wait for the disk on the main thread.
+            mapped.forEach { runCatching { it.load() } }
+            Log.i("ElementSpaceStart", "font of $language ready in ${ready - from} ms, in memory after ${SystemClock.uptimeMillis() - from} ms (${SystemClock.currentThreadTimeMillis() - cpu} ms of processor time)")
+        }, "warm-fonts").apply { isDaemon = true }.start()
     }
 
     private fun load(context: Context, file: String): FontFamily? =
         runCatching {
-            val bytes = context.assets.open("fonts/$file").use { it.readBytes() }
-            val buffer = ByteBuffer.allocateDirect(bytes.size).put(bytes)
-            buffer.flip()
+            val buffer = map(context, file) ?: read(context, file)
             // One typeface per weight, all on the same buffer; Compose picks among them by weight as it did before.
             FontFamily(
                 WEIGHTS.map { weight ->
@@ -82,6 +97,27 @@ object AppFonts {
                 }
             )
         }.getOrNull()
+
+    /**
+     * The font file as it lies in the APK, mapped into memory (v1.99.0, QA q15-1). The fonts are stored uncompressed
+     * (`noCompress` in build.gradle.kts), so nothing is inflated and nothing is copied: until v1.98.0 the warm-up thread
+     * inflated the 17.8 MB Chinese font into a byte array and copied that into a second buffer, about 90 ms of processor
+     * time on the emulator, during the very message in which the system starts the app and the SDK starts its runtime.
+     * Null when the file is compressed after all (a build without `noCompress`); [read] is used then.
+     */
+    private fun map(context: Context, file: String): ByteBuffer? =
+        runCatching {
+            context.assets.openFd("fonts/$file").use { fd ->
+                FileInputStream(fd.fileDescriptor).channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength).also { mapped += it }
+            }
+        }.getOrNull()
+
+    private fun read(context: Context, file: String): ByteBuffer {
+        val bytes = context.assets.open("fonts/$file").use { it.readBytes() }
+        val buffer = ByteBuffer.allocateDirect(bytes.size).put(bytes)
+        buffer.flip()
+        return buffer
+    }
 
     /** A font whose typeface is already made: Compose has nothing to load. Equal when file and weight are, so its caches hit. */
     private class ReadyFont(private val file: String, override val weight: FontWeight, val typeface: Typeface) :
