@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 49 topics since v1.65.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 59 topics since v1.91.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09). Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0 on 2026-12-11). The three of v1.91.0 say only what the abstract of their paper says, as read in PubMed. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1220,6 +1220,72 @@ object Frontiers {
                 ),
                 elements = listOf(6, 1),
                 papers = listOf(Paper("Shimajiri, Kawaguchi, Suzuki, Ishigaki", "Direct evidence for a carbon–carbon one-electron σ-bond", "Nature 634, 347–351", 2024, "10.1038/s41586-024-07965-1")),
+            ),
+            FrontierTopic(
+                id = "lithium_sulfur",
+                title = L10n("锂硫电池：把不导电的硫关进碳的孔道里", "Lithium–sulphur batteries: insulating sulphur held in channels of carbon"),
+                tagline = L10n("理论上能量密度可达普通锂离子电池的五倍，难处是硫不导电，中间产物还会溜走。", "In theory up to five times the energy density of ordinary lithium-ion cells; the trouble is that sulphur does not conduct and its intermediates escape."),
+                prize = null,
+                what = L10n(
+                    "锂硫电池的正极是硫。硫是绝缘体，充放电时还会生成多硫化物——一类个头较大的阴离子，会从电极里扩散出去。2009 年，加拿大滑铁卢大学的研究组把硫填进一种导电的介孔碳的孔道里：碳骨架把硫限制在孔道内生长，给不导电的硫提供了电接触，Li⁺ 仍然能进能出。再在碳的表面接上一层聚合物，减慢多硫化物向电极外扩散，反应就进行得更完全。这样做出的正极，可逆容量最高达到 1320 mA·h/g。",
+                    "The cathode of a lithium–sulphur battery is sulphur. Sulphur is an insulator, and during charge and discharge it forms polysulphides, rather large anions that diffuse out of the electrode. In 2009 a group at the University of Waterloo in Canada filled the channels of a conductive mesoporous carbon with sulphur: the carbon framework confines the sulphur as it grows inside the channels and gives the insulating sulphur its electrical contact, while Li⁺ can still get in and out. A polymer put on the carbon surface then slows the diffusion of the polysulphides out of the electrode, so that the reaction goes further towards completion. Cathodes made this way reached reversible capacities of up to 1,320 mA h g⁻¹.",
+                ),
+                why = L10n(
+                    "按论文的说法，锂硫电池已经被研究了二十多年，因为它有望达到很高的质量比容量，理论能量密度最高可以是常规锂离子电池的五倍。这种把活性物质装进有序导电骨架的组装办法简单，也能推广到许多别的电极材料上。",
+                    "In the paper's words, the lithium–sulphur battery had been under intense scrutiny for over two decades because it offers the possibility of high capacity for its weight and of theoretical energy densities up to a factor of five beyond conventional lithium-ion systems. Packing the active material into an ordered conducting framework is simple to do and can be extended to many other electrode materials.",
+                ),
+                open = L10n(
+                    "孔道为什么能留住多硫化物（扩散受阻，加上碳的吸附），作者自己说的是「推测」。这是 2009 年的结果；此后的进展不在这篇论文里，这里不写。",
+                    "Why the channels hold the polysulphides back (hindered diffusion, together with sorption on the carbon) is, in the authors' own word, something they speculate. This is a result of 2009; what has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(16, 3, 6),
+                papers = listOf(Paper("Ji, Lee, Nazar", "A highly ordered nanostructured carbon–sulphur cathode for lithium–sulphur batteries", "Nature Materials 8, 500–506", 2009, "10.1038/nmat2460")),
+            ),
+            FrontierTopic(
+                id = "semaglutide",
+                title = L10n("司美格鲁肽：让一个多肽药一周只打一针", "Semaglutide: a peptide drug made to last a week"),
+                tagline = L10n("给多肽接上一条脂肪酸链，让它搭着血液里的白蛋白慢慢走。", "A fatty acid chain on the peptide lets it ride on the albumin in the blood."),
+                prize = null,
+                what = L10n(
+                    "利拉鲁肽是一种接了脂肪酸链的 GLP-1（胰高血糖素样肽-1）类似物，进入体内后会和血清白蛋白结合，获批用于治疗糖尿病和肥胖，每天注射一次。诺和诺德公司的研究组想把它改成一周一次，办法是提高分子对白蛋白的亲和力，并让它完全不被代谢降解。他们发现关键在两处：脂肪酸那一段，以及把它连到 GLP-1 上的连接方式。最后选中的分子就是司美格鲁肽：和人的 GLP-1 相比换了两个氨基酸（第 8 位换成 Aib，第 34 位换成精氨酸），并在第 26 位的赖氨酸上接了侧链。",
+                    "Liraglutide is a GLP-1 (glucagon-like peptide-1) analogue carrying a fatty acid chain; in the body it binds to serum albumin, and it is approved for the treatment of diabetes and of obesity, injected once a day. A group at Novo Nordisk set out to turn it into a once-weekly drug by raising the molecule's affinity for albumin and making it fully stable against metabolic degradation. Two things turned out to be key: the fatty acid part, and the chemistry that links it to GLP-1. The molecule chosen in the end is semaglutide: compared with human GLP-1 it has two amino acids replaced (Aib at position 8, arginine at position 34) and carries its side chain on the lysine at position 26.",
+                ),
+                why = L10n(
+                    "司美格鲁肽和 GLP-1 受体的亲和力（0.38 nM）降到了利拉鲁肽的三分之一左右，对白蛋白的亲和力却提高了。在小型猪身上，静脉注射后它的血浆半衰期是 46.1 小时，皮下注射后的平均滞留时间是 63.6 小时。和靶点结合得没那么紧了，在体内停留的时间却长得多。",
+                    "Semaglutide's affinity for the GLP-1 receptor (0.38 nM) is about three times lower than liraglutide's, while its affinity for albumin is higher. In mini-pigs its plasma half-life was 46.1 hours after intravenous dosing and its mean residence time 63.6 hours after dosing under the skin. It grips its target less tightly and yet stays in the body far longer.",
+                ),
+                open = L10n(
+                    "论文发表时（2015 年），司美格鲁肽正在做三期临床试验。它后来的临床结果不在这篇论文里，这里不写。",
+                    "When the paper appeared, in 2015, semaglutide was in phase 3 clinical testing. Its later clinical results are not in this paper and are not told here.",
+                ),
+                elements = listOf(7, 6, 8),
+                papers =
+                    listOf(
+                        Paper(
+                            "Lau, Bloch, Schäffer, Pettersson, Spetzler, Kofoed, Madsen, Knudsen, McGuire, Steensgaard, Strauss, Gram, Knudsen, Nielsen, Thygesen, Reedtz-Runge, Kruse",
+                            "Discovery of the Once-Weekly Glucagon-Like Peptide-1 (GLP-1) Analogue Semaglutide", "Journal of Medicinal Chemistry 58, 7370–7380", 2015, "10.1021/acs.jmedchem.5b00726",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "malleable_networks",
+                title = L10n("可重塑的交联塑料：像玻璃一样能烧软了再加工", "Malleable cross-linked plastics: worked and welded like glass"),
+                tagline = L10n("交联网络里的键互相交换位置，材料不溶解，却可以加热重新塑形。", "The bonds of the network swap places: the material does not dissolve, yet it can be reshaped when heated."),
+                prize = null,
+                what = L10n(
+                    "永久交联的材料力学性能出色、耐溶剂，但一旦做成就不能再加工、再塑形。没有交联的聚合物，或者交联可以解开的聚合物，能加工，却会被溶剂溶解。2011 年，巴黎的一个研究组设计了一种环氧树脂网络：它靠交换反应改变网络的连接方式，而不发生解聚。结果这种材料既不溶解，又可以加工。",
+                    "Permanently cross-linked materials have outstanding mechanical properties and resist solvents, but once made they cannot be processed or reshaped. Polymers without cross-links, or with cross-links that can come apart, can be processed, but they dissolve. In 2011 a group in Paris designed epoxy networks that rearrange the way they are connected by exchange reactions, without depolymerising. The result is insoluble and processable at once.",
+                ),
+                why = L10n(
+                    "一般的有机物和聚合物，黏度在玻璃化转变附近会突然变化；这种网络的黏度却像石英玻璃那样随温度平缓地变化。所以它可以像玻璃一样，局部加热后锻打、焊接，不用模具就做出复杂的物件。",
+                    "The viscosity of ordinary organic compounds and polymers changes abruptly near the glass transition; the viscosity of these networks changes gradually with temperature, as that of vitreous silica does. Like silica, therefore, the material can be wrought and welded by local heating into complex objects without moulds.",
+                ),
+                open = L10n(
+                    "作者说这个想法容易放大生产，也能推广到别的化学反应上。这是 2011 年的说法；后来做到了哪一步不在这篇论文里，这里不写。",
+                    "The authors say the concept can readily be scaled up and generalised to other chemistries. That was said in 2011; how far it has been taken since is not in this paper and is not told here.",
+                ),
+                elements = listOf(6, 8),
+                papers = listOf(Paper("Montarnal, Capelot, Tournilhac, Leibler", "Silica-Like Malleable Materials from Permanent Organic Networks", "Science 334, 965–968", 2011, "10.1126/science.1212648")),
             ),
         )
 

@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.91.0 (branch `next`, 2026-12-11): three frontier topics
+
+Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **Three new topics in 前沿 / Frontier** (59 in all): `lithium_sulfur` (sulphur held in the channels of a mesoporous carbon; Ji, Lee, Nazar, Nature Materials 2009), `semaglutide` (how a once-daily peptide drug was redesigned to last a week; Lau et al., J. Med. Chem. 2015), `malleable_networks` (cross-linked epoxy networks that can be reshaped like glass; Montarnal et al., Science 2011). Sulphur's element card now has a topic.
+- **Written from the abstracts only.** Each DOI was resolved in Crossref and its abstract read in PubMed on 2026-12-11 (script: factory `polish/doi-abstract.py`); the papers themselves were not read. Every sentence on the three cards goes back to the abstract, quoted in full in the factory's `polish/v1.91.0-frontier-sources.md` together with the few words that are mine. The `open` field of these three does not describe later progress: it says what the paper cannot tell. The word "vitrimer" is not on the card because it is not in the abstract.
+- **No 3D models** for the three topics (`models` is empty). Counted in `Frontiers.kt`: 24 of the 59 topics have `models`, 4 have `forms`, 32 have neither.
+- **Tests**: 228. `FrontiersTest` counts 59 and checks that sulphur finds its topic.
+- **Looked at on emulator-5562**: the three cards in Chinese and in English (`polish/v1.91.0-frontier-cards.jpg`, cropped; one whole card in `polish/v1.91.0-frontier-semaglutide-zh.jpg`), and that the app starts. Not looked at: the topic list, the topic buttons on the element cards, real taps. One 334 ms busy period was logged before the first card opened (start-up); none while the cards were open.
+- **Looked up and left for later** (no abstract read yet): direct air capture (Keith et al., Joule 2018), lutetium-177 PSMA therapy (Sartor et al., NEJM 2021).
+
 ## v1.90.0 (branch `next`, 2026-12-11): conjugate addition
 
 Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
