@@ -3,6 +3,9 @@ package com.example.elementspace.p7c3a91e4.domain.usecase
 import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
 import com.example.elementspace.p7c3a91e4.domain.model.Skeleton
+import com.example.elementspace.p7c3a91e4.domain.model.Vec3
+import com.example.elementspace.p7c3a91e4.ui.molecule.components.AngleTags
+import com.example.elementspace.p7c3a91e4.ui.molecule.components.ModelFit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -10,6 +13,9 @@ import org.junit.Test
 
 class GroupLabelAnchorTest {
     private val library = BundledMoleculeRepository().all()
+
+    /** The lowest atom centre as it is seen when the Volume opens. */
+    private fun lowest(m: Molecule) = m.atoms.minOf { GroupLabelAnchor.seen(it.position).y }
 
     private fun anchor(m: Molecule, name: String) = GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(name), under = m.skeleton == Skeleton.COMPLEX)
 
@@ -40,9 +46,55 @@ class GroupLabelAnchorTest {
         val name = ethanol.group!!.zh
         val at = anchor(ethanol, name)!!
         // Beside the hydroxyl group, not under the molecule.
-        assertTrue("$at", at.y > ethanol.atoms.minOf { it.position.y })
+        assertTrue("$at", GroupLabelAnchor.seen(at).y > lowest(ethanol))
         assertNull(GroupLabelAnchor.of(ethanol.atoms.map { it.copy(group = false) }))
-        assertEquals(ethanol.atoms.minOf { it.position.y } - GroupLabelAnchor.BELOW, GroupLabelAnchor.of(ethanol.atoms, under = true)!!.y, 1e-4f)
+        assertEquals(lowest(ethanol) - GroupLabelAnchor.BELOW, GroupLabelAnchor.seen(GroupLabelAnchor.of(ethanol.atoms, under = true)!!).y, 1e-4f)
+        // Turning a point into the opening view and back gives the point.
+        val p = Vec3(1.2f, -0.7f, 2.5f)
+        val back = GroupLabelAnchor.unseen(GroupLabelAnchor.seen(p))
+        assertTrue("$back", (back - p).length() < 1e-4f)
+    }
+
+    @Test
+    fun `no group name reaches the side card when the Volume opens, in either language`() {
+        // QA round 13, q13-2: "The outer sulfur atom" of thiosulfate ran under the card and read "The outer su".
+        val named = library.filter { it.group != null && it.atoms.any { a -> a.group } }
+        var beside = 0
+        val tooLong = ArrayList<String>()
+        named.forEach { m ->
+            val scale = ModelFit.scale(listOf(m to Vec3.ZERO))
+            val room = GroupLabelAnchor.room(scale)
+            val tall = GroupLabelAnchor.height(scale)
+            val tags = AngleTags.of(m, AtomLetter.LEAST / scale).map { it.second }
+            // A capital letter of the name is at least half a degree high, however small the molecule is drawn.
+            assertTrue("${m.id} $tall", tall * scale * AtomLetter.GLYPH * AtomLetter.DEGREES_PER_UNIT >= 0.6f)
+            listOf(m.group!!.zh, m.group!!.en).forEach { name ->
+                val half = GroupLabelAnchor.halfWidth(name, tall)
+                val at = GroupLabelAnchor.of(m.atoms, half, under = m.skeleton == Skeleton.COMPLEX, room = room, height = tall, roomLeft = GroupLabelAnchor.roomLeft(scale), tags = tags)!!
+                assertTrue("${m.id} \"$name\" ends at ${GroupLabelAnchor.seenX(at) + half} of $room", GroupLabelAnchor.seenX(at) + half <= room + 1e-3f)
+                assertTrue("${m.id} \"$name\" at $at", GroupLabelAnchor.clear(at, half, m.atoms, tall, tags))
+                // And it does not start left of the Volume (which ends at 1.09 scene units), unless it is too long for both limits.
+                val fits = 2f * half <= room + GroupLabelAnchor.roomLeft(scale)
+                assertTrue("${m.id} \"$name\" starts at ${(GroupLabelAnchor.seenX(at) - half) * scale}", !fits || (GroupLabelAnchor.seenX(at) - half) * scale >= -GroupLabelAnchor.LEFT - 1e-3f)
+                if (!fits) tooLong += "${m.id}:$name"
+                if (GroupLabelAnchor.seen(at).y > lowest(m)) beside++
+            }
+        }
+        // The rule did not send everything under the molecule: where the group is at the right-hand end, the name goes
+        // above or below the group (74 of 230 stand beside their group; 82 would without the card).
+        assertTrue("$beside of ${named.size * 2}", beside >= 60)
+        assertEquals("names wider than the room between the Volume's left edge and the card", emptyList<String>(), tooLong)
+        val thiosulfate = library.first { it.id == "thiosulfate" }
+        val scale = ModelFit.scale(listOf(thiosulfate to Vec3.ZERO))
+        val room = GroupLabelAnchor.room(scale)
+        // A small ion is drawn large: its name keeps the height it always had.
+        assertEquals(GroupLabelAnchor.HEIGHT, GroupLabelAnchor.height(scale), 0f)
+        val name = thiosulfate.group!!.en
+        // Without the rule the name ends well past the room there is; with it, it is under the ion.
+        val before = anchor(thiosulfate, name)!!
+        assertTrue(GroupLabelAnchor.seenX(before) + GroupLabelAnchor.halfWidth(name) > room)
+        val after = GroupLabelAnchor.of(thiosulfate.atoms, GroupLabelAnchor.halfWidth(name), room = room)!!
+        assertTrue(GroupLabelAnchor.seen(after).y < lowest(thiosulfate))
     }
 
     @Test

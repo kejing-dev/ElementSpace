@@ -517,7 +517,7 @@ object ElementReactions {
         Row("os_2", "Os + 2Cl2 = OsCl4", "high", "cr", "G 第 25 章「Osmium」", "高温下生成 OsCl₄", "At high temperature: OsCl₄"),
         Row("ir_1", "Ir + O2 = IrO2", "high", "cr", "G 第 26 章「Iridium」", "最耐腐蚀的金属之一，红热才氧化", "Among the most corrosion-resistant metals; oxidises red-hot"),
         Row("ir_2", "2Ir + 3Cl2 = 2IrCl3", "high", "cr", "G 第 26 章「Iridium」", "约 600 ℃ 时生成 IrCl₃", "At about 600 °C: IrCl₃"),
-        Row("pt_1", "Pt + 4HNO3 + 6HCl = H2PtCl6 + 4NO2 + 4H2O", "", "r", "G 第 27 章「Platinum」", "铂只溶于王水", "Platinum dissolves only in aqua regia"),
+        Row("pt_1", "Pt + 4HNO3 + 6HCl = H2[PtCl6] + 4NO2 + 4H2O", "", "r", "G 第 27 章「Platinum」", "铂只溶于王水", "Platinum dissolves only in aqua regia"),
         Row("pt_2", "Pt + Cl2 = PtCl2", "heat", "cr", "G 第 27 章「Platinum」", "约 500 ℃ 时生成橄榄绿色的 PtCl₂；常温下铂不和氯气反应", "At about 500 °C: olive-green PtCl₂; platinum does not react with chlorine at room temperature"),
         Row("pt_3", "Pt + 3F2 = PtF6", "high", "cr", "G 第 27 章「Platinum」", "铂丝在氟气中燃烧，生成深红色、极易挥发的 PtF₆", "Platinum wire burns in fluorine to dark-red, very volatile PtF₆"),
         Row("au_1", "Au + HNO3 + 4HCl = HAuCl4 + NO + 2H2O", "", "r", "G 第 28 章「Gold」", "金溶于王水，溶液呈黄色", "Gold dissolves in aqua regia; yellow solution"),

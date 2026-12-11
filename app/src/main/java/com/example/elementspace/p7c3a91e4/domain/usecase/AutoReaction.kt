@@ -200,7 +200,7 @@ object AutoReaction {
         fun idx(a: Atom) = atoms.indexOf(a)
 
         /** [boundFirst]: the first oxygen of the ring is the one an oxoanion is bound through (it points at the metal), so no H goes on it. */
-        fun place(list: List<Atom>, centre: Atom?, origin: Vec3, start: Float, spread: Float, boundFirst: Boolean = false) {
+        fun place(list: List<Atom>, centre: Atom?, origin: Vec3, start: Float, spread: Float, boundFirst: Boolean = false, tied: Boolean = false) {
             val hs = list.filter { it.symbol == "H" && it != centre }
             val metalsOnO = if (centre != null && list.any { it.symbol == "O" && it != centre }) list.filter { it != centre && it.symbol != "O" && it.symbol != "H" && it.symbol !in NONMETALS } else emptyList()
             val ring = list.filter { it != centre && it.symbol != "H" && it !in metalsOnO }
@@ -214,7 +214,7 @@ object AutoReaction {
                     // A full circle starts on the x axis (CO₂ lies flat); a half fan is centred on its direction.
                     val t = start + spread * (k + if (spread > 6f) 0f else 0.5f) / around.size
                     a.p = origin + Vec3(cos(t), sin(t), 0f) * (if (a.symbol == "H") BOND_H else BOND)
-                    if (!a.loose) bonds += idx(centre) to idx(a)
+                    if (!a.loose || tied) bonds += idx(centre) to idx(a)
                 }
                 if (hOnCentre) return
             } else if (ring.isNotEmpty()) {
@@ -264,7 +264,8 @@ object AutoReaction {
             }
         }
 
-        val main = atoms.filter { it.group == 0 }
+        // An ion outside the square brackets is put down last, where there is room (v1.85.0).
+        val main = atoms.filter { it.group == 0 && !it.loose }
         val groups = atoms.filter { it.group > 0 }.groupBy { it.group }.values.toList()
         val centre = centreOf(main)
         place(main, centre, Vec3.ZERO, 0f, 2f * PI.toFloat())
@@ -272,7 +273,9 @@ object AutoReaction {
             val t = (PI / 2).toFloat() + 2f * PI.toFloat() * (k + 0.5f) / groups.size
             val dir = Vec3(cos(t), sin(t), 0f)
             val anchor = (centre ?: main.minByOrNull { (it.p - dir * 10f).length() })
-            val gc = centreOf(g) ?: g.first { it.symbol != "H" }
+            // Cyanide holds a metal through its carbon (v1.85.0: it used to be drawn C–N–metal).
+            val cyanide = g.size == 2 && g.map { it.symbol }.toSet() == setOf("C", "N")
+            val gc = if (cyanide) g.first { it.symbol == "C" } else centreOf(g) ?: g.first { it.symbol != "H" }
             // Oxoanions (NO₃, HCO₃) bind through an oxygen; OH, NH₄ and CO through their centre.
             val oxo = g.count { it.symbol == "O" } >= 3 && gc.symbol != "O"
             val via =
@@ -288,10 +291,41 @@ object AutoReaction {
                 }
             if (anchor != null) bonds += idx(anchor) to idx(via)
         }
+        // v1.85.0 (QA q13-1): an ion written outside the brackets used to take a place on the ring round the centre, which
+        // could be the very spot a ligand group was put (Na on top of a CN of Na[Au(CN)2]); two atoms nearly on top of each
+        // other made every ball of the picture shrink to half size. It now stands in the nearest free spot, with no bond.
+        val settled = atoms.filter { !it.loose }.toMutableList()
+        val outside = atoms.filter { it.loose }
+        val anion = if (outside.size > 1) centreOf(outside)?.takeIf { c -> outside.any { it.symbol == "O" && it !== c } } else null
+        if (anion != null) {
+            // A counter-ion of several atoms (the sulfate of [Cu(NH3)4]SO4) is one cluster with its own bonds, a bond length clear of the complex.
+            place(outside, anion, freeSpot(settled.map { it.p }, LOOSE_CLEAR + BOND), 0f, 2f * PI.toFloat(), tied = true)
+        } else {
+            outside.forEach { ion ->
+                ion.p = freeSpot(settled.map { it.p }, LOOSE_CLEAR)
+                settled += ion
+            }
+        }
         // Centre the unit.
         val mid = atoms.fold(Vec3.ZERO) { a, b -> a + b.p } * (1f / atoms.size)
         atoms.forEach { it.p = it.p - mid }
         return Unit(atoms, bonds)
+    }
+
+    /** Closest any other atom of the unit comes to a loose ion, ångström: two of the largest balls at full size, with air. */
+    private const val LOOSE_CLEAR = 1.4f
+
+    /** The nearest point to the origin, from one bond out, that is [clear] from every atom in [taken]; above the centre first, then to either side. */
+    private fun freeSpot(taken: List<Vec3>, clear: Float): Vec3 {
+        for (step in 0..60) {
+            val r = BOND + 0.25f * step
+            for (k in 0 until 24) {
+                val t = (PI / 2).toFloat() + (if (k % 2 == 0) k / 2 else -(k + 1) / 2) * (PI / 12).toFloat()
+                val p = Vec3(cos(t), sin(t), 0f) * r
+                if (taken.all { (it - p).length() >= clear }) return p
+            }
+        }
+        error("no room for a loose ion")
     }
 
     private fun direction(v: Vec3): Vec3 = if (v.length() < 1e-4f) Vec3(0f, 1f, 0f) else v * (1f / v.length())
@@ -299,13 +333,11 @@ object AutoReaction {
     private class Placed(val unit: Unit, val offset: Vec3)
 
     /**
-     * Units in rows of [perRow], packed by radius and centred on the origin. Both sides of the
+     * Units row by row, each row centred on the origin. Both sides of the
      * equation are drawn in the same place (v1.18.0): the atoms regroup where they are, so the
      * picture can be twice as large as when products stood beside the reactants.
      */
-    private fun side(terms: List<Term>, perRow: Int): List<Placed> {
-        val units = terms.flatMap { t -> List(t.coefficient) { unit(t.formula) } }
-        val rows = units.chunked(perRow)
+    private fun stack(rows: List<List<Unit>>): List<Placed> {
         val heights = rows.map { r -> 2f * r.maxOf { it.halfHeight } + GAP }
         val widths = rows.map { r -> r.sumOf { (2f * it.halfWidth + GAP).toDouble() }.toFloat() - GAP }
         var y = heights.sum() / 2f
@@ -322,6 +354,23 @@ object AutoReaction {
         return out
     }
 
+    /** Rows no wider than [limit] ångström: a row takes units until the next one would not fit (v1.85.0). */
+    private fun flow(units: List<Unit>, limit: Float): List<List<Unit>> {
+        val rows = ArrayList<MutableList<Unit>>()
+        var width = 0f
+        units.forEach { u ->
+            val w = 2f * u.halfWidth
+            if (rows.isEmpty() || width + GAP + w > limit + 1e-3f) {
+                rows += mutableListOf(u)
+                width = w
+            } else {
+                rows.last() += u
+                width += GAP + w
+            }
+        }
+        return rows
+    }
+
     /** Width and height one side needs, with step 3's spread ([spread] = APART for reactants). */
     private fun extent(placed: List<Placed>, spread: Float): Pair<Float, Float> {
         val all = placed.flatMap { pl -> pl.unit.atoms.map { pl.offset + it.p * spread } }
@@ -330,12 +379,22 @@ object AutoReaction {
 
     /** The row length that lets the side be drawn largest in the WIDTH x HEIGHT window. */
     private fun bestSide(terms: List<Term>, spread: Float): List<Placed> {
-        val best = (1..4).map { side(terms, it) }.maxBy { placed -> extent(placed, spread).let { (w, h) -> min(WIDTH / w, HEIGHT / h) } }
+        val units = terms.flatMap { t -> List(t.coefficient) { unit(t.formula) } }
+        // Rows of one to four units, as before; then (v1.85.0, QA q13-1) rows filled by width, which is what lets two long
+        // units share a row while four short ones share the next. The first of equally good layouts wins, so a picture
+        // that rows of equal count already drew as large as it can be is unchanged.
+        val widest = units.maxOf { 2f * it.halfWidth }
+        val total = units.sumOf { (2f * it.halfWidth + GAP).toDouble() }.toFloat() - GAP
+        val layouts = ((1..4).map { units.chunked(it) } + (0..FLOW_TRIES).map { k -> flow(units, widest + (total - widest) * k / FLOW_TRIES) }).distinct()
+        val best = layouts.map(::stack).maxBy { placed -> extent(placed, spread).let { (w, h) -> min(WIDTH / w, HEIGHT / h) } }
         // Centre on the atoms themselves: rows are packed by radius, which is not where the atoms end.
         val all = best.flatMap { pl -> pl.unit.atoms.map { pl.offset + it.p * spread } }
         val mid = Vec3((all.maxOf { it.x } + all.minOf { it.x }) / 2f, (all.maxOf { it.y } + all.minOf { it.y }) / 2f, 0f)
         return best.map { Placed(it.unit, it.offset - mid) }
     }
+
+    /** Row widths tried between the widest unit and everything in one row. */
+    private const val FLOW_TRIES = 12
 
     /** Room around the outermost atom centres, ångström (a ball radius and a little air). */
     private const val MARGIN = 0.7f

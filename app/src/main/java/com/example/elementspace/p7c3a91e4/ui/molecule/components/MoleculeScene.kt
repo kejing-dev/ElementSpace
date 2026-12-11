@@ -24,6 +24,7 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Vector3
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
+import com.example.elementspace.p7c3a91e4.domain.usecase.AtomLetter
 import com.example.elementspace.p7c3a91e4.domain.usecase.CrowdedCell
 import com.example.elementspace.p7c3a91e4.domain.usecase.GroupLabelAnchor
 import com.example.elementspace.p7c3a91e4.domain.usecase.MoleculeBuilder
@@ -106,11 +107,10 @@ class MoleculeScene {
         val next = Entity()
         val placed = layout(newSpec.molecules)
         // Any rotation of a molecule stays inside its own radius, so fit offset + radius.
-        val extent = placed.maxOf { (m, offset) -> offset.length() + m.atoms.maxOf { it.position.length() + BallStick.fill(it.symbol) } }
-        val scale = 0.72f / max(extent, 1f)
+        val scale = ModelFit.scale(placed)
         next.components[TransformComponent::class.java]?.setScaleVector(Vector3(scale))
         placed.forEachIndexed { index, (molecule, offset) ->
-            val holder = molecule(index, molecule, offset, newSpec)
+            val holder = molecule(index, molecule, offset, newSpec, scale)
             holder.components[TransformComponent::class.java]?.setQuaternion(rotation)
             holders += holder
             next.addChild(holder)
@@ -131,7 +131,10 @@ class MoleculeScene {
         return listOf(molecules[0] to Vec3(-(widths[0] + gap / 2f), 0f, 0f), molecules[1] to Vec3(widths[1] + gap / 2f, 0f, 0f))
     }
 
-    private fun molecule(index: Int, m: Molecule, offset: Vec3, spec: MoleculeSceneSpec): Entity {
+    private fun molecule(index: Int, m: Molecule, offset: Vec3, spec: MoleculeSceneSpec, scale: Float): Entity {
+        // v1.85.0 (QA round 13): no text in 3D is drawn under the least size, however small the molecule has to be drawn. Ångström here.
+        val least = AtomLetter.LEAST / scale
+        val angleTags = AngleTags.of(m, least)
         val holder = Entity()
         holder.components[TransformComponent::class.java]?.setPosition(offset.v3())
         val fill = spec.mode == MoleculeMode.SPACE_FILLING
@@ -143,7 +146,7 @@ class MoleculeScene {
                 atoms.forEach {
                     // A gold group halo (radius × 1.55) is transparent and hides anything inside it.
                     val haloed = !fill && spec.showGroups && it.value.group
-                    holder.addChild(labels.label(symbol, it.value.position, height = radius * if (fill) 0.6f else 1.15f, lift = radius * if (haloed) 1.6f else 1.04f))
+                    holder.addChild(labels.label(symbol, it.value.position, height = max(radius * if (fill) 0.6f else 1.15f, least), lift = radius * if (haloed) 1.6f else 1.04f))
                 }
             }
         }
@@ -171,21 +174,19 @@ class MoleculeScene {
             val name = m.group?.get(spec.language)
             // v1.84.0: clear of the other atoms (GroupLabelAnchor); a complex's group is centred on the metal, where the
             // angle label already sits, so it is named under the molecule.
-            val where = name?.let { GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(it), under = m.skeleton == Skeleton.COMPLEX) }
+            // v1.85.0 (QA q13-2): and ending short of the side card.
+            val tall = GroupLabelAnchor.height(scale)
+            val where = name?.let { GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(it, tall), under = m.skeleton == Skeleton.COMPLEX, room = GroupLabelAnchor.room(scale, offset.x), height = tall, roomLeft = GroupLabelAnchor.roomLeft(scale, offset.x), tags = if (spec.showAngles) angleTags.map { it.second } else emptyList()) }
             if (name != null && where != null) {
-                holder.addChild(labels.label(name, where, height = GroupLabelAnchor.HEIGHT, lift = 0.55f, style = SceneLabels.Style.TAG))
+                holder.addChild(labels.label(name, where, height = tall, lift = 0.55f, style = SceneLabels.Style.TAG))
             }
         }
         if (spec.showAngles) {
-            m.angles.forEachIndexed { k, angle ->
-                val at = m.atoms[angle.at].position
-                val beads = BallStick.arc(at, m.atoms[angle.a].position, m.atoms[angle.b].position, radius = 0.55f)
-                holder.addChild(BallStick.sphereEntity("arc_${index}_$k", sphere(), glow(ElementColors.BondAngle), beads, 0.045f))
+            angleTags.forEachIndexed { k, (angle, tag) ->
+                holder.addChild(BallStick.sphereEntity("arc_${index}_$k", sphere(), glow(ElementColors.BondAngle), angle.beads, 0.045f))
                 // The value sits beyond the middle of the arc, pulled well forward: an arc that points away
                 // from the viewer would otherwise put it behind the centre ball.
-                val mid = beads[beads.size / 2] - at
-                val dir = if (mid.length() < 1e-3f) Vec3(0f, 1f, 0f) else MoleculeBuilder.norm(mid)
-                holder.addChild(labels.label(angle.label, at + dir * 1.4f, height = 0.3f, lift = 2.2f, style = SceneLabels.Style.TAG))
+                holder.addChild(labels.label(angle.label, tag.at, height = tag.height, lift = 2.2f, style = SceneLabels.Style.TAG))
             }
         }
         return holder

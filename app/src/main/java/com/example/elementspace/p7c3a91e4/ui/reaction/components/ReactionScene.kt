@@ -9,6 +9,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.ChargeTint
 import com.example.elementspace.p7c3a91e4.domain.model.ConditionKind
 import com.example.elementspace.p7c3a91e4.domain.model.ConditionVisual
 import com.example.elementspace.p7c3a91e4.domain.usecase.AtomLabelText
+import com.example.elementspace.p7c3a91e4.domain.usecase.AtomLetter
 import com.example.elementspace.p7c3a91e4.ui.common.SceneBuilds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -415,7 +416,8 @@ class ReactionScene {
             // The glow of a charged atom is a see-through ball round it: the sign is printed in front of that ball.
             val glowRadius = radius * 1.25f
             val lift = if (atom.tint == ChargeTint.NONE) radius * 1.04f else (glowRadius + 0.03f) * 1.03f
-            if (!atom.faded) holder.addChild(label(atom.label ?: atom.symbol, Vec3.ZERO, height = radius * 1.25f, lift = lift))
+            // v1.85.0 (QA q13-1): the letter keeps a least size however small the ball is drawn.
+            if (!atom.faded) holder.addChild(label(atom.label ?: atom.symbol, Vec3.ZERO, height = AtomLetter.height(radius), lift = lift))
             tintHalo(atom.tint, glowRadius)?.let { holder.addChild(it) }
             next.addChild(gliding(holder, before[atom.id]?.position ?: atom.position, atom.position))
         }

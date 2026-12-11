@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.ui.molecule.components
 
+import com.example.elementspace.p7c3a91e4.domain.usecase.GroupLabelAnchor
 import com.example.elementspace.p7c3a91e4.domain.usecase.CrowdedCell
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,8 +22,8 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 
-private const val START_YAW = 0.6f
-private const val START_PITCH = 0.35f
+private const val START_YAW = GroupLabelAnchor.OPEN_YAW
+private const val START_PITCH = GroupLabelAnchor.OPEN_PITCH
 private const val RADIANS_PER_PIXEL = 0.006f
 private const val MAX_PITCH = 1.4f
 private const val MIN_ZOOM = 0.5f

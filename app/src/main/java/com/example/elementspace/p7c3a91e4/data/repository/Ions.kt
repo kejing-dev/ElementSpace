@@ -205,7 +205,7 @@ object Ions {
                 mapOf("C-O" to HCO3_C_O, "C-O long" to HCO3_C_OH, "H-O" to MoleculeBuilder.O_H),
                 src(S_NA, paper("NaHCO₃", "Sass & Scheuerman, Acta Crystallogr. 15, 77 (1962)", "10.1107/S0365110X62000158"), paper("KHCO₃", "Thomas, Tellgren & Olovsson, Acta Crystallogr. B 30, 1155 (1974)", "10.1107/S0567740874004481")),
                 line = L10n("小苏打里的阴离子；遇酸放出二氧化碳，受热也分解出二氧化碳。", "The anion of baking soda; it gives off carbon dioxide with acid and on heating."),
-                group = L10n("带氢的氧 —OH", "The oxygen that carries the hydrogen, –OH"),
+                group = L10n("带氢的氧 —OH", "The oxygen with the hydrogen, –OH"),
                 compareWith = "carbonate", compareNote = L10n("多一个 H：三个 C—O 键不再一样长", "One H more: the three C–O bonds are no longer equal"),
             ),
             // ---- flat: three equal bonds ----------------------------------------------------------
@@ -305,7 +305,7 @@ object Ions {
                 mapOf("Cr-O" to CR2O7_TERMINAL, "Cr-O long" to CR2O7_BRIDGING),
                 src(S_RATE, paper("K₂Cr₂O₇", "Weakley 等, Acta Crystallogr. B 60, 705 (2004)", "10.1107/S010876810402333X"), paper("K₂Cr₂O₇", "Brunton, Mater. Res. Bull. 8, 271 (1973)", "10.1016/0025-5408(73)90004-4")),
                 line = L10n("橙色；酸性溶液里的强氧化剂，加碱变回黄色的铬酸根。", "Orange; a strong oxidising agent in acid, turned back into yellow chromate by base."),
-                group = L10n("两个四面体共用的氧（桥氧）", "The oxygen shared by the two tetrahedra (bridging oxygen)"),
+                group = L10n("两个四面体共用的氧（桥氧）", "The bridging oxygen, shared by both tetrahedra"),
                 compareWith = "chromate", compareNote = L10n("两个四面体共用一个氧 · 橙色", "Two tetrahedra sharing an oxygen · orange"),
             ),
             entry(
