@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1")
+    private val universityOnly = setOf("mech_e1", "mech_imine")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -38,9 +38,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `sixteen mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `seventeen mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -156,6 +156,22 @@ class OrganicMechanismsTest {
             assertTrue(-bond.x / bond.length() > 0.9f)
             listOf("c", "m1", "m2", "m3", "m1b", "m1c").forEach { assertEquals(it, 0f, y(steps.last().frame, it).x, 0.001f) }
             assertTrue(steps.last().frame.bonds.any { setOf(it.a, it.b) == setOf("c", "m1") && it.order == 2 })
+        }
+        // Imine: carbon is tetrahedral in the hemiaminal (N, O, C and H on it), and C=N with the three atoms on it ends in one plane,
+        // the two methyl groups on opposite sides of the double bond.
+        byId.getValue("mech_imine").steps.let { steps ->
+            val f = steps.last().frame
+            val c = y(f, "c1"); val n = y(f, "n")
+            val normal = MoleculeBuilder.norm(MoleculeBuilder.cross(n - c, y(f, "c2") - c))
+            listOf("hc", "cm").forEach { assertEquals(it, 0f, MoleculeBuilder.dot(y(f, it) - c, normal), 0.001f) }
+            val axis = MoleculeBuilder.norm(n - c)
+            fun side(id: String, from: String) = (y(f, id) - y(f, from)).let { it - axis * MoleculeBuilder.dot(it, axis) }
+            assertTrue(MoleculeBuilder.dot(side("c2", "c1"), side("cm", "n")) < 0f)
+            assertTrue(f.bonds.any { setOf(it.a, it.b) == setOf("c1", "n") && it.order == 2 } && f.bonds.none { setOf(it.a, it.b) == setOf("c1", "o") })
+            assertEquals(4, steps[2].frame.bonds.count { it.a == "c1" || it.b == "c1" })
+            // The catalyst: a bare H⁺ at the start, on the water that leaves at the end.
+            assertEquals("H⁺", steps.first().frame.atoms.first { it.id == "hx" }.label)
+            assertEquals(3, f.bonds.count { it.a == "o" || it.b == "o" })
         }
         // E2: the H that leaves and Br are on opposite sides of the C–C bond, and ethylene ends up flat.
         byId.getValue("mech_e2").steps.let { steps ->

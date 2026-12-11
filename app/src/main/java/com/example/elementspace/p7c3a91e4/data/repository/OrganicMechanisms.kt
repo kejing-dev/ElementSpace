@@ -584,6 +584,104 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- Imine formation: CH3CHO + CH3NH2 + H⁺ → CH3CH=NCH3 + H3O⁺ (v1.87.0) -----------------------
+
+    private fun imine(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "hc" to "H", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H",
+                "n" to "N", "hn1" to "H", "hn2" to "H", "cm" to "C", "k1" to "H", "k2" to "H", "k3" to "H", "hx" to "H",
+                tilt = VIEW_TILT,
+            )
+        val methylIds = listOf("m1", "m2", "m3")
+        val aminoIds = listOf("k1", "k2", "k3")
+        // Laid out like the cyanohydrin: C=O in the xz plane, O to the right, the amine coming down from +y. The imine
+        // ends in the yz plane (at right angles to the C–O bond that is lost), which would be edge-on from the front, so
+        // every frame is turned about the vertical axis.
+        val turn = rad(-40f)
+        fun turned(positions: Map<String, Vec3>) = positions.mapValues { (_, p) -> Vec3(p.x * cos(turn) + p.z * sin(turn), p.y, -p.x * sin(turn) + p.z * cos(turn)) }
+        val c1 = Vec3.ZERO
+        val up = Vec3(0f, 1f, 0f)
+        val flatC2 = Vec3(-0.5f, 0f, 0.866f) * 1.50f
+        val aldehyde = mapOf("c1" to c1, "o" to Vec3(1.21f, 0f, 0f), "c2" to flatC2, "hc" to Vec3(-0.5f, 0f, -0.866f) * 1.10f) + methyl(methylIds, flatC2, c1)
+        // Nitrogen's lone pair points down at the carbonyl carbon; of its three bonds, the H that will move to oxygen is on oxygen's side.
+        fun amine(n: Vec3): Map<String, Vec3> {
+            val (first, second, third) = tripod(up)
+            val cm = n + second * 1.47f
+            return mapOf("n" to n, "hn1" to n + first * 1.01f, "cm" to cm, "hn2" to n + third * 1.01f) + methyl(aminoIds, cm, n)
+        }
+        val proton = Vec3(3.2f, -1.3f, 0f)
+        val start = aldehyde + amine(Vec3(-0.3f, 3.2f, 0f)) + mapOf("hx" to proton)
+        val near = aldehyde + amine(Vec3(-0.4f, 2.3f, 0f)) + mapOf("hx" to proton)
+        // Tetrahedral carbon: O stays on +x, N is on top, the methyl group stays on the +z side.
+        val around = tripod(X * -1f)
+        val c2 = around[2] * 1.54f
+        val n = around[0] * 1.47f
+        val onN = tripod(around[0])
+        val cm = n + onN[1] * 1.47f
+        val skeleton = mapOf("c1" to c1, "c2" to c2, "hc" to around[1] * 1.10f, "n" to n, "cm" to cm, "hn2" to n + onN[2] * 1.01f) + methyl(methylIds, c2, c1) + methyl(aminoIds, cm, n)
+        val carbinolamine = skeleton + mapOf("o" to Vec3(1.43f, 0f, 0f), "hn1" to Vec3(1.73f, 0.91f, 0f), "hx" to proton)
+        val leaving = Vec3(1.60f, 0f, 0f)
+        val oxonium = skeleton + mapOf("o" to leaving, "hn1" to leaving + Vec3(0.31f, 0.95f, 0f) * 0.98f, "hx" to leaving + Vec3(0.45f, -0.89f, 0f) * 0.98f)
+        // C=N: both atoms and everything on them in the yz plane; the two methyl groups on opposite sides of the double bond (E).
+        val n2 = up * 1.28f
+        val flat2 = Vec3(0f, -0.5f, 0.866f) * 1.50f
+        val cm2 = n2 + Vec3(0f, 0.5f, -0.866f) * 1.47f
+        val flatImine =
+            mapOf("c1" to c1, "n" to n2, "c2" to flat2, "hc" to Vec3(0f, -0.5f, -0.866f) * 1.10f, "cm" to cm2) + methyl(methylIds, flat2, c1) + methyl(aminoIds, cm2, n2)
+        val water = Vec3(2.8f, 0.6f, 0f)
+        val first = Vec3(0.39f, 0.92f, 0f)
+        val second = Vec3(0.39f, -0.46f, 0.80f)
+        val onNitrogen = n2 + Vec3(0f, 0.5f, 0.866f) * 1.02f
+        val iminium = flatImine + mapOf("hn2" to onNitrogen, "o" to water, "hn1" to water + first * 0.96f, "hx" to water + second * 0.96f)
+        val hydronium = Vec3(3.0f, 2.0f, 1.0f)
+        val done = flatImine + mapOf("o" to hydronium, "hn2" to hydronium + MoleculeBuilder.norm(onNitrogen - hydronium) * 0.98f, "hn1" to hydronium + first * 0.98f, "hx" to hydronium + second * 0.98f)
+        val carbonyl = listOf(bond("c1", "c2"), bond("c1", "hc"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"))
+        val amino = listOf(bond("n", "cm"), bond("cm", "k1"), bond("cm", "k2"), bond("cm", "k3"))
+        val acid = mapOf("hx" to 1)
+        return reaction(
+            "mech_imine",
+            listOf(Term(1, "C2H4O", "CH3CHO"), Term(1, "CH5N", "CH3NH2"), Term(1, "H", "H⁺")), listOf(Term(1, "C3H7N", "CH3CH=NCH3"), Term(1, "H3O", "H₃O⁺")),
+            L10n("弱酸催化", "weak acid catalyst"), ConditionKind.CATALYST, listOf(ReactionType.CONDENSATION),
+            listOf(
+                step("乙醛、甲胺和一点酸", "Acetaldehyde, methylamine and a little acid",
+                    "羰基的碳带一点正电。胺的氮上有一对孤电子对，是亲核试剂。旁边的 H⁺ 来自少量的酸，它只是催化剂，最后会原样还回去。",
+                    "The carbonyl carbon is slightly positive. The nitrogen of the amine has a lone pair and is a nucleophile. The H⁺ beside them comes from a little acid: it is only a catalyst and is given back at the end.",
+                    cast.frame(turned(start), carbonyl + amino + bond("n", "hn1") + bond("n", "hn2") + bond("c1", "o", order = 2), charges = acid, partial = mapOf("c1" to 1, "o" to -1))),
+                step("氮进攻羰基碳", "Nitrogen attacks the carbonyl carbon",
+                    "氮用孤电子对从羰基平面的上方接近碳（金色虚线），C=O 的一对电子同时退到氧上（红色虚线）。和氰根加到乙醛上是同一种开头。",
+                    "Nitrogen approaches the carbon from above the carbonyl plane with its lone pair (gold dashes), while one pair of the C=O electrons moves back onto oxygen (red dashes). It starts just as cyanide adding to acetaldehyde does.",
+                    cast.frame(turned(near), carbonyl + amino + bond("n", "hn1") + bond("n", "hn2") + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("n", "c1", mark = BondMark.FORMING), charges = acid)),
+                step("加成产物：同一个碳上连着羟基和氨基", "The addition product: a hydroxyl and an amino group on one carbon",
+                    "C—N 键形成后，氮带正电、氧带负电；氮上的一个 H⁺ 马上转到氧上，两边都变回中性。这个中间体叫半缩醛胺，碳是四面体的。它不稳定，会接着失水。",
+                    "Once the C–N bond is made, nitrogen is positive and oxygen negative; an H⁺ at once moves from nitrogen to oxygen and both are neutral again. This intermediate is called a hemiaminal (carbinolamine), and its carbon is tetrahedral. It is unstable and goes on to lose water.",
+                    cast.frame(turned(carbinolamine), carbonyl + amino + bond("n", "hn2") + bond("c1", "o") + bond("n", "c1", mark = BondMark.NEW) + bond("o", "hn1", mark = BondMark.NEW), charges = acid)),
+                step("酸让 —OH 变成容易离开的水", "Acid turns –OH into water, which leaves easily",
+                    "OH⁻ 很难直接离开。氧接上酸给的 H⁺ 之后，要离开的就是一个中性的水分子，C—O 键开始断开（红色虚线）。这就是需要酸的原因。",
+                    "OH⁻ hardly ever leaves on its own. Once the oxygen has taken the H⁺ from the acid, what leaves is a neutral water molecule, and the C–O bond starts to break (red dashes). This is why acid is needed.",
+                    cast.frame(turned(oxonium), carbonyl + amino + bond("n", "hn2") + bond("c1", "o", mark = BondMark.BREAK) + bond("n", "c1") + bond("o", "hn1") + bond("o", "hx", mark = BondMark.NEW), charges = mapOf("o" to 1))),
+                step("水离开：亚胺正离子", "Water leaves: an iminium ion",
+                    "氮的孤电子对压进来形成 C=N 双键（金色），把水挤走。现在氮连着 4 个键，带正电；碳、氮和它们连着的原子摊成一个平面。",
+                    "Nitrogen's lone pair pushes in to make the C=N double bond (gold) and drives the water out. Nitrogen now has four bonds and a positive charge; the carbon, the nitrogen and the atoms on them lie in one plane.",
+                    cast.frame(turned(iminium), carbonyl + amino + bond("n", "hn2") + bond("n", "c1", order = 2, mark = BondMark.NEW) + bond("o", "hn1") + bond("o", "hx"), charges = mapOf("n" to 1))),
+                step("丢掉 H⁺：亚胺", "H⁺ is lost: the imine",
+                    "氮上剩下的那个 H⁺ 被水带走，得到亚胺（含 C=N 双键），催化剂 H⁺ 以 H₃O⁺ 的形式还了回来。总的结果：C=O 换成了 C=N，脱去一分子水。",
+                    "The remaining H⁺ on nitrogen is carried off by water, leaving the imine with its C=N double bond, and the catalyst H⁺ is returned as H₃O⁺. Overall, C=O has been exchanged for C=N and one molecule of water has been lost.",
+                    cast.frame(turned(done), carbonyl + amino + bond("n", "c1", order = 2, mark = BondMark.NEW) + bond("o", "hn1") + bond("o", "hx") + bond("o", "hn2", mark = BondMark.NEW), charges = mapOf("o" to 1))),
+            ),
+            L10n(
+                "醛、酮和伯胺缩合生成亚胺（席夫碱）：先亲核加成，再消去一分子水。酸要「一点点」：没有酸，—OH 不容易离开；酸太多，胺全变成铵离子，氮上没有孤电子对，就不能进攻了。每一步都可逆，亚胺遇水（特别是在酸里）会水解回醛和胺。",
+                "An aldehyde or ketone condenses with a primary amine to give an imine (a Schiff base): nucleophilic addition first, then loss of a molecule of water. The acid has to be just a little: with none, –OH does not leave easily; with too much, all the amine becomes ammonium, with no lone pair left on nitrogen to attack. Every step is reversible, and with water (in acid especially) an imine is hydrolysed back to the aldehyde and the amine.",
+            ),
+            L10n(
+                "没有明显的颜色变化。要得到亚胺，实验里得把生成的水除掉（比如加干燥剂），平衡才会移向产物。眼睛里感光的视黄醛，就是通过这样一个 C=N 键连在视蛋白上的。",
+                "There is no obvious colour change. To obtain the imine, the water formed has to be removed (with a drying agent, for example) so that the equilibrium moves towards the product. Retinal, the light-sensitive molecule in the eye, is held on its protein, opsin, by just such a C=N bond.",
+            ),
+            clayden(11, "羰基氧被取代的亲核取代", "Nucleophilic substitution at C=O with loss of carbonyl oxygen"),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
     // ---- Radical chain: CH4 + Cl2 → CH3Cl + HCl (drawn with a second Cl2 so that the chain can be seen) ----
 
     private fun radicalChain(): Reaction {
@@ -1359,5 +1457,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
 }

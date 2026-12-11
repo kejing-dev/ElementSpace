@@ -1090,6 +1090,20 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.87.0 (branch `next`, 2026-12-11): imine formation
+
+Not handed to QA (round 14 is looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **One new mechanism, `mech_imine`** (17 in all): CH₃CHO + CH₃NH₂ + H⁺ → CH₃CH=NCH₃ + H₃O⁺ in six steps: the reactants with the catalyst's H⁺ drawn beside them, nitrogen attacking the carbonyl carbon, the hemiaminal (carbinolamine), oxygen protonated and the C–O bond breaking, the iminium ion and water, the imine and H₃O⁺. Placed after `mech_cyanohydrin`, which starts the same way; the acetaldehyde card links it.
+  - The catalyst is in the equation as H⁺ on the left and H₃O⁺ on the right, the way the esterification mechanism does it, so that every atom is drawn in every step.
+  - **Left out of the pictures and said in the text instead**: the zwitterion (N⁺, O⁻) between the attack and the hemiaminal (step 3 says the H⁺ moves from N to O at once). Six steps is the limit the player and the tests have.
+  - Geometry by hand. The imine ends flat with the two methyl groups on opposite sides of C=N (E); the unit test checks the plane, the E arrangement, the tetrahedral carbon of the hemiaminal and that the H⁺ of the first step ends on the water. Every frame is turned 40° about the vertical axis (`turned`), because the product plane is at right angles to the C–O bond that is lost and would otherwise be seen edge-on.
+- **Source: Clayden ch. 11 "Nucleophilic substitution at C=O with loss of carbonyl oxygen" only** (title checked against the catalogue record, factory `polish/clayden-2e-chapters.md`; the chapter was not read). No school-textbook section is cited because I have none to point to for imines.
+  - **Written from memory, not checked against a source**: that too much acid stops the reaction by turning the amine into ammonium and too little leaves –OH unable to go (no pH figure is given on the card for that reason); that the water has to be removed to get the imine; that retinal is bound to opsin through a C=N bond (a protonated Schiff base with a lysine side chain); the Chinese name 半缩醛胺 for the hemiaminal.
+- **Tests**: 228 (the imine checks went into existing tests). `universityOnly` in `OrganicMechanismsTest` now has `mech_e1` and `mech_imine`.
+- **Looked at on emulator-5562**: all six steps in Chinese and in English with the card open (`polish/v1.87.0-mech-imine-zh.jpg`, `-en.jpg`). After the first look the H₃O⁺ of the last step was moved further from the nitrogen (it looked bonded to it) and the title of step 3 was reworded (a leading dash before "NH" did not show). Not looked at: the "phenomenon and principle" tab, the link from the acetaldehyde card by a real tap.
+- **Still planned**: Grignard addition to a carbonyl (ch. 9; needs Mg in the test's valence table and a longer allowed bond for Mg–Br), conjugate addition of cyanide to an enone (ch. 22).
+
 ## v1.86.0 (branch `next`, 2026-12-10): the E1 mechanism
 
 Not handed to QA (round 14 is looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
