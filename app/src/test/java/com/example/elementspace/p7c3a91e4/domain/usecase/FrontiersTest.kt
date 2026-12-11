@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `seventy-five topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(75, Frontiers.ALL.size)
-        assertEquals(75, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `eighty topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(80, Frontiers.ALL.size)
+        assertEquals(80, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -29,7 +29,8 @@ class FrontiersTest {
         Frontiers.ALL.forEach { t -> assertTrue(t.id, t.elements.isNotEmpty() && t.elements.all { it in 1..118 } && t.elements.size == t.elements.toSet().size) }
         assertTrue(Frontiers.forElement(30).any { it.id == "mof" })
         assertTrue(Frontiers.forElement(6).size >= 5)
-        assertTrue(Frontiers.forElement(4).isEmpty())
+        // An element with no topic (beryllium was the example until v1.98.0 gave it one).
+        assertTrue(Frontiers.forElement(87).isEmpty())
         assertEquals("perovskite", Frontiers.topic("perovskite")?.id)
         // v1.84.0: elements that had no topic before.
         listOf(90 to "nuclear_clock", 61 to "promethium", 97 to "berkelocene", 66 to "single_molecule_magnets").forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
@@ -43,5 +44,9 @@ class FrontiersTest {
             33 to "arsenic_leukemia", 40 to "zirconium_mof", 36 to "krypton_dating", 54 to "xenon_mri", 51 to "phase_change_memory", 52 to "phase_change_memory",
             37 to "rubidium_perovskite", 23 to "vanadium_nitrogenase", 41 to "lithium_niobate", 19 to "potassium_channel",
         ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
+        // v1.98.0: five more, so that every element up to barium has a topic.
+        listOf(4 to "diberyllocene", 21 to "scandium_ferroelectric", 35 to "bromine_essential", 43 to "technetium_cyclotron", 45 to "rhodium_alkane_borylation")
+            .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
+        (1..56).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).isNotEmpty()) }
     }
 }

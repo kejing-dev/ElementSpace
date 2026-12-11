@@ -1090,6 +1090,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.98.0 (branch `next`, 2026-12-11): five frontier topics, so every element up to barium has one
+
+Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).
+
+- **Five topics in `Frontiers.kt`** (80 now), for the five elements up to barium that had none: `diberyllocene` (Be; a stable Be–Be bond, *Science* 2023), `scandium_ferroelectric` (Sc, Al; ferroelectric Al₁₋ₓScₓN, *J. Appl. Phys.* 2019), `bromine_essential` (Br; bromide as a cofactor for collagen IV crosslinks, *Cell* 2014), `technetium_cyclotron` (Tc, Mo; Tc-99m from Mo-100 in a medical cyclotron, *J. Nucl. Med.* 2014), `rhodium_alkane_borylation` (Rh, B; terminal borylation of alkanes, *Science* 2000).
+- **Written from the abstracts only**, fetched by DOI from Crossref and PubMed on 2026-12-11 and kept in factory `polish/v1.98.0-frontier-abstracts.txt`; the papers themselves were not read. `polish/v1.98.0-frontier-sources.md` lists what is mine: the DOIs were typed from memory and then checked against the returned title and authors; the titles of the topics and the choice of paper for each element; the "not known yet" paragraphs say what the abstract does not give. The AlScN paper is cited without an article number because Crossref returned none.
+- **Tests**: 235. `FrontiersTest` counts 80, finds each new topic from its element, and checks that elements 1–56 all have a topic; its example of an element without one is now francium.
+- **Looked at on emulator-5562** (`polish/v1.98.0-frontier-cards-zh.jpg`, `-en.jpg`, `v1.98.0-detail.jpg`): the five topic cards in both languages through the debug `frontier <id>` command, and the top of the topic list. Al₁₋ₓScₓN and η⁴ are drawn with their sub- and superscripts. Not looked at: the lower half of the English cards beyond the sheet, real taps, the element chips' targets. No busy period, FATAL or ANR line was printed by the run.
+- **Found, not changed: an element's card does not lead to its topics.** `Frontiers.forElement` is called only by tests; the atom cards of Be, Br, Tc, Sc and Rh (`polish/v1.98.0-atom-cards.jpg`) show nothing about frontier topics, and the only way to a topic is the 前沿 list of 80 buttons. So "every element up to barium has a topic" is true of the data and not yet something a user meets from the element. This also answers the open point of v1.95.0 (whether the atom cards show the new topics): they do not, for any element.
+
 ## v1.97.0 (branch `next`, 2026-12-11): 碰一碰 answers 119 more pairs with the textbook's family rule
 
 Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).

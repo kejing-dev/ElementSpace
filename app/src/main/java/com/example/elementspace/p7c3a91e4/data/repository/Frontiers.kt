@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 75 topics since v1.95.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 80 topics since v1.98.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0 and the nine of v1.95.0 on 2026-12-11). The nineteen of v1.91.0, v1.92.0 and v1.95.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0 and the five of v1.98.0 on 2026-12-11). The twenty-four of v1.91.0, v1.92.0, v1.95.0 and v1.98.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1684,6 +1684,136 @@ object Frontiers {
                         Paper(
                             "Doyle, Morais Cabral, Pfuetzner, Kuo, Gulbis, Cohen, Chait, MacKinnon",
                             "The Structure of the Potassium Channel: Molecular Basis of K⁺ Conduction and Selectivity", "Science 280, 69–77", 1998, "10.1126/science.280.5360.69",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "diberyllocene",
+                title = L10n("二茂二铍：铍和铍直接相连的稳定化合物", "Diberyllocene: a stable compound with a beryllium–beryllium bond"),
+                tagline = L10n("CpBeBeCp：两个铍原子之间有一根键，每个铍是 +1 价。", "CpBeBeCp: a bond between two beryllium atoms, each of them Be(I)."),
+                prize = null,
+                what = L10n(
+                    "二茂二铍 CpBeBeCp（Cp 是环戊二烯基负离子）在过去五十年里被研究过很多次，却一直没有在实验上得到表征。2023 年发表的这项工作，用一种二聚的镁(I) 配合物还原二茂铍（BeCp₂），制得并分离出了这种化合物，又用 X 射线晶体学测定了它在固态的结构。",
+                    "Diberyllocene, CpBeBeCp (Cp is the cyclopentadienyl anion), had been the subject of many chemical investigations over five decades and had never been characterised by experiment. The work published in 2023 prepared and isolated it by reducing beryllocene (BeCp₂) with a dimeric magnesium(I) complex, and determined its structure in the solid state by X-ray crystallography.",
+                ),
+                why = L10n(
+                    "二茂二铍在反应中作还原剂，生成铍–铝键和铍–锌键。量子化学计算表明，它的电子结构和最简单的同核双原子物种 Be₂ 有相似之处。",
+                    "Diberyllocene acts as a reductant in reactions that form beryllium–aluminium and beryllium–zinc bonds. Quantum chemical calculations indicate parallels between its electronic structure and that of the simple homodiatomic species Be₂.",
+                ),
+                open = L10n(
+                    "摘要没有给出铍–铍键的长度，也没有说这种化合物有什么用途。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no length for the Be–Be bond and names no use for the compound. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(4),
+                papers =
+                    listOf(
+                        Paper(
+                            "Boronski, Crumpton, Wales, Aldridge",
+                            "Diberyllocene, a stable compound of Be(I) with a Be–Be bond", "Science 380, 1147–1149", 2023, "10.1126/science.adh4419",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "scandium_ferroelectric",
+                title = L10n("掺钪的氮化铝：以 III-V 族半导体为基础的铁电材料", "Scandium in aluminium nitride: a ferroelectric based on a III-V semiconductor"),
+                tagline = L10n("Al₁₋ₓScₓN 薄膜里第一次明确看到铁电翻转。", "Ferroelectric switching, shown unambiguously for the first time in Al₁₋ₓScₓN thin films."),
+                prize = null,
+                what = L10n(
+                    "2019 年发表的这项工作第一次明确证明，一种以 III-V 族半导体为基础的材料 Al₁₋ₓScₓN 能发生铁电翻转。作者把铁电性的出现和晶体结构的变化联系起来：随着钪含量和拉应变增加，原来的纤锌矿型结构连续地向层状六方结构畸变；他们预计这一点可以推广到其他 III 族氮化物固溶体。",
+                    "The work published in 2019 demonstrated ferroelectric switching unambiguously, for the first time in a material based on a III-V semiconductor: Al₁₋ₓScₓN. The authors relate the appearance of ferroelectricity to a continuous distortion of the original wurtzite-type crystal structure towards a layered-hexagonal structure as the scandium content and the tensile strain increase, and expect this to extend to other III-nitride solid solutions.",
+                ),
+                why = L10n(
+                    "测到的性质：矫顽场可以系统地调节，范围超过 3 MV/cm；剩余极化超过 100 μC/cm²；电滞回线接近理想的方形；顺电转变温度超过 600 °C。作者认为，这样的材料有助于满足对铁电薄膜的迫切需求：性能高，又和通用的半导体工艺相容，可用于存储器、微纳执行器等。",
+                    "What was measured: coercive fields that can be adjusted systematically by more than 3 MV/cm, remanent polarisations above 100 μC/cm², an almost ideally square hysteresis loop, and a paraelectric transition temperature above 600 °C. The authors see such a material as helping to meet an urgent demand for ferroelectric thin films that perform well and are compatible with generic semiconductor technology, for memory, micro- and nano-actuators and other uses.",
+                ),
+                open = L10n(
+                    "这是多晶薄膜上的结果。摘要说这组性质「就我们所知目前没有先例」，这是作者自己的评价。之后的进展不在这篇论文里，这里不写。",
+                    "These are results on polycrystalline thin films. The abstract calls the combination of properties unprecedented 'to our knowledge as of now': that is the authors' own assessment. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(21, 13),
+                papers =
+                    listOf(
+                        Paper(
+                            "Fichtner, Wolff, Lofink, Kienle, Wagner",
+                            "AlScN: A III-V semiconductor based ferroelectric", "Journal of Applied Physics 125 (11)", 2019, "10.1063/1.5084945",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "bromine_essential",
+                title = L10n("必需的溴：动物搭建 IV 型胶原离不开的微量元素", "Essential bromine: a trace element animals need to build collagen IV"),
+                tagline = L10n("搭建 IV 型胶原的支架，需要溴离子。", "Bromide is required to assemble the collagen IV scaffold."),
+                prize = null,
+                what = L10n(
+                    "溴以溴离子（Br⁻）的形式普遍存在于动物体内，但此前不知道它有什么必需的功能。2014 年发表的这项工作证明：peroxidasin 这种酶催化生成硫亚胺（sulfilimine）交联时，Br⁻ 是必需的辅因子。这种交联是一种翻译后修饰，存在于基底膜的 IV 型胶原支架里，对组织的发育和结构是必需的。溴离子先被转化成次溴酸，再形成一个溴代锍离子中间体，使反应在能量上偏向生成硫亚胺。",
+                    "Bromine is present everywhere in animals as the bromide ion (Br⁻), yet it had no known essential function. The work published in 2014 demonstrated that Br⁻ is a required cofactor when the enzyme peroxidasin forms sulfilimine crosslinks. These crosslinks are a post-translational modification found in the collagen IV scaffold of basement membranes and are essential for tissue development and architecture. Bromide is converted to hypobromous acid, which forms a bromosulfonium-ion intermediate that energetically selects for sulfilimine formation.",
+                ),
+                why = L10n(
+                    "食物里缺溴的果蝇会死亡，补回溴以后又能存活，说明溴在生理上是必需的。缺溴的果蝇出现的发育缺陷和基底膜缺陷，和 peroxidasin 突变体里看到的一样。作者由此得出结论：溴是所有动物必需的微量元素。",
+                    "Dietary bromine deficiency is lethal in fruit flies (Drosophila), and giving bromine back restores viability, which shows that it is physiologically required. Bromine-deficient flies show the same developmental and basement-membrane defects as peroxidasin mutants. The authors conclude that bromine is an essential trace element for all animals.",
+                ),
+                open = L10n(
+                    "实验是在果蝇身上做的。作者提出，缺溴可能和营养性疾病、吸烟相关疾病里看到的基底膜改变有关；摘要里用的是「可能」（may）。之后的进展不在这篇论文里，这里不写。",
+                    "The experiments were done in fruit flies. The authors suggest that bromine deficiency may be relevant to the basement-membrane alterations seen in nutritional and smoking-related disease; the abstract's word is 'may'. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(35),
+                papers =
+                    listOf(
+                        Paper(
+                            "McCall, Cummings, Bhave, Vanacore, Page-McCaw, Hudson",
+                            "Bromine Is an Essential Trace Element for Assembly of Collagen IV Scaffolds in Tissue Development and Architecture", "Cell 157, 1380–1392", 2014, "10.1016/j.cell.2014.05.009",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "technetium_cyclotron",
+                title = L10n("回旋加速器造锝-99m：不用反应堆，也不用浓缩铀", "Technetium-99m from a cyclotron: no reactor and no enriched uranium"),
+                tagline = L10n("质子轰击钼-100，最多得到 348 GBq 的锝-99m。", "Protons on molybdenum-100 gave up to 348 GBq of technetium-99m."),
+                prize = null,
+                what = L10n(
+                    "论文发表时（2014 年），锝-99m 由一批老化的核反应堆生产，需要浓缩铀，还会产生核废料。这项工作给出了一整套办法，用一台医用回旋加速器生产足够供应一个大城市地区的锝-99m。做法是：在钽板上用电泳沉积、再高温烧结，镀上 1.04–1.5 g 的钼-100，形成坚硬、附着牢固的一层；用 18 MeV 的质子照射 1–6.9 小时，束流 20–240 μA；靶自动取出，溶在 30% 的过氧化氢里，再用固相萃取或双相交换色谱提纯锝-99m。",
+                    "When the paper appeared (2014), technetium-99m was produced by an ageing fleet of nuclear reactors that require enriched uranium and generate nuclear waste. The work reports a complete way to produce enough technetium-99m for a large urban area with a single medical cyclotron. Tantalum plates were coated with 1.04–1.5 g of molybdenum-100 by electrophoretic deposition and high-temperature sintering, which gave a hard, adherent layer. The targets were irradiated with 18 MeV protons for 1–6.9 hours at 20–240 μA, retrieved automatically and dissolved in 30% hydrogen peroxide, and the technetium-99m was purified by solid-phase extraction or biphasic exchange chromatography.",
+                ),
+                why = L10n(
+                    "最多得到 348 GBq（9.4 居里）的锝-99m。得到的高锝酸盐通过了全部标准质量检验，可以用来配制常见的阴离子型、阳离子型和中性的锝放射性药物试剂盒。作者认为，对现有的回旋加速器设施稍作改造，就可以分散地生产这种医用同位素，不再需要浓缩铀，也没有处理铀靶带来的放射性废物。",
+                    "Up to 348 GBq (9.4 Ci) of technetium-99m was produced. The resulting pertechnetate passed all standard quality control procedures and could be used to reconstitute typical anionic, cationic and neutral technetium radiopharmaceutical kits. The authors conclude that, with some modifications of existing cyclotron infrastructure, the medical isotope can be produced in a decentralised way, without enriched uranium and without the radioactive waste that comes from processing uranium targets.",
+                ),
+                open = L10n(
+                    "摘要没有给出成本，也没有说产品里有哪些别的同位素。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no cost and does not say which other isotopes are in the product. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(43, 42),
+                papers =
+                    listOf(
+                        Paper(
+                            "Bénard, Buckley, Ruth, Zeisler, Klug, Hanemaayer, Vuckovic, Hou, Celler, Appiah, Valliant, Kovacs, Schaffer",
+                            "Implementation of Multi-Curie Production of 99mTc by Conventional Medical Cyclotrons", "Journal of Nuclear Medicine 55, 1017–1022", 2014, "10.2967/jnumed.113.133413",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "rhodium_alkane_borylation",
+                title = L10n("烷烃末端硼化：铑催化剂只在链的末端接上硼", "Borylating the end of an alkane: a rhodium catalyst puts boron on the terminal carbon only"),
+                tagline = L10n("直链烷烃只生成一种产物：直链的烷基硼烷。", "A linear alkane gives a single product: the linear alkylborane."),
+                prize = null,
+                what = L10n(
+                    "2000 年发表的这项工作报道：一种过渡金属催化的反应能把直链烷烃的末端官能团化，而且只得到一种产物。催化剂是铑的配合物 Cp*Rh(η⁴-C₆Me₆)（Cp* 是 C₅Me₅，Me 是甲基）；它在加热条件下，用市售的硼烷试剂，高产率地生成直链的烷基硼烷。",
+                    "The work published in 2000 reports a transition-metal-catalysed reaction that functionalises linear alkanes at the terminal position and gives a single product. The catalyst is the rhodium complex Cp*Rh(η⁴-C₆Me₆) (Cp* is C₅Me₅; Me is methyl): under thermal conditions, with commercially available borane reagents, it forms linear alkylboranes in high yield.",
+                ),
+                why = L10n(
+                    "作者指出，这样就可以在加热条件下对烷烃做催化的、区域专一的官能团化。产物有机硼烷是化学里用途最广的合成中间体之一，很方便转化成醇、胺和其他常见的官能团化分子。",
+                    "The authors point out that this allows catalytic, regiospecific functionalisation of alkanes under thermal conditions. The organoborane products are among the most versatile synthetic intermediates in chemistry and are convenient precursors to alcohols, amines and other common classes of functionalised molecules.",
+                ),
+                open = L10n(
+                    "摘要没有给出具体的温度、产率和催化剂用量，也没有说带支链的烷烃怎么样。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no temperature, yield figures or catalyst loading, and does not say what happens with branched alkanes. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(45, 5),
+                papers =
+                    listOf(
+                        Paper(
+                            "Chen, Schlecht, Semple, Hartwig",
+                            "Thermal, Catalytic, Regiospecific Functionalization of Alkanes", "Science 287, 1995–1997", 2000, "10.1126/science.287.5460.1995",
                         ),
                     ),
             ),
