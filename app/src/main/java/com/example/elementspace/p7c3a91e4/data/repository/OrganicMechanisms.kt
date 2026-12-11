@@ -45,6 +45,13 @@ object OrganicMechanisms {
     private fun clayden(chapter: Int, zh: String, en: String) =
         L10n("Clayden, Greeves & Warren《Organic Chemistry》第 2 版 第 $chapter 章「$zh」", "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., ch. $chapter ($en)")
 
+    /**
+     * McMurry's Organic Chemistry as published by OpenStax (2023), free to read online. v1.88.0: the mechanisms the
+     * school textbook does not have cite the section of this book whose text was read, and say only what it says.
+     */
+    private fun openstax(section: String, title: String) =
+        L10n("McMurry《Organic Chemistry》（OpenStax，2023）第 $section 节「$title」", "McMurry, Organic Chemistry (OpenStax, 2023), §$section ($title)")
+
     private fun pep(zh: String, en: String) = L10n("人教版高中化学 选择性必修3 $zh", "PEP Organic Chemistry (Selective Compulsory 3), $en")
 
     private fun both(a: L10n, b: L10n) = L10n("${a.zh}；${b.zh}", "${a.en}; ${b.en}")
@@ -365,20 +372,20 @@ object OrganicMechanisms {
             L10n("乙醇和水的混合溶剂，加热", "aqueous ethanol, heat"), ConditionKind.HEAT, listOf(ReactionType.ELIMINATION),
             listOf(
                 step("叔丁基溴和水", "tert-Butyl bromide and water",
-                    "和 SN1 的开头一模一样：中心碳连着 3 个甲基和 1 个溴，周围是溶剂分子。这里没有强碱，水只是一个很弱的碱。",
-                    "The same start as SN1: the central carbon carries three methyl groups and one bromine, with solvent molecules around. There is no strong base here; water is only a very weak one.",
+                    "和 SN1 的开头一模一样：中心碳连着 3 个甲基和 1 个溴，周围是溶剂分子，没有加碱。",
+                    "The same start as SN1: the central carbon carries three methyl groups and one bromine, with solvent molecules around and no base added.",
                     cast.frame(start, skeleton + wet + bond("c", "br"))),
                 step("C—Br 键自己先断", "The C–Br bond breaks on its own",
                     "C—Br 键慢慢断开（红色虚线），成键的那对电子都归溴。这是最慢的一步，只有卤代烃一种粒子参加，所以叫「单分子」消去。",
                     "The C–Br bond slowly breaks (red dashes), both of its electrons going to bromine. This is the slowest step and only the haloalkane takes part in it, hence unimolecular elimination.",
                     cast.frame(start, skeleton + wet + bond("c", "br", mark = BondMark.BREAK))),
                 step("碳正离子：和 SN1 是同一个", "The carbocation: the same one as in SN1",
-                    "中心碳带正电，3 个甲基摊成一个平面，垂直于这个平面有一个空的 p 轨道（图里沿左右方向）。到这里为止和 SN1 完全相同，接下来才分两条路。",
-                    "The central carbon is positive and the three methyl groups lie in one plane, with an empty p orbital at right angles to it (left to right in the picture). Up to here everything is as in SN1; only now do the two routes part.",
+                    "溴带着电子离开，中心碳带正电，3 个甲基摊成一个平面。到这里为止和 SN1 完全相同，接下来才分两条路。",
+                    "Bromine has left with the electrons, the central carbon is positive and the three methyl groups lie in one plane. Up to here everything is as in SN1; only now do the two routes part.",
                     cast.frame(cation, skeleton + wet, charges = ions)),
                 step("水夺走旁边碳上的一个 H⁺", "Water takes an H⁺ from the next carbon",
-                    "水没有去接带正电的碳，而是用孤电子对去拉相邻甲基上的一个氢（金色虚线）。被拉走的是 C—H 键正好和空 p 轨道平行的那个氢：只有这样，C—H 键的那对电子才能顺势倒进空轨道。",
-                    "Instead of bonding to the positive carbon, water uses a lone pair to pull at a hydrogen on the methyl group next to it (gold dashes). The one taken is the hydrogen whose C–H bond is parallel to the empty p orbital: only then can the electrons of that C–H bond slide into the empty orbital.",
+                    "水没有去接带正电的碳，而是用孤电子对去拉相邻碳上的一个氢（金色虚线）。和 E2 不同，这里卤素和氢是分两步离开的，所以对它们原来的相对位置没有要求。",
+                    "Instead of bonding to the positive carbon, water uses a lone pair to pull at a hydrogen on the carbon next to it (gold dashes). Unlike E2, the halide and the hydrogen leave in separate steps here, so there is no requirement on how the two were placed.",
                     cast.frame(taking, skeleton.mark("m1", "m1a", BondMark.BREAK) + wet + bond("o", "m1a", mark = BondMark.FORMING), charges = ions)),
                 step("2-甲基丙烯、H₃O⁺ 和溴离子", "2-Methylpropene, H₃O⁺ and bromide",
                     "原来 C—H 键的那对电子变成了第二个 C—C 键（金色双键），正电荷消失；氢以 H⁺ 的形式到了水分子上。双键两端的碳和它们连着的 4 个原子在同一个平面上。",
@@ -386,14 +393,14 @@ object OrganicMechanisms {
                     cast.frame(done, skeleton.without("m1", "m1a").mark("c", "m1", BondMark.NEW, order = 2) + wet + bond("o", "m1a", mark = BondMark.NEW), charges = mapOf("o" to 1, "br" to -1))),
             ),
             L10n(
-                "E1（单分子消去）：和 SN1 共用第一步，先断 C—X 键生成碳正离子（慢），再由一个弱碱（这里是水）从相邻的碳上夺走 H⁺，形成 C=C。速率 = k[卤代烃]，和碱的浓度无关。同一个碳正离子既可以被亲核试剂接上（SN1），也可以丢掉 H⁺（E1），所以取代产物和烯烃总是一起出现；加热对消去更有利。换成强碱（如乙醇钠），叔卤代烃改走 E2。",
-                "E1 (unimolecular elimination) shares its first step with SN1: the C–X bond breaks to give a carbocation (slow), then a weak base (water here) takes H⁺ from the next carbon and C=C forms. Rate = k[haloalkane], independent of the base. The same carbocation can either be captured by a nucleophile (SN1) or lose H⁺ (E1), so the substitution product and the alkene always appear together; heating favours elimination. With a strong base such as sodium ethoxide, a tertiary haloalkane goes by E2 instead.",
+                "E1（单分子消去）：和 SN1 共用第一步，卤代烃自己先解离成碳正离子，这一步最慢；然后相邻碳上丢掉一个 H⁺，形成 C=C。反应是一级的，速率只看最慢的那一步。卤代烃在质子性溶剂里遇到没有碱性的亲核试剂时，E1 和 SN1 通常一起发生，得到取代产物和烯烃的混合物。叔卤代烃在纯乙醇或水这样的中性条件下是 SN1 和 E1 一起走；加了碱，就改走 E2。",
+                "E1 (unimolecular elimination) shares its first step with SN1: the haloalkane dissociates on its own to a carbocation, and this step is the slowest; then an H⁺ is lost from the next carbon and C=C forms. The reaction is first order: the rate is that of the slowest step. E1 and SN1 normally occur together whenever a haloalkane meets a non-basic nucleophile in a protic solvent, and give a mixture of the substitution product and the alkene. A tertiary haloalkane takes both routes under neutral conditions such as pure ethanol or water; with a base added it goes by E2 instead.",
             ),
             L10n(
-                "2-甲基丙烯的沸点约 −7 ℃，室温下是气体：把放出的气体通入溴的四氯化碳溶液，橙红色褪去，说明有烯烃生成。溶液同时变成酸性。",
-                "2-Methylpropene boils at about −7 °C and is a gas at room temperature: passed into bromine in tetrachloromethane, the gas given off removes the orange colour, which shows an alkene has formed. The solution turns acidic at the same time.",
+                "教材给的例子用的是氯代物：2-氯-2-甲基丙烷在 80% 的乙醇水溶液里加热到 65 ℃，得到 64 : 36 的 2-甲基-2-丙醇（SN1 的产物）和 2-甲基丙烯（E1 的产物）。这里画的是溴代物，和 SN1 那一条用的是同一种分子。",
+                "The textbook's example uses the chloride: 2-chloro-2-methylpropane warmed to 65 °C in 80% aqueous ethanol gives a 64 : 36 mixture of 2-methyl-2-propanol (from SN1) and 2-methylpropene (from E1). The bromide is drawn here, the same molecule as in the SN1 mechanism.",
             ),
-            clayden(17, "消去反应", "Elimination reactions"),
+            both(openstax("11.10", "The E1 and E1cB Reactions"), openstax("11.12", "A Summary of Reactivity: SN1, SN2, E1, E1cB, and E2")),
             conditionSteps = setOf(1, 2, 3),
         )
     }
@@ -653,31 +660,31 @@ object OrganicMechanisms {
                     "Nitrogen approaches the carbon from above the carbonyl plane with its lone pair (gold dashes), while one pair of the C=O electrons moves back onto oxygen (red dashes). It starts just as cyanide adding to acetaldehyde does.",
                     cast.frame(turned(near), carbonyl + amino + bond("n", "hn1") + bond("n", "hn2") + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("n", "c1", mark = BondMark.FORMING), charges = acid)),
                 step("加成产物：同一个碳上连着羟基和氨基", "The addition product: a hydroxyl and an amino group on one carbon",
-                    "C—N 键形成后，氮带正电、氧带负电；氮上的一个 H⁺ 马上转到氧上，两边都变回中性。这个中间体叫半缩醛胺，碳是四面体的。它不稳定，会接着失水。",
-                    "Once the C–N bond is made, nitrogen is positive and oxygen negative; an H⁺ at once moves from nitrogen to oxygen and both are neutral again. This intermediate is called a hemiaminal (carbinolamine), and its carbon is tetrahedral. It is unstable and goes on to lose water.",
+                    "C—N 键形成后，氮上的一个 H⁺ 转到氧上，得到一个中性的氨基醇（英文叫 carbinolamine），碳是四面体的。",
+                    "Once the C–N bond is made, an H⁺ moves from nitrogen to oxygen and gives a neutral amino alcohol, a carbinolamine, whose carbon is tetrahedral.",
                     cast.frame(turned(carbinolamine), carbonyl + amino + bond("n", "hn2") + bond("c1", "o") + bond("n", "c1", mark = BondMark.NEW) + bond("o", "hn1", mark = BondMark.NEW), charges = acid)),
                 step("酸让 —OH 变成容易离开的水", "Acid turns –OH into water, which leaves easily",
-                    "OH⁻ 很难直接离开。氧接上酸给的 H⁺ 之后，要离开的就是一个中性的水分子，C—O 键开始断开（红色虚线）。这就是需要酸的原因。",
-                    "OH⁻ hardly ever leaves on its own. Once the oxygen has taken the H⁺ from the acid, what leaves is a neutral water molecule, and the C–O bond starts to break (red dashes). This is why acid is needed.",
+                    "氨基醇的氧接上酸给的 H⁺ 之后，羟基就变成了一个更容易离开的基团：要走的是一个水分子，C—O 键开始断开（红色虚线）。这就是需要酸的原因。",
+                    "The oxygen of the carbinolamine takes the H⁺ from the acid, which turns –OH into a better leaving group: what goes is a water molecule, and the C–O bond starts to break (red dashes). This is why acid is needed.",
                     cast.frame(turned(oxonium), carbonyl + amino + bond("n", "hn2") + bond("c1", "o", mark = BondMark.BREAK) + bond("n", "c1") + bond("o", "hn1") + bond("o", "hx", mark = BondMark.NEW), charges = mapOf("o" to 1))),
                 step("水离开：亚胺正离子", "Water leaves: an iminium ion",
-                    "氮的孤电子对压进来形成 C=N 双键（金色），把水挤走。现在氮连着 4 个键，带正电；碳、氮和它们连着的原子摊成一个平面。",
-                    "Nitrogen's lone pair pushes in to make the C=N double bond (gold) and drives the water out. Nitrogen now has four bonds and a positive charge; the carbon, the nitrogen and the atoms on them lie in one plane.",
+                    "水离开，碳和氮之间成了双键（金色）。现在氮连着 4 个键，带正电，这叫亚胺正离子；碳、氮和它们连着的原子摊成一个平面。",
+                    "Water leaves and the carbon and the nitrogen are joined by a double bond (gold). Nitrogen now has four bonds and a positive charge: an iminium ion. The carbon, the nitrogen and the atoms on them lie in one plane.",
                     cast.frame(turned(iminium), carbonyl + amino + bond("n", "hn2") + bond("n", "c1", order = 2, mark = BondMark.NEW) + bond("o", "hn1") + bond("o", "hx"), charges = mapOf("n" to 1))),
                 step("丢掉 H⁺：亚胺", "H⁺ is lost: the imine",
-                    "氮上剩下的那个 H⁺ 被水带走，得到亚胺（含 C=N 双键），催化剂 H⁺ 以 H₃O⁺ 的形式还了回来。总的结果：C=O 换成了 C=N，脱去一分子水。",
-                    "The remaining H⁺ on nitrogen is carried off by water, leaving the imine with its C=N double bond, and the catalyst H⁺ is returned as H₃O⁺. Overall, C=O has been exchanged for C=N and one molecule of water has been lost.",
+                    "氮上丢掉一个 H⁺，得到亚胺（含 C=N 双键），酸催化剂也还了回来；这里把这个 H⁺ 画在水分子上，写成 H₃O⁺。总的结果：C=O 换成了 C=N，脱去一分子水。",
+                    "Nitrogen loses an H⁺, which gives the imine with its C=N double bond and regenerates the acid catalyst; the H⁺ is drawn here on the water molecule, as H₃O⁺. Overall, C=O has been exchanged for C=N and one molecule of water has been lost.",
                     cast.frame(turned(done), carbonyl + amino + bond("n", "c1", order = 2, mark = BondMark.NEW) + bond("o", "hn1") + bond("o", "hx") + bond("o", "hn2", mark = BondMark.NEW), charges = mapOf("o" to 1))),
             ),
             L10n(
-                "醛、酮和伯胺缩合生成亚胺（席夫碱）：先亲核加成，再消去一分子水。酸要「一点点」：没有酸，—OH 不容易离开；酸太多，胺全变成铵离子，氮上没有孤电子对，就不能进攻了。每一步都可逆，亚胺遇水（特别是在酸里）会水解回醛和胺。",
-                "An aldehyde or ketone condenses with a primary amine to give an imine (a Schiff base): nucleophilic addition first, then loss of a molecule of water. The acid has to be just a little: with none, –OH does not leave easily; with too much, all the amine becomes ammonium, with no lone pair left on nitrogen to attack. Every step is reversible, and with water (in acid especially) an imine is hydrolysed back to the aldehyde and the amine.",
+                "醛、酮和伯胺生成亚胺：先亲核加成，再失去一分子水。整个过程可逆，要酸催化，在 pH 4～5 的弱酸性条件下最快。酸不够（pH 高），氨基醇的 —OH 得不到 H⁺，变不成容易离开的基团，反应就慢；酸太多（pH 低），有碱性的胺全被质子化，第一步的亲核加成就没法发生。",
+                "An aldehyde or ketone and a primary amine give an imine: nucleophilic addition first, then loss of a molecule of water. The process is reversible and acid-catalysed, and is fastest at a weakly acidic pH of about 4 to 5. With too little acid (high pH) the –OH of the carbinolamine is not protonated into a better leaving group and the reaction is slow; with too much (low pH) the basic amine is completely protonated and the first step, the nucleophilic addition, cannot happen.",
             ),
             L10n(
-                "没有明显的颜色变化。要得到亚胺，实验里得把生成的水除掉（比如加干燥剂），平衡才会移向产物。眼睛里感光的视黄醛，就是通过这样一个 C=N 键连在视蛋白上的。",
-                "There is no obvious colour change. To obtain the imine, the water formed has to be removed (with a drying agent, for example) so that the equilibrium moves towards the product. Retinal, the light-sensitive molecule in the eye, is held on its protein, opsin, by just such a C=N bond.",
+                "教材给的数据：丙酮和羟胺 NH₂OH 的反应在 pH 4.5 时最快。亚胺在生物体内的反应途径里很常见，在那里常被叫作席夫碱；教材举的例子是丙氨酸，它在代谢时先和磷酸吡哆醛生成一个席夫碱。",
+                "The textbook's figure: the reaction of acetone with hydroxylamine, NH₂OH, is fastest at pH 4.5. Imines are common as intermediates in biological pathways, where they are often called Schiff bases; the textbook's example is alanine, which is metabolised by first forming a Schiff base with pyridoxal phosphate.",
             ),
-            clayden(11, "羰基氧被取代的亲核取代", "Nucleophilic substitution at C=O with loss of carbonyl oxygen"),
+            openstax("19.8", "Nucleophilic Addition of Amines: Imine and Enamine Formation"),
             conditionSteps = setOf(1, 2, 3, 4),
         )
     }

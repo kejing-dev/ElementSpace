@@ -1090,6 +1090,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.88.0 (branch `next`, 2026-12-11): the E1 and imine cards say only what was read
+
+Not handed to QA. No Tripo credits used (total 9890, balance 13400). No new content: the two mechanisms of v1.86.0 and v1.87.0 were rewritten after the factory controller's note of 2026-12-11 (what is written from memory does not go into a release; a chapter whose title alone was checked is not a source).
+
+- **Source of `mech_e1` and `mech_imine` is now McMurry, Organic Chemistry (OpenStax, 2023)**: §11.10 and §11.12 for E1, §19.8 for the imine. The book is free to read online; the three sections were read on 2026-12-11 through a fetch agent told to report only the page's own wording, and every statement on the two cards is matched to a quote in the factory's `polish/v1.88.0-mechanism-sources.md`. The pages print no edition number, so none is given. New helper `openstax(section, title)` in `OrganicMechanisms.kt`. Clayden is no longer cited by these two (the other fifteen keep the school textbook plus Clayden, as before).
+- **Taken off the cards** (no text found): E1 — the C–H bond parallel to the empty p orbital (the picture is still drawn that way and the unit test still checks it; the card no longer says it), "heating favours elimination", the boiling point of 2-methylpropene and the bromine test. Imine — removing the water, retinal bound to opsin through C=N, "no obvious colour change", "unstable", the charges before the proton moves, the Chinese name 半缩醛胺.
+- **Put on the cards** (read): E1 — the textbook's example, 2-chloro-2-methylpropane at 65 °C in 80% aqueous ethanol giving 64 : 36 alcohol to alkene; that halide and hydrogen leave in separate steps, so there is no geometric requirement, unlike E2; neutral conditions give SN1 and E1 together, a base gives E2. Imine — fastest at pH 4 to 5 and why it is slow on either side; acetone with hydroxylamine fastest at pH 4.5; Schiff bases in biology, alanine and pyridoxal phosphate.
+- **Tests**: 228. `OrganicMechanismsTest`: a mechanism in `universityOnly` must cite an OpenStax section number and neither the school textbook nor Clayden; the others must cite both of those and not OpenStax. `ReactionLibraryTest` accepts a `mech_` reaction that cites OpenStax.
+- **Looked at on emulator-5562**: every step's card of both mechanisms in Chinese (`polish/v1.88.0-mechanism-cards.jpg`). Two sentences were reworded after that picture was taken (imine steps 3 and 4) and were not looked at again; English and the "phenomenon and principle" tab were not looked at in this version.
+- **Not from a text, and said so in the sources file**: the geometry of the pictures (directions of approach, flat carbocation and iminium ion, E imine); the bromide drawn in `mech_e1` where the book's example is the chloride (the card says so); H⁺ drawn bare and returned as H₃O⁺.
+- **For the next mechanisms**: read the section first (OpenStax §10.6 for Grignard reagents, §19.7 for their addition to carbonyls, §19.13 for conjugate addition are where I expect them; **these three numbers are from memory and not checked**), then write the card from it.
+
 ## v1.87.0 (branch `next`, 2026-12-11): imine formation
 
 Not handed to QA (round 14 is looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).

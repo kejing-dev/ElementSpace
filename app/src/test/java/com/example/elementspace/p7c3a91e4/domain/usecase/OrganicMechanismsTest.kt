@@ -48,9 +48,12 @@ class OrganicMechanismsTest {
             assertTrue(r.id, ChemicalFormula.balanced(r))
             assertTrue(r.id, r.steps.size in 3..6)
             (listOf(r.property, r.phenomenon, r.source) + r.steps.flatMap { listOf(it.title, it.why) }).forEach { assertTrue(r.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
-            // Every mechanism cites Clayden; the school textbook too, unless the reaction is not in it (v1.86.0: E1).
-            assertTrue(r.id, r.source.en.contains("Clayden") && r.source.zh.contains("Clayden"))
-            assertEquals(r.id, r.id !in universityOnly, r.source.zh.contains("人教版"))
+            // The mechanisms of the school course cite the school textbook and Clayden (chapter titles checked against the
+            // book's contents list). The ones the school textbook does not have cite the section of the OpenStax
+            // textbook whose text was read (v1.88.0), and nothing else.
+            val school = r.source.zh.contains("人教版") && r.source.en.contains("Clayden") && r.source.zh.contains("Clayden")
+            val read = Regex("OpenStax, 2023\\), §\\d+\\.\\d+ ").containsMatchIn(r.source.en) && r.source.zh.contains("OpenStax") && !r.source.en.contains("Clayden")
+            assertTrue(r.id, if (r.id in universityOnly) read && !school else school && !read)
             r.conditionSteps.forEach { assertTrue(r.id, it in r.steps.indices) }
         }
         assertEquals(mechanisms.size, (OrganicReactions.ALL + mechanisms).map { it.id }.toSet().size - OrganicReactions.ALL.size)
