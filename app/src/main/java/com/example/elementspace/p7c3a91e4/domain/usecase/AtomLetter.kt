@@ -42,7 +42,7 @@ object AtomLetter {
     fun degrees(radius: Float): Float = height(radius) * GLYPH * DEGREES_PER_UNIT
 
     /** Width and height of the letters of [text] on a ball of [radius], scene units. */
-    fun box(text: String, radius: Float): Pair<Float, Float> {
+    fun extent(text: String, radius: Float): Pair<Float, Float> {
         val tall = height(radius) * GLYPH
         return tall * (FIRST_WIDE + NEXT_WIDE * (text.length - 1).coerceAtLeast(0)) to tall
     }

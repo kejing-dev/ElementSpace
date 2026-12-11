@@ -46,8 +46,8 @@ class AtomLetterTest {
                 for (i in f.atoms.indices) for (j in i + 1 until f.atoms.size) {
                     val a = f.atoms[i]
                     val b = f.atoms[j]
-                    val (wa, ha) = AtomLetter.box(a.symbol, radius(f, a.symbol))
-                    val (wb, hb) = AtomLetter.box(b.symbol, radius(f, b.symbol))
+                    val (wa, ha) = AtomLetter.extent(a.symbol, radius(f, a.symbol))
+                    val (wb, hb) = AtomLetter.extent(b.symbol, radius(f, b.symbol))
                     val apart = abs(a.position.x - b.position.x) >= (wa + wb) / 2f || abs(a.position.y - b.position.y) >= (ha + hb) / 2f
                     assertTrue("${r.id} step ${k + 1} ${a.symbol}/${b.symbol}", apart)
                 }
