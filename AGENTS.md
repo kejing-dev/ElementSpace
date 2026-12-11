@@ -1090,6 +1090,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.92.0 (branch `next`, 2026-12-11): seven frontier topics for elements that had none
+
+Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **Seven new topics in 前沿 / Frontier** (66 in all), chosen from the elements whose cards had no topic: `radioligand` (lutetium-177 and actinium-225 on PSMA-617, gallium-68 for the scan; two papers), `neodymium_magnet` (Nd–Fe–B, 1984), `bismuth_decay` (the α decay of bismuth-209, 2003), `helium_compound` (Na₂He above 113 GPa, 2017), `mercury_relativity` (relativity lowers mercury's melting point by 105 K, 2013), `einsteinium` (a complex made from under 200 ng, 2021), `silicon_anode` (silicon nanowires in lithium batteries, 2008). Elements that gained their first topic: He, Si, Nd, Lu, Hg, Bi, Ac, Es. 59 of the 118 elements now have at least one.
+- **Written from the abstracts only**, as in v1.91.0. The raw Crossref/PubMed output for the eight papers is in the factory's `polish/v1.92.0-frontier-abstracts.txt`; `polish/v1.92.0-frontier-sources.md` lists every phrase on the cards that is not a restatement of an abstract. One sentence has no quoted source: "mercury is a metal that is liquid at room temperature" (the mercury paper's abstract is two sentences; the same fact is already in `EverydayThings.kt`). The papers themselves were not read.
+- **Three drafts were pulled back to the abstracts' own words** after I checked them against what I had actually read: "structure-prediction algorithm" (helium), a description of what the diatomic-in-molecule method is (mercury), "researchers in the United States" (einsteinium; I saw two of the affiliations).
+- **A rendering fault found and fixed**: the mercury paper's title carries U+2010 in Crossref; the emulator drew it as a gap. The card uses an ordinary hyphen. No other U+2010/U+2011 in `Frontiers.kt`.
+- **No 3D models** for the seven topics. Counted in `Frontiers.kt`: 39 of the 66 topics have neither `models` nor `forms`.
+- **Tests**: 228. `FrontiersTest` counts 66 and checks that each of the eight elements finds its topic; the "element with no topic" example is now beryllium.
+- **Looked at on emulator-5562**: all seven cards in Chinese in their final wording (`polish/v1.92.0-frontier-cards-zh.jpg`, cropped; whole card: `polish/v1.92.0-frontier-radioligand-zh.jpg`), the top of the topic list, and in English the helium, mercury and einsteinium cards in final wording (`polish/v1.92.0-frontier-einsteinium-en.jpg` is from the run before the last wording change to that card). The other four English cards were seen once, before the hyphen fix, and their text has not changed since. Not looked at: the bottom of the topic list where the new topics are, the topic buttons on the eight element cards, real taps. "²²⁵Ac" draws its 5 a little smaller than the two 2s. One 345 ms busy period at start-up in the first run; no FATAL or ANR lines.
+- **Still without a topic among the first 56 elements**: Be, K, Sc, V, As, Br, Kr, Rb, Zr, Nb, Tc, Rh, Sb, Te, Xe.
+
 ## v1.91.0 (branch `next`, 2026-12-11): three frontier topics
 
 Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).

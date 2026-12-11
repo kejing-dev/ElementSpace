@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `fifty-nine topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(59, Frontiers.ALL.size)
-        assertEquals(59, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `sixty-six topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(66, Frontiers.ALL.size)
+        assertEquals(66, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -29,11 +29,14 @@ class FrontiersTest {
         Frontiers.ALL.forEach { t -> assertTrue(t.id, t.elements.isNotEmpty() && t.elements.all { it in 1..118 } && t.elements.size == t.elements.toSet().size) }
         assertTrue(Frontiers.forElement(30).any { it.id == "mof" })
         assertTrue(Frontiers.forElement(6).size >= 5)
-        assertTrue(Frontiers.forElement(2).isEmpty())
+        assertTrue(Frontiers.forElement(4).isEmpty())
         assertEquals("perovskite", Frontiers.topic("perovskite")?.id)
         // v1.84.0: elements that had no topic before.
         listOf(90 to "nuclear_clock", 61 to "promethium", 97 to "berkelocene", 66 to "single_molecule_magnets").forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         // v1.91.0: sulphur's battery topic.
         assertTrue(Frontiers.forElement(16).any { it.id == "lithium_sulfur" })
+        // v1.92.0: seven topics chosen for elements that had none.
+        listOf(71 to "radioligand", 89 to "radioligand", 60 to "neodymium_magnet", 83 to "bismuth_decay", 2 to "helium_compound", 80 to "mercury_relativity", 99 to "einsteinium", 14 to "silicon_anode")
+            .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
     }
 }

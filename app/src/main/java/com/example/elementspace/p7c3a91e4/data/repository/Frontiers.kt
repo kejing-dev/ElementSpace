@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 59 topics since v1.91.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 66 topics since v1.92.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0 on 2026-12-11). The three of v1.91.0 say only what the abstract of their paper says, as read in PubMed. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0 and the seven of v1.92.0 on 2026-12-11). The ten of v1.91.0 and v1.92.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1286,6 +1286,168 @@ object Frontiers {
                 ),
                 elements = listOf(6, 8),
                 papers = listOf(Paper("Montarnal, Capelot, Tournilhac, Leibler", "Silica-Like Malleable Materials from Permanent Organic Networks", "Science 334, 965–968", 2011, "10.1126/science.1212648")),
+            ),
+            FrontierTopic(
+                id = "radioligand",
+                title = L10n("放射性配体疗法：把放射性原子挂在认得肿瘤的分子上", "Radioligand therapy: a radioactive atom on a molecule that knows the tumour"),
+                tagline = L10n("先用镓-68 的显像剂确认肿瘤带有靶点，再用镥-177 或锕-225 去治疗。", "Gallium-68 first shows that the tumour carries the target; lutetium-177 or actinium-225 then treats it."),
+                prize = null,
+                what = L10n(
+                    "PSMA（前列腺特异性膜抗原）是前列腺癌的一个靶点，PSMA-617 是针对它的一种配体，可以带上放射性的金属原子。治疗之前，先用带镓-68 的 PSMA-11 做 PET/CT 扫描，确认肿瘤是 PSMA 阳性的；然后给病人用带镥-177 的 PSMA-617。2021 年发表的一项临床试验把 831 名已经接受过多种治疗的转移性去势抵抗性前列腺癌患者按 2 : 1 随机分成两组：一组在标准治疗之外加用 ¹⁷⁷Lu-PSMA-617（每 6 周一次，共 4 到 6 次），另一组只接受标准治疗。",
+                    "PSMA (prostate-specific membrane antigen) is a target in prostate cancer, and PSMA-617 is a ligand for it that can carry a radioactive metal atom. Before treatment, a PET/CT scan with gallium-68-labelled PSMA-11 confirms that the tumour is PSMA-positive; the patient is then given PSMA-617 carrying lutetium-177. A clinical trial published in 2021 randomly assigned 831 patients with metastatic castration-resistant prostate cancer, all treated several times before, in a 2 : 1 ratio: one group received ¹⁷⁷Lu-PSMA-617 (every 6 weeks, four to six times) on top of standard care, the other standard care alone.",
+                ),
+                why = L10n(
+                    "加用 ¹⁷⁷Lu-PSMA-617 的一组，影像学无进展生存期的中位数是 8.7 个月，对照组是 3.4 个月；总生存期的中位数是 15.3 个月，对照组是 11.3 个月。3 级及以上不良事件的发生率更高（52.7% 对 38.0%），但生活质量没有受到不利影响。",
+                    "In the group given ¹⁷⁷Lu-PSMA-617, median imaging-based progression-free survival was 8.7 months against 3.4 months in the control group, and median overall survival 15.3 months against 11.3. Adverse events of grade 3 or above were more frequent (52.7% against 38.0%), but quality of life was not adversely affected.",
+                ),
+                open = L10n(
+                    "把镥-177 换成放出 α 粒子的锕-225，是另一条路。2016 年的一篇报告讲了最早接受 ²²⁵Ac-PSMA-617 治疗的病人里病情很棘手的两位：两人的前列腺特异性抗原都降到了测不出的水平，影像上完全缓解，没有明显的血液毒性，口干是唯一值得一提的副作用。作者自己说，这种疗法「仍是实验性的」，那一组病例当时还在进行中。",
+                    "Replacing lutetium-177 with actinium-225, which emits α particles, is another route. A report of 2016 describes two patients in highly challenging situations among the first to be treated with ²²⁵Ac-PSMA-617: in both, prostate-specific antigen fell below the measurable level and imaging showed a complete response, with no relevant haematological toxicity and a dry mouth as the only side effect worth mentioning. In the authors' own words the therapy was still experimental, and their case series was still going on.",
+                ),
+                elements = listOf(71, 89, 31),
+                papers =
+                    listOf(
+                        Paper(
+                            "Sartor, de Bono, Chi, Fizazi, Herrmann, Rahbar, Tagawa, Nordquist, Vaishampayan, El-Haddad, Park, Beer, Armour, Pérez-Contreras, DeSilvio, Kpamegan, Gericke, Messmann, Morris, Krause",
+                            "Lutetium-177–PSMA-617 for Metastatic Castration-Resistant Prostate Cancer", "New England Journal of Medicine 385, 1091–1103", 2021, "10.1056/NEJMoa2107322",
+                        ),
+                        Paper(
+                            "Kratochwil, Bruchertseifer, Giesel, Weis, Verburg, Mottaghy, Kopka, Apostolidis, Haberkorn, Morgenstern",
+                            "²²⁵Ac-PSMA-617 for PSMA-Targeted α-Radiation Therapy of Metastatic Castration-Resistant Prostate Cancer", "Journal of Nuclear Medicine 57, 1941–1944", 2016, "10.2967/jnumed.116.178673",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "neodymium_magnet",
+                title = L10n("钕铁硼磁体：钕、铁加一点硼", "Neodymium magnets: neodymium, iron and a little boron"),
+                tagline = L10n("1984 年报道时，用它做出的永磁体磁能积创了纪录。", "When it was reported in 1984, permanent magnets made from it had a record energy product."),
+                prize = null,
+                what = L10n(
+                    "1984 年，研究者报道了一种由钕、铁和少量硼（质量分数约 1%）组成的新化合物。它是四方结构，晶格常数 a = 0.880 nm、c = 1.221 nm，近似组成是 12%（原子分数）的钕、6% 的硼，其余是铁。它的磁性很突出：饱和磁化强度 1.35 T，各向异性常数约 3.5 MJ/m³，居里温度 585 K，比铁和轻稀土的二元化合物高得多。",
+                    "In 1984 a new compound of neodymium, iron and a small quantity of boron (about 1% by weight) was reported. It has a tetragonal structure with lattice constants a = 0.880 nm and c = 1.221 nm, and its approximate composition is 12 atom % neodymium, 6 atom % boron and the rest iron. Its magnetic properties are remarkable: a saturation magnetisation of 1.35 T, an anisotropy constant of about 3.5 MJ/m³ and a Curie temperature of 585 K, much higher than those of the binary compounds of iron with the light rare earths.",
+                ),
+                why = L10n(
+                    "用这种化合物做出的烧结永磁体，磁能积创了当时的纪录。组成为 Nd₁₅B₈Fe₇₇ 的典型样品：剩磁 1.23 T，最大磁能积 290 kJ/m³，密度 7.4 g/cm³。",
+                    "Sintered permanent magnets based on the compound had a record high energy product. A typical specimen of composition Nd₁₅B₈Fe₇₇ had a remanence of 1.23 T, a maximum energy product of 290 kJ/m³ and a density of 7.4 g/cm³.",
+                ),
+                open = L10n(
+                    "论文列出的数据里有一项是剩磁的温度系数：−1260 ppm/K，也就是温度每升高 1 K，剩磁下降约 0.126%。这是 1984 年的数据；之后的改进不在这篇论文里，这里不写。",
+                    "Among the figures the paper lists is the temperature coefficient of the remanence: −1260 ppm/K, that is, the remanence falls by about 0.126% for each kelvin of warming. These are figures of 1984; later improvements are not in this paper and are not told here.",
+                ),
+                elements = listOf(60, 26, 5),
+                papers = listOf(Paper("Sagawa, Fujimura, Togawa, Yamamoto, Matsuura", "New material for permanent magnets on a base of Nd and Fe (invited)", "Journal of Applied Physics 55, 2083–2087", 1984, "10.1063/1.333572")),
+            ),
+            FrontierTopic(
+                id = "bismuth_decay",
+                title = L10n("铋-209：「最重的稳定同位素」其实在衰变", "Bismuth-209: the 'heaviest stable isotope' does decay"),
+                tagline = L10n("半衰期 1.9×10¹⁹ 年，2003 年才被确凿地测到。", "A half-life of 1.9×10¹⁹ years, detected beyond doubt only in 2003."),
+                prize = null,
+                what = L10n(
+                    "铋在自然界只有一种同位素，铋-209，通常被看作最重的稳定同位素。其实它和自然界里大多数寿命极长的重核一样，对 α 衰变来说只是亚稳的。只是它的核结构使衰变的概率极低，放出的 α 粒子能量又低、难以探测，所以一直观察不到；早先专门用核乳胶去记录的实验都失败了。2003 年，法国的研究者用锗酸铋晶体做探测器（一种闪烁辐射热计），冷却到 20 mK，确凿地探测到了铋-209 的 α 衰变。",
+                    "Bismuth has only one isotope in nature, bismuth-209, commonly regarded as the heaviest stable isotope. Like most other heavy nuclei that are abundant in nature and exceptionally long-lived, it is in fact only metastable with respect to α decay. Its nuclear structure makes the decay extremely improbable and the α particles low in energy and hard to detect, so the decay escaped observation; earlier experiments dedicated to recording it in nuclear emulsions failed. In 2003 researchers in France used detectors of bismuth germanate (scintillating bolometers) cooled to 20 mK and detected the α decay of bismuth-209 unambiguously.",
+                ),
+                why = L10n(
+                    "测得每次衰变放出的能量是 3137 keV，半衰期是 (1.9 ± 0.2)×10¹⁹ 年，都和预期值一致。",
+                    "The energy released in each decay was measured as 3,137 keV and the half-life as (1.9 ± 0.2)×10¹⁹ years, both in agreement with the expected values.",
+                ),
+                open = L10n(
+                    "论文说，在 100 mK 以下工作的这类探测器效率和灵敏度更高，可以选用的靶材料也很多。别的极慢的衰变能不能这样测出来，摘要没有说。",
+                    "The paper says that detectors of this kind, working below 100 mK, offer better efficiency and sensitivity and a broad choice of target materials. Whether other extremely slow decays can be measured this way the abstract does not say.",
+                ),
+                elements = listOf(83),
+                papers = listOf(Paper("de Marcillac, Coron, Dambier, Leblanc, Moalic", "Experimental detection of α-particles from the radioactive decay of natural bismuth", "Nature 422, 876–878", 2003, "10.1038/nature01541")),
+            ),
+            FrontierTopic(
+                id = "helium_compound",
+                title = L10n("氦的化合物：高压下的 Na₂He", "A compound of helium: Na₂He under pressure"),
+                tagline = L10n("公认没有化学活性的氦，在 113 GPa 以上和钠形成了稳定的化合物。", "Helium, held to be chemically inert, forms a stable compound with sodium above 113 GPa."),
+                prize = null,
+                what = L10n(
+                    "氦一般被认为没有化学活性：它的闭壳层电子构型极其稳定，电子亲和能为零，电离能没有哪种元素比得上。除了少数几种包合物，没有已知的热力学稳定的氦化合物。2017 年，一个国际团队先用从头计算的进化算法 USPEX，再在金刚石对顶砧里做高压合成，发现了氦和钠的一种热力学稳定的化合物 Na₂He：它是萤石型结构，在 113 GPa 以上稳定。",
+                    "Helium is generally understood to be chemically inert: its closed-shell electron configuration is extremely stable, its electron affinity is zero and its ionisation potential is unsurpassed. Apart from a few inclusion compounds, no thermodynamically stable compound of helium was known. In 2017 an international team, using first the ab initio evolutionary algorithm USPEX and then high-pressure synthesis in a diamond anvil cell, discovered a thermodynamically stable compound of helium and sodium, Na₂He, with a fluorite-type structure, stable above 113 GPa.",
+                ),
+                why = L10n(
+                    "氦原子的存在使电子强烈地局域化，这种材料因此是绝缘体。它是一种「电子化合物」（electride）：成对的电子待在晶格的间隙里，在空的 Na₈ 立方体中形成八中心二电子键。",
+                    "The presence of the helium atoms localises electrons strongly, which makes the material an insulator. It is an electride: pairs of electrons sit in the interstices of the lattice and form eight-centre two-electron bonds inside empty Na₈ cubes.",
+                ),
+                open = L10n(
+                    "论文还预言，Na₂HeO 会以类似的结构存在，所需的压强低得多：15 GPa 以上。",
+                    "The paper also predicts that Na₂HeO exists with a similar structure at a much lower pressure: above 15 GPa.",
+                ),
+                elements = listOf(2, 11),
+                papers =
+                    listOf(
+                        Paper(
+                            "Dong, Oganov, Goncharov, Stavrou, Lobanov, Saleh, Qian, Zhu, Gatti, Deringer, Dronskowski, Zhou, Prakapenka, Konôpková, Popov, Boldyrev, Wang",
+                            "A stable compound of helium and sodium at high pressure", "Nature Chemistry 9, 440–445", 2017, "10.1038/nchem.2716",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "mercury_relativity",
+                title = L10n("汞为什么熔点这么低：相对论", "Why mercury melts so low: relativity"),
+                tagline = L10n("模拟表明，相对论效应把汞的熔点降低了 105 K。", "Simulations show that relativistic effects lower the melting point of mercury by 105 K."),
+                prize = null,
+                what = L10n(
+                    "汞是常温下呈液态的金属。它的熔点为什么这么低，论文称之为一个「老问题」。2013 年，研究者用蒙特卡罗方法模拟了大块的汞；模拟用的 diatomic-in-molecule 方法，来自对 Hg₂ 基态和激发态的精确相对论计算。",
+                    "Mercury is a metal that is liquid at room temperature. Why its melting point is so low is, the paper says, an old problem. In 2013 researchers simulated bulk mercury by the Monte Carlo method, using the diatomic-in-molecule method derived from accurate relativistic calculations of the ground and excited states of Hg₂.",
+                ),
+                why = L10n(
+                    "结果是：相对论效应使大块汞的熔点降低了 105 K。",
+                    "The result: relativistic effects lower the melting temperature of bulk mercury by 105 K.",
+                ),
+                open = L10n(
+                    "这是模拟给出的证据（论文题目用的词就是「证据」）。摘要没有给出模拟得到的熔点数值，这里也不写。",
+                    "This is evidence from simulation (the paper's own title says \"evidence\"). The abstract does not give the melting point the simulations arrive at, and it is not given here.",
+                ),
+                elements = listOf(80),
+                papers = listOf(Paper("Calvo, Pahl, Wormit, Schwerdtfeger", "Evidence for Low-Temperature Melting of Mercury owing to Relativity", "Angewandte Chemie International Edition 52, 7583–7585", 2013, "10.1002/anie.201302742")),
+            ),
+            FrontierTopic(
+                id = "einsteinium",
+                title = L10n("锿：用不到 200 纳克做的化学", "Einsteinium: chemistry with less than 200 nanograms"),
+                tagline = L10n("锿是目前能造出足够的量来做常规宏观研究的最重的元素。", "Einsteinium is the heaviest element that can now be made in amounts large enough for classical macroscale studies."),
+                prize = null,
+                what = L10n(
+                    "超钚元素（原子序数 95–103）位于周期表的边缘。用来预测过渡金属、主族元素和镧系元素性质的那些规律，对它们不那么适用；它们又稀少、有放射性，很难研究。2021 年，劳伦斯伯克利国家实验室等单位的研究者用不到 200 纳克的锿-254（半衰期 275.7 天），让它和一种含羟基吡啶酮的有机螯合配体形成配合物，用 X 射线吸收谱测定了锿的 L₃ 吸收边的能量和一个键长。",
+                    "The transplutonium elements (atomic numbers 95–103) lie at the edge of the periodic table. The patterns used to predict the behaviour of transition metals, main-group elements and lanthanides apply less well to them, and their scarcity and radioactivity make them hard to study. In 2021 researchers at Lawrence Berkeley National Laboratory and other institutions took less than 200 nanograms of einsteinium-254 (half-life 275.7 days), made a coordination complex of it with an organic hydroxypyridinone-based chelating ligand, and used X-ray absorption spectroscopy to determine the energy of einsteinium's L₃ edge and one bond distance.",
+                ),
+                why = L10n(
+                    "发光测量显示，Es³⁺ 的发光可以由配体来敏化（「天线」效应）；形成配合物后，发光向短波方向移动，这在原子序数更低的锕系元素里没有见过。作者认为，这说明锿处在一种中间的自旋-轨道耦合方式里，其中 j-j 耦合压过了罗素-桑德斯耦合。",
+                    "Photophysical measurements show antenna sensitisation of the luminescence of Es³⁺, and a shift to shorter wavelengths on complexation that had not been seen in actinides of lower atomic number. The authors take this to indicate an intermediate spin–orbit coupling scheme in which j-j coupling prevails over Russell–Saunders coupling.",
+                ),
+                open = L10n(
+                    "作者说，这些结果连同以前对锕系配合物的研究表明，还需要继续研究锕系元素的反常行为，尤其是那些稀少而寿命短的。",
+                    "The authors say that these results, together with earlier studies of actinide complexes, show the need to go on studying the unusual behaviour of the actinides, especially the scarce and short-lived ones.",
+                ),
+                elements = listOf(99),
+                papers =
+                    listOf(
+                        Paper(
+                            "Carter, Shield, Smith, Jones, Wacker, Arnedo-Sanchez, Mattox, Moreau, Knope, Kozimor, Booth, Abergel",
+                            "Structural and spectroscopic characterization of an einsteinium complex", "Nature 590, 85–88", 2021, "10.1038/s41586-020-03179-3",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "silicon_anode",
+                title = L10n("硅负极：容量是石墨的十倍以上，却会把自己胀碎", "Silicon anodes: more than ten times graphite's capacity, but they shatter"),
+                tagline = L10n("把硅做成纳米线，它就能承受嵌锂时的巨大形变。", "Made into nanowires, silicon can take the huge strain of lithium going in."),
+                prize = null,
+                what = L10n(
+                    "硅是很有吸引力的锂电池负极材料：放电电位低，理论容量是已知材料里最高的（4200 mA·h/g），是现有石墨负极的十倍以上。但硅在嵌入和脱出锂时体积变化达 400%，会粉化，容量随之衰减，所以用处有限。2008 年发表的一项工作把硅做成纳米线电极：纳米线能承受很大的应变而不粉化，电接触和导电良好，锂嵌入的路程也短。",
+                    "Silicon is an attractive anode material for lithium batteries: its discharge potential is low and its theoretical charge capacity is the highest known (4,200 mA h g⁻¹), more than ten times that of existing graphite anodes. But silicon changes its volume by 400% as lithium goes in and out, which pulverises it and makes the capacity fade, so its use has been limited. Work published in 2008 made the electrode out of silicon nanowires: they accommodate large strain without pulverising, keep good electrical contact and conduction, and give lithium only a short distance to travel.",
+                ),
+                why = L10n(
+                    "这种电极达到了硅负极的理论容量，放电容量保持在这个最大值的 75% 左右，循环中几乎不衰减。论文开头说，便携电子设备、电动汽车和植入式医疗器械都需要容量更高、循环寿命更长的可充电锂电池。",
+                    "The electrodes reached the theoretical charge capacity of silicon and kept a discharge capacity close to 75% of that maximum, with little fading during cycling. The paper opens by saying that portable electronics, electric vehicles and implantable medical devices all need rechargeable lithium batteries with higher capacity and longer cycle life.",
+                ),
+                open = L10n(
+                    "这是 2008 年的实验室结果，摘要没有说循环了多少次。之后的进展不在这篇论文里，这里不写。",
+                    "This is a laboratory result of 2008, and the abstract does not say how many cycles were run. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(14, 3),
+                papers = listOf(Paper("Chan, Peng, Liu, McIlwrath, Zhang, Huggins, Cui", "High-performance lithium battery anodes using silicon nanowires", "Nature Nanotechnology 3, 31–35", 2008, "10.1038/nnano.2007.411")),
             ),
         )
 
