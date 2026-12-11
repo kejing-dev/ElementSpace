@@ -1090,6 +1090,21 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.86.0 (branch `next`, 2026-12-10): the E1 mechanism
+
+Not handed to QA (round 14 is looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **One new mechanism, `mech_e1`** (16 in all): (CH₃)₃CBr + H₂O → (CH₃)₂C=CH₂ + H₃O⁺ + Br⁻ in five steps: the reactants, the C–Br bond breaking, the flat carbocation (the same one as in `mech_sn1`), water taking an H⁺ from a methyl group, the alkene. It is placed after `mech_e2` in `OrganicMechanisms.ALL`.
+  - Geometry by hand, like the others. The first methyl group is turned so that one C–H bond is parallel to the empty p orbital of the carbocation (along x), and that hydrogen is the one water takes; the unit test checks it (the bond is within 26° of x), that the carbocation is flat, and that the six atoms round C=C end in one plane.
+  - The water molecule is in the equation so that the proton has somewhere to go and every atom is drawn in every step (the same choice as H₃O⁺ in the esterification mechanism).
+- **Source: Clayden ch. 17 "Elimination reactions" only.** The school textbook is not cited: the elimination it is cited for elsewhere in the app is bromoethane with NaOH in ethanol (`mech_e2`), and I have no section of it to point to for a carbocation route. Two tests allowed only school-textbook-plus-Clayden for a mechanism and were widened: `OrganicMechanismsTest` (a set `universityOnly`) and `ReactionLibraryTest` (a `mech_` reaction may cite Clayden alone).
+  - The chapter title was checked against a library catalogue record of the book's contents (factory `polish/clayden-2e-chapters.md`); **the chapter itself was not read**.
+  - **Written from memory, not checked against a source**: that 2-methylpropene boils at about −7 °C; that the substitution product and the alkene are formed together from tert-butyl bromide in aqueous ethanol and that heating favours the alkene; that a strong base such as sodium ethoxide makes a tertiary haloalkane go by E2. These are standard textbook statements, and the card gives no numbers for the product ratio because I have none I can point to.
+- **Tests**: 228 (no new test; the E1 checks went into existing ones). `ConditionsAndLabelsTest` has the new id.
+- **Looked at on emulator-5562**: all five steps in Chinese with the card open (`polish/v1.86.0-mech-e1.jpg`; script `polish/mechshots.sh <scratchpad> <sheet> <reaction id> <steps> [lang]`). Not looked at: English, the "phenomenon and principle" tab, and how the mechanism is reached from the list by real taps.
+- **Known**: seen from the front, the carbocation and the alkene are edge-on (the plane of the three carbons is at right angles to the screen, so that the p orbital, the leaving bromide and the incoming water are left and right); the two methyl groups that stay partly cover each other until the model is turned. `mech_sn1` has the same view.
+- **Still planned** (same source list): imine formation (ch. 11), Grignard addition to a carbonyl (ch. 9; needs Mg in the test's valence table and a longer allowed bond for Mg–Br), conjugate addition of cyanide to an enone (ch. 22).
+
 ## v1.85.0 (branch `next`, 2026-12-10): the two findings of QA round 13
 
 QA round 13 sent v1.84.0 back with two findings (`qa/round-13/qa-report-13.html` in the factory). No new content in this version. No Tripo credits used (total 9890, balance 13400).

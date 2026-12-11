@@ -37,6 +37,7 @@ class ConditionsAndLabelsTest {
                 "mech_sn2" to listOf(ConditionKind.NOTE),
                 "mech_sn1" to emptyList(),
                 "mech_e2" to listOf(ConditionKind.HEAT),
+                "mech_e1" to listOf(ConditionKind.HEAT),
                 "mech_markovnikov" to emptyList(),
                 "mech_bromobenzene" to listOf(ConditionKind.CATALYST),
                 "mech_cyanohydrin" to emptyList(),

@@ -61,7 +61,9 @@ class ReactionLibraryTest {
             val reference = reaction.source.zh.contains("Greenwood") && reaction.source.en.contains("Greenwood")
             // Four reactions that were not found in either (v1.83.0) cite a paper, with its DOI, in both languages.
             val paper = Regex("\\((19|20)\\d\\d\\), doi:10\\.").containsMatchIn(reaction.source.zh) && reaction.source.zh == reaction.source.en
-            assertTrue(reaction.id, textbook || reference || paper)
+            // Organic mechanisms the school textbook does not have (v1.86.0) cite the university organic textbook alone.
+            val organic = reaction.id.startsWith("mech_") && reaction.source.zh.contains("Clayden") && reaction.source.en.contains("Clayden")
+            assertTrue(reaction.id, textbook || reference || paper || organic)
             if (paper) assertTrue(reaction.id, reaction.id in setOf("fe_20", "i_6", "ni_8", "pt_4"))
             reaction.steps.forEach { step ->
                 assertTrue(step.title.zh.isNotBlank() && step.title.en.isNotBlank())

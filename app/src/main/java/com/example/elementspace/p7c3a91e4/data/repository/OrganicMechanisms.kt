@@ -318,6 +318,86 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- E1: (CH3)3CBr + H2O → (CH3)2C=CH2 + H3O⁺ + Br⁻ (v1.86.0) ---------------------------------
+
+    private fun e1(): Reaction {
+        val methyls = listOf("m1", "m2", "m3")
+        val cast =
+            Cast(
+                "c" to "C", "m1" to "C", "m2" to "C", "m3" to "C",
+                "m1a" to "H", "m1b" to "H", "m1c" to "H", "m2a" to "H", "m2b" to "H", "m2c" to "H", "m3a" to "H", "m3b" to "H", "m3c" to "H",
+                "br" to "Br", "o" to "O", "w1" to "H", "w2" to "H",
+                // Turned a little, so that the two methyl groups that stay are not one behind the other.
+                tilt = 25f,
+            )
+        val c = Vec3.ZERO
+        // The first methyl is turned so that one of its H (m1a) points to −x, where the water is. In the carbocation that
+        // C–H bond is then parallel to the empty p orbital (along x), and that is the hydrogen that can be lost.
+        fun group(directions: List<Vec3>, length: Float): Map<String, Vec3> =
+            methyls.flatMapIndexed { i, id ->
+                val carbon = c + directions[i] * length
+                listOf(id to carbon) + methyl(listOf("${id}a", "${id}b", "${id}c"), carbon, c, phase = if (i == 0) 180f else 60f).toList()
+            }.toMap()
+        fun water(o: Vec3) = mapOf("o" to o, "w1" to o + Vec3(-0.196f, 0.981f, 0f) * O_H, "w2" to o + Vec3(-0.894f, -0.447f, 0f) * O_H)
+        val skeleton = methyls.flatMap { m -> listOf(bond("c", m), bond(m, "${m}a"), bond(m, "${m}b"), bond(m, "${m}c")) }
+        val wet = listOf(bond("o", "w1"), bond("o", "w2"))
+        val far = Vec3(-3.6f, 2.2f, 0f)
+        val gone = Vec3(2.4f, -2.6f, 0f)
+        val start = group(tripod(X * -1f), 1.54f) + water(far) + mapOf("c" to c, "br" to Vec3(1.94f, 0f, 0f))
+        val cation = group(flat(X), 1.50f) + water(far) + mapOf("c" to c, "br" to gone)
+        // The C–H bond that points at the water, in the carbocation.
+        val m1 = cation.getValue("m1")
+        val out = MoleculeBuilder.norm(cation.getValue("m1a") - m1)
+        val taking = cation + water(m1 + out * 2.65f) + mapOf("m1a" to m1 + out * 1.30f)
+        // 2-Methylpropene: the two carbons of C=C, the two methyl carbons and the two H left on the end carbon in one plane.
+        val end = Vec3(0f, 1.34f, 0f)
+        val hydronium = Vec3(-3.0f, 2.6f, 0f)
+        val done =
+            cation + water(hydronium) +
+                mapOf(
+                    "m1" to end, "m1b" to end + Vec3(0f, 0.5f, 0.866f) * C_H, "m1c" to end + Vec3(0f, 0.5f, -0.866f) * C_H,
+                    "m1a" to hydronium + Vec3(0.9428f, -0.3333f, 0f) * 0.98f,
+                )
+        val ions = mapOf("c" to 1, "br" to -1)
+        return reaction(
+            "mech_e1",
+            listOf(Term(1, "C4H9Br", "(CH3)3CBr"), Term(1, "H2O")), listOf(Term(1, "C4H8", "(CH3)2C=CH2"), Term(1, "H3O", "H₃O⁺"), Term(1, "Br", "Br⁻")),
+            L10n("乙醇和水的混合溶剂，加热", "aqueous ethanol, heat"), ConditionKind.HEAT, listOf(ReactionType.ELIMINATION),
+            listOf(
+                step("叔丁基溴和水", "tert-Butyl bromide and water",
+                    "和 SN1 的开头一模一样：中心碳连着 3 个甲基和 1 个溴，周围是溶剂分子。这里没有强碱，水只是一个很弱的碱。",
+                    "The same start as SN1: the central carbon carries three methyl groups and one bromine, with solvent molecules around. There is no strong base here; water is only a very weak one.",
+                    cast.frame(start, skeleton + wet + bond("c", "br"))),
+                step("C—Br 键自己先断", "The C–Br bond breaks on its own",
+                    "C—Br 键慢慢断开（红色虚线），成键的那对电子都归溴。这是最慢的一步，只有卤代烃一种粒子参加，所以叫「单分子」消去。",
+                    "The C–Br bond slowly breaks (red dashes), both of its electrons going to bromine. This is the slowest step and only the haloalkane takes part in it, hence unimolecular elimination.",
+                    cast.frame(start, skeleton + wet + bond("c", "br", mark = BondMark.BREAK))),
+                step("碳正离子：和 SN1 是同一个", "The carbocation: the same one as in SN1",
+                    "中心碳带正电，3 个甲基摊成一个平面，垂直于这个平面有一个空的 p 轨道（图里沿左右方向）。到这里为止和 SN1 完全相同，接下来才分两条路。",
+                    "The central carbon is positive and the three methyl groups lie in one plane, with an empty p orbital at right angles to it (left to right in the picture). Up to here everything is as in SN1; only now do the two routes part.",
+                    cast.frame(cation, skeleton + wet, charges = ions)),
+                step("水夺走旁边碳上的一个 H⁺", "Water takes an H⁺ from the next carbon",
+                    "水没有去接带正电的碳，而是用孤电子对去拉相邻甲基上的一个氢（金色虚线）。被拉走的是 C—H 键正好和空 p 轨道平行的那个氢：只有这样，C—H 键的那对电子才能顺势倒进空轨道。",
+                    "Instead of bonding to the positive carbon, water uses a lone pair to pull at a hydrogen on the methyl group next to it (gold dashes). The one taken is the hydrogen whose C–H bond is parallel to the empty p orbital: only then can the electrons of that C–H bond slide into the empty orbital.",
+                    cast.frame(taking, skeleton.mark("m1", "m1a", BondMark.BREAK) + wet + bond("o", "m1a", mark = BondMark.FORMING), charges = ions)),
+                step("2-甲基丙烯、H₃O⁺ 和溴离子", "2-Methylpropene, H₃O⁺ and bromide",
+                    "原来 C—H 键的那对电子变成了第二个 C—C 键（金色双键），正电荷消失；氢以 H⁺ 的形式到了水分子上。双键两端的碳和它们连着的 4 个原子在同一个平面上。",
+                    "The pair of electrons that was the C–H bond is now the second C–C bond (the gold double bond), and the positive charge is gone; the hydrogen has moved to the water molecule as H⁺. The two carbons of the double bond and the four atoms on them lie in one plane.",
+                    cast.frame(done, skeleton.without("m1", "m1a").mark("c", "m1", BondMark.NEW, order = 2) + wet + bond("o", "m1a", mark = BondMark.NEW), charges = mapOf("o" to 1, "br" to -1))),
+            ),
+            L10n(
+                "E1（单分子消去）：和 SN1 共用第一步，先断 C—X 键生成碳正离子（慢），再由一个弱碱（这里是水）从相邻的碳上夺走 H⁺，形成 C=C。速率 = k[卤代烃]，和碱的浓度无关。同一个碳正离子既可以被亲核试剂接上（SN1），也可以丢掉 H⁺（E1），所以取代产物和烯烃总是一起出现；加热对消去更有利。换成强碱（如乙醇钠），叔卤代烃改走 E2。",
+                "E1 (unimolecular elimination) shares its first step with SN1: the C–X bond breaks to give a carbocation (slow), then a weak base (water here) takes H⁺ from the next carbon and C=C forms. Rate = k[haloalkane], independent of the base. The same carbocation can either be captured by a nucleophile (SN1) or lose H⁺ (E1), so the substitution product and the alkene always appear together; heating favours elimination. With a strong base such as sodium ethoxide, a tertiary haloalkane goes by E2 instead.",
+            ),
+            L10n(
+                "2-甲基丙烯的沸点约 −7 ℃，室温下是气体：把放出的气体通入溴的四氯化碳溶液，橙红色褪去，说明有烯烃生成。溶液同时变成酸性。",
+                "2-Methylpropene boils at about −7 °C and is a gas at room temperature: passed into bromine in tetrachloromethane, the gas given off removes the orange colour, which shows an alkene has formed. The solution turns acidic at the same time.",
+            ),
+            clayden(17, "消去反应", "Elimination reactions"),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
     // ---- Markovnikov addition: CH3CH=CH2 + HBr → CH3CHBrCH3 --------------------------------------
 
     private fun markovnikov(): Reaction {
@@ -1279,5 +1359,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
 }

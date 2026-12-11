@@ -17,6 +17,9 @@ import org.junit.Test
 class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
+    /** Mechanisms the school textbook does not have: they cite the university textbook only. */
+    private val universityOnly = setOf("mech_e1")
+
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
 
@@ -35,9 +38,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `fifteen mechanisms, in the library, at university level, with both languages and two sources`() {
+    fun `sixteen mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -45,7 +48,9 @@ class OrganicMechanismsTest {
             assertTrue(r.id, ChemicalFormula.balanced(r))
             assertTrue(r.id, r.steps.size in 3..6)
             (listOf(r.property, r.phenomenon, r.source) + r.steps.flatMap { listOf(it.title, it.why) }).forEach { assertTrue(r.id, it.zh.isNotBlank() && it.en.isNotBlank()) }
-            assertTrue(r.id, r.source.zh.contains("人教版") && r.source.en.contains("Clayden"))
+            // Every mechanism cites Clayden; the school textbook too, unless the reaction is not in it (v1.86.0: E1).
+            assertTrue(r.id, r.source.en.contains("Clayden") && r.source.zh.contains("Clayden"))
+            assertEquals(r.id, r.id !in universityOnly, r.source.zh.contains("人教版"))
             r.conditionSteps.forEach { assertTrue(r.id, it in r.steps.indices) }
         }
         assertEquals(mechanisms.size, (OrganicReactions.ALL + mechanisms).map { it.id }.toSet().size - OrganicReactions.ALL.size)
@@ -144,6 +149,14 @@ class OrganicMechanismsTest {
         }
         // SN1: the carbocation is flat.
         byId.getValue("mech_sn1").steps[2].frame.let { f -> listOf("m1", "m2", "m3").forEach { assertEquals(0f, y(f, it).x, 0.001f) } }
+        // E1: the carbocation is flat, the H that is taken has its C–H bond along the empty p orbital (x), and the alkene is flat.
+        byId.getValue("mech_e1").steps.let { steps ->
+            listOf("m1", "m2", "m3").forEach { assertEquals(0f, y(steps[2].frame, it).x, 0.001f) }
+            val bond = y(steps[2].frame, "m1a") - y(steps[2].frame, "m1")
+            assertTrue(-bond.x / bond.length() > 0.9f)
+            listOf("c", "m1", "m2", "m3", "m1b", "m1c").forEach { assertEquals(it, 0f, y(steps.last().frame, it).x, 0.001f) }
+            assertTrue(steps.last().frame.bonds.any { setOf(it.a, it.b) == setOf("c", "m1") && it.order == 2 })
+        }
         // E2: the H that leaves and Br are on opposite sides of the C–C bond, and ethylene ends up flat.
         byId.getValue("mech_e2").steps.let { steps ->
             assertTrue(y(steps.first().frame, "br").y > 0.1f && y(steps.first().frame, "hb1").y < -0.1f)
