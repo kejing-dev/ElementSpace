@@ -59,6 +59,16 @@ object CovalentMolecules {
         }.centred()
 
     /** Directions of three bonds [degrees] apart, all leaning down from the +y axis. */
+    /** A T: one bond down the stem, and two arms each [degrees] from it (v1.93.0, BrF₃). */
+    private fun tShape(centre: String, ligand: String, stem: Float, arms: Float, degrees: Float) =
+        MoleculeBuilder().apply {
+            val c = atom(centre, Vec3.ZERO)
+            val s = branch(c, ligand, Vec3(0f, -1f, 0f), stem)
+            val a = branch(c, ligand, Vec3(sin(rad(degrees)), -cos(rad(degrees)), 0f), arms)
+            branch(c, ligand, Vec3(-sin(rad(degrees)), -cos(rad(degrees)), 0f), arms)
+            angle(c, s, a, label(degrees))
+        }.centred()
+
     private fun tripod(degrees: Float): List<Vec3> {
         // Three bonds at polar angle t from the axis are a apart when cos a = (3 cos² t − 1) / 2.
         val cosT = sqrt((2f * cos(rad(degrees)) + 1f) / 3f)
@@ -306,8 +316,52 @@ object CovalentMolecules {
     private val D_UF6 = data("Kimura, Schomaker, Smith & Weinstock, J. Chem. Phys. 48, 4001 (1968)")
     private val D_XEO3 = data("Templeton, Zalkin, Forrester & Williamson, J. Am. Chem. Soc. 85, 817 (1963)")
 
+    // v1.93.0: what the four molecules are comes from the OpenStax section; the numbers from the two NIST databases, as read on 2026-12-11.
+    private val S_OPENSTAX_HALOGENS = L10n("OpenStax《Chemistry 2e》第 18.11 节「Occurrence, Preparation, and Properties of Halogens」", "OpenStax, Chemistry 2e, §18.11 (Occurrence, Preparation, and Properties of Halogens)")
+    private val D_BRCL = data("NIST Chemistry WebBook, Constants of Diatomic Molecules (Huber & Herzberg)")
+    private val D_CCCBDB = data("NIST CCCBDB, experimental geometry")
+
     private val ENTRIES: List<Entry> =
         listOf(
+            run {
+                val r = 2.136f
+                entry(
+                    "brcl", L10n("氯化溴", "Bromine monochloride"), "BrCl", "Br — Cl", diatomic("Br", "Cl", r),
+                    L10n("Br—Cl 单键，键长 ${two(r)} Å。", "A Br–Cl single bond, ${two(r)} Å."),
+                    L10n("溴和氯反应得到的卤素互化物，气体。", "The interhalogen that comes from the reaction of bromine and chlorine; a gas."),
+                    mapOf("Br-Cl" to listOf(r)), emptyList(), src(S_OPENSTAX_HALOGENS, D_BRCL),
+                )
+            },
+            run {
+                val r = 2.469f
+                entry(
+                    "ibr", L10n("溴化碘", "Iodine monobromide"), "IBr", "I — Br", diatomic("I", "Br", r),
+                    L10n("I—Br 单键，键长 ${two(r)} Å。", "An I–Br single bond, ${two(r)} Å."),
+                    L10n("碘和溴反应得到的卤素互化物，固体。", "The interhalogen that comes from the reaction of iodine and bromine; a solid."),
+                    mapOf("Br-I" to listOf(r)), emptyList(), src(S_OPENSTAX_HALOGENS, D_CCCBDB),
+                )
+            },
+            run {
+                val stem = 1.721f
+                val arms = 1.810f
+                val degrees = 86.21f
+                entry(
+                    "brf3", L10n("三氟化溴", "Bromine trifluoride"), "BrF3", "F — Br — F\n    |\n    F", tShape("Br", "F", stem, arms, degrees),
+                    L10n("T 形：轴上的 Br—F 键长 ${two(stem)} Å，另外两个 Br—F 键长 ${two(arms)} Å，各和它成 ${label(degrees)} 角。", "T-shaped: the Br–F bond on the axis is ${two(stem)} Å, the other two are ${two(arms)} Å, each at ${label(degrees)} to it."),
+                    L10n("卤素互化物：一个较重的卤素原子以单键连着奇数个较轻的卤素原子。液体，由溴和氟反应得到。", "An interhalogen: one atom of the heavier halogen joined by single bonds to an odd number of atoms of the lighter one. A liquid, made by the reaction of bromine and fluorine."),
+                    mapOf("Br-F" to listOf(stem, arms)), listOf(degrees), src(S_OPENSTAX_HALOGENS, D_CCCBDB),
+                )
+            },
+            run {
+                val r = 2.013f
+                val degrees = 102.71f
+                entry(
+                    "scl2", L10n("二氯化硫", "Sulfur dichloride"), "SCl2", "Cl — S — Cl", bent("S", "Cl", r, degrees),
+                    L10n("V 形，Cl—S—Cl 键角 ${label(degrees)}，S—Cl 键长 ${two(r)} Å。", "Bent, Cl–S–Cl ${label(degrees)}, S–Cl ${two(r)} Å."),
+                    L10n("氯气和硫反应的产物。换成过量的氟气，硫被氧化到最高价，生成 SF₆。", "What chlorine gives with sulfur. Excess fluorine instead takes sulfur to its highest state and gives SF₆."),
+                    mapOf("Cl-S" to listOf(r)), listOf(degrees), src(S_OPENSTAX_HALOGENS, D_CCCBDB),
+                )
+            },
             run {
                 val r = 2.321f
                 entry(

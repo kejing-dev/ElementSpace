@@ -3,6 +3,7 @@ package com.example.elementspace.p7c3a91e4.domain.usecase
 import com.example.elementspace.p7c3a91e4.data.repository.BundledElementRepository
 import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository
 import com.example.elementspace.p7c3a91e4.data.repository.Compounds
+import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
 import com.example.elementspace.p7c3a91e4.data.repository.InorganicMolecules
 import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
 import org.junit.Assert.assertEquals
@@ -157,5 +158,17 @@ class CompoundsTest {
         // Ammonia is a pyramid, not flat; hydrogen peroxide is twisted.
         assertTrue(byId.getValue("nh3").atoms.map { it.position.y }.let { ys -> ys.max() - ys.min() > 0.3f })
         assertTrue(byId.getValue("h2o2").atoms.any { abs(it.position.z) > 0.3f })
+    }
+
+    @Test
+    fun `the interhalogens and sulfur dichloride of v1_93_0 are listed with their models and their reactions`() {
+        val library = BundledMoleculeRepository().all().map { it.id }.toSet()
+        listOf(Triple("Br", "F", "BrF3"), Triple("Br", "Cl", "BrCl"), Triple("I", "Br", "IBr"), Triple("S", "Cl", "SCl2")).forEach { (a, b, formula) ->
+            val compound = Compounds.between(a, b).single { it.formula == formula }
+            assertTrue(formula, compound.moleculeId in library)
+            assertTrue(formula, compound.source.en.startsWith("OpenStax, Chemistry 2e, §18.11 "))
+            // The two simple substances react, and the reaction makes this compound.
+            assertTrue(formula, ElementReactions.ALL.any { r -> r.products.any { it.formula == formula } && r.source.en.startsWith("OpenStax, Chemistry 2e, §18.11 ") })
+        }
     }
 }

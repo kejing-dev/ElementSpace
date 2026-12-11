@@ -17,8 +17,8 @@ class CovalentMoleculesTest {
     private fun ofKind(m: Molecule, symbol: String) = m.atoms.indices.filter { m.atoms[it].symbol == symbol }
 
     @Test
-    fun `twenty-four molecules, in the library once, with both languages and atoms that match the formula`() {
-        assertEquals(24, CovalentMolecules.ALL.size)
+    fun `twenty-eight molecules, in the library once, with both languages and atoms that match the formula`() {
+        assertEquals(28, CovalentMolecules.ALL.size)
         val library = BundledMoleculeRepository().all().map { it.id }
         assertEquals(library.size, library.toSet().size)
         CovalentMolecules.ALL.forEach { m ->

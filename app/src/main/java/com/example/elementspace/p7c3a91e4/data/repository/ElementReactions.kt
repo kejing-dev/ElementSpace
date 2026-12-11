@@ -12,7 +12,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.AutoReaction
  * GENERATED from spatial-app-factory apps/element-space/polish/M5-reactions-data.py by
  * M5-gen-kotlin.py — edit the data file and regenerate, not this file.
  *
- * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0, 436 since v1.68.0, 455 since v1.83.0 (rows after M5 were added here by hand), each with its source, drawn
+ * Common reactions for every element (M5, v1.5.0): 347 equations at first, 414 since v1.49.0, 436 since v1.68.0, 455 since v1.83.0, 463 since v1.93.0 (rows after M5 were added here by hand), each with its source, drawn
  * by [AutoReaction] as atoms regrouping. Elements with no common reaction get a note instead.
  *
  * v1.52.0: the Greenwood & Earnshaw chapter numbers of the transition metals were one too low (the
@@ -140,6 +140,8 @@ object ElementReactions {
             "G 第 31 章「Neptunium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 31 章「Neptunium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 31 (Neptunium)"), null),
             "G 第 31 章「Plutonium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 31 章「Plutonium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 31 (Plutonium)"), null),
             "G 第 31 章「Americium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 31 章「Americium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 31 (Americium)"), null),
+            "O 18.9" to Src(L10n("OpenStax《Chemistry 2e》第 18.9 节「Occurrence, Preparation, and Compounds of Oxygen」", "OpenStax, Chemistry 2e, §18.9 (Occurrence, Preparation, and Compounds of Oxygen)"), null),
+            "O 18.11" to Src(L10n("OpenStax《Chemistry 2e》第 18.11 节「Occurrence, Preparation, and Properties of Halogens」", "OpenStax, Chemistry 2e, §18.11 (Occurrence, Preparation, and Properties of Halogens)"), null),
         )
 
     private val CONDITIONS: Map<String, L10n> =
@@ -666,6 +668,15 @@ object ElementReactions {
         Row("al_17", "6HF + 3NaAlO2 = Na3[AlF6] + 3H2O + Al2O3", "", "x", "G 第 7 章「Aluminium」", "人工合成冰晶石：氢氟酸和偏铝酸钠反应。天然的冰晶石很少，电解铝用的都是合成的", "Making cryolite from hydrofluoric acid and sodium aluminate: the mineral is rare, so the cryolite used in aluminium smelting is synthetic"),
         Row("si_11", "SiF4 + 2HF = H2[SiF6]", "", "c", "G 第 17 章「Fluorine」", "四氟化硅被氢氟酸吸收，生成氟硅酸", "Silicon tetrafluoride is taken up by hydrofluoric acid as fluorosilicic acid"),
         Row("pt_4", "K2[PtCl4] + 2NH3 = [PtCl2(NH3)2] + 2KCl", "", "x", "P Kauffman 1963", "氨取代两个相邻的氯，得到黄色的顺铂", "Ammonia replaces two neighbouring chlorides, giving yellow cisplatin"),
+        // ---- v1.93.0: from OpenStax Chemistry 2e §18.9 and §18.11; no condition is given where the section gives none ----
+        Row("ga_4", "2Ga + 3Br2 = 2GaBr3", "", "cr", "O 18.11", "液态的镓和液溴化合，生成固体 GaBr₃", "Liquid gallium and liquid bromine combine to solid GaBr₃"),
+        Row("s_18", "S + Cl2 = SCl2", "", "cr", "O 18.11", "氯气和硫反应生成 SCl₂；换成过量的氟气则生成 SF₆", "Chlorine gives SCl₂ with sulfur; excess fluorine gives SF₆ instead"),
+        Row("s_19", "2S + Br2 = S2Br2", "", "cr", "O 18.11", "溴和硫反应生成 S₂Br₂；碘不和硫反应", "Bromine gives S₂Br₂ with sulfur; iodine does not react with sulfur"),
+        Row("br_4", "Br2 + Cl2 = 2BrCl", "", "cr", "O 18.11", "两种卤素化合成卤素互化物：BrCl 是气体", "Two halogens combine to an interhalogen: BrCl is a gas"),
+        Row("br_5", "Br2 + 3F2 = 2BrF3", "", "cr", "O 18.11", "溴和氟化合，生成液体 BrF₃", "Bromine and fluorine combine to liquid BrF₃"),
+        Row("br_6", "Br2 + 5F2 = 2BrF5", "", "cr", "O 18.11", "生成液体 BrF₅：氟最多把溴氧化到 +5 价", "Liquid BrF₅: fluorine takes bromine no further than the 5+ state"),
+        Row("i_7", "I2 + Br2 = 2IBr", "", "cr", "O 18.11", "碘和溴化合，生成固体 IBr", "Iodine and bromine combine to solid IBr"),
+        Row("sr_10", "2SrO + O2 = 2SrO2", "heat", "cr", "O 18.9", "氧化锶在纯氧中加热，生成过氧化锶", "Strontium oxide heated in pure oxygen gives strontium peroxide"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

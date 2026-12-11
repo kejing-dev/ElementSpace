@@ -1090,6 +1090,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.93.0 (branch `next`, 2026-12-11): interhalogens and sulfur dichloride in 碰一碰
+
+Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **Six element pairs gain a direct reaction** (none of them had a row before; what their cards said before was not looked at): Br + F (BrF₃, BrF₅), Br + Cl (BrCl), I + Br (IBr), S + Cl (SCl₂), S + Br (S₂Br₂), Ga + Br (GaBr₃). Eight rows in `ElementReactions.kt` (`ga_4`, `s_18`, `s_19`, `br_4`–`br_6`, `i_7`, `sr_10`; 463 in all), each citing the section of OpenStax, *Chemistry 2e* it was read in (§18.11, §18.9). Where the section gives no condition, the row has none.
+- **Four compounds with models** in `Compounds.kt` and `CovalentMolecules.kt` (28 molecules there now): BrF₃ (T-shaped, 1.72 and 1.81 Å, 86.21°), BrCl (2.14 Å), IBr (2.47 Å), SCl₂ (bent, 2.01 Å, 102.71°). Numbers from the NIST Chemistry WebBook (BrCl) and NIST CCCBDB (the other three), as read on 2026-12-11.
+- **Sources**: the sentences, table and equations quoted from the two sections and the NIST values are in the factory's `polish/v1.93.0-inorganic-sources.md`. The six equations not printed in the section were balanced by me from its sentence or table.
+- **Fourteen more compounds were written and taken out**: `CompoundModelsTest` wants a model for every compound and I had no read source for their structures (BrF₅, S₂Br₂, ZnF₂, SnF₂, TlF, CdCl₂, CdBr₂, GaBr₃, Tl₂O, Bi₂O₃, SrO, SrO₂, RbO₂, CsO₂). So Ga + Br and S + Br show a reaction and no compound row. Their text is kept in `polish/v1.93.0-patch-1.py`.
+- **Tests**: 229. `ReactionLibraryTest` accepts an OpenStax Chemistry 2e §18 citation for exactly these eight ids; `CompoundsTest` checks that the four compounds have their model, their source and a reaction that makes them.
+- **Looked at on emulator-5562** (`polish/v1.93.0-*.jpg`): the four molecules in Chinese and SCl₂ in English; the collide cards for Br+F, S+Cl, I+Br, Ga+Br, Br+Cl, S+Br and S+I in Chinese and Br+Cl, S+Cl in English; step 2 of `br_6` (Chinese) and of `s_18` (English). Not looked at: the other steps, the other six reactions' animations, real taps, the 看分子 button on the cards. In the `br_6` scene the two Br atoms touch, so the Br–Br bond and its red dashes are hidden. Busy periods logged: 556 ms at start-up, 340 ms and 305 ms when a molecule Volume opened; no FATAL or ANR lines.
+- **Not changed**: S + I still says "no common direct reaction", although §18.11 says iodine does not react with sulfur; the collide rules have no per-pair "does not react" note.
+
 ## v1.92.0 (branch `next`, 2026-12-11): seven frontier topics for elements that had none
 
 Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).

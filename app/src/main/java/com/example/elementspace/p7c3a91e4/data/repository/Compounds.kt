@@ -10,6 +10,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
  * What two elements make together (v1.19.0, 碰一碰): binary compounds and well-known alloys, each with
  * one line on what it is and where it is met, and its source. School compounds cite the PEP (人教版)
  * textbook section; the others cite the chapter of Greenwood & Earnshaw, Chemistry of the Elements.
+ * The four rows of v1.93.0 cite a section of OpenStax, Chemistry 2e, and say only what that section says.
  *
  * This is a list of what exists, not of what forms when the two simple substances meet: many of these
  * are made by other routes (the card says so).
@@ -38,6 +39,11 @@ object Compounds {
     private val X_SHAPE = pep("高中化学 选择性必修2 第二章第二节「分子的空间结构」", "Structure of Matter, Ch. 2 §2 (Molecular shapes)")
     private val X_COVALENT = pep("高中化学 选择性必修2 第三章第二节「分子晶体与共价晶体」", "Structure of Matter, Ch. 3 §2 (Molecular and covalent crystals)")
     private val X_IONIC = pep("高中化学 选择性必修2 第三章第三节「金属晶体与离子晶体」", "Structure of Matter, Ch. 3 §3 (Metallic and ionic crystals)")
+
+    /** OpenStax, Chemistry 2e, by section (v1.93.0): rows that say only what the section says, as read on 2026-12-11. */
+    private fun openstax(section: String, title: String) = L10n("OpenStax《Chemistry 2e》第 $section 节「$title」", "OpenStax, Chemistry 2e, §$section ($title)")
+
+    private val OS_HAL = openstax("18.11", "Occurrence, Preparation, and Properties of Halogens")
 
     /** Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed. (1997), by chapter. */
     private fun ge(chapter: Int, zh: String, en: String) =
@@ -360,6 +366,11 @@ object Compounds {
             metallic("TaC", "碳化钽", "Tantalum carbide", "熔点接近 3900 ℃，是熔点最高的物质之一；加在硬质合金刀具里。", "Melting near 3900 °C, one of the highest melting points of any substance; added to hard-metal cutting tools.", G_C),
             metallic("MoSi2", "二硅化钼", "Molybdenum disilicide", "高温电炉的发热体：表面会生成一层二氧化硅保护膜，在空气里能用到 1700 ℃ 左右。", "The heating elements of high-temperature furnaces: a film of silica forms on the surface and protects it, so it works in air up to about 1700 °C.", G_SI),
             alloy("Os", "Ir", "锇铱合金", "Osmiridium", "天然就有的合金，极硬、耐磨；从前的钢笔尖、唱针和指南针的轴尖用它。", "An alloy found in nature, extremely hard and wear-resistant: once used for fountain-pen tips, gramophone needles and compass pivots.", G_FE),
+            // ---- v1.93.0: from OpenStax Chemistry 2e §18.11; the models are in CovalentMolecules ----------
+            molecular("BrF3", "三氟化溴", "Bromine trifluoride", "液体。卤素互化物：一个较重的卤素原子以单键连着奇数个较轻的卤素原子，由两种卤素反应得到。", "A liquid. An interhalogen: one atom of the heavier halogen joined by single bonds to an odd number of atoms of the lighter one, made by the reaction of the two halogens.", OS_HAL, "brf3"),
+            molecular("BrCl", "氯化溴", "Bromine monochloride", "气体；溴和氯反应得到的卤素互化物。", "A gas; the interhalogen that comes from the reaction of bromine and chlorine.", OS_HAL, "brcl"),
+            molecular("IBr", "溴化碘", "Iodine monobromide", "固体；碘和溴反应得到的卤素互化物。", "A solid; the interhalogen that comes from the reaction of iodine and bromine.", OS_HAL, "ibr"),
+            molecular("SCl2", "二氯化硫", "Sulfur dichloride", "氯气和硫反应的产物。氟一般把元素氧化到最高价，过量的氟气和硫生成 SF₆；较重的卤素不一定做得到。", "What chlorine gives with sulfur. Fluorine generally oxidises an element to its highest state, and excess fluorine gives SF₆ with sulfur; the heavier halogens may not.", OS_HAL, "scl2"),
         )
 
     // ---- three elements (v1.23.0): acids, bases, salts and everyday organic compounds ----------------------
