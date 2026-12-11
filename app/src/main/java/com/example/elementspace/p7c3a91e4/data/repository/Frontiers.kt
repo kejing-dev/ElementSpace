@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 80 topics since v1.98.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 88 topics since v1.100.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0 and the five of v1.98.0 on 2026-12-11). The twenty-four of v1.91.0, v1.92.0, v1.95.0 and v1.98.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0, the five of v1.98.0 and the eight of v1.100.0 on 2026-12-11). The thirty-two of v1.91.0, v1.92.0, v1.95.0, v1.98.0 and v1.100.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1504,7 +1504,7 @@ object Frontiers {
             FrontierTopic(
                 id = "krypton_dating",
                 title = L10n("氪-81 测年：给十二万年前的南极冰定年龄", "Krypton-81 dating: putting an age on 120,000-year-old Antarctic ice"),
-                tagline = L10n("从约 350 公斤冰的气泡里提取氪，用原子阱痕量分析来测。", "Krypton is drawn from the air bubbles in about 350 kg of ice and measured by Atom Trap Trace Analysis."),
+                tagline = L10n("从 4 份各约 350 公斤的冰样的气泡里提取氪，用原子阱痕量分析来测。", "Krypton is drawn from the air bubbles in four ice samples of about 350 kg each and measured by Atom Trap Trace Analysis."),
                 prize = null,
                 what = L10n(
                     "极地的冰不断堆积，连同封在里面的空气，记录了地球过去的气候和大气成分。露出地表的冰是容易取到的古老冰样，但很难可靠地定年。2014 年发表的一项工作用氪-81 的放射性给古老的极地冰定了年龄：研究者从南极麦克默多干谷泰勒冰川的四块各约 350 公斤的冰样的气泡里提取氪，用原子阱痕量分析（ATTA）测定。得到的年龄和地层学方法独立估计的年龄相符，平均绝对偏差是 6 ± 2.5 千年。",
@@ -1727,15 +1727,15 @@ object Frontiers {
                     "What was measured: coercive fields that can be adjusted systematically by more than 3 MV/cm, remanent polarisations above 100 μC/cm², an almost ideally square hysteresis loop, and a paraelectric transition temperature above 600 °C. The authors see such a material as helping to meet an urgent demand for ferroelectric thin films that perform well and are compatible with generic semiconductor technology, for memory, micro- and nano-actuators and other uses.",
                 ),
                 open = L10n(
-                    "这是多晶薄膜上的结果。摘要说这组性质「就我们所知目前没有先例」，这是作者自己的评价。之后的进展不在这篇论文里，这里不写。",
-                    "These are results on polycrystalline thin films. The abstract calls the combination of properties unprecedented 'to our knowledge as of now': that is the authors' own assessment. What has happened since is not in this paper and is not told here.",
+                    "摘要说，这组性质在多晶铁电薄膜这个领域里「就我们所知目前没有先例」，这是作者自己的评价。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract calls the combination of properties unprecedented 'to our knowledge as of now' in the field of polycrystalline ferroelectric thin films: that is the authors' own assessment. What has happened since is not in this paper and is not told here.",
                 ),
                 elements = listOf(21, 13),
                 papers =
                     listOf(
                         Paper(
                             "Fichtner, Wolff, Lofink, Kienle, Wagner",
-                            "AlScN: A III-V semiconductor based ferroelectric", "Journal of Applied Physics 125 (11)", 2019, "10.1063/1.5084945",
+                            "AlScN: A III-V semiconductor based ferroelectric", "Journal of Applied Physics 125, 114103", 2019, "10.1063/1.5084945",
                         ),
                     ),
             ),
@@ -1767,7 +1767,7 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "technetium_cyclotron",
-                title = L10n("回旋加速器造锝-99m：不用反应堆，也不用浓缩铀", "Technetium-99m from a cyclotron: no reactor and no enriched uranium"),
+                title = L10n("回旋加速器造锝-99m：不再需要浓缩铀", "Technetium-99m from a cyclotron: no need for enriched uranium"),
                 tagline = L10n("质子轰击钼-100，最多得到 348 GBq 的锝-99m。", "Protons on molybdenum-100 gave up to 348 GBq of technetium-99m."),
                 prize = null,
                 what = L10n(
@@ -1814,6 +1814,214 @@ object Frontiers {
                         Paper(
                             "Chen, Schlecht, Semple, Hartwig",
                             "Thermal, Catalytic, Regiospecific Functionalization of Alkanes", "Science 287, 1995–1997", 2000, "10.1126/science.287.5460.1995",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "lanthanide_enzyme",
+                title = L10n("离不开稀土的细菌：镧系元素做酶的辅因子", "A microbe that cannot grow without rare earths: lanthanides as an enzyme cofactor"),
+                tagline = L10n("火山泥浆池里的一种嗜甲烷菌，没有镧系元素就不生长。", "A methane-eating microbe from a volcanic mudpot does not grow without lanthanides."),
+                prize = null,
+                what = L10n(
+                    "Methylacidiphilum fumariolicum SolV 是从意大利一处火山泥浆池里分离出来的极端嗜酸的嗜甲烷微生物。这项工作表明，它的生长严格依赖镧系元素，也就是镧、铈、镨、钕这样的稀土元素。把细胞分级、再让它的甲醇脱氢酶结晶之后，作者发现镧系元素是这种酶必需的辅因子。",
+                    "Methylacidiphilum fumariolicum SolV is an extremely acidophilic methane-eating microbe isolated from an Italian volcanic mudpot. This work shows that its growth depends strictly on lanthanides, rare earth elements such as lanthanum, cerium, praseodymium and neodymium. After fractionating the cells and crystallising the methanol dehydrogenase, the authors found the lanthanides to be essential as the cofactor of that enzyme.",
+                ),
+                why = L10n(
+                    "在此之前，所有分离出来的 MxaF 型甲醇脱氢酶都用钙作催化辅因子。这株菌的酶由 xoxF 的同源基因编码；许多甲基营养菌的 XoxF 酶里都有可能结合稀土的序列特征，说明它们可能也是依赖镧系元素的酶。宏基因组研究显示，XoxF 型的酶在自然界比 MxaF 型的常见得多。",
+                    "Until then every isolated MxaF-type methanol dehydrogenase contained calcium as its catalytic cofactor. The enzyme of this strain is encoded by an ortholog of xoxF, and the XoxF enzymes of many methylotrophs show potential rare-earth-binding motifs, which suggests that they too may depend on lanthanides. Metagenome studies showed XoxF-type enzymes to be much more prominent in nature than MxaF-type ones.",
+                ),
+                open = L10n(
+                    "作者提出假说：镧系元素让这类依赖 PQQ 的甲醇脱氢酶有更好的催化性能。在摘要里这是假说，没有给出证明。之后的进展不在这篇论文里，这里不写。",
+                    "The authors hypothesise that lanthanides give this PQQ-dependent methanol dehydrogenase superior catalytic properties. In the abstract this is a hypothesis, with no proof given. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(57, 58, 59, 60),
+                papers =
+                    listOf(
+                        Paper(
+                            "Pol, Barends, Dietl, Khadem et al.",
+                            "Rare earth metals are essential for methanotrophic life in volcanic mudpots", "Environ. Microbiol. 16, 255–264", 2014, "10.1111/1462-2920.12249",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "gadolinium_brain",
+                title = L10n("含钆造影剂：用的次数越多，脑里两处的信号越高", "Gadolinium contrast agents: the more doses, the higher the signal in two regions of the brain"),
+                tagline = L10n("齿状核和苍白球在不打造影剂的图像上变亮，和以前用过造影剂的次数相关。", "The dentate nucleus and globus pallidus grow brighter on unenhanced images, in step with the number of earlier doses."),
+                prize = null,
+                what = L10n(
+                    "这项研究想弄清：以前用过含钆造影剂的次数，和不打造影剂的 T1 加权磁共振图像上齿状核、苍白球的高信号有没有关系。作者分析了 381 名连续做过脑部磁共振的病人，又把 19 名至少做过 6 次增强检查的病人和 16 名至少做过 6 次不增强检查的病人作了比较。",
+                    "The study asked whether the number of earlier doses of a gadolinium-based contrast material is related to high signal intensity in the dentate nucleus and globus pallidus on unenhanced T1-weighted magnetic resonance images. The authors analysed 381 consecutive patients who had had brain imaging, and compared 19 patients with at least six contrast-enhanced examinations against 16 with at least six unenhanced ones.",
+                ),
+                why = L10n(
+                    "齿状核与脑桥的信号比、苍白球与丘脑的信号比，都和以前用含钆造影剂的次数显著相关（P < 0.001）。做过增强检查的病人，这两个比值都显著高于只做过不增强检查的病人。",
+                    "The dentate nucleus-to-pons and the globus pallidus-to-thalamus signal ratios both correlated significantly with the number of earlier gadolinium-based contrast administrations (P < .001). Both ratios were significantly greater in the patients who had had contrast-enhanced examinations than in those who had had unenhanced ones.",
+                ),
+                open = L10n(
+                    "结论的措辞是：高信号「可能是」以前多次使用含钆造影剂的结果。摘要没有说信号变高是不是因为钆留在了脑里，也没有说这对健康有没有影响。之后的进展不在这篇论文里，这里不写。",
+                    "The conclusion is worded with care: the high signal may be a consequence of the number of earlier administrations. The abstract does not say whether gadolinium itself stays in the brain, nor whether there is any effect on health. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(64),
+                papers =
+                    listOf(
+                        Paper(
+                            "Kanda, Ishii, Kawaguchi, Kitajima, Takenaka",
+                            "High Signal Intensity in the Dentate Nucleus and Globus Pallidus on Unenhanced T1-weighted MR Images: Relationship with Increasing Cumulative Dose of a Gadolinium-based Contrast Material", "Radiology 270, 834–841", 2014, "10.1148/radiol.13131669",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "hafnia_ferroelectric",
+                title = L10n("氧化铪薄膜：掺一点 SiO₂ 就出现铁电性", "Hafnium oxide thin films: ferroelectric with a little SiO₂"),
+                tagline = L10n("掺一点 SiO₂ 的 10 nm 氧化铪薄膜，被封盖着结晶时得到一种铁电的正交相。", "A 10 nm hafnium oxide film with a little SiO₂, crystallised under a cap, gives a ferroelectric orthorhombic phase."),
+                prize = null,
+                what = L10n(
+                    "2011 年发表的这项工作报道，掺 SiO₂ 的氧化铪薄膜里可以形成有铁电行为的晶相。厚 10 nm、SiO₂ 含量低于 4 mol% 的薄膜结晶成单斜相和四方相的混合物；如果结晶时薄膜被机械地封盖住，单斜相的形成受到抑制，得到的是一种正交相。",
+                    "The work published in 2011 reports that crystalline phases with ferroelectric behaviour can form in thin films of hafnium oxide doped with SiO₂. Films 10 nm thick with less than 4 mol% of SiO₂ crystallise as a mixture of monoclinic and tetragonal phases; if crystallisation takes place under mechanical encapsulation, the monoclinic phase is inhibited and an orthorhombic phase is obtained.",
+                ),
+                why = L10n(
+                    "这种正交相有明显的压电响应；极化测量得到的剩余极化超过 10 μC/cm²，矫顽场为 1 MV/cm，说明它是铁电的。作者指出，铁电氧化铪和硅工艺相容得非常好，很适合做铁电场效应晶体管和电容器。",
+                    "The orthorhombic phase shows a distinct piezoelectric response, and polarisation measurements give a remanent polarisation above 10 μC/cm² at a coercive field of 1 MV/cm, suggesting that the phase is ferroelectric. The authors point out that ferroelectric hafnium oxide is ideally suited to ferroelectric field-effect transistors and capacitors because of its excellent compatibility with silicon technology.",
+                ),
+                open = L10n(
+                    "摘要说这些测量「表明」这种相是铁电的，没有给出这种正交相的晶体结构，也没有报告做成的器件。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract says the measurements suggest that the phase is ferroelectric; it gives no crystal structure for the orthorhombic phase and reports no device. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(72),
+                papers =
+                    listOf(
+                        Paper(
+                            "Böscke, Müller, Bräuhaus, Schröder, Böttger",
+                            "Ferroelectricity in hafnium oxide thin films", "Appl. Phys. Lett. 99, 102903", 2011, "10.1063/1.3634052",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "ytterbium_clock",
+                title = L10n("镱原子光晶格钟：不稳定度到了 10⁻¹⁸", "The ytterbium optical lattice clock: instability at the 10⁻¹⁸ level"),
+                tagline = L10n("两台用超冷镱原子的钟互相比对，平均 7 小时就到 1.6 × 10⁻¹⁸。", "Two clocks of ultracold ytterbium, compared with each other, reach 1.6 × 10⁻¹⁸ after 7 hours of averaging."),
+                prize = null,
+                what = L10n(
+                    "这项工作建造并运行了两台光晶格钟，用的都是自旋极化的超冷镱原子。把两台钟互相比对，只平均了 7 小时，不稳定度就达到 1.6 × 10⁻¹⁸，作者称这在原子钟里前所未有。",
+                    "The work describes the development and operation of two optical lattice clocks, both using spin-polarised, ultracold atomic ytterbium. A measurement comparing the two shows an instability of 1.6 × 10⁻¹⁸ after only 7 hours of averaging, which the authors call unprecedented for an atomic clock.",
+                ),
+                why = L10n(
+                    "原子钟带来了全球定位、先进的通信，以及对基本常数是否变化的检验。计时精度到 10¹⁸ 分之一，可以用在相对论大地测量、更好的地面和空间导航与望远观测上，也可以对标准模型之外的物理作新的检验。",
+                    "Atomic clocks have led to global positioning, advanced communications and tests of whether the fundamental constants vary. Timekeeping precise to 1 part in 10¹⁸ enables new applications in relativistic geodesy, better Earth- and space-based navigation and telescopy, and new tests of physics beyond the standard model.",
+                ),
+                open = L10n(
+                    "摘要报告的是不稳定度，没有给出这两台钟的准确度。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract reports the instability and gives no figure for the accuracy of the two clocks. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(70),
+                papers =
+                    listOf(
+                        Paper(
+                            "Hinkley, Sherman, Phillips, Schioppo et al.",
+                            "An Atomic Clock with 10⁻¹⁸ Instability", "Science 341, 1215–1218", 2013, "10.1126/science.1240420",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "samarium_ammonia",
+                title = L10n("二碘化钐加水：常温常压下用钼催化剂固氮", "Samarium diiodide and water: nitrogen fixed by a molybdenum catalyst under ambient conditions"),
+                tagline = L10n("SmI₂ 配上醇或水，钼配合物就能在常温常压下把氮气变成氨。", "With SmI₂ and an alcohol or water, molybdenum complexes turn nitrogen gas into ammonia under ambient conditions."),
+                prize = null,
+                what = L10n(
+                    "2019 年发表的这项工作表明，把二碘化钐（SmI₂）和醇或水配合使用，钼配合物就能在常温常压下催化固氮。以钼催化剂计，最多可以生成 4350 当量的氨，转换频率约为每分钟 117 次。",
+                    "The work published in 2019 shows that the combination of samarium(II) diiodide (SmI₂) with alcohols or water enables the fixation of nitrogen to be catalysed by molybdenum complexes under ambient conditions. Up to 4,350 equivalents of ammonia are produced, based on the molybdenum catalyst, with a turnover frequency of around 117 per minute.",
+                ),
+                why = L10n(
+                    "由氮气合成氨是最重要的工业过程之一，目前主要靠哈伯–博施法，要在很高的温度和压力下进行，非常耗能。这项工作的产氨量和生成速率，分别比此前报道的人工反应体系高一个和两个数量级，速率接近固氮酶。高活性来自质子耦合的电子转移：醇和水配位到 SmI₂ 上以后，它们的 O–H 键被削弱。",
+                    "Making ammonia from nitrogen gas is one of the most important industrial processes; the main method today is the Haber–Bosch process, which runs at very high temperatures and pressures and is therefore very energy-intensive. The amount of ammonia and its rate of formation here are one and two orders of magnitude larger, respectively, than in the artificial systems reported before, and the rate approaches that of nitrogenase enzymes. The high reactivity comes from a proton-coupled electron transfer made possible by the weakening of the O–H bonds of alcohols and water coordinated to SmI₂.",
+                ),
+                open = L10n(
+                    "作者自己说，目前这个反应不适合在工业规模上使用。之后的进展不在这篇论文里，这里不写。",
+                    "The authors say themselves that the reaction as it stands is not suitable for use on an industrial scale. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(62, 42, 7),
+                papers =
+                    listOf(
+                        Paper(
+                            "Ashida, Arashiba, Nakajima, Nishibayashi",
+                            "Molybdenum-catalysed ammonia production with samarium diiodide and alcohols or water", "Nature 568, 536–540", 2019, "10.1038/s41586-019-1134-2",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "tantalum_weyl",
+                title = L10n("砷化钽：实验上发现的外尔半金属", "Tantalum arsenide: a Weyl semimetal found by experiment"),
+                tagline = L10n("在 TaAs 单晶里直接看到了费米弧和外尔节点。", "Fermi arcs and Weyl nodes, seen directly in single crystals of TaAs."),
+                prize = null,
+                what = L10n(
+                    "外尔半金属是一种新的物态：外尔费米子在其中以演生准粒子的形式存在，拓扑分类保护着体样品边界上的费米弧表面态。2015 年发表的这项工作报道，在实验上发现了一种外尔半金属：砷化钽（TaAs）。",
+                    "A Weyl semimetal is a new state of matter that hosts Weyl fermions as emergent quasiparticles and admits a topological classification that protects Fermi arc surface states on the boundary of a bulk sample. The work published in 2015 reports the experimental discovery of one: tantalum arsenide (TaAs).",
+                ),
+                why = L10n(
+                    "作者用光电子能谱直接看到了 TaAs 单晶表面的费米弧，以及体内的外尔费米子锥和外尔节点。费米弧终止在外尔节点上，和它们的拓扑性质相符。作者说，这种不寻常的电子结构和粒子物理有很深的类比。",
+                    "Using photoemission spectroscopy the authors directly observe Fermi arcs on the surface of TaAs single crystals, and the Weyl fermion cones and Weyl nodes in the bulk. The Fermi arcs terminate on the Weyl nodes, consistent with their topological character. The authors say that this unusual electronic structure has deep analogies with particle physics.",
+                ),
+                open = L10n(
+                    "作者说这项工作为用实验研究外尔费米子打开了一个领域；摘要没有提到用途。之后的进展不在这篇论文里，这里不写。",
+                    "The authors say the work opens the field for the experimental study of Weyl fermions; the abstract names no use. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(73, 33),
+                papers =
+                    listOf(
+                        Paper(
+                            "Xu, Belopolski, Alidoust, Neupane et al.",
+                            "Discovery of a Weyl fermion semimetal and topological Fermi arcs", "Science 349, 613–617", 2015, "10.1126/science.aaa9297",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "europium_spin_coherence",
+                title = L10n("掺铕的晶体：核自旋的相干时间长达六小时", "A europium-doped crystal: nuclear spins that stay coherent for six hours"),
+                tagline = L10n("¹⁵¹Eu³⁺:Y₂SiO₅ 里的核自旋，在 2 K 下相干时间达到 370 ± 60 分钟。", "Nuclear spins in ¹⁵¹Eu³⁺:Y₂SiO₅ with a coherence time of 370 ± 60 minutes at 2 kelvin."),
+                prize = null,
+                what = L10n(
+                    "这项工作在掺铕的硅酸钇晶体（¹⁵¹Eu³⁺:Y₂SiO₅）里，用光探测核磁共振技术测量了铕离子基态的一个超精细跃迁。在 100 毫秒内（光在全球尺度上传播所需的时间）测得的退相干速率是每秒 8 × 10⁻⁵；用上动态解耦之后，2 K 下的相干时间达到 370 ± 60 分钟。",
+                    "The measurements were made on a ground-state hyperfine transition of europium ions doped into yttrium orthosilicate (¹⁵¹Eu³⁺:Y₂SiO₅), using optically detected nuclear magnetic resonance. Over 100 milliseconds, the time light needs to travel on a global scale, the decoherence rate was 8 × 10⁻⁵ per second; with dynamic decoupling a coherence time of 370 ± 60 minutes was reached at 2 kelvin.",
+                ),
+                why = L10n(
+                    "直接用光分发纠缠，超过几百公里就受传输损耗的限制。量子中继方案要在传输线路沿途放许多量子存储器，存储时间必须远长于光直接传输的时间。这里测到的退相干速率，比其他任何适合做光量子存储器的体系至少低一个数量级。",
+                    "Distributing entanglement directly with light is limited to a few hundred kilometres by losses in transmission. The quantum repeater protocol places many quantum memories along the channel, and they must store the information for times long compared with the direct transmission time. The decoherence rate observed here is at least an order of magnitude lower than that of any other system suitable for an optical quantum memory.",
+                ),
+                open = L10n(
+                    "作者指出，相干时间长到这个程度，晶体里的核自旋以每小时 9 公里的速度运送，随距离的退相干会比光纤里的光还低，所以一些很早的想法（运送自旋而不是运送光）可以重新考虑。摘要报告的是核自旋的相干时间，没有报告把光存进去再取出来的实验。之后的进展不在这篇论文里，这里不写。",
+                    "The authors point out that with such a coherence time, nuclear spins travelling at 9 kilometres per hour in a crystal would lose less coherence with distance than light in an optical fibre, so that some very early ideas (transporting the spins rather than the light) can be revisited. The abstract reports the coherence time of the nuclear spins, not an experiment that stores light and reads it out again. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(63, 39),
+                papers =
+                    listOf(
+                        Paper(
+                            "Zhong, Hedges, Ahlefeldt, Bartholomew et al.",
+                            "Optically addressable nuclear spins in a solid with a six-hour coherence time", "Nature 517, 177–180", 2015, "10.1038/nature14025",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "tungsten_ditelluride",
+                title = L10n("二碲化钨：大得不饱和的磁阻", "Tungsten ditelluride: a magnetoresistance so large that it does not saturate"),
+                tagline = L10n("WTe₂ 在 0.53 K、60 T 时磁阻达到 1300 万 %。", "In WTe₂ the magnetoresistance reaches 13 million per cent at 0.53 K in a field of 60 T."),
+                prize = null,
+                what = L10n(
+                    "磁阻是材料的电阻在外加磁场下发生的变化。2014 年发表的这项工作报道，非磁性的层状过渡金属二硫属化物 WTe₂ 在低温下有极大的正磁阻：4.5 K、14.7 T 时是 452,700%，0.53 K、60 T 时是 1300 万 %。",
+                    "Magnetoresistance is the change in a material's electrical resistance in response to an applied magnetic field. The work published in 2014 reports an extremely large positive magnetoresistance at low temperatures in WTe₂, a non-magnetic layered transition-metal dichalcogenide: 452,700 per cent at 4.5 kelvin in a field of 14.7 tesla, and 13 million per cent at 0.53 kelvin in a field of 60 tesla.",
+                ),
+                why = L10n(
+                    "磁阻大的材料在室温下被用作磁传感器，也用在磁存储和硬盘里。和别的材料不同，WTe₂ 的磁阻即使在很高的外加磁场下也不饱和。",
+                    "Materials with large magnetoresistance are used at room temperature as magnetic sensors, in magnetic memory and in hard drives. In contrast with other materials, the magnetoresistance of WTe₂ does not saturate even at very high applied fields.",
+                ),
+                open = L10n(
+                    "这种效应的起因和后果还有待确定；用它做薄膜、纳米结构和器件，作者也列为今后的方向。之后的进展不在这篇论文里，这里不写。",
+                    "The origin and the consequences of the effect remain to be determined, and the authors name thin films, nanostructures and devices based on it as work still to come. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(74, 52),
+                papers =
+                    listOf(
+                        Paper(
+                            "Ali, Xiong, Flynn, Tao et al.",
+                            "Large, non-saturating magnetoresistance in WTe2", "Nature 514, 205–208", 2014, "10.1038/nature13763",
                         ),
                     ),
             ),

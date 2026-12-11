@@ -71,6 +71,8 @@ fun ElementGrid(
     /** Pixels at the bottom of the grid's space that something lies over; the grid is drawn smaller to end above it.
      *  Read while drawing only, so a change costs one transform and no layout (v1.18.7). */
     covered: () -> Int = { 0 },
+    /** A card or menu lies over the table: no tile stands in front of the table's plane (QA q16-1). */
+    flat: Boolean = false,
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.TopCenter) {
         val byWidth = (maxWidth - Gap * (COLUMNS - 1)) / COLUMNS
@@ -137,6 +139,7 @@ fun ElementGrid(
                     model = model,
                     onClick = { onElementClick(element.atomicNumber) },
                     modifier = Modifier.offset(x(element.tableColumn), y(element.tableRow)).size(tile),
+                    flat = flat,
                 )
             }
         }

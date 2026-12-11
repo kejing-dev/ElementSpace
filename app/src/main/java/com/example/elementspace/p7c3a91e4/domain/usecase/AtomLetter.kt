@@ -57,14 +57,39 @@ object AtomLetter {
      * not touch a letter already kept, nor lies behind the ball of a nearer atom ([balls]: the radius each ball is seen
      * with; a ball in front cuts a letter in half, which reads worse than no letter).
      */
-    fun uncovered(seen: List<Vec3>, half: List<Pair<Float, Float>>, balls: List<Float>? = null): Set<Int> {
+    fun uncovered(
+        seen: List<Vec3>,
+        half: List<Pair<Float, Float>>,
+        balls: List<Float>? = null,
+        bonds: List<Pair<Int, Int>> = emptyList(),
+        sticks: List<Float> = emptyList(),
+    ): Set<Int> {
+        // QA q16-6: a bond between two other atoms that passes in front of a letter cuts a corner off it. The bond is
+        // taken where it comes nearest to the middle of the letter; [sticks]: the radius each bond is seen with.
+        fun behindBond(i: Int): Boolean {
+            val reach = balls?.get(i) ?: 0f
+            return bonds.withIndex().any { (n, bond) ->
+                val (j, k) = bond
+                if (j == i || k == i) return@any false
+                val a = seen[j]
+                val b = seen[k]
+                val dx = b.x - a.x
+                val dy = b.y - a.y
+                val length = dx * dx + dy * dy
+                val t = if (length < 1e-9f) 0f else (((seen[i].x - a.x) * dx + (seen[i].y - a.y) * dy) / length).coerceIn(0f, 1f)
+                val stick = sticks.getOrElse(n) { 0f }
+                a.z + (b.z - a.z) * t > seen[i].z + reach &&
+                    abs(a.x + dx * t - seen[i].x) < half[i].first + stick &&
+                    abs(a.y + dy * t - seen[i].y) < half[i].second + stick
+            }
+        }
         val kept = ArrayList<Int>()
         seen.indices.sortedByDescending { seen[it].z }.forEach { i ->
             val behindLetter = kept.any { k -> abs(seen[k].x - seen[i].x) < half[k].first + half[i].first && abs(seen[k].y - seen[i].y) < half[k].second + half[i].second }
             val behindBall = balls != null && seen.indices.any { j ->
                 j != i && seen[j].z > seen[i].z + balls[i] && abs(seen[j].x - seen[i].x) < balls[j] + half[i].first && abs(seen[j].y - seen[i].y) < balls[j] + half[i].second
             }
-            if (!behindLetter && !behindBall) kept += i
+            if (!behindLetter && !behindBall && !behindBond(i)) kept += i
         }
         return kept.toSet()
     }
@@ -88,14 +113,23 @@ object AtomLetter {
      * What is nearer is drawn larger and further from the middle. Letters are counted [ROOM] times their size: where the
      * viewer's eyes are is an estimate, and two letters that just touch read as one word.
      */
-    fun lettered(texts: List<String>, seen: List<Vec3>, planes: List<Float>, balls: List<Float>): Set<Int> {
+    fun lettered(
+        texts: List<String>,
+        seen: List<Vec3>,
+        planes: List<Float>,
+        balls: List<Float>,
+        /** Pairs of atoms joined by a bond, and the radius of a bond (scene units): see [uncovered]. */
+        bonds: List<Pair<Int, Int>> = emptyList(),
+        stick: Float = 0f,
+    ): Set<Int> {
         val near = seen.map { VIEWER / (VIEWER - it.z).coerceAtLeast(0.2f) }
         val half = texts.indices.map { half(texts[it], planes[it] * near[it] * ROOM) }
         val wide = balls.indices.map { balls[it] * near[it] }
         // QA q15-2: with the eyes taken to be level with the middle of the Volume, two letters at the foot of the Al₄C₃
         // cell still touched ("AlC"). Where the eyes are is not known, so a letter is kept only when it is clear from
         // every height in [EYES]: seen from higher up, what is nearer moves down the picture, and the other way round.
-        return EYES.map { eye -> uncovered(seen.mapIndexed { i, p -> Vec3(p.x * near[i], eye + (p.y - eye) * near[i], p.z) }, half, wide) }.reduce { all, one -> all intersect one }
+        val sticks = bonds.map { (j, k) -> stick * (near[j] + near[k]) / 2f }
+        return EYES.map { eye -> uncovered(seen.mapIndexed { i, p -> Vec3(p.x * near[i], eye + (p.y - eye) * near[i], p.z) }, half, wide, bonds, sticks) }.reduce { all, one -> all intersect one }
     }
 
     /** Width and height of the letters of [text] on a ball of [radius], scene units. */

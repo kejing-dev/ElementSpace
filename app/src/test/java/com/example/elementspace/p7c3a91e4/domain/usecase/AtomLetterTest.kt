@@ -122,6 +122,19 @@ class AtomLetterTest {
             )
         }
         println("Al4C3 letters kept: ${kept.size} of ${cell.atoms.size}")
+        // QA q16-6: a bond between two other atoms that passes in front of a letter takes the letter away.
+        val stick = com.example.elementspace.p7c3a91e4.ui.molecule.components.BallStick.STICK * scale
+        val clear = AtomLetter.lettered(cell.atoms.map { it.symbol }, turned, cell.atoms.map { AtomLetter.LEAST }, cell.atoms.map { 0.4f * scale }, cell.bonds.map { it.a to it.b }, stick)
+        println("Al4C3 letters clear of bonds: ${clear.size} of ${cell.atoms.size}")
+        assertTrue(kept.containsAll(clear) && clear.size < kept.size && clear.size >= 8)
+        assertEquals(setOf("Al", "C"), clear.map { cell.atoms[it].symbol }.toSet())
+        // A bond in front of the letter of a third atom, and a bond behind it.
+        val three = listOf(Vec3(-1f, 0f, 1f), Vec3(1f, 0f, 1f), Vec3(0f, 0.05f, 0f))
+        val halves = List(3) { 0.2f to 0.1f }
+        assertEquals(setOf(0, 1), AtomLetter.uncovered(three, halves, List(3) { 0.1f }, listOf(0 to 1), listOf(0.05f)))
+        assertEquals(setOf(0, 1, 2), AtomLetter.uncovered(three.map { Vec3(it.x, it.y, -it.z) }, halves, List(3) { 0.1f }, listOf(0 to 1), listOf(0.05f)))
+        // An atom's own bonds do not count.
+        assertEquals(setOf(0, 1, 2), AtomLetter.uncovered(three, halves, List(3) { 0.1f }, listOf(0 to 2, 1 to 2), listOf(0.05f, 0.05f)))
         assertEquals(2.05f, AtomLetter.VIEWER, 0.01f)
         // Both elements are still named somewhere.
         assertEquals(setOf("Al", "C"), kept.map { cell.atoms[it].symbol }.toSet())

@@ -33,6 +33,7 @@ import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideNote
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideWhy
 import com.example.elementspace.p7c3a91e4.ui.reaction.components.EquationLine
@@ -237,6 +238,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                 is CollideResult.NoReaction -> {
                     Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
                     Text(collideWhy(result, outcome.compounds).get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    result.source?.let { Text(str(R.string.rx_source, it.get(language)), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary) }
                 }
                 is CollideResult.ReactsByRule -> {
                     Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
@@ -244,7 +246,13 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                     Text(str(R.string.rx_source, result.source.get(language)), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary)
                 }
                 is CollideResult.NoExperiment -> Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
-                CollideResult.NoCommonReaction -> Text(str(R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                CollideResult.NoCommonReaction -> {
+                    Text(str(R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    collideNote(outcome.a, outcome.b, result)?.let { note ->
+                        Text(note.text.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                        Text(str(R.string.rx_source, note.source.get(language)), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary)
+                    }
+                }
             }
             // Neither card has an equation to open, so both offer the two elements' own reactions (v1.97.0 added the rule card).
             if (outcome.result is CollideResult.ReactsByRule || outcome.result == CollideResult.NoCommonReaction) {

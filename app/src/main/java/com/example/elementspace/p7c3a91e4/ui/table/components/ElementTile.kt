@@ -54,9 +54,13 @@ private val OpenedLift = 16.dp
  * element stays lifted, and in trend mode the tile rises along Z with its value.
  */
 @Composable
-fun ElementTile(model: ElementTileModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ElementTile(model: ElementTileModel, onClick: () -> Unit, modifier: Modifier = Modifier, flat: Boolean = false) {
+    // QA q16-1: a card over the table lies in the table's own plane, so a tile that stands 16 dp (or, in trend mode,
+    // up to 28 dp) in front of that plane was drawn in front of the card and covered its text. While [flat] is set
+    // every tile lies in the plane and does not answer to hover; the dot of an opened element stays.
     val lift =
         when {
+            flat -> 0.dp
             model.height != null -> TrendLift * model.height
             model.opened -> OpenedLift
             else -> 0.dp
@@ -84,12 +88,16 @@ fun ElementTile(model: ElementTileModel, onClick: () -> Unit, modifier: Modifier
                 // The hover effect comes before clip/background so the whole tile, not just its
                 // text, swells and lifts. A soft spring gives it a breathing feel. Growth stays
                 // inside the gap between tiles so neighbours are never covered.
-                .spatialHoverEffect {
-                    animation(spring(dampingRatio = 0.42f, stiffness = 220f)) {
-                        scale(if (it.isActive) 1.1f else 1f)
-                        offset(y = if (it.isActive) (-4).dp else 0.dp)
-                    }
-                }
+                .then(
+                    if (flat) Modifier
+                    else
+                        Modifier.spatialHoverEffect {
+                            animation(spring(dampingRatio = 0.42f, stiffness = 220f)) {
+                                scale(if (it.isActive) 1.1f else 1f)
+                                offset(y = if (it.isActive) (-4).dp else 0.dp)
+                            }
+                        }
+                )
                 .clip(TileShape)
                 .background(fill)
                 .background(

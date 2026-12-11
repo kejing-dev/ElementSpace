@@ -14,7 +14,7 @@ sealed interface CollideResult {
 
     /** They do not react, and we can say why. */
     /** [twoMetals]: the reason is "both are metals"; what melting them together gives is added by [collideWhy]. */
-    data class NoReaction(val why: L10n, val twoMetals: Boolean = false) : CollideResult
+    data class NoReaction(val why: L10n, val twoMetals: Boolean = false, val source: L10n? = null) : CollideResult
 
     /** One of them only exists as a few atoms: no experiment to show. */
     data class NoExperiment(val why: L10n) : CollideResult
@@ -49,6 +49,25 @@ fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVer
                 else -> CollideVerdict.NOT_DIRECTLY
             }
     }
+
+/** A sentence with its source, shown under "no common direct reaction" where a book says why (v1.100.0). */
+data class CollideNote(val text: L10n, val source: L10n)
+
+/** Nitrogen with a partner it has no common direct reaction with: why nitrogen reacts so little. Null for every other answer. */
+fun collideNote(a: Element, b: Element, result: CollideResult): CollideNote? =
+    if (result == CollideResult.NoCommonReaction && (a.symbol == "N" || b.symbol == "N")) NITROGEN_NOTE else null
+
+private val NITROGEN_NOTE =
+    CollideNote(
+        L10n(
+            "氮气很不活泼，因为两个氮原子之间是很强的三键。常温下它常见的反应只有几种：和锂生成 Li₃N，和某些过渡金属配合物反应，以及在固氮细菌里和氢或氧反应。",
+            "Nitrogen is very unreactive because of the very strong triple bond between its two atoms. At room temperature its only common reactions are with lithium, giving Li₃N, with certain transition metal complexes, and with hydrogen or oxygen in nitrogen-fixing bacteria.",
+        ),
+        L10n(
+            "OpenStax《Chemistry 2e》第 18.7 节「Occurrence, Preparation, and Properties of Nitrogen」",
+            "OpenStax, Chemistry 2e, §18.7 (Occurrence, Preparation, and Properties of Nitrogen)",
+        ),
+    )
 
 /**
  * The reason shown under a "no reaction" verdict (v1.84.0). For two metals the sentence about melting them together
@@ -104,7 +123,7 @@ class CollideElementsUseCase(
             return CollideResult.NoReaction(L10n(zh, en))
         }
 
-        NO_DIRECT[pair]?.let { return CollideResult.NoReaction(it) }
+        NO_DIRECT[pair]?.let { return CollideResult.NoReaction(it, source = NO_DIRECT_SOURCE[pair]) }
         if ("Ra" in pair) {
             return CollideResult.NoExperiment(
                 L10n(
@@ -115,6 +134,8 @@ class CollideElementsUseCase(
         }
 
         byRule(a, b)?.let { return it }
+        byFluorine(a, b)?.let { return it }
+        byBoron(a, b)?.let { return it }
 
         // Caesium and gold are two metals that do make a compound (CsAu, with Au⁻): do not say "an alloy, no reaction".
         if (pair == setOf("Cs", "Au")) return CollideResult.NoCommonReaction
@@ -153,6 +174,15 @@ class CollideElementsUseCase(
         // The two rules below are stated for the alkali metals and for the d- and f-block only.
         if (metal.category == ElementCategory.POST_TRANSITION) return null
         if (metal.category == ElementCategory.ALKALI_METAL) {
+            if (other.symbol == "N") {
+                return CollideResult.ReactsByRule(
+                    L10n(
+                        "${metal.nameZh}是碱金属。一些活泼金属（比如碱金属和碱土金属）能把氮气还原，生成金属氮化物。不过氮气很不活泼，常温下它常见的反应只有和锂生成 Li₃N 等少数几种。" + missing.zh,
+                        "${metal.nameEn} is an alkali metal. Some active metals (such as the alkali metals and the alkaline earth metals) can reduce nitrogen to form metal nitrides. Nitrogen is very unreactive, though: at room temperature its only common reactions are with lithium, giving Li₃N, and a few others." + missing.en,
+                    ),
+                    OPENSTAX_18_7,
+                )
+            }
             if (other.symbol !in ALKALI_PARTNERS) return null
             return CollideResult.ReactsByRule(
                 L10n(
@@ -162,12 +192,11 @@ class CollideElementsUseCase(
                 OPENSTAX_18_1,
             )
         }
-        if (other.symbol !in HALOGENS || metal.symbol in RULE_LEFT_OUT || (other.symbol == "I" && metal.symbol in IODIDE_LEFT_OUT)) return null
+        if (other.symbol !in HALOGENS || metal.group == 12 || metal.symbol in RULE_LEFT_OUT || (other.symbol == "I" && metal.symbol in IODIDE_LEFT_OUT)) return null
         val (kindZh, kindEn) =
             when {
                 metal.category == ElementCategory.LANTHANIDE -> "镧系金属（f 区元素）" to "a lanthanide (an f-block element)"
                 metal.category == ElementCategory.ACTINIDE -> "锕系金属（f 区元素）" to "an actinide (an f-block element)"
-                metal.group == 12 -> " d 区金属" to "a d-block metal"
                 else -> "过渡金属（d 区元素）" to "a transition metal (a d-block element)"
             }
         val fluorine = other.symbol == "F"
@@ -183,11 +212,47 @@ class CollideElementsUseCase(
         )
     }
 
+    /** v1.100.0: fluorine with the elements that had no answer, from the sentence of §18.11 about all the elements. */
+    private fun byFluorine(a: Element, b: Element): CollideResult.ReactsByRule? {
+        val other =
+            when {
+                a.symbol == "F" -> b
+                b.symbol == "F" -> a
+                else -> return null
+            }
+        if (other.symbol !in FLUORINE_PARTNERS) return null
+        return CollideResult.ReactsByRule(
+            L10n(
+                "氟是已知元素里最强的氧化剂。除了较轻的稀有气体（氦、氖、氩），它能和所有元素直接反应，生成二元氟化物。${other.nameZh}和氟的方程式这里还没有收录。",
+                "Fluorine is the most powerful oxidising agent of the known elements. It reacts directly with all of the elements except the lighter noble gases (helium, neon and argon), forming binary fluorides. The equation for ${other.nameEn.lowercase()} and fluorine is not in the library yet.",
+            ),
+            OPENSTAX_18_11,
+        )
+    }
+
+    /** v1.100.0: boron with the nonmetals that had no answer, from the sentence of §18.3 about higher temperatures. */
+    private fun byBoron(a: Element, b: Element): CollideResult.ReactsByRule? {
+        val other =
+            when {
+                a.symbol == "B" -> b
+                b.symbol == "B" -> a
+                else -> return null
+            }
+        if (other.symbol !in BORON_PARTNERS) return null
+        return CollideResult.ReactsByRule(
+            L10n(
+                "单质硼在常温下很不活泼，只和氟、氧反应。温度更高时，它能和碲、稀有气体以外的各种非金属反应。${other.nameZh}和硼的方程式这里还没有收录。",
+                "Elemental boron is chemically inert at room temperature, reacting only with fluorine and oxygen. At higher temperatures it reacts with all nonmetals except tellurium and the noble gases. The equation for ${other.nameEn.lowercase()} and boron is not in the library yet.",
+            ),
+            OPENSTAX_18_3,
+        )
+    }
+
     private companion object {
         val RULE_METALS = setOf(ElementCategory.ALKALI_METAL, ElementCategory.TRANSITION_METAL, ElementCategory.POST_TRANSITION, ElementCategory.LANTHANIDE, ElementCategory.ACTINIDE)
         val HALOGENS = setOf("F", "Cl", "Br", "I")
 
-        /** §18.1 says "all the nonmetals"; carbon and nitrogen are left to their own answers (my doubt, see the sources file). */
+        /** §18.1 says "all the nonmetals"; carbon is left to its own answer (my doubt, see the sources file). Nitrogen has the sentence of §18.7 (QA q16-5). */
         val ALKALI_PARTNERS = setOf("P", "Se")
 
         /** No stable isotope and rarely handled as the metal: left at "no common direct reaction". */
@@ -209,6 +274,61 @@ class CollideElementsUseCase(
             )
         val OPENSTAX_18_1 = L10n("OpenStax《Chemistry 2e》第 18.1 节「Periodicity」", "OpenStax, Chemistry 2e, §18.1 (Periodicity)")
 
+        /** §18.11 says "all of the elements except the lighter noble gases". Oxygen and nitrogen are left out (see the sources file), and so are the radioactive ones. */
+        /** §18.3 says "all nonmetals, except tellurium and the noble gases"; hydrogen is left out (my doubt, see the sources file). */
+        val BORON_PARTNERS = setOf("C", "P", "S", "Se")
+        val OPENSTAX_18_3 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.3 节「Structure and General Properties of the Metalloids」",
+                "OpenStax, Chemistry 2e, §18.3 (Structure and General Properties of the Metalloids)",
+            )
+        val FLUORINE_PARTNERS = setOf("Ga", "Ge", "As", "Se", "Cd", "In", "Sn", "Te", "I", "Hg", "Tl", "Pb", "Bi")
+        val OPENSTAX_18_7 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.7 节「Occurrence, Preparation, and Properties of Nitrogen」",
+                "OpenStax, Chemistry 2e, §18.7 (Occurrence, Preparation, and Properties of Nitrogen)",
+            )
+        val OPENSTAX_18_5 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.5 节「Occurrence, Preparation, and Compounds of Hydrogen」",
+                "OpenStax, Chemistry 2e, §18.5 (Occurrence, Preparation, and Compounds of Hydrogen)",
+            )
+        val OPENSTAX_18_9 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.9 节「Occurrence, Preparation, and Compounds of Oxygen」",
+                "OpenStax, Chemistry 2e, §18.9 (Occurrence, Preparation, and Compounds of Oxygen)",
+            )
+        val OPENSTAX_18_11 =
+            L10n(
+                "OpenStax《Chemistry 2e》第 18.11 节「Occurrence, Preparation, and Properties of Halogens」",
+                "OpenStax, Chemistry 2e, §18.11 (Occurrence, Preparation, and Properties of Halogens)",
+            )
+        private val HALOGEN_OXYGEN =
+            L10n(
+                "卤素不和氧气直接反应。氧和卤素的二元化合物是有的，要用卤素和含氧的化合物反应来制备。",
+                "The halogens do not react directly with oxygen. Binary compounds of oxygen and the halogens exist, and are prepared by reactions of the halogens with oxygen-containing compounds.",
+            )
+        private val CHLORINE_EXCEPTIONS =
+            L10n(
+                "氯能和大多数非金属反应，生成共价的分子化合物，但碳、氮气和氧气是明显的例外。",
+                "Chlorine attacks most nonmetals, forming covalent molecular compounds; carbon, nitrogen (N₂) and oxygen (O₂) are notable exceptions.",
+            )
+
+        /** Where the sentence of a [NO_DIRECT] pair is from, for the pairs whose sentence is OpenStax's (v1.100.0). */
+        val NO_DIRECT_SOURCE: Map<Set<String>, L10n> by lazy {
+            mapOf(
+                setOf("H", "P") to OPENSTAX_18_5,
+                setOf("S", "I") to OPENSTAX_18_11,
+                setOf("Pd", "O") to OPENSTAX_19_1,
+                setOf("O", "Cl") to OPENSTAX_18_9,
+                setOf("O", "Br") to OPENSTAX_18_9,
+                setOf("O", "I") to OPENSTAX_18_9,
+                setOf("C", "Cl") to OPENSTAX_18_11,
+                setOf("N", "Cl") to OPENSTAX_18_11,
+                setOf("B", "Te") to OPENSTAX_18_3,
+            )
+        }
+
         /** Well-known pairs that do not combine directly, with the textbook reason. */
         val NO_DIRECT: Map<Set<String>, L10n> =
             mapOf(
@@ -224,6 +344,17 @@ class CollideElementsUseCase(
                     "碘不和硫反应。氟、氯、溴都能和硫化合（过量的氟生成 SF₆，氯生成 SCl₂，溴生成 S₂Br₂），碘不能。",
                     "Iodine does not react with sulfur. Fluorine, chlorine and bromine all do (excess fluorine gives SF₆, chlorine SCl₂, bromine S₂Br₂); iodine does not.",
                 ),
+                // v1.100.0: OpenStax Chemistry 2e §18.9 (halogens and oxygen) and §18.11 (chlorine's exceptions); factory polish/v1.100.0-halogen-oxygen-sources.md.
+                // QA q16-5 P2: the library's 2Pd + O₂ → 2PdO spoke against OpenStax §19.1 and was taken out.
+                setOf("Pd", "O") to L10n(
+                    "加热时，氧气能和过渡元素反应，但钯、铂、银、金除外。",
+                    "On heating, oxygen reacts with all of the transition elements except palladium, platinum, silver and gold.",
+                ),
+                setOf("O", "Cl") to HALOGEN_OXYGEN,
+                setOf("O", "Br") to HALOGEN_OXYGEN,
+                setOf("O", "I") to HALOGEN_OXYGEN,
+                setOf("C", "Cl") to CHLORINE_EXCEPTIONS,
+                setOf("N", "Cl") to CHLORINE_EXCEPTIONS,
                 setOf("B", "Te") to L10n(
                     "硼在常温下很不活泼，只和氟、氧反应；温度更高时它能和各种非金属反应，但碲和稀有气体除外。",
                     "Boron is chemically inert at room temperature, reacting only with fluorine and oxygen; at higher temperatures it reacts with all nonmetals except tellurium and the noble gases.",

@@ -148,7 +148,7 @@ class MoleculeScene {
         val lettered: Set<Int>? =
             if (spec.showLabels && m.outline.isNotEmpty() && m.atoms.any { planeOf(it.symbol) == least }) {
                 val zoomed = scale * CrowdedCell.startZoom(spec.molecules)
-                AtomLetter.lettered(m.atoms.map { it.symbol }, m.atoms.map { (GroupLabelAnchor.seen(it.position) + offset) * zoomed }, m.atoms.map { planeOf(it.symbol) * zoomed }, m.atoms.map { ballOf(it.symbol) * zoomed })
+                AtomLetter.lettered(m.atoms.map { it.symbol }, m.atoms.map { (GroupLabelAnchor.seen(it.position) + offset) * zoomed }, m.atoms.map { planeOf(it.symbol) * zoomed }, m.atoms.map { ballOf(it.symbol) * zoomed }, m.bonds.map { it.a to it.b }, BallStick.STICK * zoomed)
             } else {
                 null
             }

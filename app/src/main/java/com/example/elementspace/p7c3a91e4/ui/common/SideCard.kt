@@ -10,6 +10,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionReposit
 import com.example.elementspace.p7c3a91e4.domain.model.GuideCollide
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideResult
 import com.example.elementspace.p7c3a91e4.domain.usecase.CollideVerdict
+import com.example.elementspace.p7c3a91e4.domain.usecase.collideNote
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideVerdict
 import com.example.elementspace.p7c3a91e4.domain.usecase.collideWhy
 import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
@@ -233,6 +234,11 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             if (outcome.result is CollideResult.Reacts || outcome.result is CollideResult.NoReaction || outcome.result is CollideResult.ReactsByRule) Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = soft)
             Text(why, style = PicoTheme.typography.bodyLargeMultiline, color = ink)
             (outcome.result as? CollideResult.ReactsByRule)?.let { Text(str(R.string.rx_source, it.source.get(language)), style = PicoTheme.typography.labelLarge, color = soft) }
+            (outcome.result as? CollideResult.NoReaction)?.source?.let { Text(str(R.string.rx_source, it.get(language)), style = PicoTheme.typography.labelLarge, color = soft) }
+            collideNote(outcome.a, outcome.b, outcome.result)?.let { note ->
+                Text(note.text.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = ink)
+                Text(str(R.string.rx_source, note.source.get(language)), style = PicoTheme.typography.labelLarge, color = soft)
+            }
             (outcome.result as? CollideResult.Reacts)?.reactions?.firstOrNull()?.let { reaction ->
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(16.dp),

@@ -426,7 +426,6 @@ object ElementReactions {
         Row("ru_2", "2Ru + 3Cl2 = 2RuCl3", "heat", "cr", "G 第 25 章「Ruthenium」", "加热时生成深棕色的 RuCl₃", "On heating: dark-brown RuCl₃"),
         Row("rh_1", "4Rh + 3O2 = 2Rh2O3", "high", "cr", "G 第 26 章「Rhodium」", "很耐腐蚀，红热时才氧化", "Very resistant; oxidises only when red-hot"),
         Row("rh_2", "2Rh + 3Cl2 = 2RhCl3", "heat", "cr", "G 第 26 章「Rhodium」", "加热时生成红色的 RhCl₃", "On heating: red RhCl₃"),
-        Row("pd_1", "2Pd + O2 = 2PdO", "heat", "cr", "G 第 27 章「Palladium」", "加热时表面变暗", "Surface dulls when heated"),
         Row("pd_2", "Pd + Cl2 = PdCl2", "heat", "cr", "G 第 27 章「Palladium」", "生成 PdCl₂", "Gives PdCl₂"),
         Row("ag_1", "2AgCl = 2Ag + Cl2", "light", "dr", "G 第 28 章「Silver」", "见光分解变黑（照相原理）", "Darkens in light (basis of photography)"),
         Row("ag_2", "2Ag + S = Ag2S", "", "cr", "G 第 28 章「Silver」", "银器表面慢慢变黑", "Silverware slowly tarnishes black"),

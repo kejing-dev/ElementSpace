@@ -73,6 +73,14 @@ class CollideElementsTest {
     @Test
     fun `pairs without a sourced reaction never get an invented one`() {
         assertEquals(CollideResult.NoCommonReaction, hit("C", "N"))
+        // v1.100.0: the answer stays, and with nitrogen it also says why nitrogen reacts so little (OpenStax §18.7).
+        val note = collideNote(elements.getValue("C"), elements.getValue("N"), hit("C", "N"))!!
+        assertTrue(note.text.zh.contains("三键") && note.text.en.contains("triple bond") && note.source.en.contains("§18.7"))
+        assertEquals(note, collideNote(elements.getValue("N"), elements.getValue("Si"), hit("N", "Si")))
+        // Only under that answer, and only with nitrogen.
+        assertEquals(null, collideNote(elements.getValue("Li"), elements.getValue("N"), hit("Li", "N")))
+        assertEquals(CollideResult.NoCommonReaction, hit("C", "P"))
+        assertEquals(null, collideNote(elements.getValue("C"), elements.getValue("P"), hit("C", "P")))
     }
 
     @Test
@@ -83,7 +91,26 @@ class CollideElementsTest {
         assertTrue(!(hit("Br", "Ti") as CollideResult.ReactsByRule).why.zh.contains("最高价态"))
         assertTrue((hit("Nd", "I") as CollideResult.ReactsByRule).why.en.contains("lanthanide"))
         assertTrue((hit("U", "Br") as CollideResult.ReactsByRule).why.en.contains("actinide"))
-        assertTrue((hit("Cd", "Br") as CollideResult.ReactsByRule).why.zh.contains("镉是 d 区金属"))
+        // QA q16-5 P6: group 12 is not a transition element in §19.1, so cadmium and mercury are not given its sentence;
+        // with fluorine they have the sentence of §18.11.
+        assertEquals(CollideResult.NoCommonReaction, hit("Cd", "Br"))
+        assertTrue((hit("Cd", "F") as CollideResult.ReactsByRule).source.en.contains("§18.11"))
+        assertTrue((hit("Hg", "F") as CollideResult.ReactsByRule).source.en.contains("§18.11"))
+        // QA q16-5 P2: palladium and oxygen, as §19.1 has it.
+        assertTrue((hit("Pd", "O") as CollideResult.NoReaction).why.en.contains("except palladium"))
+        // A sentence of OpenStax's names its section; gold, platinum and silver with oxygen are worded by the app and name none.
+        assertTrue((hit("Pd", "O") as CollideResult.NoReaction).source!!.en.contains("§19.1"))
+        assertTrue((hit("O", "Cl") as CollideResult.NoReaction).source!!.en.contains("§18.9"))
+        assertTrue((hit("C", "Cl") as CollideResult.NoReaction).source!!.en.contains("§18.11"))
+        assertTrue((hit("H", "P") as CollideResult.NoReaction).source!!.en.contains("§18.5"))
+        assertEquals(null, (hit("Au", "O") as CollideResult.NoReaction).source)
+        assertEquals(null, (hit("Fe", "Cu") as CollideResult.NoReaction).source)
+        assertTrue((hit("B", "Te") as CollideResult.NoReaction).source!!.en.contains("§18.3"))
+        assertTrue((hit("S", "I") as CollideResult.NoReaction).source!!.en.contains("§18.11"))
+        // QA q16-5 P2b: an alkali metal and nitrogen, from §18.7.
+        val nan = hit("Na", "N") as CollideResult.ReactsByRule
+        assertTrue(nan.why.zh, nan.why.zh.contains("金属氮化物") && nan.source.en.contains("§18.7"))
+        assertTrue(hit("Li", "N") is CollideResult.Reacts)
         val na = hit("P", "Na") as CollideResult.ReactsByRule
         assertTrue(na.why.zh, na.why.zh.contains("钠是碱金属") && na.source.en.contains("§18.1"))
         assertEquals(CollideVerdict.BY_RULE, collideVerdict(na, emptyList()))
@@ -93,18 +120,36 @@ class CollideElementsTest {
         assertTrue(hit("Bi", "S") is CollideResult.ReactsByRule)
         assertEquals(CollideResult.NoCommonReaction, hit("Au", "S"))
         // A post-transition metal is not given the d-block sentence about halogens.
-        assertTrue(hit("Tl", "F") !is CollideResult.ReactsByRule)
+        assertTrue(hit("Pb", "Br") !is CollideResult.ReactsByRule)
+        // v1.100.0: fluorine with the elements that had no answer, from §18.11; oxygen, nitrogen and the radioactive ones are left out.
+        val tl = hit("Tl", "F") as CollideResult.ReactsByRule
+        assertTrue(tl.why.zh, tl.why.zh.contains("最强的氧化剂") && tl.why.zh.contains("铊和氟") && tl.source.en.contains("§18.11"))
+        assertTrue(hit("F", "I") is CollideResult.ReactsByRule)
+        for ((a, b) in listOf("F" to "O", "F" to "N", "F" to "Po")) assertEquals("$a + $b", CollideResult.NoCommonReaction, hit(a, b))
+        // v1.100.0: pairs the book says do not combine directly (§18.9, §18.11).
+        assertTrue((hit("O", "Cl") as CollideResult.NoReaction).why.zh.contains("卤素不和氧气直接反应"))
+        assertEquals((hit("O", "Cl") as CollideResult.NoReaction).why, (hit("I", "O") as CollideResult.NoReaction).why)
+        assertTrue((hit("Cl", "N") as CollideResult.NoReaction).why.en.contains("notable exceptions"))
+        assertTrue(hit("C", "Cl") is CollideResult.NoReaction)
+        assertEquals(CollideResult.NoCommonReaction, hit("C", "Br"))
+        // v1.100.0: boron with carbon, phosphorus, sulfur and selenium, from §18.3; hydrogen and the metalloids are left out.
+        val bs = hit("S", "B") as CollideResult.ReactsByRule
+        assertTrue(bs.why.zh, bs.why.zh.contains("温度更高时") && bs.why.zh.contains("硫和硼") && bs.source.en.contains("§18.3"))
+        for (x in listOf("C", "P", "Se")) assertTrue(x, hit("B", x) is CollideResult.ReactsByRule)
+        for (x in listOf("H", "Si", "As")) assertEquals(x, CollideResult.NoCommonReaction, hit("B", x))
+        assertTrue(hit("B", "Te") is CollideResult.NoReaction)
         // The library's own equation wins over the rule.
         assertTrue(hit("Fe", "Cl") is CollideResult.Reacts)
         // Left out on purpose: see factory polish/v1.97.0-rule-sources.md.
-        for ((a, b) in listOf("Tc" to "Cl", "Pu" to "F", "Mo" to "I", "Os" to "I", "Na" to "N", "K" to "C", "Mg" to "P")) {
+        for ((a, b) in listOf("Tc" to "Cl", "Pu" to "F", "Mo" to "I", "Os" to "I", "K" to "C", "Mg" to "P")) {
             assertEquals("$a + $b", CollideResult.NoCommonReaction, hit(a, b))
         }
         assertTrue(hit("At", "Ti") is CollideResult.NoExperiment)
         val all = elements.values.toList()
         var byRule = 0
         for (i in all.indices) for (j in i + 1 until all.size) if (collide(all[i], all[j]) is CollideResult.ReactsByRule) byRule++
-        assertEquals(159, byRule)
+        // 159 of v1.99.0 − 4 of group 12 + 4 alkali metal + nitrogen + 13 with fluorine + 4 with boron.
+        assertEquals(176, byRule)
     }
 
     @Test

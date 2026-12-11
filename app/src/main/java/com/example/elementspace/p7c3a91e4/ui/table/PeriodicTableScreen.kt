@@ -83,10 +83,11 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
         viewModel.onEvent(PeriodicTableEvent.AuxWindowHandled)
     }
 
-    // QA q15-5: 前沿 opened while a Volume stands in front of the table. The system dims the table then, and the
-    // Volume's model stands in front of the text of the card. The Volume in front is closed; parked ones stay.
-    LaunchedEffect(state.frontierOpen) {
-        if (!state.frontierOpen) return@LaunchedEffect
+    // QA q15-5, q16-2: a card of the table (前沿, the 碰一碰 result, how-to, the guide list, the exit question) opened
+    // while a Volume stands in front of the table. The system dims the table then, and the Volume's model stands in
+    // front of the card. The Volume in front is closed; parked ones stay.
+    LaunchedEffect(state.overlayOpen) {
+        if (!state.overlayOpen) return@LaunchedEffect
         WindowPlacer.front()?.let { (id, tag) -> runCatching { navigator.closeWindowContainer(id, tag) } }
     }
 
@@ -304,6 +305,7 @@ internal fun PeriodicTableContent(
                 covered = { (guideBarPx.intValue - statusRowPx.intValue).coerceAtLeast(0) },
                 // Raised tiles would poke through the result card, so they drop back while it is open.
                 picked = if (state.collideOutcome == null) state.collidePicks else emptyList(),
+                flat = state.overlayOpen || state.languageMenuOpen,
             )
             StatusRow(
                 openElements = state.openAtoms.mapNotNull { z -> state.elements.getOrNull(z - 1) },

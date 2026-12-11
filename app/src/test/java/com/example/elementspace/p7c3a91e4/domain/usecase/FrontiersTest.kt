@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `eighty topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(80, Frontiers.ALL.size)
-        assertEquals(80, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `eighty-eight topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(88, Frontiers.ALL.size)
+        assertEquals(88, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -48,5 +48,10 @@ class FrontiersTest {
         listOf(4 to "diberyllocene", 21 to "scandium_ferroelectric", 35 to "bromine_essential", 43 to "technetium_cyclotron", 45 to "rhodium_alkane_borylation")
             .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         (1..56).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).isNotEmpty()) }
+        // v1.100.0: eight for elements after barium that had none.
+        listOf(
+            58 to "lanthanide_enzyme", 59 to "lanthanide_enzyme", 64 to "gadolinium_brain", 72 to "hafnia_ferroelectric", 70 to "ytterbium_clock",
+            62 to "samarium_ammonia", 73 to "tantalum_weyl", 63 to "europium_spin_coherence", 74 to "tungsten_ditelluride",
+        ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
     }
 }
