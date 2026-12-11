@@ -142,6 +142,9 @@ object ElementReactions {
             "G 第 31 章「Americium」" to Src(L10n("Greenwood & Earnshaw《Chemistry of the Elements》第 2 版 第 31 章「Americium」", "Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed., Ch. 31 (Americium)"), null),
             "O 18.9" to Src(L10n("OpenStax《Chemistry 2e》第 18.9 节「Occurrence, Preparation, and Compounds of Oxygen」", "OpenStax, Chemistry 2e, §18.9 (Occurrence, Preparation, and Compounds of Oxygen)"), null),
             "O 18.11" to Src(L10n("OpenStax《Chemistry 2e》第 18.11 节「Occurrence, Preparation, and Properties of Halogens」", "OpenStax, Chemistry 2e, §18.11 (Occurrence, Preparation, and Properties of Halogens)"), null),
+            "O 18.3" to Src(L10n("OpenStax《Chemistry 2e》第 18.3 节「Structure and General Properties of the Metalloids」", "OpenStax, Chemistry 2e, §18.3 (Structure and General Properties of the Metalloids)"), null),
+            "O 18.4" to Src(L10n("OpenStax《Chemistry 2e》第 18.4 节「Structure and General Properties of the Nonmetals」", "OpenStax, Chemistry 2e, §18.4 (Structure and General Properties of the Nonmetals)"), null),
+            "O 18.8" to Src(L10n("OpenStax《Chemistry 2e》第 18.8 节「Occurrence, Preparation, and Properties of Phosphorus」", "OpenStax, Chemistry 2e, §18.8 (Occurrence, Preparation, and Properties of Phosphorus)"), null),
         )
 
     private val CONDITIONS: Map<String, L10n> =
@@ -677,6 +680,19 @@ object ElementReactions {
         Row("br_6", "Br2 + 5F2 = 2BrF5", "", "cr", "O 18.11", "生成液体 BrF₅：氟最多把溴氧化到 +5 价", "Liquid BrF₅: fluorine takes bromine no further than the 5+ state"),
         Row("i_7", "I2 + Br2 = 2IBr", "", "cr", "O 18.11", "碘和溴化合，生成固体 IBr", "Iodine and bromine combine to solid IBr"),
         Row("sr_10", "2SrO + O2 = 2SrO2", "heat", "cr", "O 18.9", "氧化锶在纯氧中加热，生成过氧化锶", "Strontium oxide heated in pure oxygen gives strontium peroxide"),
+        // v1.96.0: direct combinations read in OpenStax Chemistry 2e §18.3, §18.4 and §18.8 (factory polish/v1.96.0-inorganic-sources.md).
+        Row("b_7", "2B + 3Br2 = 2BBr3", "heat", "cr", "O 18.3", "硼的三卤化物可以由两种单质直接反应制得；BBr₃ 是液体", "The boron trihalides can be made by direct reaction of the elements; BBr₃ is a liquid"),
+        Row("b_8", "2B + 3I2 = 2BI3", "heat", "cr", "O 18.3", "硼的三卤化物可以由两种单质直接反应制得；BI₃ 是白色晶体", "The boron trihalides can be made by direct reaction of the elements; BI₃ is a white crystalline solid"),
+        Row("si_12", "Si + 2Br2 = SiBr4", "high", "cr", "O 18.3", "硅在高温下和卤素反应，生成易挥发的四卤化物", "At high temperatures silicon reacts with the halogens to volatile tetrahalides"),
+        Row("si_13", "Si + 2I2 = SiI4", "high", "cr", "O 18.3", "硅在高温下和卤素反应，生成易挥发的四卤化物", "At high temperatures silicon reacts with the halogens to volatile tetrahalides"),
+        Row("as_3", "2As + 3Br2 = 2AsBr3", "", "cr", "O 18.4", "砷和液溴化合，生成固体 AsBr₃，砷变成 +3 价", "Arsenic and liquid bromine combine to solid AsBr₃, arsenic going to the +3 state"),
+        Row("sb_3", "2Sb + 3F2 = 2SbF3", "", "cr", "O 18.3", "锑容易和化学计量的氟反应，生成三氟化锑", "Antimony reacts readily with a stoichiometric amount of fluorine to the trifluoride"),
+        Row("sb_4", "2Sb + 5F2 = 2SbF5", "", "cr", "O 18.3", "氟过量时生成五氟化锑 SbF₅", "With excess fluorine: the pentafluoride, SbF₅"),
+        Row("sb_5", "2Sb + 5Cl2 = 2SbCl5", "", "cr", "O 18.3", "氯过量时生成五氯化锑 SbCl₅", "With excess chlorine: the pentachloride, SbCl₅"),
+        Row("sb_6", "2Sb + 3Br2 = 2SbBr3", "", "cr", "O 18.3", "锑容易和化学计量的溴反应，生成三溴化锑", "Antimony reacts readily with a stoichiometric amount of bromine to the tribromide"),
+        Row("sb_7", "2Sb + 3I2 = 2SbI3", "", "cr", "O 18.3", "锑容易和化学计量的碘反应，生成三碘化锑", "Antimony reacts readily with a stoichiometric amount of iodine to the triiodide"),
+        Row("sb_8", "2Sb + 3S = Sb2S3", "heat", "cr", "O 18.3", "和硫一起加热，生成硫化锑(III) Sb₂S₃", "Heated with sulfur: antimony(III) sulfide, Sb₂S₃"),
+        Row("p_9", "2P + 5F2 = 2PF5", "", "cr", "O 18.8", "磷能和卤素直接反应，生成三卤化物 PX₃ 和五卤化物 PX₅；这里写的是五氟化磷", "Phosphorus reacts directly with the halogens to trihalides PX₃ and pentahalides PX₅; shown here is the pentafluoride"),
         )
 
     private val TYPES = mapOf('c' to ReactionType.COMBINATION, 'd' to ReactionType.DECOMPOSITION, 's' to ReactionType.DISPLACEMENT, 'x' to ReactionType.DOUBLE_DISPLACEMENT, 'r' to ReactionType.REDOX)

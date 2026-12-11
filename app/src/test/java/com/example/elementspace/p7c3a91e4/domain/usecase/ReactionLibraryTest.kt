@@ -66,7 +66,7 @@ class ReactionLibraryTest {
             // Eight inorganic rows (v1.93.0) cite the section of OpenStax, Chemistry 2e, that the equation or sentence was read in.
             val openstax = Regex("OpenStax, Chemistry 2e, §18\\.\\d+ ").containsMatchIn(reaction.source.en) && reaction.source.zh.contains("OpenStax《Chemistry 2e》第 18.")
             assertTrue(reaction.id, textbook || reference || paper || organic || openstax)
-            if (openstax) assertTrue(reaction.id, reaction.id in setOf("ga_4", "s_18", "s_19", "br_4", "br_5", "br_6", "i_7", "sr_10"))
+            if (openstax) assertTrue(reaction.id, reaction.id in OPENSTAX_ROWS)
             if (paper) assertTrue(reaction.id, reaction.id in setOf("fe_20", "i_6", "ni_8", "pt_4"))
             reaction.steps.forEach { step ->
                 assertTrue(step.title.zh.isNotBlank() && step.title.en.isNotBlank())
@@ -143,5 +143,14 @@ class ReactionLibraryTest {
                 }
             }
         }
+    }
+
+    private companion object {
+        /** The rows that cite a section of OpenStax, Chemistry 2e: eight of v1.93.0 and twelve of v1.96.0. */
+        val OPENSTAX_ROWS =
+            setOf(
+                "ga_4", "s_18", "s_19", "br_4", "br_5", "br_6", "i_7", "sr_10",
+                "b_7", "b_8", "si_12", "si_13", "as_3", "sb_3", "sb_4", "sb_5", "sb_6", "sb_7", "sb_8", "p_9",
+            )
     }
 }

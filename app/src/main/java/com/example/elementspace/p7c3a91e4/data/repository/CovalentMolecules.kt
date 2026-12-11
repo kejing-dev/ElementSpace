@@ -69,6 +69,14 @@ object CovalentMolecules {
             angle(c, s, a, label(degrees))
         }.centred()
 
+    /** Three ligands 120° apart in a plane (v1.96.0, BBr₃). */
+    private fun trigonalPlanar(centre: String, ligand: String, length: Float) =
+        MoleculeBuilder().apply {
+            val c = atom(centre, Vec3.ZERO)
+            val l = (0 until 3).map { k -> branch(c, ligand, Vec3(sin(k * rad(120f)), cos(k * rad(120f)), 0f), length) }
+            angle(c, l[0], l[1], "120°")
+        }
+
     private fun tripod(degrees: Float): List<Vec3> {
         // Three bonds at polar angle t from the axis are a apart when cos a = (3 cos² t − 1) / 2.
         val cosT = sqrt((2f * cos(rad(degrees)) + 1f) / 3f)
@@ -321,6 +329,10 @@ object CovalentMolecules {
     private val D_BRCL = data("NIST Chemistry WebBook, Constants of Diatomic Molecules (Huber & Herzberg)")
     private val D_CCCBDB = data("NIST CCCBDB, experimental geometry")
 
+    // v1.96.0: what the four molecules are comes from the OpenStax sections; the numbers from NIST CCCBDB, as read on 2026-12-11.
+    private val S_OPENSTAX_METALLOIDS = L10n("OpenStax《Chemistry 2e》第 18.3 节「Structure and General Properties of the Metalloids」", "OpenStax, Chemistry 2e, §18.3 (Structure and General Properties of the Metalloids)")
+    private val S_OPENSTAX_NONMETALS = L10n("OpenStax《Chemistry 2e》第 18.4 节「Structure and General Properties of the Nonmetals」", "OpenStax, Chemistry 2e, §18.4 (Structure and General Properties of the Nonmetals)")
+
     private val ENTRIES: List<Entry> =
         listOf(
             run {
@@ -360,6 +372,43 @@ object CovalentMolecules {
                     L10n("V 形，Cl—S—Cl 键角 ${label(degrees)}，S—Cl 键长 ${two(r)} Å。", "Bent, Cl–S–Cl ${label(degrees)}, S–Cl ${two(r)} Å."),
                     L10n("氯气和硫反应的产物。换成过量的氟气，硫被氧化到最高价，生成 SF₆。", "What chlorine gives with sulfur. Excess fluorine instead takes sulfur to its highest state and gives SF₆."),
                     mapOf("Cl-S" to listOf(r)), listOf(degrees), src(S_OPENSTAX_HALOGENS, D_CCCBDB),
+                )
+            },
+            run {
+                val r = 1.893f
+                entry(
+                    "bbr3", L10n("三溴化硼", "Boron tribromide"), "BBr3", "     Br\n     |\nBr — B — Br", trigonalPlanar("B", "Br", r),
+                    L10n("平面三角形，键角 120°，B—Br 键长 ${two(r)} Å；硼是 sp² 杂化。", "Trigonal planar, bond angle 120°, B–Br ${two(r)} Å; boron is sp² hybridised."),
+                    L10n("液体，可以由硼和溴直接反应制得；分子没有极性。遇水容易水解，生成硼酸和氢溴酸。", "A liquid that can be made by direct reaction of boron and bromine; the molecule is nonpolar. It hydrolyses readily in water to boric acid and hydrobromic acid."),
+                    mapOf("B-Br" to listOf(r)), listOf(120f), src(S_OPENSTAX_METALLOIDS, D_CCCBDB),
+                )
+            },
+            run {
+                val r = 2.183f
+                entry(
+                    "sibr4", L10n("四溴化硅", "Silicon tetrabromide"), "SiBr4", "     Br\n     |\nBr — Si — Br\n     |\n     Br", tetrahedral("Si", "Br", r),
+                    L10n("正四面体，键角 109°28′，Si—Br 键长 ${two(r)} Å。", "Tetrahedral, bond angle 109°28′, Si–Br ${two(r)} Å."),
+                    L10n("硅在高温下和卤素反应，生成易挥发的四卤化物。除四氟化硅外，硅的卤化物对水极其敏感。", "Silicon reacts with the halogens at high temperatures to volatile tetrahalides. Except for the tetrafluoride, silicon halides are extremely sensitive to water."),
+                    mapOf("Br-Si" to listOf(r)), listOf(109.47f), src(S_OPENSTAX_METALLOIDS, D_CCCBDB),
+                )
+            },
+            run {
+                val r = 2.432f
+                entry(
+                    "sii4", L10n("四碘化硅", "Silicon tetraiodide"), "SiI4", "    I\n    |\nI — Si — I\n    |\n    I", tetrahedral("Si", "I", r),
+                    L10n("正四面体，键角 109°28′，Si—I 键长 ${two(r)} Å。", "Tetrahedral, bond angle 109°28′, Si–I ${two(r)} Å."),
+                    L10n("硅在高温下和卤素反应，生成易挥发的四卤化物。除四氟化硅外，硅的卤化物对水极其敏感。", "Silicon reacts with the halogens at high temperatures to volatile tetrahalides. Except for the tetrafluoride, silicon halides are extremely sensitive to water."),
+                    mapOf("I-Si" to listOf(r)), listOf(109.47f), src(S_OPENSTAX_METALLOIDS, D_CCCBDB),
+                )
+            },
+            run {
+                val r = 2.324f
+                val degrees = 99.8f
+                entry(
+                    "asbr3", L10n("三溴化砷", "Arsenic tribromide"), "AsBr3", "     Br\n     |\nBr — As — Br", pyramidal("As", "Br", r, degrees),
+                    L10n("三角锥形，Br—As—Br 键角 ${label(degrees)}，As—Br 键长 ${two(r)} Å。", "Trigonal pyramidal, Br–As–Br ${label(degrees)}, As–Br ${two(r)} Å."),
+                    L10n("固体；砷和液溴化合的产物，砷从 0 价变成 +3 价。", "A solid; what arsenic and liquid bromine combine to, arsenic going from 0 to +3."),
+                    mapOf("As-Br" to listOf(r)), listOf(degrees), src(S_OPENSTAX_NONMETALS, D_CCCBDB),
                 )
             },
             run {

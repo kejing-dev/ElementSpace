@@ -10,7 +10,7 @@ import com.example.elementspace.p7c3a91e4.domain.usecase.ChemicalFormula
  * What two elements make together (v1.19.0, 碰一碰): binary compounds and well-known alloys, each with
  * one line on what it is and where it is met, and its source. School compounds cite the PEP (人教版)
  * textbook section; the others cite the chapter of Greenwood & Earnshaw, Chemistry of the Elements.
- * The four rows of v1.93.0 cite a section of OpenStax, Chemistry 2e, and say only what that section says.
+ * The four rows of v1.93.0 and the four of v1.96.0 cite a section of OpenStax, Chemistry 2e, and say only what that section says.
  *
  * This is a list of what exists, not of what forms when the two simple substances meet: many of these
  * are made by other routes (the card says so).
@@ -44,6 +44,8 @@ object Compounds {
     private fun openstax(section: String, title: String) = L10n("OpenStax《Chemistry 2e》第 $section 节「$title」", "OpenStax, Chemistry 2e, §$section ($title)")
 
     private val OS_HAL = openstax("18.11", "Occurrence, Preparation, and Properties of Halogens")
+    private val OS_MET = openstax("18.3", "Structure and General Properties of the Metalloids")
+    private val OS_NON = openstax("18.4", "Structure and General Properties of the Nonmetals")
 
     /** Greenwood & Earnshaw, Chemistry of the Elements, 2nd ed. (1997), by chapter. */
     private fun ge(chapter: Int, zh: String, en: String) =
@@ -371,6 +373,11 @@ object Compounds {
             molecular("BrCl", "氯化溴", "Bromine monochloride", "气体；溴和氯反应得到的卤素互化物。", "A gas; the interhalogen that comes from the reaction of bromine and chlorine.", OS_HAL, "brcl"),
             molecular("IBr", "溴化碘", "Iodine monobromide", "固体；碘和溴反应得到的卤素互化物。", "A solid; the interhalogen that comes from the reaction of iodine and bromine.", OS_HAL, "ibr"),
             molecular("SCl2", "二氯化硫", "Sulfur dichloride", "氯气和硫反应的产物。氟一般把元素氧化到最高价，过量的氟气和硫生成 SF₆；较重的卤素不一定做得到。", "What chlorine gives with sulfur. Fluorine generally oxidises an element to its highest state, and excess fluorine gives SF₆ with sulfur; the heavier halogens may not.", OS_HAL, "scl2"),
+            // ---- v1.96.0: from OpenStax Chemistry 2e §18.3 and §18.4; the models are in CovalentMolecules -----
+            molecular("BBr3", "三溴化硼", "Boron tribromide", "液体。硼的三卤化物可以由两种单质直接反应制得；分子没有极性，硼是 sp² 杂化，平面三角形。除三氟化硼外，硼的三卤化物遇水容易水解，生成硼酸和相应的氢卤酸。", "A liquid. The boron trihalides can be made by direct reaction of the elements; the molecule is nonpolar and trigonal planar, with sp² boron. Except for the trifluoride, the boron trihalides hydrolyse readily in water to boric acid and the hydrohalic acid.", OS_MET, "bbr3"),
+            molecular("SiBr4", "四溴化硅", "Silicon tetrabromide", "硅在高温下和卤素反应，生成易挥发的四卤化物。除四氟化硅外，硅的卤化物对水极其敏感。", "Silicon reacts with the halogens at high temperatures to volatile tetrahalides. Except for the tetrafluoride, silicon halides are extremely sensitive to water.", OS_MET, "sibr4"),
+            molecular("SiI4", "四碘化硅", "Silicon tetraiodide", "硅在高温下和卤素反应，生成易挥发的四卤化物。除四氟化硅外，硅的卤化物对水极其敏感。", "Silicon reacts with the halogens at high temperatures to volatile tetrahalides. Except for the tetrafluoride, silicon halides are extremely sensitive to water.", OS_MET, "sii4"),
+            molecular("AsBr3", "三溴化砷", "Arsenic tribromide", "固体；砷和液溴化合的产物，砷从 0 价变成 +3 价。", "A solid; what arsenic and liquid bromine combine to, arsenic going from 0 to +3.", OS_NON, "asbr3"),
         )
 
     // ---- three elements (v1.23.0): acids, bases, salts and everyday organic compounds ----------------------

@@ -171,4 +171,15 @@ class CompoundsTest {
             assertTrue(formula, ElementReactions.ALL.any { r -> r.products.any { it.formula == formula } && r.source.en.startsWith("OpenStax, Chemistry 2e, §18.11 ") })
         }
     }
+
+    @Test
+    fun `the four halides of v1_96_0 are listed with their models and their reactions`() {
+        val library = BundledMoleculeRepository().all().map { it.id }.toSet()
+        listOf(Triple("B", "Br", "BBr3"), Triple("Si", "Br", "SiBr4"), Triple("Si", "I", "SiI4"), Triple("As", "Br", "AsBr3")).forEach { (a, b, formula) ->
+            val compound = Compounds.between(a, b).single { it.formula == formula }
+            assertTrue(formula, compound.moleculeId in library)
+            assertTrue(formula, compound.source.en.startsWith("OpenStax, Chemistry 2e, §18."))
+            assertTrue(formula, ElementReactions.ALL.any { r -> r.products.any { it.formula == formula } && r.source.en.startsWith("OpenStax, Chemistry 2e, §18.") })
+        }
+    }
 }

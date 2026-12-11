@@ -4,6 +4,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.BundledElementReposito
 import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
 import com.example.elementspace.p7c3a91e4.data.repository.ElementReactions
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,6 +43,11 @@ class CollideAuditTest {
         for ((a, b) in listOf("Mn" to "O", "Mn" to "Cl", "Ni" to "Cl", "Co" to "S", "Si" to "F", "B" to "Cl", "P" to "Br", "Ag" to "I", "Pt" to "F", "Al" to "N")) assertTrue("$a + $b", hit(a, b) is CollideResult.Reacts)
         for (m in listOf("Au", "Pt", "Ag")) assertTrue("$m + O", hit(m, "O") is CollideResult.NoReaction)
         assertTrue(hit("Ra", "Cl") is CollideResult.NoExperiment)
+        // v1.96.0: twelve pairs that had no answer react, and three pairs are said not to combine directly.
+        for ((a, b) in listOf("B" to "Br", "B" to "I", "Si" to "Br", "Si" to "I", "As" to "Br", "Sb" to "F", "Sb" to "Br", "Sb" to "I", "Sb" to "S", "P" to "F")) assertTrue("$a + $b", hit(a, b) is CollideResult.Reacts)
+        assertEquals(listOf("SbCl3", "SbCl5"), (hit("Sb", "Cl") as CollideResult.Reacts).reactions.map { it.products[0].formula }.sorted())
+        assertEquals(listOf("SbF3", "SbF5"), (hit("Sb", "F") as CollideResult.Reacts).reactions.map { it.products[0].formula }.sorted())
+        for ((a, b) in listOf("H" to "P", "S" to "I", "B" to "Te")) assertTrue("$a + $b", hit(a, b) is CollideResult.NoReaction)
         // One reaction per pair of elements unless the library really has two products (CO / CO2, Na2O / Na2O2, XeF2 / XeF4).
         val elementList = elements.values.toList()
         for (i in elementList.indices) for (j in i + 1 until elementList.size) {

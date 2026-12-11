@@ -128,6 +128,19 @@ class CollideElementsUseCase(
                 setOf("Au", "O") to L10n("金很不活泼，即使在高温下也不和氧气反应，所以说「真金不怕火炼」。", "Gold is very unreactive: it does not react with oxygen even at high temperature."),
                 setOf("Pt", "O") to L10n("铂很不活泼，在空气中加热也不被氧化，所以能做坩埚和电极。", "Platinum is very unreactive: heating in air does not oxidise it, which is why it is used for crucibles and electrodes."),
                 setOf("Ag", "O") to L10n("银不活泼，在空气中加热也不和氧气化合（氧化银受热反而分解）。银器变黑是因为生成了硫化银。", "Silver is unreactive: it does not combine with oxygen even when heated in air (silver oxide decomposes on heating). Silverware tarnishes because silver sulfide forms."),
+                // v1.96.0: said in OpenStax Chemistry 2e §18.5, §18.11 and §18.3 (factory polish/v1.96.0-inorganic-sources.md).
+                setOf("H", "P") to L10n(
+                    "磷化氢（PH₃）不能像氨那样由两种单质直接化合得到。它要用别的办法制备，比如让酸和离子型磷化物反应。",
+                    "Unlike ammonia, phosphine (PH₃) cannot be formed by direct union of the elements. It is prepared in other ways, for instance by the action of an acid on an ionic phosphide.",
+                ),
+                setOf("S", "I") to L10n(
+                    "碘不和硫反应。氟、氯、溴都能和硫化合（过量的氟生成 SF₆，氯生成 SCl₂，溴生成 S₂Br₂），碘不能。",
+                    "Iodine does not react with sulfur. Fluorine, chlorine and bromine all do (excess fluorine gives SF₆, chlorine SCl₂, bromine S₂Br₂); iodine does not.",
+                ),
+                setOf("B", "Te") to L10n(
+                    "硼在常温下很不活泼，只和氟、氧反应；温度更高时它能和各种非金属反应，但碲和稀有气体除外。",
+                    "Boron is chemically inert at room temperature, reacting only with fluorine and oxygen; at higher temperatures it reacts with all nonmetals except tellurium and the noble gases.",
+                ),
             )
     }
 

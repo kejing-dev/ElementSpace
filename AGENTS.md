@@ -1090,6 +1090,19 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.96.0 (branch `next`, 2026-12-11): antimony, boron, silicon and arsenic halides in 碰一碰; three pairs that do not combine
+
+Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).
+
+- **Ten element pairs that had no answer now react, and one gains a second product**: B + Br (BBr₃), B + I (BI₃), Si + Br (SiBr₄), Si + I (SiI₄), As + Br (AsBr₃), Sb + F (SbF₃, SbF₅), Sb + Br (SbBr₃), Sb + I (SbI₃), Sb + S (Sb₂S₃), P + F (PF₅); Sb + Cl gains SbCl₅. Twelve rows in `ElementReactions.kt` (`b_7`, `b_8`, `si_12`, `si_13`, `as_3`, `sb_3`–`sb_8`, `p_9`), each citing the section of OpenStax, *Chemistry 2e* it was read in (§18.3, §18.4, §18.8; three new source keys `O 18.3`, `O 18.4`, `O 18.8`). Eleven equations were balanced by me from the section's sentence; only 2As + 3Br₂ → 2AsBr₃ is printed there.
+- **Three pairs now say why they do not combine directly** (`NO_DIRECT` in `CollideElementsUseCase`): H + P (phosphine cannot be made by direct union of the elements, §18.5), S + I (iodine does not react with sulfur, §18.11; this was the open point of v1.93.0), B + Te (boron reacts with all nonmetals except tellurium and the noble gases, §18.3).
+- **Four compounds with models** in `Compounds.kt` and `CovalentMolecules.kt` (32 molecules there now): BBr₃ (trigonal planar, 1.89 Å), SiBr₄ (tetrahedral, 2.18 Å), SiI₄ (tetrahedral, 2.43 Å), AsBr₃ (pyramidal, 2.32 Å, 99.8°). Numbers from NIST CCCBDB as read on 2026-12-11; each page's own name line was used to check the CAS number I typed.
+- **Sources and what is mine**: factory `polish/v1.96.0-inorganic-sources.md`. Three things to know: (1) of §18.3, §18.4 and §18.5 only the paragraphs matching a keyword filter were read, cut at 6000–7000 characters, so the ends of those sections were not read; (2) for P + F the choice of PF₅ rather than PF₃ is mine (the sentence covers both); (3) Sb₂S₅, which the section names, was left out because I doubt it from memory and have no read source either way.
+- **Five products have a reaction and no compound row** (SbF₃, SbBr₃, SbI₃, SbCl₅, BI₃: no read structure). CCCBDB returned formaldehyde for the CAS numbers I tried for SbBr₃ and BI₃; the other three were not looked up. SbF₅ and Sb₂S₃ already had compound rows (their cards cite Greenwood & Earnshaw).
+- **A discrepancy left as found**: the CCCBDB page for AsBr₃ gives Br–As–Br 99.8° as the internal coordinate and 117.2° in its "from cartesians" table. The model uses 99.8°.
+- **Tests**: 234. `CollideAuditTest` checks the ten pairs, the two products of Sb + F and Sb + Cl, and the three no-reaction pairs; `ReactionLibraryTest` keeps the list of rows allowed to cite OpenStax in one set (20 ids); `CompoundsTest` checks the four compounds; `CovalentMoleculesTest` counts 32.
+- **Looked at on emulator-5562** (`polish/v1.96.0-collide-molecules-zh.jpg`, `-en.jpg`, `v1.96.0-detail.jpg`): in Chinese the collide cards of all eleven pairs and of the three no-reaction pairs, the four molecules, step 2 of `sb_4` and `as_3`; in English Sb + F, H + P, S + I, B + Te, Si + I, AsBr₃, BBr₃ and step 2 of `si_12`. Not looked at: the other steps and the other nine reactions' animations, real taps, the 看分子 buttons. Busy periods logged: 424 ms and 412 ms when the first molecule Volume of a run opened; no FATAL or ANR lines.
+
 ## v1.95.0 (branch `next`, 2026-12-11): nine frontier topics for elements that had none
 
 Not handed to QA (round 15 is looking at v1.94.0 on `main`). No Tripo credits used (total 9890, balance 13400).
