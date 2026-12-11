@@ -796,6 +796,121 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- Conjugate addition: CH2=CHCOCH3 + CH3NH2 → CH3NHCH2CH2COCH3 (v1.90.0) -------------------------
+
+    private fun conjugate(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "ca" to "C", "ha" to "H", "cb" to "C", "hb1" to "H", "hb2" to "H",
+                "n" to "N", "hn1" to "H", "hn2" to "H", "cm" to "C", "k1" to "H", "k2" to "H", "k3" to "H",
+                tilt = VIEW_TILT,
+            )
+        val methylIds = listOf("m1", "m2", "m3")
+        val aminoIds = listOf("k1", "k2", "k3")
+        // The enone lies flat in the xz plane, C=C and C=O on opposite sides of the bond between them; the amine comes down
+        // on the β carbon from +y.
+        val shift = Vec3(0.9f, -0.6f, 0.3f)
+        fun placed(positions: Map<String, Vec3>) = positions.mapValues { (_, p) -> p + shift }
+        fun inPlane(degrees: Float) = Vec3(cos(rad(degrees)), 0f, sin(rad(degrees)))
+        val up = Vec3(0f, 1f, 0f)
+        val c1 = Vec3.ZERO
+        val c2 = inPlane(-60f) * 1.51f
+        val ca = inPlane(180f) * 1.47f
+        val cb = ca + inPlane(-120f) * 1.34f
+        val ketone = mapOf("c1" to c1, "c2" to c2) + methyl(methylIds, c2, c1)
+        val flat =
+            ketone + mapOf("o" to inPlane(60f) * 1.22f, "ca" to ca, "ha" to ca + inPlane(120f) * 1.09f, "cb" to cb, "hb1" to cb + inPlane(180f) * 1.09f, "hb2" to cb + inPlane(-60f) * 1.09f)
+        // Nitrogen's lone pair points down at the β carbon.
+        fun amine(n: Vec3): Map<String, Vec3> {
+            val (first, second, third) = tripod(up)
+            val cm = n + second * 1.47f
+            return mapOf("n" to n, "hn1" to n + first * 1.01f, "cm" to cm, "hn2" to n + third * 1.01f) + methyl(aminoIds, cm, n)
+        }
+        val start = flat + amine(cb + Vec3(-0.2f, 3.1f, -0.2f))
+        val near = flat + amine(cb + Vec3(-0.1f, 2.3f, -0.1f))
+        // The enolate: the β carbon is tetrahedral with nitrogen on top; the α carbon, the old carbonyl carbon and oxygen stay flat.
+        val onBeta = tripod(cb - ca)
+        val n = cb + onBeta[0] * 1.50f
+        // Of nitrogen's three other bonds, the H that will go to the α carbon is the one nearest to it; the methyl group is the farthest.
+        val onN = tripod(n - cb).sortedBy { (n + it - ca).length() }
+        val cm = n + onN[2] * 1.49f
+        val ammonium = mapOf("n" to n, "hn2" to n + onN[1] * 1.02f, "cm" to cm) + methyl(aminoIds, cm, n)
+        val enolate =
+            ketone + mapOf("o" to inPlane(60f) * 1.29f, "ca" to ca, "ha" to ca + inPlane(120f) * 1.09f, "cb" to cb, "hb1" to cb + onBeta[1] * 1.09f, "hb2" to cb + onBeta[2] * 1.09f) + ammonium
+        // Half way from nitrogen to the α carbon, pushed away from the β carbon.
+        val middle = (n + ca) * 0.5f
+        val moving = middle + MoleculeBuilder.norm(middle - cb) * 0.6f
+        // The product: the α carbon is tetrahedral too. Its three other bonds are turned so that, in the tilted view, the β
+        // carbon goes up and to the left instead of straight back behind the α carbon; the new H points at the viewer.
+        val onAlpha = tripod(ca - c1, 65f)
+        val cb2 = ca + onAlpha[0] * 1.53f
+        val onBeta2 = tripod(cb2 - ca, 60f).sortedByDescending { it.y }
+        val n2 = cb2 + onBeta2[0] * 1.47f
+        val onN2 = tripod(n2 - cb2).sortedByDescending { (n2 + it - ca).length() }
+        val cm2 = n2 + onN2[0] * 1.47f
+        val done =
+            ketone +
+                mapOf(
+                    "o" to inPlane(60f) * 1.22f, "ca" to ca, "hn1" to ca + onAlpha[2] * 1.09f, "ha" to ca + onAlpha[1] * 1.09f,
+                    "cb" to cb2, "hb1" to cb2 + onBeta2[1] * 1.09f, "hb2" to cb2 + onBeta2[2] * 1.09f, "n" to n2, "hn2" to n2 + onN2[1] * 1.01f, "cm" to cm2,
+                ) + methyl(aminoIds, cm2, n2)
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"), bond("ca", "ha"), bond("cb", "hb1"), bond("cb", "hb2"),
+                bond("n", "hn2"), bond("n", "cm"), bond("cm", "k1"), bond("cm", "k2"), bond("cm", "k3"),
+            )
+        return reaction(
+            "mech_conjugate",
+            listOf(Term(1, "C4H6O", "CH2=CHCOCH3"), Term(1, "CH5N", "CH3NH2")), listOf(Term(1, "C5H11NO", "CH3NHCH2CH2COCH3")),
+            null, null, listOf(ReactionType.ADDITION),
+            listOf(
+                step("丁烯酮和甲胺", "Butenone and methylamine",
+                    "紧挨着羰基的碳叫 α 碳，再下一个叫 β 碳；丁烯酮的 C=C 双键和羰基共轭。电负性大的氧把 β 碳上的电子拉走，β 碳缺电子，比普通烯烃的碳更亲电。",
+                    "The carbon next to a carbonyl group is called the α carbon and the one after it the β carbon; in butenone the C=C double bond is conjugated with the carbonyl group. The electronegative oxygen withdraws electrons from the β carbon, which makes it electron-poor and more electrophilic than an ordinary alkene carbon.",
+                    cast.frame(placed(start), base + bond("c1", "o", order = 2) + bond("c1", "ca") + bond("ca", "cb", order = 2) + bond("n", "hn1"), partial = mapOf("cb" to 1, "c1" to 1, "o" to -1))),
+                step("氮进攻 β 碳", "Nitrogen attacks the β carbon",
+                    "亲核试剂没有直接加到羰基上（那是直接加成，也叫 1,2-加成），而是加到 β 碳上（金色虚线）：这是共轭加成，也叫 1,4-加成。C=C 的一对电子移到 α 碳和羰基碳之间，C=O 的一对电子退到氧上（红色虚线）。",
+                    "The nucleophile does not add directly to the carbonyl group (that is direct addition, or 1,2-addition) but to the β carbon (gold dashes): this is conjugate addition, or 1,4-addition. One pair of the C=C electrons moves in between the α carbon and the carbonyl carbon, and one pair of the C=O electrons moves onto oxygen (red dashes).",
+                    cast.frame(
+                        placed(near),
+                        base + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("c1", "ca") + bond("ca", "cb", order = 2, mark = BondMark.BREAK_ONE) + bond("n", "hn1") +
+                            bond("n", "cb", mark = BondMark.FORMING),
+                    )),
+                step("中间体：烯醇负离子", "The intermediate: an enolate ion",
+                    "共轭加成最初得到的是一个被共振稳定的烯醇负离子：α 碳和原来的羰基碳之间成了双键，负电荷画在氧上（也可以画在 α 碳上）。氮多连了一个键，带正电。",
+                    "The first product of conjugate addition is a resonance-stabilised enolate ion: the α carbon and the old carbonyl carbon are now joined by a double bond and the negative charge is drawn on oxygen (it can also be drawn on the α carbon). Nitrogen has one bond more and is positive.",
+                    cast.frame(
+                        placed(enolate + mapOf("hn1" to n + onN[0] * 1.02f)),
+                        base + bond("c1", "o") + bond("c1", "ca", order = 2, mark = BondMark.NEW) + bond("ca", "cb") + bond("n", "hn1") + bond("n", "cb", mark = BondMark.NEW),
+                        charges = mapOf("n" to 1, "o" to -1),
+                    )),
+                step("α 碳接上 H⁺", "The α carbon is protonated",
+                    "烯醇负离子通常在 α 碳上被质子化（金色虚线），羰基重新形成。这里到 α 碳上的是氮上多出来的那个 H⁺；图里把它直接画了过去，教材只画了转移前后的两个结构。",
+                    "An enolate ion is typically protonated on the α carbon (gold dashes), and the carbonyl group forms again. Here the H⁺ that arrives is the extra one on nitrogen; it is drawn going straight across, where the textbook shows only the structures before and after.",
+                    cast.frame(
+                        placed(enolate + mapOf("hn1" to moving)),
+                        base + bond("c1", "o") + bond("c1", "ca", order = 2, mark = BondMark.BREAK_ONE) + bond("ca", "cb") + bond("n", "cb", mark = BondMark.NEW) +
+                            bond("n", "hn1", mark = BondMark.BREAK) + bond("ca", "hn1", mark = BondMark.FORMING),
+                        charges = mapOf("n" to 1, "o" to -1),
+                    )),
+                step("β-氨基酮", "A β-amino ketone",
+                    "得到饱和的酮，氨基在 β 碳上。净结果是亲核试剂加到了 C=C 双键上，羰基本身没有变。但羰基必不可少：没有它，C=C 双键不会被活化，反应不会发生。",
+                    "The product is a saturated ketone with the amino group on the β carbon. The net effect is addition of the nucleophile to the C=C bond, with the carbonyl group itself unchanged. But the carbonyl group is essential: without it the C=C bond would not be activated and no reaction would occur.",
+                    cast.frame(placed(done), base + bond("c1", "o", order = 2) + bond("c1", "ca") + bond("ca", "cb") + bond("n", "cb", mark = BondMark.NEW) + bond("ca", "hn1", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "伯胺和仲胺都能加到 α,β-不饱和醛、酮上，得到 β-氨基醛、酮，而不是亚胺。通常条件下两种加成都很快，但反应是可逆的，所以一般受热力学控制而不是动力学控制：往往只得到更稳定的共轭加成产物，完全没有不那么稳定的直接加成产物。教材的例子是 2-环己烯酮和甲胺，β-氨基酮是唯一的产物；这里换成了原子更少的丁烯酮。",
+                "Both primary and secondary amines add to α,β-unsaturated aldehydes and ketones to give β-amino aldehydes and ketones rather than imines. Under typical conditions both kinds of addition are fast, but because the reactions are reversible they generally go under thermodynamic rather than kinetic control: the more stable conjugate addition product is often obtained with none of the less stable direct addition product. The textbook's example is 2-cyclohexenone with methylamine, where the β-amino ketone is the sole product; butenone, with fewer atoms, is used here instead.",
+            ),
+            L10n(
+                "水也能可逆地加到 α,β-不饱和醛、酮上，得到 β-羟基醛、酮，不过平衡一般偏向不饱和的反应物一边。生物体内有很多类似的加成，比如柠檬酸循环里顺乌头酸变成异柠檬酸，就是水对双键的共轭加成。要把烷基加到 β 碳上，用二烃基铜锂 R₂CuLi（Gilman 试剂）和 α,β-不饱和酮反应；格氏试剂和有机锂通常是直接加到羰基上。",
+                "Water can also add reversibly to α,β-unsaturated aldehydes and ketones to give β-hydroxy aldehydes and ketones, although the equilibrium generally favours the unsaturated reactant. Related additions occur in many biological pathways: in the citric acid cycle, cis-aconitate is converted into isocitrate by conjugate addition of water to a double bond. To put an alkyl group on the β carbon, an α,β-unsaturated ketone is treated with a lithium diorganocopper (Gilman) reagent, R₂CuLi; Grignard reagents and organolithiums normally add directly to the carbonyl group.",
+            ),
+            openstax("19.13", "Conjugate Nucleophilic Addition to α,β-Unsaturated Aldehydes and Ketones"),
+            conditionSteps = emptySet(),
+        )
+    }
+
     // ---- Radical chain: CH4 + Cl2 → CH3Cl + HCl (drawn with a second Cl2 so that the chain can be seen) ----
 
     private fun radicalChain(): Reaction {
@@ -1571,5 +1686,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
 }

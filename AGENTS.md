@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.90.0 (branch `next`, 2026-12-11): conjugate addition
+
+Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).
+
+- **One new mechanism, `mech_conjugate`** (19 in all): CH₂=CHCOCH₃ + CH₃NH₂ → CH₃NHCH₂CH₂COCH₃ in five steps: the flat enone and the amine, nitrogen attacking the β carbon, the enolate ion (O⁻, N⁺), protonation of the α carbon, the β-amino ketone. Placed after `mech_grignard`. No molecule card links it (neither butenone nor methylamine has a card).
+- **The section was read first, this time by me**: McMurry, Organic Chemistry (OpenStax, 2023) §19.13, whole text and two figures in the browser. Statement-by-statement table in the factory's `polish/v1.90.0-mechanism-sources.md`. Not from the text, and said on the card: the example (the book's is 2-cyclohexenone + methylamine) and the H⁺ drawn going straight from nitrogen to the α carbon.
+- **The four mechanisms planned on 2026-12-10 are done**: E1, imine formation, Grignard addition, conjugate addition. The first two were written before their section was read and rewritten in v1.88.0; the last two were written from the text.
+- **Tests**: 228 (the checks went into existing tests). `universityOnly` has four ids.
+- **Looked at on emulator-5562**: all five steps in Chinese (twice) and in English (once, before the product was turned) with the card open (`polish/v1.90.0-mech-conjugate-zh.jpg`, `-en.jpg`; the English sheet shows the product in its first orientation). After the first look the product's α carbon was turned 65° about its bond to the carbonyl carbon, because the β carbon sat straight behind it. **Still imperfect**: in the product the new H is in front of the α carbon and covers part of its letter; in step 2 the red dashes on C=O are hidden behind the solid bond in the default view. Not looked at: the "phenomenon and principle" tab.
+- **The OpenStax page titles itself "Page Not Found" for a few seconds while loading**; wait before concluding a section does not exist.
+
 ## v1.89.0 (branch `next`, 2026-12-11): the Grignard addition
 
 Not handed to QA (round 14 is still looking at v1.85.0). No Tripo credits used (total 9890, balance 13400).

@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -39,9 +39,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `eighteen mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `nineteen mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -193,6 +193,23 @@ class OrganicMechanismsTest {
                 assertTrue((y(steps[s].frame, "ow") - y(steps[s].frame, "mg")).length() / OrganicReactions.SCALE > 3.5f)
             }
             assertTrue(joined(5, "o", "hw1") && joined(5, "ow", "mg") && joined(5, "c1", "cm") && !joined(5, "o", "mg") && !joined(5, "ow", "hw1"))
+        }
+        // Conjugate addition: the enone starts flat; nitrogen ends on the β carbon and one of its H on the α carbon; the
+        // enolate in between has C=C where C–C was, a negative oxygen and a positive nitrogen; C=O is back at the end.
+        byId.getValue("mech_conjugate").steps.let { steps ->
+            fun bond(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+            val first = steps.first().frame
+            val normal = MoleculeBuilder.norm(MoleculeBuilder.cross(y(first, "o") - y(first, "c1"), y(first, "ca") - y(first, "c1")))
+            listOf("c2", "cb", "ha", "hb1", "hb2").forEach { assertEquals(it, 0f, MoleculeBuilder.dot(y(first, it) - y(first, "c1"), normal), 0.001f) }
+            assertEquals(2, bond(0, "c1", "o")?.order)
+            assertEquals(2, bond(0, "ca", "cb")?.order)
+            assertEquals(2, bond(2, "c1", "ca")?.order)
+            assertEquals(1, bond(2, "c1", "o")?.order)
+            assertEquals("O⁻", steps[2].frame.atoms.first { it.id == "o" }.label)
+            assertEquals("N⁺", steps[2].frame.atoms.first { it.id == "n" }.label)
+            assertEquals(2, bond(4, "c1", "o")?.order)
+            assertEquals(1, bond(4, "ca", "cb")?.order)
+            assertTrue(bond(4, "n", "cb") != null && bond(4, "ca", "hn1") != null && bond(4, "n", "hn1") == null && bond(4, "n", "c1") == null)
         }
         // E2: the H that leaves and Br are on opposite sides of the C–C bond, and ethylene ends up flat.
         byId.getValue("mech_e2").steps.let { steps ->
