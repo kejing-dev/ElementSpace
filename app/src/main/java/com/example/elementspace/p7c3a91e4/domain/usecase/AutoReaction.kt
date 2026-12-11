@@ -297,12 +297,16 @@ object AutoReaction {
         val settled = atoms.filter { !it.loose }.toMutableList()
         val outside = atoms.filter { it.loose }
         val anion = if (outside.size > 1) centreOf(outside)?.takeIf { c -> outside.any { it.symbol == "O" && it !== c } } else null
+        // v1.94.0 (QA q14-2): and outside the coordination shell. The nearest free spot was often a gap between two ligands
+        // right beside the metal: the two Cl⁻ of [Ni(NH3)6]Cl2 stood inside the octahedron, and the outer Fe of
+        // KFe[Fe(CN)6] between two cyanides, as if they were bound to the metal.
+        val shell = (settled.maxOfOrNull { it.p.length() } ?: 0f) + OUTSIDE
         if (anion != null) {
             // A counter-ion of several atoms (the sulfate of [Cu(NH3)4]SO4) is one cluster with its own bonds, a bond length clear of the complex.
-            place(outside, anion, freeSpot(settled.map { it.p }, LOOSE_CLEAR + BOND), 0f, 2f * PI.toFloat(), tied = true)
+            place(outside, anion, freeSpot(settled.map { it.p }, LOOSE_CLEAR + BOND, shell + BOND), 0f, 2f * PI.toFloat(), tied = true)
         } else {
             outside.forEach { ion ->
-                ion.p = freeSpot(settled.map { it.p }, LOOSE_CLEAR)
+                ion.p = freeSpot(settled.map { it.p }, LOOSE_CLEAR, shell)
                 settled += ion
             }
         }
@@ -315,10 +319,16 @@ object AutoReaction {
     /** Closest any other atom of the unit comes to a loose ion, ångström: two of the largest balls at full size, with air. */
     private const val LOOSE_CLEAR = 1.4f
 
-    /** The nearest point to the origin, from one bond out, that is [clear] from every atom in [taken]; above the centre first, then to either side. */
-    private fun freeSpot(taken: List<Vec3>, clear: Float): Vec3 {
+    /**
+     * How far beyond the outermost atom of a complex an ion written outside the brackets stands, ångström: more than a
+     * bond length ([BOND]), so that it cannot be taken for one more atom on the end of a ligand.
+     */
+    private const val OUTSIDE = 1.6f
+
+    /** The nearest point to the origin, from [from] out, that is [clear] from every atom in [taken]; above the centre first, then to either side. */
+    private fun freeSpot(taken: List<Vec3>, clear: Float, from: Float): Vec3 {
         for (step in 0..60) {
-            val r = BOND + 0.25f * step
+            val r = from + 0.25f * step
             for (k in 0 until 24) {
                 val t = (PI / 2).toFloat() + (if (k % 2 == 0) k / 2 else -(k + 1) / 2) * (PI / 12).toFloat()
                 val p = Vec3(cos(t), sin(t), 0f) * r

@@ -59,4 +59,30 @@ class ElementReactionsTest {
             }
         }
     }
+
+    @Test
+    fun `an ion written outside the brackets ends outside the coordination shell`() {
+        // QA q14-2: the two Cl of [Ni(NH3)6]Cl2 stood inside the octahedron, the outer Fe of KFe[Fe(CN)6] between two cyanides.
+        fun check(id: String, metal: String, shell: Set<String>, outer: Set<String>) {
+            val frame = ElementReactions.ALL.first { it.id == id }.steps.last().frame
+            val bonded = HashSet<String>()
+            frame.bonds.forEach { bonded += it.a; bonded += it.b }
+            // The complex: the metal that has bonds, and every atom tied to it through bonds.
+            val centre = frame.atoms.first { it.symbol == metal && it.id in bonded }
+            val group = HashSet<String>().apply { add(centre.id) }
+            var grew = true
+            while (grew) {
+                grew = false
+                frame.bonds.forEach { b -> if ((b.a in group) != (b.b in group)) { group += b.a; group += b.b; grew = true } }
+            }
+            val ligands = frame.atoms.filter { it.id in group && it.id != centre.id }
+            assertTrue(id, ligands.isNotEmpty() && ligands.all { it.symbol in shell })
+            val reach = ligands.maxOf { (it.position - centre.position).length() }
+            val nearest = frame.atoms.filter { it.id !in group && it.symbol in outer }.minOf { (it.position - centre.position).length() }
+            assertTrue("$id: an outer ion at $nearest, the shell reaches $reach", nearest > reach)
+        }
+        check("ni_7", "Ni", setOf("N", "H"), setOf("Cl"))
+        check("fe_18", "Fe", setOf("C", "N"), setOf("Fe", "K"))
+        check("fe_19", "Fe", setOf("C", "N"), setOf("Fe", "K"))
+    }
 }

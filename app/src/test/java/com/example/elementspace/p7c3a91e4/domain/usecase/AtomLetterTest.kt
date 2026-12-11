@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.domain.usecase
 
+import com.example.elementspace.p7c3a91e4.domain.model.Vec3
 import com.example.elementspace.p7c3a91e4.data.repository.BundledReactionRepository
 import com.example.elementspace.p7c3a91e4.domain.model.ReactionFrame
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.BallStick
@@ -80,5 +81,45 @@ class AtomLetterTest {
         assertEquals(4, copper.count { it == setOf("S", "O") })
         assertEquals(0, copper.count { "S" in it && it != setOf("S", "O") })
         assertEquals(4, copper.count { it == setOf("Cu", "N") })
+    }
+
+    @Test
+    fun `of letters that lie over each other only the nearest is kept`() {
+        // QA q14-3: three Al in a row behind one another read "AAAl".
+        val half = AtomLetter.half("Al", 1f)
+        assertEquals(0.5f * (AtomLetter.FIRST_WIDE + AtomLetter.NEXT_WIDE) / 2f, half.first, 1e-6f)
+        assertEquals(0.25f, half.second, 1e-6f)
+        val seen = listOf(Vec3(0f, 0f, -1f), Vec3(0.2f, 0.1f, 2f), Vec3(-0.3f, 0f, 0f), Vec3(3f, 0f, -5f), Vec3(0f, 0.6f, -2f))
+        // 1 is nearest; 0 and 2 touch it; 3 is far to the side; 4 is just above, clear of 1 (0.5 apart in y, two half heights of 0.25).
+        assertEquals(setOf(1, 3, 4), AtomLetter.uncovered(seen, List(seen.size) { half }))
+        assertEquals(setOf(0), AtomLetter.uncovered(listOf(Vec3.ZERO), listOf(half)))
+        // A ball in front hides a letter that no letter touches: the letter of 3 is clear of the letter of 5 (0.75 apart,
+        // two half widths are 0.685), but the ball of 5, radius 0.45, lies over it.
+        val withBall = seen + Vec3(3.75f, 0.3f, 1f)
+        assertEquals(setOf(1, 3, 4, 5), AtomLetter.uncovered(withBall, List(withBall.size) { half }))
+        assertEquals(setOf(1, 4, 5), AtomLetter.uncovered(withBall, List(withBall.size) { half }, List(withBall.size) { if (it == 5) 0.45f else 0.1f }))
+    }
+
+    @Test
+    fun `in the unit cell of aluminium carbide no two letters that are drawn touch`() {
+        val cell = com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeRepository().all().first { it.outline.isNotEmpty() && it.id.contains("al4c3") }
+        val scale = com.example.elementspace.p7c3a91e4.ui.molecule.components.ModelFit.scale(listOf(cell to Vec3.ZERO))
+        val turned = cell.atoms.map { GroupLabelAnchor.seen(it.position) * scale }
+        val kept = AtomLetter.lettered(cell.atoms.map { it.symbol }, turned, cell.atoms.map { AtomLetter.LEAST }, cell.atoms.map { 0.4f * scale }).toList()
+        assertTrue("${kept.size} of ${cell.atoms.size}", kept.size in 8 until cell.atoms.size)
+        // As the viewer sees them: nearer is larger. Atoms one behind the other at the top of the cell are side by side.
+        val near = turned.map { AtomLetter.VIEWER / (AtomLetter.VIEWER - it.z) }
+        val half = cell.atoms.indices.map { AtomLetter.half(cell.atoms[it].symbol, AtomLetter.LEAST * near[it]) }
+        for (i in kept.indices) for (j in i + 1 until kept.size) {
+            val a = kept[i]
+            val b = kept[j]
+            assertTrue(
+                kotlin.math.abs(turned[a].x * near[a] - turned[b].x * near[b]) >= half[a].first + half[b].first ||
+                    kotlin.math.abs(turned[a].y * near[a] - turned[b].y * near[b]) >= half[a].second + half[b].second,
+            )
+        }
+        assertEquals(2.05f, AtomLetter.VIEWER, 0.01f)
+        // Both elements are still named somewhere.
+        assertEquals(setOf("Al", "C"), kept.map { cell.atoms[it].symbol }.toSet())
     }
 }

@@ -13,6 +13,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import java.nio.ByteBuffer
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.FutureTask
 
 /**
  * The bundled Noto fonts, read once per language and off the main thread (v1.18.8, QA round 8).
@@ -24,27 +25,47 @@ import java.util.concurrent.ConcurrentHashMap
  * Here the file is read once into one buffer, the four weights are made from that buffer as four ready
  * typefaces. [warm] starts this on a thread of its own when the process starts; whoever asks before it is
  * done waits for the rest of it, no longer.
+ *
+ * v1.94.0 (QA round 14, q14-4: cold starts of 660–690 ms): two ways were left for the main thread to read a font itself
+ * in its first frame, 577 ms for the Chinese file on the emulator. (1) The window was first composed in Chinese, the
+ * language the session starts with, and switched to the saved language afterwards: started in English, the thread
+ * here read the Latin font and the main thread the Chinese one. The saved language is now set before the first window
+ * exists ([startLanguage], called by the application). (2) Whoever asked first did the reading, and the thread here
+ * first had to be scheduled. The work now belongs to the thread that [warm] starts: the main thread only waits for it.
  */
 object AppFonts {
     private const val LATIN_FONT = "NotoSans-VF.ttf"
     private const val CHINESE_FONT = "NotoSansSC-VF.ttf"
     private val WEIGHTS = intArrayOf(400, 500, 600, 700)
-    private val families = ConcurrentHashMap<AppLanguage, Lazy<FontFamily?>>()
+    private val families = ConcurrentHashMap<AppLanguage, FutureTask<FontFamily?>>()
+
+    /** The reading that the thread of [warm] does: nobody else runs it. */
+    @Volatile
+    private var warming: FutureTask<FontFamily?>? = null
+
+    private fun task(app: Context, language: AppLanguage): FutureTask<FontFamily?> =
+        families.getOrPut(language) { FutureTask { load(app, if (language == AppLanguage.ZH) CHINESE_FONT else LATIN_FONT) } }
 
     /** The font family for [language], or null when its file is not in the APK (the system font is used then). */
     fun family(context: Context, language: AppLanguage): FontFamily? {
-        val app = context.applicationContext
-        return families.getOrPut(language) { lazy { load(app, if (language == AppLanguage.ZH) CHINESE_FONT else LATIN_FONT) } }.value
+        val task = task(context.applicationContext, language)
+        // A language nobody warmed (the user changes it in Settings) is read here, by whoever asks; run() does nothing when it has been run.
+        if (task !== warming) task.run()
+        return runCatching { task.get() }.getOrNull()
     }
 
-    /** Reads the font of the language the app will start in, on a thread of its own. */
-    fun warm(context: Context) {
-        val app = context.applicationContext
-        Thread({
-            val saved = app.getSharedPreferences("element_space", Context.MODE_PRIVATE).getString("language", null)
-            val name = saved ?: if (Locale.getDefault().language == "zh") "ZH" else "EN"
-            family(app, AppLanguage.entries.firstOrNull { it.name == name } ?: AppLanguage.ZH)
-        }, "warm-fonts").apply { isDaemon = true }.start()
+    /** The language the app starts in: the one saved in Settings, else the system's. Reads the preferences file. */
+    fun startLanguage(context: Context): AppLanguage {
+        val saved = context.applicationContext.getSharedPreferences("element_space", Context.MODE_PRIVATE).getString("language", null)
+        val name = saved ?: if (Locale.getDefault().language == "zh") "ZH" else "EN"
+        return AppLanguage.entries.firstOrNull { it.name == name } ?: AppLanguage.ZH
+    }
+
+    /** Reads the font of [language], the one the app starts in, on a thread of its own. Call once, before any window. */
+    fun warm(context: Context, language: AppLanguage) {
+        val task = task(context.applicationContext, language)
+        warming = task
+        Thread({ task.run() }, "warm-fonts").apply { isDaemon = true }.start()
     }
 
     private fun load(context: Context, file: String): FontFamily? =

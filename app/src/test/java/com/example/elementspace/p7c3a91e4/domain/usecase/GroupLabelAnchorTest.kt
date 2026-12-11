@@ -102,4 +102,27 @@ class GroupLabelAnchorTest {
         assertTrue(GroupLabelAnchor.halfWidth("羟基") > GroupLabelAnchor.halfWidth("OH"))
         assertEquals(GroupLabelAnchor.halfWidth("ab"), GroupLabelAnchor.halfWidth("cd"), 0f)
     }
+
+    @Test
+    fun `the name under a complex is under the halo of its lowest atom, and no further away than that atom`() {
+        // QA q14-1: the halo of the lowest Cl of [CoCl4]2- (0.44 x 1.55 = 0.68 A) lay over the top half of the name.
+        library.filter { it.skeleton == Skeleton.COMPLEX && it.group != null && it.atoms.any { a -> a.group } }.also { assertTrue(it.size > 10) }.forEach { m ->
+            // What MoleculeScene draws: a halo of 1.55 ball radii on a marked atom; 0.44 is the largest ball there is among the ligand atoms.
+            val radii = m.atoms.map { if (it.group) 0.44f * 1.55f else 0.44f }
+            listOf(m.group!!.zh, m.group!!.en).forEach { name ->
+                val half = GroupLabelAnchor.halfWidth(name)
+                val at = GroupLabelAnchor.seen(GroupLabelAnchor.of(m.atoms, half, under = true, radii = radii)!!)
+                val top = at.y + GroupLabelAnchor.HEIGHT / 2f
+                m.atoms.forEachIndexed { i, a ->
+                    val p = GroupLabelAnchor.seen(a.position)
+                    assertTrue("${m.id} \"$name\": ${a.symbol} reaches ${p.y - radii[i]}, the name starts at $top", top <= p.y - radii[i] - 0.25f)
+                }
+                val lowest = m.atoms.indices.minByOrNull { GroupLabelAnchor.seen(m.atoms[it].position).y - maxOf(0.56f, radii[it]) }!!
+                assertTrue(m.id, at.z >= GroupLabelAnchor.seen(m.atoms[lowest].position).z - 1e-3f)
+            }
+        }
+        // Without radii the place is what it was before v1.94.0.
+        val water = library.first { it.id == "cu_nh3_4" }
+        assertEquals(lowest(water) - GroupLabelAnchor.BELOW, GroupLabelAnchor.seen(GroupLabelAnchor.of(water.atoms, 0.5f, under = true)!!).y, 1e-3f)
+    }
 }

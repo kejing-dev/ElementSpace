@@ -1,5 +1,7 @@
 package com.example.elementspace.p7c3a91e4.domain.usecase
 
+import com.example.elementspace.p7c3a91e4.domain.model.Vec3
+import kotlin.math.abs
 import kotlin.math.max
 
 /**
@@ -40,6 +42,53 @@ object AtomLetter {
 
     /** Height of a capital letter on a ball of [radius], in degrees of the viewer's sight. */
     fun degrees(radius: Float): Float = height(radius) * GLYPH * DEGREES_PER_UNIT
+
+    /** Half the width and half the height of the letters of [text] on a label plane [plane] high (any unit). */
+    fun half(text: String, plane: Float): Pair<Float, Float> {
+        val tall = plane * GLYPH
+        return tall * (FIRST_WIDE + NEXT_WIDE * (text.length - 1).coerceAtLeast(0)) / 2f to tall / 2f
+    }
+
+    /**
+     * Which atoms keep their letter where letters are larger than their balls (v1.94.0, QA q14-3). In the unit cell of
+     * Al₄C₃ the least size made the letters larger than the balls, and those of atoms standing behind one another ran
+     * together ("AAAl"). [seen]: each atom as the picture opens (x right, y up, z towards the viewer); [half]: half the
+     * width and height of its letters. The nearest atom keeps its letter; one further back keeps it only where it does
+     * not touch a letter already kept, nor lies behind the ball of a nearer atom ([balls]: the radius each ball is seen
+     * with; a ball in front cuts a letter in half, which reads worse than no letter).
+     */
+    fun uncovered(seen: List<Vec3>, half: List<Pair<Float, Float>>, balls: List<Float>? = null): Set<Int> {
+        val kept = ArrayList<Int>()
+        seen.indices.sortedByDescending { seen[it].z }.forEach { i ->
+            val behindLetter = kept.any { k -> abs(seen[k].x - seen[i].x) < half[k].first + half[i].first && abs(seen[k].y - seen[i].y) < half[k].second + half[i].second }
+            val behindBall = balls != null && seen.indices.any { j ->
+                j != i && seen[j].z > seen[i].z + balls[i] && abs(seen[j].x - seen[i].x) < balls[j] + half[i].first && abs(seen[j].y - seen[i].y) < balls[j] + half[i].second
+            }
+            if (!behindLetter && !behindBall) kept += i
+        }
+        return kept.toSet()
+    }
+
+    /**
+     * Scene units from the viewer to the middle of the Volume, from [DEGREES_PER_UNIT]. The viewer is close: the top of a
+     * tall cell is looked at from below although the model is tilted towards the viewer, so atoms that stand behind one
+     * another there are seen side by side, not one above the other as a view from far away would have it.
+     */
+    val VIEWER: Float = (180.0 / Math.PI / DEGREES_PER_UNIT).toFloat()
+
+    /** See [lettered]. */
+    const val ROOM = 1.2f
+
+    /**
+     * [uncovered] as the viewer sees it. [seen]: each atom in scene units, turned as the picture opens, the middle of the
+     * Volume at the origin; [planes]: the height of each label plane and [balls]: the radius of each ball, scene units.
+     * What is nearer is drawn larger and further from the middle. Letters are counted [ROOM] times their size: where the
+     * viewer's eyes are is an estimate, and two letters that just touch read as one word.
+     */
+    fun lettered(texts: List<String>, seen: List<Vec3>, planes: List<Float>, balls: List<Float>): Set<Int> {
+        val near = seen.map { VIEWER / (VIEWER - it.z).coerceAtLeast(0.2f) }
+        return uncovered(seen.mapIndexed { i, p -> Vec3(p.x * near[i], p.y * near[i], p.z) }, texts.indices.map { half(texts[it], planes[it] * near[it] * ROOM) }, balls.indices.map { balls[it] * near[it] })
+    }
 
     /** Width and height of the letters of [text] on a ball of [radius], scene units. */
     fun extent(text: String, radius: Float): Pair<Float, Float> {

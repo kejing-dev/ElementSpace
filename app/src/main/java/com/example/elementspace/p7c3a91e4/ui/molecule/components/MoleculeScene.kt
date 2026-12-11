@@ -47,6 +47,9 @@ data class MoleculeSceneSpec(
  * Entity tree of the molecule Volume. [root] takes the user's rotation and zoom; the content is
  * rebuilt whenever the spec changes and is scaled so the molecule(s) fill about 70 % of the Volume.
  */
+/** The gold halo round a marked atom, in ball radii. GroupLabelAnchor is told the same number (v1.94.0). */
+private const val HALO = 1.55f
+
 class MoleculeScene {
     val root: Entity = Entity()
 
@@ -138,15 +141,26 @@ class MoleculeScene {
         val holder = Entity()
         holder.components[TransformComponent::class.java]?.setPosition(offset.v3())
         val fill = spec.mode == MoleculeMode.SPACE_FILLING
+        fun ballOf(symbol: String) = if (fill) BallStick.fill(symbol) else BallStick.ball(symbol) * CrowdedCell.ball(m)
+        fun planeOf(symbol: String) = max(ballOf(symbol) * if (fill) 0.6f else 1.15f, least)
+        // v1.94.0 (QA q14-3): in a unit cell whose letters are held at the least size, a letter that would lie over the
+        // letter of a nearer atom is left out (as the cell is seen when it opens).
+        val lettered: Set<Int>? =
+            if (spec.showLabels && m.outline.isNotEmpty() && m.atoms.any { planeOf(it.symbol) == least }) {
+                val zoomed = scale * CrowdedCell.startZoom(spec.molecules)
+                AtomLetter.lettered(m.atoms.map { it.symbol }, m.atoms.map { (GroupLabelAnchor.seen(it.position) + offset) * zoomed }, m.atoms.map { planeOf(it.symbol) * zoomed }, m.atoms.map { ballOf(it.symbol) * zoomed })
+            } else {
+                null
+            }
         m.atoms.withIndex().groupBy { it.value.symbol }.forEach { (symbol, atoms) ->
-            val radius = if (fill) BallStick.fill(symbol) else BallStick.ball(symbol) * CrowdedCell.ball(m)
+            val radius = ballOf(symbol)
             val color = spec.colors[symbol] ?: Color.Gray
             holder.addChild(BallStick.sphereEntity("atom_${index}_$symbol", sphere(), lit(color), atoms.map { it.value.position }, radius))
             if (spec.showLabels) {
-                atoms.forEach {
+                atoms.filter { lettered == null || it.index in lettered }.forEach {
                     // A gold group halo (radius × 1.55) is transparent and hides anything inside it.
                     val haloed = !fill && spec.showGroups && it.value.group
-                    holder.addChild(labels.label(symbol, it.value.position, height = max(radius * if (fill) 0.6f else 1.15f, least), lift = radius * if (haloed) 1.6f else 1.04f))
+                    holder.addChild(labels.label(symbol, it.value.position, height = planeOf(symbol), lift = radius * if (haloed) 1.6f else 1.04f))
                 }
             }
         }
@@ -168,7 +182,7 @@ class MoleculeScene {
         if (spec.showGroups) {
             val marked = m.atoms.filter { it.group }
             marked.groupBy { it.symbol }.forEach { (symbol, atoms) ->
-                holder.addChild(BallStick.sphereEntity("halo_${index}_$symbol", sphere(), halo(gold, 0.28f), atoms.map { it.position }, BallStick.ball(symbol) * 1.55f))
+                holder.addChild(BallStick.sphereEntity("halo_${index}_$symbol", sphere(), halo(gold, 0.28f), atoms.map { it.position }, BallStick.ball(symbol) * HALO))
             }
             // Name the group in 3D, just outside it, so the toggle visibly says what it marks.
             val name = m.group?.get(spec.language)
@@ -176,7 +190,7 @@ class MoleculeScene {
             // angle label already sits, so it is named under the molecule.
             // v1.85.0 (QA q13-2): and ending short of the side card.
             val tall = GroupLabelAnchor.height(scale)
-            val where = name?.let { GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(it, tall), under = m.skeleton == Skeleton.COMPLEX, room = GroupLabelAnchor.room(scale, offset.x), height = tall, roomLeft = GroupLabelAnchor.roomLeft(scale, offset.x), tags = if (spec.showAngles) angleTags.map { it.second } else emptyList()) }
+            val where = name?.let { GroupLabelAnchor.of(m.atoms, GroupLabelAnchor.halfWidth(it, tall), under = m.skeleton == Skeleton.COMPLEX, room = GroupLabelAnchor.room(scale, offset.x), height = tall, roomLeft = GroupLabelAnchor.roomLeft(scale, offset.x), radii = m.atoms.map { BallStick.ball(it.symbol) * if (it.group) HALO else CrowdedCell.ball(m) }, tags = if (spec.showAngles) angleTags.map { it.second } else emptyList()) }
             if (name != null && where != null) {
                 holder.addChild(labels.label(name, where, height = tall, lift = 0.55f, style = SceneLabels.Style.TAG))
             }

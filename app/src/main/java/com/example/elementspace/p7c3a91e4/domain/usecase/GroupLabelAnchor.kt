@@ -37,8 +37,18 @@ object GroupLabelAnchor {
     private const val STEP = 0.15f
     /** Below the lowest atom as it is seen when the Volume opens: the ball with its halo, half the name's height, and air. */
     const val BELOW = 1.0f
-    /** A ball with its gold halo, as far as the name is concerned. */
+    /** A ball with its gold halo, as far as the name is concerned, when the caller does not say how large each one is drawn. */
     private const val ATOM = 0.56f
+    /** Air between the lowest ball or halo and the top of a name under the molecule. */
+    private const val AIR = BELOW - ATOM - HEIGHT / 2f
+
+    /**
+     * How far each atom reaches as far as the name is concerned (v1.94.0, QA q14-1). The fixed [ATOM] was smaller than
+     * the gold halo of a chlorine (0.44 × 1.55 = 0.68 Å), so under [CoCl₄]²⁻ the halo of the lowest Cl lay over the top
+     * half of "配位键 Cl→Co" and "Co" read as "C6". [radii], when given, are what is drawn (the halo for a marked atom,
+     * the ball for the others); an atom never counts as smaller than [ATOM].
+     */
+    private fun reach(count: Int, radii: List<Float>?): List<Float> = List(count) { kotlin.math.max(ATOM, radii?.getOrNull(it) ?: ATOM) }
 
     /** How the molecule is turned when its Volume opens: about y, then about x (MoleculeSceneView starts there). */
     const val OPEN_YAW = 0.6f
@@ -81,8 +91,8 @@ object GroupLabelAnchor {
     fun halfWidth(text: String, height: Float = HEIGHT): Float = (text.sumOf { if (it.code > 0x2E7F) 1.0 else 0.55 }.toFloat() * height + height) / 2f
 
     /** Whether a name centred on [at] (the molecule's own frame) is clear of every atom, as the Volume opens. */
-    fun clear(at: Vec3, halfWidth: Float, atoms: List<MolAtom>, height: Float = HEIGHT, tags: List<Tag> = emptyList()): Boolean =
-        clearSeen(seen(at), halfWidth, atoms.map { seen(it.position) }, height, tags.map { Tag(seen(it.at), it.halfWidth, it.height) })
+    fun clear(at: Vec3, halfWidth: Float, atoms: List<MolAtom>, height: Float = HEIGHT, tags: List<Tag> = emptyList(), radii: List<Float>? = null): Boolean =
+        clearSeen(seen(at), halfWidth, atoms.map { seen(it.position) }, height, tags.map { Tag(seen(it.at), it.halfWidth, it.height) }, reach(atoms.size, radii))
 
     /**
      * Another tag drawn in the same scene (the value of a bond angle), in the molecule's own frame. v1.85.0: the name
@@ -93,25 +103,30 @@ object GroupLabelAnchor {
     /** Room left between two tags, ångström: a tag is drawn nearer the viewer than its anchor, which moves it a little on screen. */
     private const val TAG_GAP = 0.6f
 
-    private fun clearSeen(at: Vec3, halfWidth: Float, atoms: List<Vec3>, height: Float, tags: List<Tag>): Boolean =
-        atoms.none { abs(it.x - at.x) < halfWidth + ATOM && abs(it.y - at.y) < height / 2f + ATOM } &&
+    private fun clearSeen(at: Vec3, halfWidth: Float, atoms: List<Vec3>, height: Float, tags: List<Tag>, reach: List<Float>): Boolean =
+        atoms.indices.none { abs(atoms[it].x - at.x) < halfWidth + reach[it] && abs(atoms[it].y - at.y) < height / 2f + reach[it] } &&
             tags.none { abs(it.at.x - at.x) < halfWidth + it.halfWidth + TAG_GAP && abs(it.at.y - at.y) < (height + it.height) / 2f + TAG_GAP }
 
     /** [room] and [roomLeft]: how far right and left of the molecule's middle the name may reach in the opening view, ångström; [height]: how high the name is drawn; [tags]: what else is written in the scene. The answer is in the molecule's own frame. */
-    fun of(atoms: List<MolAtom>, halfWidth: Float = 0f, under: Boolean = false, room: Float = Float.MAX_VALUE, height: Float = HEIGHT, roomLeft: Float = Float.MAX_VALUE, tags: List<Tag> = emptyList()): Vec3? {
+    fun of(atoms: List<MolAtom>, halfWidth: Float = 0f, under: Boolean = false, room: Float = Float.MAX_VALUE, height: Float = HEIGHT, roomLeft: Float = Float.MAX_VALUE, tags: List<Tag> = emptyList(), radii: List<Float>? = null): Vec3? {
         val marked = atoms.filter { it.group }
         if (marked.isEmpty()) return null
         // Everything below is in the opening view.
         val points = atoms.map { seen(it.position) }
         val centre = points.fold(Vec3.ZERO) { acc, a -> acc + a } * (1f / points.size)
-        val under0 = Vec3(centre.x, points.minOf { it.y } - BELOW - (height - HEIGHT) / 2f, centre.z)
+        val edges = reach(atoms.size, radii)
+        // v1.94.0 (QA q14-1): under the lowest edge of a ball or halo, not a fixed distance under the lowest centre; and no
+        // further from the viewer than that atom, so that the two are seen at the same scale (the Cl that hangs lowest in
+        // [CoCl₄]²⁻ is also the nearest one, and looked larger than the name's place allowed for).
+        val lowest = points.indices.minByOrNull { points[it].y - edges[it] }!!
+        val under0 = Vec3(centre.x, points[lowest].y - edges[lowest] - AIR - height / 2f, kotlin.math.max(centre.z, points[lowest].z))
         // Under the molecule nothing is in the way, so the name just moves sideways until it ends in time; the right-hand
         // limit (the card) wins over the left-hand one for a name too long for both.
         val x = minOf(maxOf(under0.x, halfWidth - roomLeft), room - halfWidth)
         val others = tags.map { Tag(seen(it.at), it.halfWidth, it.height) }
         // Only the value of an angle can be in the way down there: the name goes lower until it is clear of it.
         var y = under0.y
-        while (y > under0.y - FARTHEST && !clearSeen(Vec3(x, y, under0.z), halfWidth, emptyList(), height, others)) y -= STEP
+        while (y > under0.y - FARTHEST && !clearSeen(Vec3(x, y, under0.z), halfWidth, emptyList(), height, others, emptyList())) y -= STEP
         val below = unseen(Vec3(x, y, under0.z))
         val at = marked.fold(Vec3.ZERO) { acc, a -> acc + seen(a.position) } * (1f / marked.size)
         val out = Vec3(at.x - centre.x, at.y - centre.y, 0f)
@@ -122,7 +137,7 @@ object GroupLabelAnchor {
             var reach = NEAREST
             while (reach <= FARTHEST) {
                 val candidate = at + dir * reach
-                if (clearSeen(candidate, halfWidth, points, height, others) && candidate.x + halfWidth <= room && candidate.x - halfWidth >= -roomLeft) return unseen(candidate)
+                if (clearSeen(candidate, halfWidth, points, height, others, edges) && candidate.x + halfWidth <= room && candidate.x - halfWidth >= -roomLeft) return unseen(candidate)
                 reach += STEP
             }
         }
