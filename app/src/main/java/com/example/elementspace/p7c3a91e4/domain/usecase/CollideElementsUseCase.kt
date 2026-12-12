@@ -14,7 +14,7 @@ sealed interface CollideResult {
 
     /** They do not react, and we can say why. */
     /** [twoMetals]: the reason is "both are metals"; what melting them together gives is added by [collideWhy]. */
-    data class NoReaction(val why: L10n, val twoMetals: Boolean = false, val source: L10n? = null) : CollideResult
+    data class NoReaction(val why: L10n, val twoMetals: Boolean = false, val source: L10n? = null, val notDirectly: Boolean = false) : CollideResult
 
     /** One of them only exists as a few atoms: no experiment to show. */
     data class NoExperiment(val why: L10n) : CollideResult
@@ -44,6 +44,8 @@ fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVer
         CollideResult.NoCommonReaction -> CollideVerdict.UNKNOWN
         is CollideResult.NoReaction ->
             when {
+                // QA q17-2: the reason itself says binary compounds exist, whether or not the library lists one (bromine).
+                result.notDirectly -> CollideVerdict.NOT_DIRECTLY
                 compounds.isEmpty() -> CollideVerdict.NO_REACTION
                 compounds.all { it.kind == CompoundKind.ALLOY || it.kind == CompoundKind.INTERMETALLIC } -> CollideVerdict.ALLOY
                 else -> CollideVerdict.NOT_DIRECTLY
@@ -53,9 +55,84 @@ fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVer
 /** A sentence with its source, shown under "no common direct reaction" where a book says why (v1.100.0). */
 data class CollideNote(val text: L10n, val source: L10n)
 
-/** Nitrogen with a partner it has no common direct reaction with: why nitrogen reacts so little. Null for every other answer. */
+/**
+ * Nitrogen or hydrogen with a partner it has no common direct reaction with: how that element behaves (nitrogen: why it
+ * reacts so little; hydrogen, v1.101.0: what it does react with when heated; boron and silicon, v1.101.0: what §18.3
+ * says of the element, which names no metal and so gives no pair a rule). Null for every other answer.
+ */
 fun collideNote(a: Element, b: Element, result: CollideResult): CollideNote? =
-    if (result == CollideResult.NoCommonReaction && (a.symbol == "N" || b.symbol == "N")) NITROGEN_NOTE else null
+    when {
+        result != CollideResult.NoCommonReaction -> null
+        a.symbol == "N" || b.symbol == "N" -> listOf(a, b).firstOrNull { it.category == ElementCategory.ALKALI_METAL }?.let { alkaliNitrogenNote(it) } ?: NITROGEN_NOTE
+        setOf(a.symbol, b.symbol) == setOf("H", "C") -> HYDROGEN_CARBON_NOTE
+        a.symbol == "H" || b.symbol == "H" -> HYDROGEN_NOTE
+        a.symbol == "B" || b.symbol == "B" -> BORON_NOTE
+        a.symbol == "Si" || b.symbol == "Si" -> SILICON_NOTE
+        else -> null
+    }
+
+private val OPENSTAX_HYDROGEN =
+    L10n(
+        "OpenStax《Chemistry 2e》第 18.5 节「Occurrence, Preparation, and Compounds of Hydrogen」",
+        "OpenStax, Chemistry 2e, §18.5 (Occurrence, Preparation, and Compounds of Hydrogen)",
+    )
+
+/** What the book's table records for hydrogen + carbon, and no more: the table gives no conditions for the line. */
+private val HYDROGEN_CARBON_NOTE =
+    CollideNote(
+        L10n(
+            "OpenStax 的表 18.1 汇总氢气和各种元素的反应，氢气和碳一行记为不反应（H₂ + C ⟶ no reaction）。表里这一行没有写条件。",
+            "Table 18.1 of OpenStax sums up the reactions of hydrogen with the elements; its line for hydrogen and carbon reads H₂ + C ⟶ (no reaction). The table gives no conditions for this line.",
+        ),
+        OPENSTAX_HYDROGEN,
+    )
+
+private val HYDROGEN_NOTE =
+    CollideNote(
+        L10n(
+            "通常条件下氢气的化学性质比较不活泼，加热时才发生许多反应。加热时，氢气和第 1 族的金属以及钙、锶、钡（第 2 族里较活泼的金属）反应，生成离子型氢化物。",
+            "Under normal conditions hydrogen is relatively inactive chemically, but when heated it enters into many chemical reactions. When heated, hydrogen reacts with the metals of group 1 and with calcium, strontium and barium (the more active metals of group 2), giving ionic hydrides.",
+        ),
+        OPENSTAX_HYDROGEN,
+    )
+
+private val OPENSTAX_METALLOIDS =
+    L10n(
+        "OpenStax《Chemistry 2e》第 18.3 节「Structure and General Properties of the Metalloids」",
+        "OpenStax, Chemistry 2e, §18.3 (Structure and General Properties of the Metalloids)",
+    )
+
+private val BORON_NOTE =
+    CollideNote(
+        L10n(
+            "单质硼在常温下很不活泼，只和氟、氧反应。温度更高时，它能和碲、稀有气体以外的各种非金属反应，也能和几乎所有金属反应；课本没有列出是哪些金属。",
+            "Elemental boron is chemically inert at room temperature, reacting only with fluorine and oxygen. At higher temperatures it reacts with all nonmetals except tellurium and the noble gases, and with nearly all metals; the book does not list which metals.",
+        ),
+        OPENSTAX_METALLOIDS,
+    )
+
+private val SILICON_NOTE =
+    CollideNote(
+        L10n(
+            "硅的表面会生成一层很薄的氧化物薄膜（主要是二氧化硅 SiO₂）而钝化，这一点和某些金属相似。高温下硅和卤素反应，生成易挥发的四卤化物，例如 SiF₄。",
+            "Like some metals, silicon is passivated by a very thin film of oxide (primarily silicon dioxide, SiO₂). At high temperatures silicon reacts with the halogens, forming volatile tetrahalides such as SiF₄.",
+        ),
+        OPENSTAX_METALLOIDS,
+    )
+
+/**
+ * Sodium, potassium, rubidium or caesium with nitrogen (QA q17-4). v1.100.0 answered "they combine, by a general rule"
+ * from the first sentence below; the same section names lithium only, so the pair has no answer of its own again and
+ * the card shows both sentences of the book and says that the section gives no equation for this metal.
+ */
+private fun alkaliNitrogenNote(metal: Element): CollideNote =
+    CollideNote(
+        L10n(
+            "课本写：一些活泼金属（比如碱金属和碱土金属）能把氮气还原，生成金属氮化物。同一节又说，氮气很不活泼，因为两个氮原子之间是很强的三键；常温下它常见的反应只有几种：和锂生成 Li₃N，和某些过渡金属配合物反应，以及在固氮细菌里和氢或氧反应。这一节没有给出${metal.nameZh}和氮气的方程式。",
+            "The book says that some active metals (such as the alkali metals and the alkaline earth metals) can reduce nitrogen to form metal nitrides. The same section says that nitrogen is very unreactive because of the very strong triple bond between its two atoms: at room temperature its only common reactions are with lithium, giving Li₃N, with certain transition metal complexes, and with hydrogen or oxygen in nitrogen-fixing bacteria. The section gives no equation for ${metal.nameEn.lowercase()} and nitrogen.",
+        ),
+        NITROGEN_NOTE.source,
+    )
 
 private val NITROGEN_NOTE =
     CollideNote(
@@ -123,7 +200,7 @@ class CollideElementsUseCase(
             return CollideResult.NoReaction(L10n(zh, en))
         }
 
-        NO_DIRECT[pair]?.let { return CollideResult.NoReaction(it, source = NO_DIRECT_SOURCE[pair]) }
+        NO_DIRECT[pair]?.let { return CollideResult.NoReaction(it, source = NO_DIRECT_SOURCE[pair], notDirectly = it === HALOGEN_OXYGEN) }
         if ("Ra" in pair) {
             return CollideResult.NoExperiment(
                 L10n(
@@ -174,15 +251,7 @@ class CollideElementsUseCase(
         // The two rules below are stated for the alkali metals and for the d- and f-block only.
         if (metal.category == ElementCategory.POST_TRANSITION) return null
         if (metal.category == ElementCategory.ALKALI_METAL) {
-            if (other.symbol == "N") {
-                return CollideResult.ReactsByRule(
-                    L10n(
-                        "${metal.nameZh}是碱金属。一些活泼金属（比如碱金属和碱土金属）能把氮气还原，生成金属氮化物。不过氮气很不活泼，常温下它常见的反应只有和锂生成 Li₃N 等少数几种。" + missing.zh,
-                        "${metal.nameEn} is an alkali metal. Some active metals (such as the alkali metals and the alkaline earth metals) can reduce nitrogen to form metal nitrides. Nitrogen is very unreactive, though: at room temperature its only common reactions are with lithium, giving Li₃N, and a few others." + missing.en,
-                    ),
-                    OPENSTAX_18_7,
-                )
-            }
+            // Nitrogen is not among the partners (QA q17-4): the pair has a note instead, see alkaliNitrogenNote.
             if (other.symbol !in ALKALI_PARTNERS) return null
             return CollideResult.ReactsByRule(
                 L10n(

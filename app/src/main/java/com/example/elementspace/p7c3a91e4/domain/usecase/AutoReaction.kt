@@ -409,8 +409,12 @@ object AutoReaction {
     /** Room around the outermost atom centres, ångström (a ball radius and a little air). */
     private const val MARGIN = 0.7f
 
-    /** The window the picture must fit, scene units. Half-width 0.7: the side card starts at x = 0.8. */
-    private const val WIDTH = 1.4f
+    /**
+     * The window the picture must fit, scene units. The side card starts at x = 0.8, but it stands nearer the viewer
+     * than the picture, so a ball at x = 0.7 is seen touching its edge (QA q16-6, q17-5: the outer chlorine of SbCl₅).
+     * Half-width 0.65 since v1.101.0 (0.7 before).
+     */
+    private const val WIDTH = 1.3f
     private const val HEIGHT = 1.0f
 
     /** Largest scene units per ångström: a two-atom picture should not fill the whole window. */

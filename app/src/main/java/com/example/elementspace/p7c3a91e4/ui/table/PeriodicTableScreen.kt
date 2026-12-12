@@ -55,6 +55,9 @@ import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 /** Main window: the periodic table. Opens one atom Volume per selected element. */
 private const val FIRST_RUN_DELAY_MS = 900L
 
+/** After a card of the table closes, how long until the Volume parked for it is put back (a button of the card may be opening a model). */
+private const val CARD_CLOSED_SETTLE_MS = 400L
+
 @Composable
 fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     val viewModel: PeriodicTableViewModel = viewModel(factory = PeriodicTableViewModelFactory())
@@ -85,10 +88,16 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
 
     // QA q15-5, q16-2: a card of the table (前沿, the 碰一碰 result, how-to, the guide list, the exit question) opened
     // while a Volume stands in front of the table. The system dims the table then, and the Volume's model stands in
-    // front of the card. The Volume in front is closed; parked ones stay.
+    // front of the card. The Volume in front is parked beside the table while the card is open and comes back when
+    // the card is gone (QA q17-1; v1.100.0 closed it, and it did not come back); parked ones stay.
     LaunchedEffect(state.overlayOpen) {
-        if (!state.overlayOpen) return@LaunchedEffect
-        WindowPlacer.front()?.let { (id, tag) -> runCatching { navigator.closeWindowContainer(id, tag) } }
+        if (state.overlayOpen) {
+            WindowPlacer.parkFront(navigator)
+        } else {
+            // A button of the card may be opening a model of its own: that one takes the front, and this is left alone.
+            kotlinx.coroutines.delay(CARD_CLOSED_SETTLE_MS)
+            WindowPlacer.restoreFront(navigator)
+        }
     }
 
     // First launch only: a card with three things to try (v1.7.0).
@@ -241,6 +250,8 @@ internal fun PeriodicTableContent(
     Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
         TableTitleBar(
+            // The cards of the table keep clear of the bar when they fit under it (Scrim).
+            modifier = Modifier.onSizeChanged { com.example.elementspace.p7c3a91e4.ui.table.components.titleBarPx.intValue = it.height },
             stage = stage,
             query = state.query,
             onQueryChange = { onEvent(PeriodicTableEvent.QueryChanged(it)) },

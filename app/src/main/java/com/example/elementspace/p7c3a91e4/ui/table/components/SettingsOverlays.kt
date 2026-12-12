@@ -49,20 +49,38 @@ import com.pico.spatial.ui.design.Text
 
 internal val NoFocus = Modifier.focusProperties { canFocus = false }
 
-/** Dims the table and swallows taps so only the card on top can be used. */
+/** Height of the table's title bar in px, as the screen measured it; see [Scrim]. */
+internal val titleBarPx = androidx.compose.runtime.mutableIntStateOf(0)
+
+/**
+ * Dims the table and swallows taps so only the card on top can be used.
+ *
+ * A card that fits under the title bar is centred in that part of the window, so it does not lie half over the bar's
+ * buttons (QA q17-5: centred in the whole window, 29 of the 30 English topic cards of v1.101.0 reached over them). A
+ * taller card stands near the foot of the window and grows upward over the bar: it covers the bar rather than hide
+ * text behind a scroll. See [cardTop].
+ */
 @Composable
 internal fun Scrim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Box(
+    val bar = titleBarPx.intValue
+    androidx.compose.ui.layout.Layout(
+        content = {
+            // The card itself eats taps so they do not reach the scrim.
+            Box(modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) { content() }
+        },
         modifier =
             Modifier.fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.35f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
-        contentAlignment = Alignment.Center,
-    ) {
-        // The card itself eats taps so they do not reach the scrim.
-        Box(modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) { content() }
+    ) { measurables, constraints ->
+        val card = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val y = cardTop(constraints.maxHeight, bar, card.height, CARD_FOOT.roundToPx())
+        layout(constraints.maxWidth, constraints.maxHeight) { card.place((constraints.maxWidth - card.width) / 2, y) }
     }
 }
+
+/** Room kept under a card that stands below the title bar. */
+private val CARD_FOOT = 16.dp
 
 @Composable
 internal fun Card(width: androidx.compose.ui.unit.Dp, content: @Composable ColumnScope.() -> Unit) {

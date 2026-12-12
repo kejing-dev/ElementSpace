@@ -52,6 +52,9 @@ object WindowPlacer {
 
     /** Parked tag to front tag: when the parked copy is up, the front one is asked for again. */
     private var refocus: Pair<String, String>? = null
+
+    /** The tag parked for a card of the table (see [parkFront]); it comes back when the card is gone ([restoreFront]). */
+    private var parkedForCard: String? = null
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private var tokens = 0
 
@@ -78,6 +81,48 @@ object WindowPlacer {
     /** True when some Volume stands straight ahead, in front of the table window. */
     @Synchronized
     fun anyFront(): Boolean = !covered && windows.values.any { it.slot == 0 }
+
+    /**
+     * A card of the table opened (QA q17-1): the Volume straight ahead goes to a parking place beside the table, the
+     * way a newer Volume pushes it aside, so the card is not behind its model. Nothing is closed and the count of
+     * open atoms stays as it was; [restoreFront] puts it back when the card is gone. v1.100.0 closed it.
+     *
+     * Tried and dropped (emulator, 2026-12-11): asking for the table window again once the parked copy is up, so
+     * that the table is the active window. The table then showed without its card.
+     */
+    @Synchronized
+    fun parkFront(caller: SpatialNavigator) {
+        // A hand-over still under way is finished first: the Volume it brought to the front is the one to park.
+        handOver?.let { moveAside(it) }
+        if (covered) return
+        val navigator = tableNavigator ?: caller
+        val front = windows.entries.firstOrNull { it.value.slot == 0 } ?: return
+        val parked = front.value
+        parked.slot = generateSequence(1) { it + 1 }.first { slot -> windows.values.none { it.slot == slot } }
+        parked.moving = true
+        opening[WindowIds.side(parked.id)] = front.key
+        parkedForCard = front.key
+        Log.i(TAG, "park ${front.key} in slot ${parked.slot} for a card of the table")
+        runCatching {
+            navigator.closeWindowContainer(parked.id, front.key)
+            navigator.openWindowContainer(WindowIds.side(parked.id), tag = front.key, bundle = parked.bundle)
+        }
+    }
+
+    /**
+     * The card of the table is gone: the Volume [parkFront] moved aside comes back to the front, so closing a card
+     * (or answering "cancel") leaves things as they were. Not when it was closed meanwhile, or when something else
+     * stands in front now (the card's own button opened a model).
+     */
+    @Synchronized
+    fun restoreFront(caller: SpatialNavigator) {
+        val tag = parkedForCard ?: return
+        parkedForCard = null
+        val window = windows[tag] ?: return
+        if (window.slot <= 0 || windows.values.any { it.slot == 0 }) return
+        Log.i(TAG, "back to the front after the card: $tag")
+        open(tableNavigator ?: caller, window.id, tag, window.bundle)
+    }
 
     /** Opens (or brings to the front) the Volume [id] / [tag]; whatever stands there is moved aside once the new one is up. */
     @Synchronized

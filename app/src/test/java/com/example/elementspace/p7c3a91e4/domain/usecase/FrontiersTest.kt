@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `eighty-eight topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(88, Frontiers.ALL.size)
-        assertEquals(88, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `a hundred and sixteen topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(116, Frontiers.ALL.size)
+        assertEquals(116, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -29,8 +29,8 @@ class FrontiersTest {
         Frontiers.ALL.forEach { t -> assertTrue(t.id, t.elements.isNotEmpty() && t.elements.all { it in 1..118 } && t.elements.size == t.elements.toSet().size) }
         assertTrue(Frontiers.forElement(30).any { it.id == "mof" })
         assertTrue(Frontiers.forElement(6).size >= 5)
-        // An element with no topic (beryllium was the example until v1.98.0 gave it one).
-        assertTrue(Frontiers.forElement(87).isEmpty())
+        // An element with no topic (beryllium was the example until v1.98.0 gave it one, francium until v1.101.0).
+        assertTrue(Frontiers.forElement(109).isEmpty())
         assertEquals("perovskite", Frontiers.topic("perovskite")?.id)
         // v1.84.0: elements that had no topic before.
         listOf(90 to "nuclear_clock", 61 to "promethium", 97 to "berkelocene", 66 to "single_molecule_magnets").forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
@@ -48,6 +48,25 @@ class FrontiersTest {
         listOf(4 to "diberyllocene", 21 to "scandium_ferroelectric", 35 to "bromine_essential", 43 to "technetium_cyclotron", 45 to "rhodium_alkane_borylation")
             .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         (1..56).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).isNotEmpty()) }
+        // v1.101.0, third batch: nine more; after it only 109, 110 and 111 have no topic (no abstracts to write from).
+        listOf(
+            87 to "francium_charge_radii", 95 to "americium_covalency", 100 to "fermium_charge_radii", 101 to "heavy_actinide_ionization",
+            104 to "rutherfordium_fluoride", 105 to "dubnium_oxychloride", 107 to "bohrium_oxychloride",
+            113 to "nihonium_moscovium_adsorption", 115 to "nihonium_moscovium_adsorption", 116 to "livermorium_titanium_beam",
+        ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
+        assertEquals(listOf(109, 110, 111), (1..118).filter { Frontiers.forElement(it).isEmpty() })
+        // v1.101.0, second batch: ten more; copernicium's topic names radon and flerovium as well, hassium's names curium (its target).
+        listOf(
+            81 to "thallium_topological_insulator", 84 to "polonium_simple_cubic", 91 to "protactinium_peroxo_cluster", 93 to "neptunium_organometallic",
+            102 to "nobelium_laser_spectroscopy", 103 to "lawrencium_ionization", 106 to "seaborgium_carbonyl", 108 to "hassium_tetroxide",
+            96 to "hassium_tetroxide", 112 to "copernicium_adsorption", 86 to "copernicium_adsorption", 114 to "copernicium_adsorption", 117 to "tennessine_synthesis",
+        ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
+        // v1.101.0: nine more; astatine's topic names element 117 as well.
+        listOf(
+            65 to "terbium_single_molecule_magnet", 67 to "holmium_single_atom_bit", 68 to "erbium_condensate", 69 to "thulium_photon_avalanche",
+            75 to "rhenium_diboride", 76 to "osmium_diboride", 85 to "astatine_ionization", 117 to "astatine_ionization",
+            88 to "radium_monofluoride", 94 to "plutonium_superconductor",
+        ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         // v1.100.0: eight for elements after barium that had none.
         listOf(
             58 to "lanthanide_enzyme", 59 to "lanthanide_enzyme", 64 to "gadolinium_brain", 72 to "hafnia_ferroelectric", 70 to "ytterbium_clock",

@@ -81,6 +81,31 @@ class CollideElementsTest {
         assertEquals(null, collideNote(elements.getValue("Li"), elements.getValue("N"), hit("Li", "N")))
         assertEquals(CollideResult.NoCommonReaction, hit("C", "P"))
         assertEquals(null, collideNote(elements.getValue("C"), elements.getValue("P"), hit("C", "P")))
+        // v1.101.0: hydrogen has a note of its own (OpenStax §18.5), under the same answer only.
+        assertEquals(CollideResult.NoCommonReaction, hit("H", "Fe"))
+        val hydrogen = collideNote(elements.getValue("Fe"), elements.getValue("H"), hit("H", "Fe"))!!
+        assertTrue(hydrogen.text.zh.contains("钙、锶、钡") && hydrogen.text.en.contains("group 1") && hydrogen.source.en.contains("§18.5"))
+        assertEquals(hydrogen, collideNote(elements.getValue("H"), elements.getValue("B"), hit("B", "H")))
+        assertEquals(null, collideNote(elements.getValue("H"), elements.getValue("Na"), hit("H", "Na")))
+        assertEquals(null, collideNote(elements.getValue("H"), elements.getValue("P"), hit("H", "P")))
+        // v1.101.0: hydrogen + carbon keeps its answer; its note is what Table 18.1 of §18.5 records, with no verdict added.
+        assertEquals(CollideResult.NoCommonReaction, hit("H", "C"))
+        val hc = collideNote(elements.getValue("C"), elements.getValue("H"), hit("H", "C"))!!
+        assertTrue(hc.text.en, hc.text.en.contains("Table 18.1") && hc.text.en.contains("no conditions") && hc.text.zh.contains("没有写条件") && hc.source.en.contains("§18.5"))
+        assertTrue(hc != hydrogen)
+        // v1.101.0: boron and silicon have notes of their own (OpenStax §18.3), under the same answer only and after
+        // nitrogen and hydrogen.
+        assertEquals(CollideResult.NoCommonReaction, hit("B", "Fe"))
+        val boron = collideNote(elements.getValue("Fe"), elements.getValue("B"), hit("B", "Fe"))!!
+        assertTrue(boron.text.zh.contains("几乎所有金属") && boron.text.en.contains("nearly all metals") && boron.source.en.contains("§18.3"))
+        assertEquals(boron, collideNote(elements.getValue("B"), elements.getValue("Si"), hit("B", "Si")))
+        assertEquals(null, collideNote(elements.getValue("B"), elements.getValue("C"), hit("B", "C")))
+        assertEquals(CollideResult.NoCommonReaction, hit("Si", "Fe"))
+        val silicon = collideNote(elements.getValue("Si"), elements.getValue("Fe"), hit("Si", "Fe"))!!
+        assertTrue(silicon.text.zh.contains("四卤化物") && silicon.text.en.contains("tetrahalides") && silicon.source.en.contains("§18.3"))
+        assertEquals(silicon, collideNote(elements.getValue("P"), elements.getValue("Si"), hit("P", "Si")))
+        assertEquals(null, collideNote(elements.getValue("Si"), elements.getValue("Mg"), hit("Si", "Mg")))
+        assertEquals(hydrogen, collideNote(elements.getValue("Si"), elements.getValue("H"), hit("H", "Si")))
     }
 
     @Test
@@ -108,8 +133,12 @@ class CollideElementsTest {
         assertTrue((hit("B", "Te") as CollideResult.NoReaction).source!!.en.contains("§18.3"))
         assertTrue((hit("S", "I") as CollideResult.NoReaction).source!!.en.contains("§18.11"))
         // QA q16-5 P2b: an alkali metal and nitrogen, from §18.7.
-        val nan = hit("Na", "N") as CollideResult.ReactsByRule
-        assertTrue(nan.why.zh, nan.why.zh.contains("金属氮化物") && nan.source.en.contains("§18.7"))
+        // QA q17-4: no longer "they combine"; both sentences of §18.7 stand as a note under "no common direct reaction".
+        for (metal in listOf("Na", "K", "Rb", "Cs")) assertEquals(metal, CollideResult.NoCommonReaction, hit(metal, "N"))
+        val nan = collideNote(elements.getValue("N"), elements.getValue("Na"), hit("Na", "N"))!!
+        assertTrue(nan.text.zh, nan.text.zh.contains("金属氮化物") && nan.text.zh.contains("Li₃N") && nan.text.zh.contains("没有给出钠和氮气的方程式") && nan.source.en.contains("§18.7"))
+        assertTrue(nan.text.en, nan.text.en.contains("no equation for sodium and nitrogen"))
+        assertTrue(nan != collideNote(elements.getValue("C"), elements.getValue("N"), hit("C", "N")))
         assertTrue(hit("Li", "N") is CollideResult.Reacts)
         val na = hit("P", "Na") as CollideResult.ReactsByRule
         assertTrue(na.why.zh, na.why.zh.contains("钠是碱金属") && na.source.en.contains("§18.1"))
@@ -129,6 +158,11 @@ class CollideElementsTest {
         // v1.100.0: pairs the book says do not combine directly (§18.9, §18.11).
         assertTrue((hit("O", "Cl") as CollideResult.NoReaction).why.zh.contains("卤素不和氧气直接反应"))
         assertEquals((hit("O", "Cl") as CollideResult.NoReaction).why, (hit("I", "O") as CollideResult.NoReaction).why)
+        // QA q17-2: all three say "not directly", bromine too, although the library lists no oxide of bromine.
+        for (halogen in listOf("Cl", "Br", "I")) {
+            assertEquals(halogen, CollideVerdict.NOT_DIRECTLY, collideVerdict(hit("O", halogen), com.example.elementspace.p7c3a91e4.data.repository.Compounds.between("O", halogen)))
+        }
+        assertEquals(CollideVerdict.NO_REACTION, collideVerdict(hit("S", "I"), com.example.elementspace.p7c3a91e4.data.repository.Compounds.between("S", "I")))
         assertTrue((hit("Cl", "N") as CollideResult.NoReaction).why.en.contains("notable exceptions"))
         assertTrue(hit("C", "Cl") is CollideResult.NoReaction)
         assertEquals(CollideResult.NoCommonReaction, hit("C", "Br"))
@@ -148,8 +182,9 @@ class CollideElementsTest {
         val all = elements.values.toList()
         var byRule = 0
         for (i in all.indices) for (j in i + 1 until all.size) if (collide(all[i], all[j]) is CollideResult.ReactsByRule) byRule++
-        // 159 of v1.99.0 − 4 of group 12 + 4 alkali metal + nitrogen + 13 with fluorine + 4 with boron.
-        assertEquals(176, byRule)
+        // 159 of v1.99.0 − 4 of group 12 + 13 with fluorine + 4 with boron (the 4 alkali metal + nitrogen of v1.100.0
+        // went back to a note in v1.101.0, QA q17-4).
+        assertEquals(172, byRule)
     }
 
     @Test

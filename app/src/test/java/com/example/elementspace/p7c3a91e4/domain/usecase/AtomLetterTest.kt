@@ -93,11 +93,18 @@ class AtomLetterTest {
         // 1 is nearest; 0 and 2 touch it; 3 is far to the side; 4 is just above, clear of 1 (0.5 apart in y, two half heights of 0.25).
         assertEquals(setOf(1, 3, 4), AtomLetter.uncovered(seen, List(seen.size) { half }))
         assertEquals(setOf(0), AtomLetter.uncovered(listOf(Vec3.ZERO), listOf(half)))
-        // A ball in front hides a letter that no letter touches: the letter of 3 is clear of the letter of 5 (0.75 apart,
-        // two half widths are 0.685), but the ball of 5, radius 0.45, lies over it.
-        val withBall = seen + Vec3(3.75f, 0.3f, 1f)
+        // A ball in front hides a letter that no letter touches: the letter of 3 is clear of the letter of 5 (0.95 apart;
+        // two half widths are 0.685, and 0.25 more is kept between letters on one line), but the ball of 5, radius 0.65,
+        // lies over it.
+        val withBall = seen + Vec3(3.95f, 0.3f, 1f)
         assertEquals(setOf(1, 3, 4, 5), AtomLetter.uncovered(withBall, List(withBall.size) { half }))
-        assertEquals(setOf(1, 4, 5), AtomLetter.uncovered(withBall, List(withBall.size) { half }, List(withBall.size) { if (it == 5) 0.45f else 0.1f }))
+        assertEquals(setOf(1, 4, 5), AtomLetter.uncovered(withBall, List(withBall.size) { half }, List(withBall.size) { if (it == 5) 0.65f else 0.1f }))
+        // QA q17-5: two letters on one line that do not touch but have no room between them read as one word ("AlC").
+        assertEquals(0.5f, AtomLetter.APART, 1e-6f)
+        assertEquals(setOf(0), AtomLetter.uncovered(listOf(Vec3(0f, 0f, 1f), Vec3(0.8f, 0f, 0f)), List(2) { half }))
+        assertEquals(setOf(0, 1), AtomLetter.uncovered(listOf(Vec3(0f, 0f, 1f), Vec3(1.0f, 0f, 0f)), List(2) { half }))
+        // One above the other they need no such room: 0.5 apart in y is clear.
+        assertEquals(setOf(0, 1), AtomLetter.uncovered(listOf(Vec3(0f, 0f, 1f), Vec3(0.8f, 0.5f, 0f)), List(2) { half }))
     }
 
     @Test

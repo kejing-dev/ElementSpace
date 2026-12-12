@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 88 topics since v1.100.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 116 topics since v1.101.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0, the five of v1.98.0 and the eight of v1.100.0 on 2026-12-11). The thirty-two of v1.91.0, v1.92.0, v1.95.0, v1.98.0 and v1.100.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0, the five of v1.98.0, the eight of v1.100.0 and the twenty-eight of v1.101.0 on 2026-12-11). The sixty of v1.91.0, v1.92.0, v1.95.0, v1.98.0, v1.100.0 and v1.101.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1845,7 +1845,7 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "gadolinium_brain",
-                title = L10n("含钆造影剂：用的次数越多，脑里两处的信号越高", "Gadolinium contrast agents: the more doses, the higher the signal in two regions of the brain"),
+                title = L10n("含钆造影剂：脑里两处的信号和用过的次数相关", "Gadolinium contrast agents: signal in two regions of the brain goes with the number of earlier doses"),
                 tagline = L10n("齿状核和苍白球在不打造影剂的图像上变亮，和以前用过造影剂的次数相关。", "The dentate nucleus and globus pallidus grow brighter on unenhanced images, in step with the number of earlier doses."),
                 prize = null,
                 what = L10n(
@@ -1872,18 +1872,18 @@ object Frontiers {
             FrontierTopic(
                 id = "hafnia_ferroelectric",
                 title = L10n("氧化铪薄膜：掺一点 SiO₂ 就出现铁电性", "Hafnium oxide thin films: ferroelectric with a little SiO₂"),
-                tagline = L10n("掺一点 SiO₂ 的 10 nm 氧化铪薄膜，被封盖着结晶时得到一种铁电的正交相。", "A 10 nm hafnium oxide film with a little SiO₂, crystallised under a cap, gives a ferroelectric orthorhombic phase."),
+                tagline = L10n("掺一点 SiO₂ 的 10 nm 氧化铪薄膜，被封盖着结晶时得到一种正交相，测量暗示它是铁电的。", "A 10 nm hafnium oxide film with a little SiO₂, crystallised under a cap, gives an orthorhombic phase that the measurements suggest is ferroelectric."),
                 prize = null,
                 what = L10n(
                     "2011 年发表的这项工作报道，掺 SiO₂ 的氧化铪薄膜里可以形成有铁电行为的晶相。厚 10 nm、SiO₂ 含量低于 4 mol% 的薄膜结晶成单斜相和四方相的混合物；如果结晶时薄膜被机械地封盖住，单斜相的形成受到抑制，得到的是一种正交相。",
                     "The work published in 2011 reports that crystalline phases with ferroelectric behaviour can form in thin films of hafnium oxide doped with SiO₂. Films 10 nm thick with less than 4 mol% of SiO₂ crystallise as a mixture of monoclinic and tetragonal phases; if crystallisation takes place under mechanical encapsulation, the monoclinic phase is inhibited and an orthorhombic phase is obtained.",
                 ),
                 why = L10n(
-                    "这种正交相有明显的压电响应；极化测量得到的剩余极化超过 10 μC/cm²，矫顽场为 1 MV/cm，说明它是铁电的。作者指出，铁电氧化铪和硅工艺相容得非常好，很适合做铁电场效应晶体管和电容器。",
+                    "这种正交相有明显的压电响应；极化测量得到的剩余极化超过 10 μC/cm²，矫顽场为 1 MV/cm，这暗示它是铁电的。作者指出，铁电氧化铪和硅工艺相容得非常好，很适合做铁电场效应晶体管和电容器。",
                     "The orthorhombic phase shows a distinct piezoelectric response, and polarisation measurements give a remanent polarisation above 10 μC/cm² at a coercive field of 1 MV/cm, suggesting that the phase is ferroelectric. The authors point out that ferroelectric hafnium oxide is ideally suited to ferroelectric field-effect transistors and capacitors because of its excellent compatibility with silicon technology.",
                 ),
                 open = L10n(
-                    "摘要说这些测量「表明」这种相是铁电的，没有给出这种正交相的晶体结构，也没有报告做成的器件。之后的进展不在这篇论文里，这里不写。",
+                    "摘要说这些测量「暗示」这种相是铁电的，没有给出这种正交相的晶体结构，也没有报告做成的器件。之后的进展不在这篇论文里，这里不写。",
                     "The abstract says the measurements suggest that the phase is ferroelectric; it gives no crystal structure for the orthorhombic phase and reports no device. What has happened since is not in this paper and is not told here.",
                 ),
                 elements = listOf(72),
@@ -2022,6 +2022,734 @@ object Frontiers {
                         Paper(
                             "Ali, Xiong, Flynn, Tao et al.",
                             "Large, non-saturating magnetoresistance in WTe2", "Nature 514, 205–208", 2014, "10.1038/nature13763",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "terbium_single_molecule_magnet",
+                title = L10n("双层酞菁铽：一个分子就是一块磁体", "Terbium double-decker: one molecule that behaves as a magnet"),
+                tagline = L10n("夹着 Tb³⁺ 或 Dy³⁺ 的双层酞菁配合物，单个分子的磁化就弛豫得很慢。", "Double-decker phthalocyanine complexes of Tb³⁺ or Dy³⁺ show slow relaxation of the magnetisation as a property of the single molecule."),
+                prize = null,
+                what = L10n(
+                    "2003 年发表的这项工作报道，含 Tb³⁺ 或 Dy³⁺ 的双层酞菁配合物表现出缓慢的磁化弛豫，而且这是单个分子的性质。出现这种行为的温度范围，比过渡金属簇型的单分子磁体高得多。",
+                    "The work published in 2003 reports that double-decker phthalocyanine complexes with Tb³⁺ or Dy³⁺ show slow magnetisation relaxation as a single-molecular property. The temperature ranges in which this was observed were far higher than those of the transition-metal-cluster single-molecule magnets.",
+                ),
+                why = L10n(
+                    "温度能高出这么多，是因为弛豫的机理和过渡金属簇型单分子磁体不同。磁矩翻转的有效能垒由镧系离子周围的配体场决定：配体场让能量最低的简并子能级有很大的 |Jz|，并且和基态多重态里其余的子能级在能量上隔得很开。",
+                    "The rise in temperature comes from a relaxation mechanism different from that of the transition-metal-cluster magnets. The effective energy barrier for reversing the magnetic moment is set by the ligand field around the lanthanide ion, which gives the lowest degenerate substate a large |Jz| and separates it widely in energy from the other substates of the ground-state multiplet.",
+                ),
+                open = L10n(
+                    "摘要没有给出具体的温度和能垒数值，也没有说这样的分子能用来做什么。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no figures for the temperatures or the barrier and names no use for such molecules. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(65, 66),
+                papers =
+                    listOf(
+                        Paper(
+                            "Ishikawa, Sugita, Ishikawa, Koshihara, Kaizu",
+                            "Lanthanide Double-Decker Complexes Functioning as Magnets at the Single-Molecular Level", "J. Am. Chem. Soc. 125, 8694–8695", 2003, "10.1021/ja029629n",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "holmium_single_atom_bit",
+                title = L10n("单个钬原子：读写一个原子大小的磁比特", "A single holmium atom: reading and writing a magnetic bit one atom in size"),
+                tagline = L10n("氧化镁表面上的单个钬原子，磁信息能各自保持许多小时。", "Single holmium atoms on magnesium oxide each keep their magnetic information for many hours."),
+                prize = null,
+                what = L10n(
+                    "单原子比特是经典高密度磁存储的极限。在此之前，能单独寻址的最小双稳态磁比特由 3 到 12 个原子组成。2017 年发表的这项工作演示了对氧化镁（MgO）上单个钬原子磁性的读和写：用扫描隧道显微镜，靠隧道磁阻读出钬的状态，用电流脉冲写入。这些原子各自把磁信息保持许多小时。",
+                    "The single-atom bit is the ultimate limit of the classical approach to high-density magnetic storage. Until then the smallest individually addressable bistable magnetic bits consisted of 3 to 12 atoms. The work published in 2017 demonstrates reading and writing the magnetism of individual holmium atoms on magnesium oxide (MgO): with a scanning tunnelling microscope the states are read by tunnel magnetoresistance and written with current pulses. The atoms independently keep their magnetic information over many hours.",
+                ),
+                why = L10n(
+                    "作者在旁边放一个铁原子做传感器，用单原子电子自旋共振证实这些长寿命的状态来自磁性，并测得钬在这个表面上有 10.1 ± 0.1 玻尔磁子的面外磁矩。他们还搭了一个有两个钬比特的原子尺度结构，写入全部四种状态，再分别用磁阻和电子自旋共振读出。作者的结论是，单原子磁存储确实是可能的。",
+                    "Single-atom electron spin resonance on a nearby iron sensor atom confirms that the long-lived states are magnetic in origin, and shows that holmium has a large out-of-plane moment of 10.1 ± 0.1 Bohr magnetons on this surface. The authors also built an atomic-scale structure with two holmium bits, wrote its four possible states and read them out both by magnetoresistance and by electron spin resonance. Their conclusion is that single-atom magnetic memory is indeed possible.",
+                ),
+                open = L10n(
+                    "摘要没有给出实验的温度，也没有说这样的比特离能用的存储器还有多远。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract does not give the temperature of the experiment or say how far such bits are from a usable memory. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(67, 12),
+                papers =
+                    listOf(
+                        Paper(
+                            "Natterer, Yang, Paul, Willke et al.",
+                            "Reading and writing single-atom magnets", "Nature 543, 226–228", 2017, "10.1038/nature21371",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "erbium_condensate",
+                title = L10n("铒的玻色–爱因斯坦凝聚：可以调节的偶极量子气体", "Bose–Einstein condensation of erbium: a dipolar quantum gas that can be tuned"),
+                tagline = L10n("蒸发冷却得到最多含 7 万个 ¹⁶⁸Er 原子的纯凝聚体。", "Evaporative cooling gives pure condensates of up to 70,000 atoms of ¹⁶⁸Er."),
+                prize = null,
+                what = L10n(
+                    "2012 年发表的这项工作报道实现了铒原子的玻色–爱因斯坦凝聚。作者在光偶极阱里做蒸发冷却，得到 ¹⁶⁸Er 的纯凝聚体，最多含 7×10⁴ 个原子。",
+                    "The work published in 2012 reports Bose–Einstein condensation of erbium atoms. By evaporative cooling in an optical dipole trap the authors produce pure condensates of ¹⁶⁸Er containing up to 7×10⁴ atoms.",
+                ),
+                why = L10n(
+                    "作者还在低磁场下观察到磁 Feshbach 共振：损失谱异常丰富，在 3 高斯以内这样窄的磁场范围里就有六个损失共振。他们用其中一个低场 Feshbach 共振做出了可调的偶极玻色–爱因斯坦凝聚体，并观察到它特有的 d 波塌缩。",
+                    "The authors also observe magnetic Feshbach resonances at low magnetic fields: the loss spectrum is extraordinarily rich, with six loss resonances already in a narrow range of fields up to 3 gauss. They use one low-field Feshbach resonance to produce a tunable dipolar Bose–Einstein condensate and observe its characteristic d-wave collapse.",
+                ),
+                open = L10n(
+                    "摘要没有给出凝聚发生的温度，也没有解释损失谱为什么这样丰富。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no temperature for the condensation and does not explain why the loss spectrum is so rich. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(68),
+                papers =
+                    listOf(
+                        Paper(
+                            "Aikawa, Frisch, Mark, Baier et al.",
+                            "Bose-Einstein Condensation of Erbium", "Phys. Rev. Lett. 108, 210401", 2012, "10.1103/PhysRevLett.108.210401",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "thulium_photon_avalanche",
+                title = L10n("掺铥纳米晶：单个纳米颗粒里的光子雪崩", "Thulium-doped nanocrystals: photon avalanching in a single nanoparticle"),
+                tagline = L10n("发光随泵浦光强的 26 次方增长，用简单的共聚焦显微镜就得到 70 纳米以下的分辨率。", "Emission grows with the 26th power of the pump intensity, and simple confocal microscopy reaches a resolution below 70 nanometres."),
+                prize = null,
+                what = L10n(
+                    "雪崩现象靠很陡的非线性，让小的扰动产生大得不成比例的响应。光子雪崩此前只在块体材料和聚集体里观察到。2021 年发表的这项工作在室温下、在单个纳米结构里实现了光子雪崩：小的、掺 Tm³⁺ 的上转换纳米晶。这种雪崩纳米颗粒可以用连续激光泵浦，具有光子雪崩的全部特征：明确的激发功率阈值、阈值处特别长的上升时间，以及比基态吸收大一万倍以上的激发态吸收。",
+                    "Avalanche phenomena use steeply nonlinear dynamics to turn small perturbations into disproportionately large responses. Photon avalanching had been observed only in bulk materials and aggregates. The work published in 2021 realises it at room temperature in single nanostructures: small upconverting nanocrystals doped with Tm³⁺. These avalanching nanoparticles can be pumped by continuous-wave lasers and show all the defining features of photon avalanching: clear excitation-power thresholds, an exceptionally long rise time at threshold, and an excited-state absorption more than 10,000 times larger than the ground-state absorption.",
+                ),
+                why = L10n(
+                    "超过雪崩阈值以后，发光随泵浦光强的 26 次方增长。作者据此实现了单光束的超分辨成像：只用简单的扫描共聚焦显微镜，不做任何计算处理，空间分辨率在 70 纳米以下，而且工作在生物组织最透明的近红外波段。作者说，和现有的超分辨技术、计算方法结合，这种颗粒能得到更高的分辨率，需要的激发光强比别的探针低约 100 倍。",
+                    "Beyond the avalanching threshold the emission scales with the 26th power of the pump intensity. With this the authors realise single-beam super-resolution imaging: a spatial resolution below 70 nanometres with only simple scanning confocal microscopy and no computational analysis, in the near-infrared windows where biological tissue is most transparent. Paired with existing super-resolution techniques and computational methods, the authors say, the particles give higher resolution at excitation intensities about 100 times lower than other probes.",
+                ),
+                open = L10n(
+                    "作者认为这种颗粒还可能用于亚波长成像以及光学和环境传感；在摘要里这些是提出来的用途，没有给出实验。之后的进展不在这篇论文里，这里不写。",
+                    "The authors suggest further uses in sub-wavelength imaging and in optical and environmental sensing; in the abstract these are proposals, with no experiment given. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(69),
+                papers =
+                    listOf(
+                        Paper(
+                            "Lee, Xu, Liu, Teitelboim et al.",
+                            "Giant nonlinear optical responses from photon-avalanching nanoparticles", "Nature 589, 230–235", 2021, "10.1038/s41586-020-03092-9",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "rhenium_diboride",
+                title = L10n("二硼化铼：常压下合成的超硬材料", "Rhenium diboride: a superhard material made at ambient pressure"),
+                tagline = L10n("电弧熔炼得到的 ReB₂ 平均硬度 48 GPa，能在金刚石表面留下划痕。", "ReB₂ made by arc melting has an average hardness of 48 GPa and leaves scratch marks on diamond."),
+                prize = null,
+                what = L10n(
+                    "制造超硬材料几乎都要用高压合成，通常需要几个吉帕的压力。2007 年发表的这项工作报道，在常压下用电弧熔炼大量合成的二硼化铼（ReB₂），可以和高压方法得到的材料相比。显微压痕测量给出的平均硬度是 48 GPa（载荷 0.49 N），它在金刚石表面留下的划痕证实了它是超硬材料。",
+                    "Making superhard materials rarely strays from high-pressure synthesis, which typically needs gigapascals of applied pressure. The work published in 2007 reports that rhenium diboride (ReB₂), made in bulk quantities by arc melting under ambient pressure, rivals materials produced with high-pressure methods. Microindentation gave an average hardness of 48 GPa under a load of 0.49 N, and scratch marks left on a diamond surface confirmed that it is superhard.",
+                ),
+                why = L10n(
+                    "它沿 c 轴的不可压缩性和金刚石的线性不可压缩性一样大。原位高压 X 射线衍射给出的体模量是 360 GPa，径向衍射表明它能承受很高的差应力。作者认为，在生成碳化物使金刚石这类传统材料不能用的场合，它可能用于切削。",
+                    "Its incompressibility along the c axis equals the linear incompressibility of diamond. In situ high-pressure X-ray diffraction gave a bulk modulus of 360 GPa, and radial diffraction showed that it can support a remarkably high differential stress. The authors suggest that it may find use in cutting where the formation of carbides rules out traditional materials such as diamond.",
+                ),
+                open = L10n(
+                    "摘要只给了 0.49 N 这一个载荷下的硬度；切削上的用途是作者的设想，没有给出试验。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives the hardness at one load only, 0.49 N; the use in cutting is the authors' suggestion, with no trial reported. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(75, 5),
+                papers =
+                    listOf(
+                        Paper(
+                            "Chung, Weinberger, Levine, Cumberland et al.",
+                            "Synthesis of Ultra-Incompressible Superhard Rhenium Diboride at Ambient Pressure", "Science 316, 436–439", 2007, "10.1126/science.1139322",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "osmium_diboride",
+                title = L10n("二硼化锇：沿一个方向比金刚石还难压缩", "Osmium diboride: along one axis, harder to compress than diamond"),
+                tagline = L10n("OsB₂ 的体模量为 365–395 GPa，能划伤蓝宝石窗口。", "OsB₂ has a bulk modulus of 365–395 GPa and scratches a sapphire window."),
+                prize = null,
+                what = L10n(
+                    "对耐磨、耐划材料的需要推动人们寻找新的超硬材料。2005 年发表的这项工作用两条设计原则来找极难压缩的超硬材料：高的价电子密度和高的键共价性。第一个例子是二硼化锇（OsB₂）。用原位高压 X 射线衍射测得它的体模量在 365–395 GPa 之间。",
+                    "The need for wear- and scratch-resistant materials drives the search for new superhard materials. The work published in 2005 applies two design parameters to find ultra-incompressible, superhard materials: high valence electron density and high bond covalency. Its first example is osmium diboride (OsB₂), whose bulk modulus, measured by in situ high-pressure X-ray diffraction, lies in the range 365–395 GPa.",
+                ),
+                why = L10n(
+                    "这个数值比金刚石的体模量略低，但 OsB₂ 的晶体结构各向异性，沿正交晶系 c 方向的轴向压缩率比金刚石的还小。OsB₂ 还能划伤蓝宝石窗口，说明它的硬度超过 2000 kg/mm²。",
+                    "This is slightly less than the bulk modulus of diamond, but because the crystal structure of OsB₂ is anisotropic, the compressibility along the orthorhombic c direction is less than the axis compressibility of diamond. OsB₂ also scratches a sapphire window, which shows that its hardness exceeds 2000 kg/mm².",
+                ),
+                open = L10n(
+                    "摘要里的硬度只是一个下限，是由划伤蓝宝石得出的，没有压痕硬度的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The hardness in the abstract is only a lower bound, taken from the scratch on sapphire; no indentation hardness is given. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(76, 5),
+                papers =
+                    listOf(
+                        Paper(
+                            "Cumberland, Weinberger, Gilman, Clark et al.",
+                            "Osmium Diboride, An Ultra-Incompressible, Hard Material", "J. Am. Chem. Soc. 127, 7264–7265", 2005, "10.1021/ja043806y",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "astatine_ionization",
+                title = L10n("砹的电离能：第一次测出来", "Astatine's ionisation potential: measured for the first time"),
+                tagline = L10n("用激光电离光谱测得砹原子的第一电离能是 9.31751(8) eV。", "Laser ionisation spectroscopy gives 9.31751(8) eV for the first ionisation potential of the astatine atom."),
+                prize = null,
+                what = L10n(
+                    "放射性元素砹在自然界只有痕量，它的性质只能靠研究极少量人工制造的同位素，或者靠理论计算来了解。电离能是从价层移走一个电子所需的能量，是影响化学行为最重要的性质之一。2013 年发表的这项工作用激光光谱探测砹在电离阈附近的光谱，由观察到的一系列里德伯态第一次确定了砹原子的电离能：9.31751(8) eV。",
+                    "The radioactive element astatine exists only in trace amounts in nature, so its properties can be explored only by studying minute quantities of artificially produced isotopes or by calculation. The ionisation potential, the energy needed to remove one electron from the valence shell, is one of the most important properties for chemical behaviour. The work published in 2013 probes the optical spectrum of astatine near the ionisation threshold by laser spectroscopy; the observed series of Rydberg states gave the first determination of the ionisation potential of the astatine atom, 9.31751(8) eV.",
+                ),
+                why = L10n(
+                    "作者做了新的从头算来支持实验结果。这个测量值可以作为量子化学计算砹的性质时的基准，也可以作为理论预言 117 号超重元素电离能的基准；117 号元素是砹最重的同族元素。",
+                    "New ab initio calculations were performed to support the experimental result. The measured value serves as a benchmark for quantum chemistry calculations of the properties of astatine, and for the theoretical prediction of the ionisation potential of superheavy element 117, the heaviest homologue of astatine.",
+                ),
+                open = L10n(
+                    "摘要只报道了电离能这一个量，没有由它得出关于砹的化学的具体结论。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract reports this one quantity and draws no specific conclusion from it about the chemistry of astatine. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(85, 117),
+                papers =
+                    listOf(
+                        Paper(
+                            "Rothe, Andreyev, Antalic, Borschevsky et al.",
+                            "Measurement of the first ionization potential of astatine by laser ionization spectroscopy", "Nat. Commun. 4, 1835", 2013, "10.1038/ncomms2819",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "radium_monofluoride",
+                title = L10n("一氟化镭：给只存在几十毫秒的放射性分子测光谱", "Radium monofluoride: spectroscopy of radioactive molecules that last tens of milliseconds"),
+                tagline = L10n("在 CERN 的 ISOLDE 装置上测到了 RaF 分子能量较低的电子态。", "Low-lying electronic states of RaF molecules were measured at the ISOLDE facility at CERN."),
+                prize = null,
+                what = L10n(
+                    "放射性分子是指其中一个或几个原子有放射性原子核的分子。镭没有稳定同位素，所以一氟化镭（RaF）一直难以研究。2020 年发表的这项工作提出一种实验方法，可以测量寿命只有几十毫秒的分子：在 CERN 的 ISOLDE 离子束装置上用共线共振电离，测量了几种同位素纯的 RaF 分子能量较低的电子态。",
+                    "Radioactive molecules are molecules in which one or more atoms have a radioactive nucleus. Radium has no stable isotopes, which has impeded the study of radium monofluoride (RaF). The work published in 2020 presents an experimental approach that can measure molecules with lifetimes of just tens of milliseconds: energetically low-lying electronic states of different isotopically pure RaF molecules were measured by collinear resonance ionisation at the ISOLDE ion-beam facility at CERN.",
+                ),
+                why = L10n(
+                    "分子光谱可以用来探索自然界的基本规律、寻找标准模型之外的新物理。放射性分子可以含有又重又变形的原子核，对宇称和时间反演破缺的效应很敏感；在含八极形变镭同位素的分子里，破坏对称性的核矩的效应会被大大增强。理论预言 RaF 的电子结构适合激光冷却；作者说，他们的结果为这种分子存在合适的激光冷却方案提供了证据。",
+                    "Molecular spectroscopy offers ways to explore the fundamental laws of nature and to search for new physics beyond the standard model. Radioactive molecules can contain heavy and deformed nuclei, which makes them highly sensitive to parity- and time-reversal-violating effects; the effects of symmetry-violating nuclear moments are strongly enhanced in molecules containing octupole-deformed radium isotopes. RaF is predicted to have an electronic structure suited to laser cooling, and the authors say their results provide evidence that a suitable laser-cooling scheme exists for these molecules.",
+                ),
+                open = L10n(
+                    "摘要报道的是电子态的测量和存在激光冷却方案的证据，没有报道激光冷却本身，也没有报道对称性破缺的测量；作者把这称为走向高精度研究的关键一步。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract reports the measurement of electronic states and evidence that a laser-cooling scheme exists; it reports neither laser cooling itself nor a measurement of symmetry violation. The authors call it a key step towards high-precision studies. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(88, 9),
+                papers =
+                    listOf(
+                        Paper(
+                            "Garcia Ruiz, Berger, Billowes, Binnersley et al.",
+                            "Spectroscopy of short-lived radioactive molecules", "Nature 581, 396–400", 2020, "10.1038/s41586-020-2299-4",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "plutonium_superconductor",
+                title = L10n("PuCoGa₅：含钚的超导体，转变温度超过 18 K", "PuCoGa₅: a plutonium superconductor with a transition temperature above 18 K"),
+                tagline = L10n("转变温度约 18.5 K，比铀基、铈基重费米子体系的最高值高一个数量级。", "Its transition temperature of about 18.5 K is an order of magnitude above the highest seen in the uranium- and cerium-based heavy-fermion systems."),
+                prize = null,
+                what = L10n(
+                    "钚的电子结构直接影响它的冶金性质，但人们对它了解得很少：钚的 5f 电子正处在局域和巡游的边界上，理论处理起来已经到了现有电子结构计算的极限。2002 年发表的这项工作在 PuCoGa₅ 里发现了超导，转变温度约 18.5 K。",
+                    "The electronic structure of plutonium directly influences its metallurgical properties, yet it is poorly understood: the 5f electrons of plutonium are poised on the border between localised and itinerant, and their theoretical treatment pushes the limits of current electronic structure calculations. The work published in 2002 reports the discovery of superconductivity in PuCoGa₅, with a transition temperature of about 18.5 K.",
+                ),
+                why = L10n(
+                    "作者认为，这种超导直接来自钚反常的电子性质，它在两类由自旋涨落导致的超导体之间架起了桥：已知的重费米子超导体和高温铜氧化物超导体。他们提出超导机理是非常规的；这样看，转变温度比铀基和铈基重费米子体系的最高值高一个数量级，也许是自然的。",
+                    "The authors argue that the superconductivity results directly from plutonium's anomalous electronic properties, and that it bridges two classes of spin-fluctuation-mediated superconductors: the known heavy-fermion superconductors and the high-temperature copper oxides. They suggest that the mechanism is unconventional; seen that way, a transition temperature an order of magnitude above the highest of the uranium- and cerium-based heavy-fermion systems may be natural.",
+                ),
+                open = L10n(
+                    "机理是作者的主张（原文用的是 argue 和 suggest），摘要没有给出证明。PuCoGa₅ 的临界电流很大，来自辐射自损伤形成的钉扎中心；作者说，要不是其中有钚这种危险材料，这对应用超导会有技术上的意义。之后的进展不在这篇论文里，这里不写。",
+                    "The mechanism is the authors' argument (their words are 'argue' and 'suggest'); the abstract gives no proof. PuCoGa₅ carries a large critical current, which comes from pinning centres created by radiation-induced self damage; the authors say this would matter technologically for applied superconductivity if the hazardous material plutonium were not a constituent. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(94, 27, 31),
+                papers =
+                    listOf(
+                        Paper(
+                            "Sarrao, Morales, Thompson, Scott et al.",
+                            "Plutonium-based superconductivity with a transition temperature above 18 K", "Nature 420, 297–299", 2002, "10.1038/nature01212",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "thallium_topological_insulator",
+                title = L10n("TlBiSe₂：含铊的三维拓扑绝缘体", "TlBiSe₂: a three-dimensional topological insulator that contains thallium"),
+                tagline = L10n("角分辨光电子能谱看到了体带隙里呈 X 形色散的表面金属态。", "Angle-resolved photoemission shows a metallic surface state with an X-shaped dispersion inside the bulk band gap."),
+                prize = null,
+                what = L10n(
+                    "TlBiSe₂ 属于三元硫属化物，理论上曾提出这类材料可能是一类新的三维拓扑绝缘体。2010 年发表的这项工作对它做了角分辨光电子能谱，找到了直接证据：在体带隙里有一个非平庸的表面金属态，能量色散呈 X 形。",
+                    "TlBiSe₂ is one of the ternary chalcogenides that theory had proposed as candidates for a new class of three-dimensional topological insulators. The work published in 2010 performed angle-resolved photoemission spectroscopy on it and found direct evidence for a nontrivial metallic surface state with an X-shaped energy dispersion within the bulk band gap.",
+                ),
+                why = L10n(
+                    "作者说，这个结果确定无疑地表明 TlBiSe₂ 是强拓扑绝缘体，在布里渊区中心有单个狄拉克锥。观察到的体带隙是 0.35 eV，在论文发表时已知的拓扑绝缘体里最大，作者因此认为它是研究室温拓扑现象最有希望的材料。",
+                    "The authors say the result establishes unambiguously that TlBiSe₂ is a strong topological insulator with a single Dirac cone at the centre of the Brillouin zone. The observed bulk band gap of 0.35 eV was the largest among the topological insulators known when the paper appeared, which in the authors' view makes it the most promising material for studying topological phenomena at room temperature.",
+                ),
+                open = L10n(
+                    "摘要没有给出测量的温度，也没有报道室温下的拓扑现象；「最有希望」是作者的评价。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no temperature for the measurement and reports no topological phenomenon at room temperature; 'most promising' is the authors' assessment. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(81, 83, 34),
+                papers =
+                    listOf(
+                        Paper(
+                            "Sato, Segawa, Guo, Sugawara et al.",
+                            "Direct Evidence for the Dirac-Cone Topological Surface States in the Ternary Chalcogenide TlBiSe2", "Phys. Rev. Lett. 105, 136802", 2010, "10.1103/PhysRevLett.105.136802",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "polonium_simple_cubic",
+                title = L10n("钋为什么是简单立方：计算说是相对论效应", "Why polonium is simple cubic: calculations point to relativity"),
+                tagline = L10n("第一性原理计算把 α-Po 的简单立方结构归因于相对论的质量–速度项和达尔文项。", "Ab initio calculations trace the simple cubic structure of α-Po to the relativistic mass-velocity and Darwin terms."),
+                prize = null,
+                what = L10n(
+                    "2007 年发表的这项工作用第一性原理电子结构计算解释 α-钋为什么偏爱简单立方结构：原因是相对论的质量–速度项和达尔文项。",
+                    "The work published in 2007 uses ab initio electronic structure calculations to explain why α-polonium prefers the simple cubic structure: it is due to the relativistic mass-velocity and Darwin terms.",
+                ),
+                why = L10n(
+                    "计算还说明了 α-钋极端的弹性各向异性：这是简单立方晶体结构本身固有的性质。作者并预言，在 1–3 GPa 的压强下它会转变成两种三方结构的混合物。",
+                    "The calculations also account for the extreme elastic anisotropy of α-polonium: it is an intrinsic property of the simple cubic crystal structure. The authors predict a transformation to a mixture of two trigonal structures at pressures of 1–3 GPa.",
+                ),
+                open = L10n(
+                    "这些都是计算的结论，压强下的转变是预言，摘要没有报道实验。这篇论文后来有一篇评论和作者的答复（Phys. Rev. Lett. 102, 079701 和 079702），它们说了什么这里没有读，也不写。",
+                    "All of this is the result of calculation, and the transformation under pressure is a prediction; the abstract reports no experiment. A comment on the paper and the authors' reply were published later (Phys. Rev. Lett. 102, 079701 and 079702); what they say was not read and is not told here.",
+                ),
+                elements = listOf(84),
+                papers =
+                    listOf(
+                        Paper(
+                            "Legut, Friák, Šob",
+                            "Why Is Polonium Simple Cubic and So Highly Anisotropic?", "Phys. Rev. Lett. 99, 016402", 2007, "10.1103/PhysRevLett.99.016402",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "protactinium_peroxo_cluster",
+                title = L10n("镤：锕系化学和过渡金属化学的交汇点", "Protactinium: where actinide and transition-metal chemistry meet"),
+                tagline = L10n("合成了一个镤的过氧簇；计算表明 5f 和 6d 轨道在镤的化学里参与得一样多。", "A protactinium peroxo cluster was made; calculations show the 5f and 6d orbitals taking equal part in the chemistry of protactinium."),
+                prize = null,
+                what = L10n(
+                    "5f 和 6d 轨道在锕系元素化学里起什么作用，从这些元素被发现和合成以来一直受到关注。相对论效应使这两种轨道的能量沿锕系从左到右发生变化；5f 和 6d 的原子态在镤这里能量交叉，所以镤可能是过渡金属化学和锕系化学的交汇点。2018 年发表的这项工作报道合成了一个镤的过氧簇 A₆(Pa₄O(O₂)₆F₁₂)（A 是 Rb、Cs 或 (CH₃)₄N），它是在寻找锕系多金属氧酸盐的过程中得到的。",
+                    "The role of the 5f and 6d orbitals in the chemistry of the actinides has been of interest since these elements were discovered and made. Relativistic effects change the energies of the two kinds of orbital across the series; the 5f and 6d atomic states cross in energy at protactinium, which makes it a potential intersection between transition-metal and actinide chemistry. The work published in 2018 reports the synthesis of a protactinium peroxo cluster, A₆(Pa₄O(O₂)₆F₁₂) with A = Rb, Cs or (CH₃)₄N, formed in pursuit of an actinide polyoxometalate.",
+                ),
+                why = L10n(
+                    "密度泛函理论水平的量子化学计算表明，5f 和 6d 轨道在镤的化学里参与的程度相等，而更重的锕系元素里 5f 轨道的参与越来越多。作者说，早期锕系元素成键轨道特征的这种周期性变化，突出了 5f 轨道对它们的反应性和化学结构的影响。",
+                    "Quantum chemical calculations at the density functional theory level show equal participation of the 5f and 6d orbitals in the chemistry of protactinium, and increasing 5f participation for the heavier actinides. The authors say these periodic changes in the orbital character of the bonding in the early actinides highlight the influence of the 5f orbitals on their reactivity and chemical structure.",
+                ),
+                open = L10n(
+                    "轨道参与的程度是计算的结论。摘要说这个簇是在寻找锕系多金属氧酸盐时得到的，没有说是否得到了多金属氧酸盐。之后的进展不在这篇论文里，这里不写。",
+                    "The orbital participation is a result of calculation. The abstract says the cluster was formed in pursuit of an actinide polyoxometalate and does not say whether one was obtained. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(91),
+                papers =
+                    listOf(
+                        Paper(
+                            "Wilson, De Sio, Vallet",
+                            "Protactinium and the intersection of actinide and transition metal chemistry", "Nat. Commun. 9, 622", 2018, "10.1038/s41467-018-02972-z",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "neptunium_organometallic",
+                title = L10n("镎(III) 的金属有机化合物：三个新分子", "Organometallic neptunium(III): three new compounds"),
+                tagline = L10n("超铀元素的金属有机化学沉寂多年，这项工作合成并表征了三个 Np(III) 化合物。", "The organometallic chemistry of the transuranic elements had lain dormant; this work makes and characterises three Np(III) compounds."),
+                prize = null,
+                what = L10n(
+                    "研究超铀元素的金属有机配合物，可以了解金属–配体成键里的共价成分；超铀锕系离子和较轻的镧系离子之间的细微差别，对有效处理核废料有根本的重要性。铀的金属有机化学集中在 U(III) 上并有很大进展，超铀元素的在技术上难得多，一直沉寂；镎的主要限于 Np(IV)。2016 年发表的这项工作报道合成了三个新的 Np(III) 金属有机化合物，并表征了它们的分子结构和电子结构。",
+                    "Transuranic organometallic complexes give insight into the covalent contributions to metal–ligand bonding; the subtle differences between the transuranium actinide ions and their lighter lanthanide counterparts are of fundamental importance for the effective remediation of nuclear waste. The organometallic chemistry of uranium has focused on U(III) and advanced greatly; that of the transuranics is technically far more challenging and had remained dormant, and for neptunium it was limited mainly to Np(IV). The work published in 2016 reports the synthesis of three new Np(III) organometallic compounds and the characterisation of their molecular and electronic structures.",
+                ),
+                why = L10n(
+                    "这些研究提示，Np(III) 配合物可能成为单分子磁体，更低的氧化态 Np(II) 在化学上是可以达到的。和镧系的类似物相比，在关键的 Np(III) 轨道里观察到显著的 d 电子和 f 电子贡献。",
+                    "The studies suggest that Np(III) complexes could act as single-molecule magnets and that the lower oxidation state Np(II) is chemically accessible. In comparison with lanthanide analogues, significant d- and f-electron contributions to key Np(III) orbitals are observed.",
+                ),
+                open = L10n(
+                    "单分子磁体和 Np(II) 在摘要里都只是「提示」，没有说已经做出来。之后的进展不在这篇论文里，这里不写。",
+                    "The single-molecule magnet and Np(II) are both suggestions in the abstract; neither is said to have been made. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(93),
+                papers =
+                    listOf(
+                        Paper(
+                            "Dutkiewicz, Farnaby, Apostolidis, Colineau et al.",
+                            "Organometallic neptunium(III) complexes", "Nat. Chem. 8, 797–802", 2016, "10.1038/nchem.2520",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "nobelium_laser_spectroscopy",
+                title = L10n("锘：一次一个原子的激光光谱", "Nobelium: laser spectroscopy one atom at a time"),
+                tagline = L10n("找到了锘原子的基态跃迁，并得到它的电离能的上限。", "The ground-state transition of the nobelium atom was identified, and an upper limit obtained for its ionisation potential."),
+                prize = null,
+                what = L10n(
+                    "超镄元素（原子序数大于 100）的原子结构在实验上一直是未知的：这些放射性元素靠核聚变反应产生，每秒最多只有几个原子，而且必须在产生之后立刻研究，所以一直没法做光学光谱。2016 年发表的这项工作报道了对锘（102 号）一次一个原子的激光共振电离光谱，找到了它从 ¹S₀ 到 ¹P₁ 的基态跃迁；再结合观察到的一个里德伯系的数据，得到了锘的电离能的上限。",
+                    "The atomic structure of the transfermium elements (atomic numbers above 100) had been experimentally unknown: these radioactive elements are produced in nuclear fusion reactions at a few atoms per second at most and must be studied immediately after they are made, which had ruled out optical spectroscopy. The work published in 2016 reports laser resonance ionisation spectroscopy of nobelium (element 102) one atom at a time and identifies its ground-state transition from ¹S₀ to ¹P₁; combined with data from an observed Rydberg series, this gives an upper limit for the ionisation potential of nobelium.",
+                ),
+                why = L10n(
+                    "作者说，这样直接用激光激发外层电子得到的准确结果，目前最好的、包含量子电动力学效应的相对论多体计算还达不到，因为这类复杂体系的跃迁能量在模型里有很大的不确定度。这项工作为高精度测量比锘更重的元素的各种原子和原子核性质打开了门，也推动今后的理论工作。",
+                    "The authors say that such accurate results from direct laser excitation of outer-shell electrons cannot be reached by state-of-the-art relativistic many-body calculations that include quantum electrodynamic effects, because the modelled transition energies of such complex systems carry large uncertainties. The work opens the door to high-precision measurements of atomic and nuclear properties of elements heavier than nobelium and motivates future theory.",
+                ),
+                open = L10n(
+                    "摘要给出的是电离能的上限，不是数值；跃迁的能量摘要里没有写。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives an upper limit for the ionisation potential, not a value, and does not state the energy of the transition. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(102),
+                papers =
+                    listOf(
+                        Paper(
+                            "Laatiaoui, Lauth, Backe, Block et al.",
+                            "Atom-at-a-time laser resonance ionization spectroscopy of nobelium", "Nature 538, 495–498", 2016, "10.1038/nature19345",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "lawrencium_ionization",
+                title = L10n("铹的第一电离能：一次一个原子测出来", "Lawrencium's first ionisation potential: measured one atom at a time"),
+                tagline = L10n("用半衰期 27 秒的 ²⁵⁶Lr 测得 4.96 eV，和相对论计算的预言一致。", "Measured with ²⁵⁶Lr, half-life 27 seconds: 4.96 eV, in agreement with the relativistic prediction."),
+                prize = null,
+                what = L10n(
+                    "元素的化学性质主要由价层电子的排布决定。相对论效应影响第六周期重元素的电子结构，到第七周期（包括锕系）急剧增强，甚至影响基态的电子排布。第一电离能是从中性原子移走一个价电子所需的能量，它反映最外层的电子排布。2015 年发表的这项工作报道，最重的锕系元素铹（103 号）的第一电离能的实验值是 4.96 eV（+0.08 / −0.07）。测量用的是 ²⁵⁶Lr（半衰期 27 秒），装置是高效的表面电离离子源和放射性同位素探测系统，接在质量分离器上。",
+                    "The chemical properties of an element are governed mainly by the configuration of its valence electrons. Relativistic effects influence the electronic structure of the heavy elements of the sixth row and increase dramatically in the seventh, including the actinides, even affecting ground-state configurations. The first ionisation potential, the energy needed to remove one valence electron from a neutral atom, reflects the outermost configuration. The work published in 2015 reports an experimental value of 4.96 eV (+0.08 / −0.07) for the heaviest actinide, lawrencium (element 103). It was measured with ²⁵⁶Lr (half-life 27 seconds), using an efficient surface ion source and a radioisotope detection system coupled to a mass separator.",
+                ),
+                why = L10n(
+                    "测量值和这项工作里用相对论计算预言的 4.963(15) eV 非常一致。作者说，这为理论计算提供了可靠的基准，也为一次一个原子地测量超重元素（锕系后元素）的第一电离能开了路。",
+                    "The measured value agrees excellently with the 4.963(15) eV predicted in the same work by state-of-the-art relativistic calculations. The authors say this gives theory a reliable benchmark and opens the way to measuring the first ionisation potentials of superheavy elements (the transactinides) one atom at a time.",
+                ),
+                open = L10n(
+                    "摘要没有说这个数值对应哪一种基态电子排布。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract does not say which ground-state configuration the value corresponds to. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(103),
+                papers =
+                    listOf(
+                        Paper(
+                            "Sato, Asai, Borschevsky, Stora et al.",
+                            "Measurement of the first ionization potential of lawrencium, element 103", "Nature 520, 209–211", 2015, "10.1038/nature14342",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "seaborgium_carbonyl",
+                title = L10n("𬭳的羰基配合物：一次一个原子的化学", "A seaborgium carbonyl complex: chemistry one atom at a time"),
+                tagline = L10n("106 号元素的羰基配合物，挥发性和钼、钨的六羰基配合物相同。", "A carbonyl complex of element 106 is as volatile as the hexacarbonyls of molybdenum and tungsten."),
+                prize = null,
+                what = L10n(
+                    "研究锕系后元素的实验可以为化学理论提供基准，也检验周期表趋势的预言能力。此前在气相化学反应里合成的，都是锕系后元素处于最高氧化态的简单无机化合物；一次只有一个原子的产率、很短的半衰期和苛刻的实验条件，限制了能做出来的化合物的数目。2014 年发表的这项工作把先在短寿命的钼、钨同位素上试过的气相羰基化技术，用来制备 106 号元素𬭳的羰基配合物。",
+                    "Experiments on the transactinide elements give chemical theory benchmark results and test the predictive power of trends in the periodic table. Until then, gas-phase reactions had given only simple inorganic compounds with the transactinide in its highest oxidation state; single-atom production rates, short half-lives and harsh experimental conditions limited the number of compounds within reach. The work published in 2014 applies a gas-phase carbonylation technique, tested beforehand on short-lived isotopes of molybdenum and tungsten, to prepare a carbonyl complex of seaborgium, element 106.",
+                ),
+                why = L10n(
+                    "这个挥发性的𬭳配合物，挥发性以及和二氧化硅表面的反应性，都和较轻的同族元素钼、钨的六羰基配合物相同。把产物的吸附焓和理论预言、和较轻同族元素的数据相比，支持它的组成是 Sg(CO)₆。",
+                    "The volatile seaborgium complex showed the same volatility and the same reactivity with a silicon dioxide surface as the hexacarbonyl complexes of the lighter homologues molybdenum and tungsten. Comparing the product's adsorption enthalpy with theoretical predictions and with data for the lighter congeners supported the formulation Sg(CO)₆.",
+                ),
+                open = L10n(
+                    "Sg(CO)₆ 这个组成是由吸附焓的比较「支持」的，摘要没有说直接测定了结构。之后的进展不在这篇论文里，这里不写。",
+                    "The formulation Sg(CO)₆ is 'supported' by the comparison of adsorption enthalpies; the abstract does not say that a structure was determined directly. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(106, 42, 74),
+                papers =
+                    listOf(
+                        Paper(
+                            "Even, Yakushev, Düllmann, Haba et al.",
+                            "Synthesis and detection of a seaborgium carbonyl complex", "Science 345, 1491–1493", 2014, "10.1126/science.1255720",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "hassium_tetroxide",
+                title = L10n("𬭶的化学：七个原子生成挥发性的氧化物", "The chemistry of hassium: seven atoms give a volatile oxide"),
+                tagline = L10n("探测到的七个 108 号元素的原子立刻被氧化成挥发性很高的氧化物，行为和锇相似。", "The seven detected atoms of element 108 are oxidised at once to a highly volatile oxide and behave like osmium."),
+                prize = null,
+                what = L10n(
+                    "周期表给元素的化学性质分类，但对最重的锕系后元素，这种作用到了极限：价电子层上越来越强的相对论效应，会使化学性质偏离已知的趋势。104 号和 105 号元素的化学性质确实受相对论效应影响，106 号和 107 号则符合它们在周期表里的位置。2002 年发表的这项工作报道了对 108 号元素𬭶的化学分离和表征，一共只探测到七个原子，是 ²⁶Mg 和 ²⁴⁸Cm 的聚变反应生成的 ²⁶⁹Hs 和 ²⁷⁰Hs。",
+                    "The periodic table classifies the chemical properties of the elements, but for the heaviest ones, the transactinides, this role reaches its limits: increasingly strong relativistic effects on the valence shells can make chemical properties deviate from known trends. For elements 104 and 105 relativistic effects do influence the chemistry, whereas elements 106 and 107 behave as their positions in the table suggest. The work published in 2002 reports the chemical separation and characterisation of element 108, hassium, with only seven atoms detected: ²⁶⁹Hs and ²⁷⁰Hs from the fusion of ²⁶Mg with ²⁴⁸Cm.",
+                ),
+                why = L10n(
+                    "𬭶原子立刻被氧化成一种挥发性很高的氧化物，推测是 HsO₄。作者测定了它在探测器表面上的吸附焓，和同样条件下测得的四氧化锇 OsO₄ 的吸附焓相当。这说明𬭶和较轻的同族元素锇化学性质相似，符合它在周期表第 8 族的位置。",
+                    "The hassium atoms are immediately oxidised to a highly volatile oxide, presumably HsO₄. The authors determine its enthalpy of adsorption on their detector surface and find it comparable to that of osmium tetroxide, OsO₄, measured under identical conditions. This is evidence that hassium and its lighter homologue osmium are chemically similar, as expected from hassium's position in group 8.",
+                ),
+                open = L10n(
+                    "氧化物的化学式在摘要里是「推测是 HsO₄」。之后的进展不在这篇论文里，这里不写。",
+                    "In the abstract the formula of the oxide is 'presumably HsO₄'. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(108, 76, 96, 12),
+                papers =
+                    listOf(
+                        Paper(
+                            "Düllmann, Brüchle, Dressler, Eberhardt et al.",
+                            "Chemical investigation of hassium (element 108)", "Nature 418, 859–862", 2002, "10.1038/nature00980",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "copernicium_adsorption",
+                title = L10n("112 号元素鿔：两个原子的化学", "Element 112, copernicium: chemistry with two atoms"),
+                tagline = L10n("两个 ²⁸³112 原子吸附在金表面上：很容易挥发，又和氡不同，和金有金属性的相互作用。", "Two atoms of ²⁸³112 adsorbed on gold: very volatile and, unlike radon, in a metallic interaction with the surface."),
+                prize = null,
+                what = L10n(
+                    "相对论效应会强烈影响最重元素的化学性质。112 号元素有闭壳层的电子结构，外层 s 轨道是填满的，所以它可能特别容易偏离第 12 族应有的性质趋势；最早的实验得出它不像较轻的同族元素汞，但那些实验的产生和鉴定方法使结论受到怀疑。2007 年发表的这项工作给出了更可靠的化学表征：短寿命的 ²⁸⁷114 发生 α 衰变，生成两个 ²⁸³112 原子（²⁸⁷114 本身由 ⁴⁸Ca 和 ²⁴²Pu 的聚变反应生成），这两个原子吸附在金的表面上。",
+                    "Relativistic effects can strongly influence the chemical properties of the heaviest elements. Element 112 has a closed-shell electronic structure with a filled outer s orbital, which may make it particularly prone to deviate from the trends expected in group 12; first experiments concluded that it does not behave like its lighter homologue mercury, but the production and identification methods cast doubt on that result. The work published in 2007 gives a more reliable chemical characterisation: two atoms of ²⁸³112 were produced through the alpha decay of the short-lived ²⁸⁷114 (itself formed in the fusion of ⁴⁸Ca with ²⁴²Pu) and adsorbed on a gold surface.",
+                ),
+                why = L10n(
+                    "把 ²⁸³112 的吸附特性直接和汞、和稀有气体氡相比，作者发现 112 号元素很容易挥发，而且和氡不同，它和金表面有金属性的相互作用。这些吸附特性确定了 112 号元素是典型的第 12 族元素。作者说，成功产生它也确定无疑地表明，由 ⁴⁸Ca 引发的、和锕系元素的核聚变反应可以走向超重元素的稳定岛。",
+                    "Comparing the adsorption of ²⁸³112 directly with that of mercury and of the noble gas radon, the authors find that element 112 is very volatile and, unlike radon, shows a metallic interaction with the gold surface. These characteristics establish element 112 as a typical element of group 12. Its successful production, the authors say, also establishes unambiguously the approach to the island of stability of superheavy elements through ⁴⁸Ca-induced nuclear fusion reactions with actinides.",
+                ),
+                open = L10n(
+                    "结论建立在两个原子上。摘要里只把它叫作 112 号元素；鿔是这个元素现在的名字。之后的进展不在这篇论文里，这里不写。",
+                    "The conclusion rests on two atoms. The abstract calls it only element 112; copernicium is the element's present name. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(112, 80, 86, 114),
+                papers =
+                    listOf(
+                        Paper(
+                            "Eichler, Aksenov, Belozerov, Bozhikov et al.",
+                            "Chemical characterization of element 112", "Nature 447, 72–75", 2007, "10.1038/nature05761",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "tennessine_synthesis",
+                title = L10n("117 号元素：钙-48 和锫-249 聚变合成", "Element 117: made by fusing calcium-48 with berkelium-249"),
+                tagline = L10n("⁴⁸Ca 和 ²⁴⁹Bk 的聚变反应生成了 ²⁹³117 和 ²⁹⁴117。", "Fusion of ⁴⁸Ca with ²⁴⁹Bk produced the isotopes ²⁹³117 and ²⁹⁴117."),
+                prize = null,
+                what = L10n(
+                    "2010 年发表的这项工作报道发现了原子序数为 117 的新化学元素。同位素 ²⁹³117 和 ²⁹⁴117 是在 ⁴⁸Ca 和 ²⁴⁹Bk 的聚变反应里产生的；用杜布纳充气反冲分离器鉴定出了包含 11 个新原子核的衰变链。",
+                    "The work published in 2010 reports the discovery of a new chemical element with atomic number 117. The isotopes ²⁹³117 and ²⁹⁴117 were produced in fusion reactions between ⁴⁸Ca and ²⁴⁹Bk, and decay chains involving 11 new nuclei were identified with the Dubna gas-filled recoil separator.",
+                ),
+                why = L10n(
+                    "测得的衰变性质表明，原子序数不小于 111 的较重同位素稳定性明显升高。作者说，这验证了人们寻找已久的超重核「稳定岛」的设想。",
+                    "The measured decay properties show a strong rise of stability for the heavier isotopes with atomic number 111 and above. The authors say this validates the concept of the long-sought island of enhanced stability for superheavy nuclei.",
+                ),
+                open = L10n(
+                    "摘要没有给出产生了多少个原子，也没有给出半衰期。摘要里只把它叫作原子序数 117 的元素；鿬是这个元素现在的名字。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives neither the number of atoms produced nor any half-life. It calls the element only by its atomic number, 117; tennessine is its present name. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(117, 97, 20),
+                papers =
+                    listOf(
+                        Paper(
+                            "Oganessian, Abdullin, Bailey, Benker et al.",
+                            "Synthesis of a New Element with Atomic Number Z = 117", "Phys. Rev. Lett. 104, 142502", 2010, "10.1103/PhysRevLett.104.142502",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "francium_charge_radii",
+                title = L10n("钫：用激光量缺中子同位素的原子核", "Francium: measuring neutron-deficient nuclei with lasers"),
+                tagline = L10n("共线共振电离光谱测了 ²⁰²⁻²⁰⁵Fr 的磁矩和同位素位移。", "Collinear resonance ionisation spectroscopy gave the magnetic moments and isotope shifts of ²⁰²⁻²⁰⁵Fr."),
+                prize = null,
+                what = L10n(
+                    "2013 年发表的这项工作在欧洲核子研究中心的 ISOLDE，用共线共振电离光谱测量了缺中子的钫同位素 ²⁰²Fr 到 ²⁰⁵Fr 的磁矩和同位素位移。对 ²⁰²Fr，从产生到探测的效率测得是 1%；非共振电离和碰撞电离造成的本底，保持在每 10⁵ 个束流粒子不到一个离子。",
+                    "The work published in 2013 measured the magnetic moments and isotope shifts of the neutron-deficient francium isotopes ²⁰²Fr to ²⁰⁵Fr at ISOLDE-CERN using collinear resonance ionisation spectroscopy. A production-to-detection efficiency of 1% was measured for ²⁰²Fr, and the background from non-resonant and collisional ionisation was kept below one ion in 10⁵ beam particles.",
+                ),
+                why = L10n(
+                    "把测得的电荷半径和球形液滴模型的预言相比，作者得出结论：基态波函数一直到 ²⁰⁵Fr 都保持球形，在 ²⁰³Fr（中子数 116）观察到偏离。",
+                    "Comparing the measured charge radii with the predictions of the spherical droplet model, the authors conclude that the ground-state wave function remains spherical down to ²⁰⁵Fr, with a departure observed in ²⁰³Fr (116 neutrons).",
+                ),
+                open = L10n(
+                    "摘要没有给出磁矩和电荷半径的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no values for the magnetic moments or the charge radii. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(87),
+                papers =
+                    listOf(
+                        Paper(
+                            "Flanagan, Lynch, Billowes, Bissell et al.",
+                            "Collinear Resonance Ionization Spectroscopy of Neutron-Deficient Francium Isotopes", "Phys. Rev. Lett. 111, 212501", 2013, "10.1103/PhysRevLett.111.212501",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "americium_covalency",
+                title = L10n("镅和氯之间的共价性：西博格 1954 年的假说", "Covalency between americium and chlorine: Seaborg's 1954 hypothesis"),
+                tagline = L10n("X 射线吸收谱和计算定量了 AmCl₆³⁻ 里 Am–Cl 键的共价成分。", "X-ray absorption spectroscopy and calculations quantify the covalent part of the Am–Cl bond in AmCl₆³⁻."),
+                prize = null,
+                what = L10n(
+                    "共价性（轨道混合）对几乎所有化合物和材料的化学、物理性质都起核心作用，但很难测量，靠估计和推断常常引起激烈争论。1954 年西博格和合作者提出，5f 轨道的共价性是镅在氯化物基质里行为独特的原因之一，由此引出了 60 年的争议。2017 年发表的这项工作用配体 K 边 X 射线吸收谱和电子结构计算，定量 AmCl₆³⁻ 里 Am–Cl 相互作用的共价成键程度；作者说这可以说是最难研究的体系之一。",
+                    "Covalency (orbital mixing) plays a central part in the chemical and physical properties of almost any compound or material, yet it is hard to measure, and estimating or inferring it often leads to fierce debate. In 1954 Seaborg and co-workers proposed that covalency from the 5f orbitals contributed to the unique behaviour of americium in chloride matrices, which sparked a 60-year controversy. The work published in 2017 uses ligand K-edge X-ray absorption spectroscopy and electronic structure calculations to quantify the covalent bonding of the Am–Cl interaction in AmCl₆³⁻, arguably one of the most difficult systems to study.",
+                ),
+                why = L10n(
+                    "作者观察到 5f 和 6d 轨道都和 Cl 3p 轨道混合，其中 6d 轨道的贡献更大。和等电子的 EuCl₆³⁻ 比较表明，Cl 3p 和 Eu(III) 5d 轨道混合的量，与 Am(III) 6d 轨道的相近。同时，结果证实了西博格 1954 年的假说：Am(III) 5f 轨道的共价性比 Eu(III) 4f 轨道的混合更显著。",
+                    "The authors observe mixing of both the 5f and the 6d orbitals with the Cl 3p orbitals, with the 6d contribution the more substantial. Comparison with the isoelectronic EuCl₆³⁻ indicates that the amount of Cl 3p mixing with the Eu(III) 5d orbitals is similar to that with the Am(III) 6d orbitals. Meanwhile the results confirm Seaborg's 1954 hypothesis that Am(III) 5f-orbital covalency is more substantial than 4f-orbital mixing for Eu(III).",
+                ),
+                open = L10n(
+                    "摘要没有给出轨道混合的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no figures for the orbital mixing. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(95, 17, 63),
+                papers =
+                    listOf(
+                        Paper(
+                            "Cross, Su, Batista, Cary et al.",
+                            "Covalency in Americium(III) Hexachloride", "J. Am. Chem. Soc. 139, 8667–8677", 2017, "10.1021/jacs.7b03755",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "fermium_charge_radii",
+                title = L10n("镄的原子核有多大：沿同位素链的激光光谱", "How big a fermium nucleus is: laser spectroscopy along the isotopic chain"),
+                tagline = L10n("镄和锘的核电荷半径变化平滑，提示壳效应对大小的影响减弱了。", "The nuclear charge radii of fermium and nobelium change smoothly, which suggests that shell effects matter less for the size."),
+                prize = null,
+                what = L10n(
+                    "原子核的壳层结构决定了质子数在 100 上下及以上的最重核素的稳定性和存在的极限；壳效应也影响原子核的大小和形状。但是，把最重的天然核素和人工产生的超重元素连起来的重锕系元素，电荷半径和核矩的实验信息很少。2024 年发表的这项工作沿镄（100 号）的同位素链做了激光光谱测量，并把锘（102 号）同位素链的数据扩展到一个关键区域。作者用多种产生方案和不同的先进技术测定原子跃迁的同位素位移，再从中得出原子核均方电荷半径的变化。",
+                    "Nuclear shell structure determines the stability and the limits of existence of the heaviest nuclides, those with proton numbers of about 100 and above; shell effects also affect the sizes and shapes of nuclei. Yet experimental information on the charge radii and nuclear moments of the heavy actinides, which link the heaviest naturally abundant nuclides with the artificially produced superheavy elements, is sparse. The work published in 2024 presents laser spectroscopy along the isotopic chain of fermium (element 100) and extends the data for nobelium (element 102) across a key region. Several production schemes and different advanced techniques were used to determine isotope shifts in atomic transitions, from which changes in the nuclear mean-square charge radii were extracted.",
+                ),
+                why = L10n(
+                    "一系列基于能量密度泛函的核模型，很好地再现了观察到的核大小的平滑演变。作者说，模型预言的高度一致，以及对不同同位素的预言彼此相似，都提示这里进入了一个新的区域：和较轻的原子核相比，壳效应对大小的影响减弱了。",
+                    "A range of nuclear models based on energy density functionals reproduce well the observed smooth evolution of the nuclear size. The remarkable consistency of the model predictions and the similarity of the predictions for different isotopes both suggest, the authors say, a transition to a regime in which shell effects have a diminished effect on the size compared with lighter nuclei.",
+                ),
+                open = L10n(
+                    "摘要没有列出测了哪些同位素，也没有给出半径的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract neither lists the isotopes measured nor gives values for the radii. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(100, 102),
+                papers =
+                    listOf(
+                        Paper(
+                            "Warbinek, Rickert, Raeder, Albrecht-Schönzart et al.",
+                            "Smooth trends in fermium charge radii and the impact of shell effects", "Nature 634, 1075–1079", 2024, "10.1038/s41586-024-08062-z",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "heavy_actinide_ionization",
+                title = L10n("镄、钔、锘、铹的第一电离能：锕系到铹结束", "First ionisation potentials of Fm, Md, No and Lr: the actinide series ends at lawrencium"),
+                tagline = L10n("电离能随 5f 轨道填充而升高，到锘填满，铹的最低。", "The ionisation potential rises as the 5f orbital fills, the orbital is full at nobelium, and lawrencium has the lowest."),
+                prize = null,
+                what = L10n(
+                    "2018 年发表的这项工作报道了重锕系元素镄（100 号）、钔（101 号）、锘（102 号）和铹（103 号）的第一电离能。方法以表面电离过程为基础，和在线质量分离技术联用，一次只有一个原子。测得的数值和与测量同时做的相对论计算的预言符合得很好。",
+                    "The work published in 2018 reports the first ionisation potentials of the heavy actinides fermium (element 100), mendelevium (101), nobelium (102) and lawrencium (103). The method is based on a surface ionisation process coupled to online mass separation, one atom at a time. The measured values agree well with those predicted by relativistic calculations performed alongside the measurements.",
+                ),
+                why = L10n(
+                    "和镧系元素里早已确立的规律相似，重锕系元素的第一电离能到锘为止随 5f 轨道的填充而升高，铹的则是锕系里最低的。作者说，这清楚地表明 5f 轨道在锘填满，电子排布是 [Rn]5f¹⁴7s²，而铹在锘的原子实之外有一个束缚很弱的电子；和镧系类比，结果明确证实锕系到铹结束。",
+                    "As is well established for the lanthanides, the first ionisation potentials of the heavy actinides increase up to nobelium as the 5f orbital fills, while that of lawrencium is the lowest among the actinides. The authors say this clearly demonstrates that the 5f orbital is full at nobelium, with the configuration [Rn]5f¹⁴7s², and that lawrencium has a weakly bound electron outside the nobelium core; by analogy with the lanthanides, the results unequivocally verify that the actinide series ends with lawrencium.",
+                ),
+                open = L10n(
+                    "摘要没有给出四个电离能的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract does not give the four values. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(100, 101, 102, 103),
+                papers =
+                    listOf(
+                        Paper(
+                            "Sato, Asai, Borschevsky, Beerwerth et al.",
+                            "First Ionization Potentials of Fm, Md, No, and Lr: Verification of Filling-Up of 5f Electrons and Confirmation of the Actinide Series", "J. Am. Chem. Soc. 140, 14609–14613", 2018, "10.1021/jacs.8b09068",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "rutherfordium_fluoride",
+                title = L10n("104 号元素𬬻的氟配合：和锆、铪不一样", "Fluoride complexation of element 104, rutherfordium: unlike zirconium and hafnium"),
+                tagline = L10n("一次一个原子的阴离子交换色谱：𬬻在氢氟酸里的吸附行为和同族的锆、铪很不相同。", "Anion-exchange chromatography one atom at a time: in hydrofluoric acid rutherfordium adsorbs quite differently from zirconium and hafnium."),
+                prize = null,
+                what = L10n(
+                    "2004 年发表的这项工作用阴离子交换色谱，一次一个原子地研究了 104 号元素𬬻的氟配合。𬬻由 ²⁴⁸Cm(¹⁸O,5n)²⁶¹Rf 反应产生。作者在 1.9–13.9 M 的氢氟酸里考察了𬬻的阴离子交换色谱行为，同时考察了第 4 族元素锆和铪，它们分别由 ¹⁸O 引发的、在锗靶和钆靶上的反应产生。",
+                    "The work published in 2004 studies the fluoride complexation of element 104, rutherfordium, by anion-exchange chromatography on an atom-at-a-time scale. The rutherfordium was produced in the reaction ²⁴⁸Cm(¹⁸O,5n)²⁶¹Rf. Its anion-exchange behaviour was investigated in 1.9–13.9 M hydrofluoric acid together with that of the group 4 elements zirconium and hafnium, produced in ¹⁸O-induced reactions on germanium and gadolinium targets respectively.",
+                ),
+                why = L10n(
+                    "结果发现，𬬻在阴离子交换树脂上的吸附行为和锆、铪很不相同。作者认为这提示相对论效应影响了𬬻的氟配合。",
+                    "The adsorption of rutherfordium on the anion-exchange resin was found to be quite different from that of zirconium and hafnium, which the authors take to suggest an influence of relativistic effects on its fluoride complexation.",
+                ),
+                open = L10n(
+                    "相对论效应的影响在摘要里是「提示」；摘要没有说𬬻形成的是哪一种氟配合物。之后的进展不在这篇论文里，这里不写。",
+                    "The influence of relativistic effects is a suggestion in the abstract, which does not say which fluoride complex rutherfordium forms. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(104, 40, 72, 9),
+                papers =
+                    listOf(
+                        Paper(
+                            "Haba, Tsukada, Asai, Toyoshima et al.",
+                            "Fluoride Complexation of Element 104, Rutherfordium", "J. Am. Chem. Soc. 126, 5219–5224", 2004, "10.1021/ja031824u",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "dubnium_oxychloride",
+                title = L10n("105 号元素𬭊的挥发性化合物：DbOCl₃", "A volatile compound of element 105, dubnium: DbOCl₃"),
+                tagline = L10n("单个𬭊原子生成氯氧化物；挥发性顺序是 NbOCl₃ > TaOCl₃ ≥ DbOCl₃。", "Single dubnium atoms form the oxychloride; the volatility runs NbOCl₃ > TaOCl₃ ≥ DbOCl₃."),
+                prize = null,
+                what = L10n(
+                    "2021 年发表的这项工作用在线气相色谱技术，在 350–600 °C 的温度范围里研究了单个 105 号元素𬭊原子以挥发性的氯氧化物形式的生成和化学表征。",
+                    "The work published in 2021 uses on-line gas-phase chromatography, in the temperature range 350–600 °C, to investigate the formation and chemical characterisation of single atoms of dubnium, element 105, in the form of its volatile oxychloride.",
+                ),
+                why = L10n(
+                    "在完全相同的化学条件下和周期表第 5 族较轻的同族元素做比较，清楚地表明挥发性的顺序是 NbOCl₃ > TaOCl₃ ≥ DbOCl₃。作者由实验结果导出了 DbOCl₃ 的热化学数据，并说这项研究为锕系后元素化学性质的理论计算提供了可靠的实验信息。",
+                    "Comparative studies with the lighter homologues of group 5 under exactly the same chemical conditions clearly indicate the volatility sequence NbOCl₃ > TaOCl₃ ≥ DbOCl₃. From the results the authors derive thermochemical data for DbOCl₃, and they say the study delivers reliable experimental information for theoretical calculations of the chemical properties of the transactinides.",
+                ),
+                open = L10n(
+                    "摘要没有给出热化学数据的数值。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract does not give the thermochemical values. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(105, 41, 73),
+                papers =
+                    listOf(
+                        Paper(
+                            "Chiera, Sato, Eichler, Tomitsuka et al.",
+                            "Chemical Characterization of a Volatile Dubnium Compound, DbOCl3", "Angew. Chem. Int. Ed. 60, 17871–17874", 2021, "10.1002/anie.202102808",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "bohrium_oxychloride",
+                title = L10n("107 号元素𬭛的化学：六个原子", "The chemistry of element 107, bohrium: six atoms"),
+                tagline = L10n("六个𬭛原子以氯氧化物的形式被分离和表征，行为符合它在周期表里的位置。", "Six atoms of bohrium were separated and characterised as the oxychloride; they behave as the element's place in the table suggests."),
+                prize = null,
+                what = L10n(
+                    "周期表的排列突出了元素化学性质的相似，这反映它们的电子结构。但对最重的元素，预期性质的周期性会出现偏离：在原子核附近出现概率大的轨道里，电子被很大的核电荷加速到相对论速度，束缚能增大，轨道收缩；这使核电荷被屏蔽得更有效，外层的 d 和 f 轨道相应地变得不稳定。104 号和 105 号元素里，相对论效应打断了所在各族的特征趋势，106 号元素则符合预期的周期性。2000 年发表的这项工作报道了对六个 107 号元素𬭛原子的化学分离和表征，形式是它的氯氧化物。",
+                    "The arrangement of the periodic table highlights resemblances in chemical properties, which reflect electronic structure. For the heaviest elements, deviations from periodicity are expected: electrons in orbitals with a high probability density near the nucleus are accelerated by the large nuclear charge to relativistic velocities, which increases their binding energies and contracts the orbitals; the nuclear charge is then screened more efficiently and the outer d and f orbitals are destabilised. For elements 104 and 105 relativistic effects interrupt the characteristic trends of their columns, whereas element 106 behaves in accordance with the expected periodicity. The work published in 2000 reports the chemical separation and characterisation of six atoms of element 107, bohrium, in the form of its oxychloride.",
+                ),
+                why = L10n(
+                    "作者发现，这种化合物的挥发性比同族较轻元素的氯氧化物低。这证实了相对论计算的预言：𬭛和 106 号元素一样，行为与根据它在周期表里的位置所预期的相符。",
+                    "The authors find the compound less volatile than the oxychlorides of the lighter elements of its group, confirming relativistic calculations which predict that bohrium, like element 106, behaves as expected from its position in the periodic table.",
+                ),
+                open = L10n(
+                    "摘要没有写出氯氧化物的化学式，也没有点出较轻的同族元素是哪几个。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract neither writes out the formula of the oxychloride nor names the lighter elements of the group. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(107),
+                papers =
+                    listOf(
+                        Paper(
+                            "Eichler, Brüchle, Dressler, Düllmann et al.",
+                            "Chemical characterization of bohrium (element 107)", "Nature 407, 63–65", 2000, "10.1038/35024044",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "nihonium_moscovium_adsorption",
+                title = L10n("鿭和镆的化学：比铊、铋更难吸附，比鿔、𫓧更活泼", "The chemistry of nihonium and moscovium: weaker adsorption than thallium and bismuth, more reactive than copernicium and flerovium"),
+                tagline = L10n("气–固色谱首次测定了 113 号和 115 号元素在氧化硅表面上的吸附焓。", "Gas–solid chromatography gives the first adsorption enthalpies of elements 113 and 115 on a silicon oxide surface."),
+                prize = null,
+                what = L10n(
+                    "2024 年发表的这项工作用气–固色谱法和一套新的色谱与探测联合装置，研究了超重元素鿭（113 号）和镆（115 号）的化学反应性。镆的同位素 ²⁸⁸Mc 由 ⁴⁸Ca 离子和 ²⁴³Am 靶的核聚变反应在德国达姆施塔特的 GSI 亥姆霍兹中心产生；在充气分离器 TASCA 里分离出 ²⁸⁸Mc 离子之后，考察了 ²⁸⁸Mc 和它的衰变产物 ²⁸⁴Nh 在氧化硅表面和金表面上的吸附。",
+                    "The work published in 2024 studies the chemical reactivity of the superheavy elements nihonium (element 113) and moscovium (element 115) by gas–solid chromatography with a new combined chromatography and detection setup. The isotope ²⁸⁸Mc was produced in the fusion of ⁴⁸Ca ions with ²⁴³Am targets at the GSI Helmholtzzentrum in Darmstadt, Germany; after ²⁸⁸Mc ions had been isolated in the gas-filled separator TASCA, the adsorption of ²⁸⁸Mc and of its decay product ²⁸⁴Nh on silicon oxide and gold surfaces was investigated.",
+                ),
+                why = L10n(
+                    "这项工作第一次测定了两个元素在氧化硅表面上的吸附焓：镆的 −ΔH 是 54 kJ/mol（+11 / −5），鿭的是 58 kJ/mol（+8 / −3），都是 68% 置信区间，和先进的相对论计算结果符合得好。两个元素和氧化硅表面的相互作用，都比各自较轻的同族元素铊和铋弱；但它们又比相邻的闭壳层、准闭壳层元素鿔（112 号）和𫓧（114 号）更活泼。作者用强相对论效应对这些元素价层原子轨道的影响来解释这个趋势。",
+                    "The work determines for the first time the adsorption enthalpies of the two elements on the silicon oxide surface: −ΔH is 54 kJ/mol (+11 / −5) for moscovium and 58 kJ/mol (+8 / −3) for nihonium, both at 68% confidence, in good agreement with advanced relativistic calculations. Both elements interact more weakly with the silicon oxide surface than their lighter homologues thallium and bismuth, yet they are more reactive than the neighbouring closed-shell and quasi-closed-shell elements copernicium (112) and flerovium (114). The authors explain the trend by the influence of strong relativistic effects on the valence atomic orbitals of these elements.",
+                ),
+                open = L10n(
+                    "摘要没有给出金表面上的吸附焓，也没有说一共探测到多少个原子。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract gives no adsorption enthalpy on gold and does not say how many atoms were detected. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(113, 115, 81, 83, 112, 114),
+                papers =
+                    listOf(
+                        Paper(
+                            "Yakushev, Khuyagbaatar, Düllmann, Block et al.",
+                            "Manifestation of relativistic effects in the chemical properties of nihonium and moscovium revealed by gas chromatography studies", "Front. Chem. 12, 1474820", 2024, "10.3389/fchem.2024.1474820",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "livermorium_titanium_beam",
+                title = L10n("用钛-50 束流造𫟷：为寻找 118 号之后的元素铺路", "Making livermorium with a titanium-50 beam: a step towards elements beyond 118"),
+                tagline = L10n("⁵⁰Ti 束流照射 ²⁴⁴Pu 靶，观察到两条归属于 ²⁹⁰Lv 的衰变链。", "A ⁵⁰Ti beam on a ²⁴⁴Pu target gave two decay chains assigned to ²⁹⁰Lv."),
+                prize = null,
+                what = L10n(
+                    "2024 年发表的这项工作在劳伦斯伯克利国家实验室的 88 英寸回旋加速器上，研究了 ⁵⁰Ti 束流和 ²⁴⁴Pu 靶生成𫟷（116 号）的反应。实验的目标是用比 ⁴⁸Ca 更重的束流照射锕系靶，产生原子序数不小于 114 的超重元素。产生的𫟷离子用伯克利充气分离器和不需要的束流、核反应产物分开，注入一套新启用的焦平面探测器系统。观察到两条衰变链，归属于 ²⁹⁰Lv 的衰变。",
+                    "The work published in 2024 investigates, at the 88-Inch Cyclotron of Lawrence Berkeley National Laboratory, the reaction of a ⁵⁰Ti beam with a ²⁴⁴Pu target that produces livermorium (element 116). The experiment aimed to produce a superheavy element with atomic number 114 or above by irradiating an actinide target with a beam heavier than ⁴⁸Ca. The livermorium ions produced were separated from the unwanted beam and reaction products with the Berkeley Gas-filled Separator and implanted into a newly commissioned focal-plane detector system. Two decay chains were observed and assigned to the decay of ²⁹⁰Lv.",
+                ),
+                why = L10n(
+                    "测得的产生截面是 0.44 pb（+0.58 / −0.28），对应靶中心处的质心系能量 220(3) MeV。作者说，这是第一次发表用 ⁵⁰Ti 束流在「稳定岛」附近产生超重元素的测量，是寻找 118 号之后的新元素必不可少的前奏。",
+                    "The production cross section was measured to be 0.44 pb (+0.58 / −0.28) at a centre-of-target centre-of-mass energy of 220(3) MeV. The authors say this is the first published measurement of the production of a superheavy element near the island of stability with a ⁵⁰Ti beam, and an essential precursor in the search for new elements beyond 118.",
+                ),
+                open = L10n(
+                    "结果建立在两条衰变链上；摘要没有报道任何新元素。之后的进展不在这篇论文里，这里不写。",
+                    "The result rests on two decay chains, and the abstract reports no new element. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(116, 22, 94),
+                papers =
+                    listOf(
+                        Paper(
+                            "Gates, Orford, Rudolph, Appleton et al.",
+                            "Toward the Discovery of New Elements: Production of Livermorium (Z = 116) with 50Ti", "Phys. Rev. Lett. 133, 172502", 2024, "10.1103/PhysRevLett.133.172502",
                         ),
                     ),
             ),

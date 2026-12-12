@@ -34,6 +34,9 @@ object AtomLetter {
      */
     const val DEGREES_PER_UNIT = 28f
 
+    /** The clear space kept between two letters on one line, as a share of a capital's height: see [uncovered]. */
+    const val APART = 0.5f
+
     /** What QA asks of text in 3D (profile D13). */
     const val LEAST_DEGREES = 0.5f
 
@@ -85,7 +88,12 @@ object AtomLetter {
         }
         val kept = ArrayList<Int>()
         seen.indices.sortedByDescending { seen[it].z }.forEach { i ->
-            val behindLetter = kept.any { k -> abs(seen[k].x - seen[i].x) < half[k].first + half[i].first && abs(seen[k].y - seen[i].y) < half[k].second + half[i].second }
+            // QA q17-5: two letters side by side with no room between them read as one word ("AlC"), so on one line
+            // they are kept [APART] of a capital's height apart.
+            val behindLetter = kept.any { k ->
+                abs(seen[k].x - seen[i].x) < half[k].first + half[i].first + APART * 2f * max(half[k].second, half[i].second) &&
+                    abs(seen[k].y - seen[i].y) < half[k].second + half[i].second
+            }
             val behindBall = balls != null && seen.indices.any { j ->
                 j != i && seen[j].z > seen[i].z + balls[i] && abs(seen[j].x - seen[i].x) < balls[j] + half[i].first && abs(seen[j].y - seen[i].y) < balls[j] + half[i].second
             }
