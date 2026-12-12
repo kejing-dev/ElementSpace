@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.103.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.103.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.104.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -35,6 +35,8 @@ Current release: **v1.103.0** ([release notes](https://github.com/kejing-dev/Ele
 | Sample model: a brass trumpet, one of 40 new textured models (new in v1.102) | Collide Te + Fe: only a general statement in the textbook, quoted with its section (new in v1.102) |
 | ![Friedel-Crafts mechanism](docs/screenshots/mechanism-friedel-crafts.jpg) | ![SNAr mechanism](docs/screenshots/mechanism-snar.jpg) |
 | Friedel-Crafts alkylation, step 4: the ring attacks the carbocation (new in v1.103) | Nucleophilic aromatic substitution, step 3: the Meisenheimer complex (new in v1.103) |
+| ![Benzyne mechanism](docs/screenshots/mechanism-benzyne.jpg) | ![Decarboxylation mechanism](docs/screenshots/mechanism-decarboxylation.jpg) |
+| Benzyne, step 3: an extra bond between two neighbouring carbons (new in v1.104) | Decarboxylation of a beta-keto acid, step 2: six atoms in a ring (new in v1.104) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -71,13 +73,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.103.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.103.0). It is the
+Download `ElementSpace-v1.104.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.103.0.apk
+adb install -r ElementSpace-v1.104.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -94,15 +96,17 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 20 passed on v1.103.0 (the five new mechanisms checked step by step in Chinese and English
-  against McMurry; about 310 step switches without a crash; empty space at most 21% of a card; 15 cold starts
-  with the main thread at most 453 ms, actions at most 349 ms).
+- Emulator QA round 21 passed on v1.104.0 (the four new mechanisms checked step by step in Chinese and English
+  against McMurry; 396 switches across nine mechanisms without a crash, and the label fallback runs without
+  crashing; empty space at most 21% of a card; 15 cold starts with the main thread at most 412 ms, actions at
+  most 333 ms).
   **Not yet tested on a headset.**
-- Known minor issues (QA round 20):
-  - q20-1: in step 6 of the Friedel-Crafts alkylation the H of HCl almost overlaps an H on the ring, so HCl
-    looks attached to the ring.
-  - q20-2: the hydride reduction opened from the acetaldehyde card shows butanal → 1-butanol (the textbook's
-    example).
+- Known minor issues (QA round 21):
+  - q21-1: in step 2 of the hydroboration the H being moved and the carbon's own H overlap into one ball.
+  - q21-2: in step 5 of the diene addition the carbon's H lies on the Br⁻ dashed line; in step 6 this H is
+    mostly hidden behind the carbon.
+  - q21-3: a few captions do not name every dashed line (hydroboration step 2, decarboxylation steps 2-4,
+    the benzyne ¹⁴C experiment).
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -122,7 +126,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.103.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.103.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.104.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -139,16 +143,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.103.0) 下载 `ElementSpace-v1.103.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0) 下载 `ElementSpace-v1.104.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.103.0.apk
+adb install -r ElementSpace-v1.104.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.103.0 通过模拟器 QA 第 20 轮（五个新机理每一步中英对照 McMurry 核过；连续切换约 310 步没有崩溃；卡片空白最大 21%；15 次冷启动主线程最大 453 ms，动作段最大 349 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 20 轮）：q20-1 傅–克烷基化第 6 步 HCl 的 H 和环上一个 H 几乎重合，看上去像连在环上；q20-2 乙醛卡上的氢负离子还原机理点开是丁醛 → 1-丁醇（教材的例子）；模型停放时卡片按钮可点性待真机确认。
+- v1.104.0 通过模拟器 QA 第 21 轮（四个新机理每一步中英对照 McMurry 核过；九个机理连续切换 396 次没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；15 次冷启动主线程最大 412 ms，动作段最大 333 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 21 轮）：q21-1 硼氢化第 2 步移走的 H 和碳自己的 H 叠成一个球；q21-2 二烯加成第 5 步碳的 H 落在 Br⁻ 的虚线上、第 6 步这个 H 被碳挡住大半；q21-3 几处虚线说明没说全（硼氢化第 2 步、脱羧第 2–4 步、苯炔 ¹⁴C 实验）；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
