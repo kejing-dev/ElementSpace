@@ -79,8 +79,8 @@ class CollideElementsTest {
         assertEquals(note, collideNote(elements.getValue("N"), elements.getValue("Si"), hit("N", "Si")))
         // Only under that answer, and only with nitrogen.
         assertEquals(null, collideNote(elements.getValue("Li"), elements.getValue("N"), hit("Li", "N")))
+        // (Carbon + phosphorus had no note until v1.102.0 gave phosphorus one; see below.)
         assertEquals(CollideResult.NoCommonReaction, hit("C", "P"))
-        assertEquals(null, collideNote(elements.getValue("C"), elements.getValue("P"), hit("C", "P")))
         // v1.101.0: hydrogen has a note of its own (OpenStax §18.5), under the same answer only.
         assertEquals(CollideResult.NoCommonReaction, hit("H", "Fe"))
         val hydrogen = collideNote(elements.getValue("Fe"), elements.getValue("H"), hit("H", "Fe"))!!
@@ -98,7 +98,8 @@ class CollideElementsTest {
         assertEquals(CollideResult.NoCommonReaction, hit("B", "Fe"))
         val boron = collideNote(elements.getValue("Fe"), elements.getValue("B"), hit("B", "Fe"))!!
         assertTrue(boron.text.zh.contains("几乎所有金属") && boron.text.en.contains("nearly all metals") && boron.source.en.contains("§18.3"))
-        assertEquals(boron, collideNote(elements.getValue("B"), elements.getValue("Si"), hit("B", "Si")))
+        // QA q18-1: that sentence is a general statement about metals, so the note says so and shows with a metal only.
+        assertTrue(boron.general)
         assertEquals(null, collideNote(elements.getValue("B"), elements.getValue("C"), hit("B", "C")))
         assertEquals(CollideResult.NoCommonReaction, hit("Si", "Fe"))
         val silicon = collideNote(elements.getValue("Si"), elements.getValue("Fe"), hit("Si", "Fe"))!!
@@ -106,6 +107,41 @@ class CollideElementsTest {
         assertEquals(silicon, collideNote(elements.getValue("P"), elements.getValue("Si"), hit("P", "Si")))
         assertEquals(null, collideNote(elements.getValue("Si"), elements.getValue("Mg"), hit("Si", "Mg")))
         assertEquals(hydrogen, collideNote(elements.getValue("Si"), elements.getValue("H"), hit("H", "Si")))
+        assertEquals(silicon, collideNote(elements.getValue("B"), elements.getValue("Si"), hit("B", "Si")))
+        assertTrue(!silicon.general && !hydrogen.general && !note.general)
+        if (hit("B", "Ge") == CollideResult.NoCommonReaction) {
+            val room = collideNote(elements.getValue("B"), elements.getValue("Ge"), hit("B", "Ge"))!!
+            assertTrue(!room.general && room.text.zh.contains("常温") && !room.text.zh.contains("几乎所有金属") && !room.text.en.contains("nearly all metals"))
+        }
+        // v1.102.0: phosphorus, arsenic, antimony and tellurium have notes of their own; carbon has one with a
+        // transition metal only. Same answer only, after nitrogen, hydrogen, boron and silicon.
+        fun note(a: String, b: String) = collideNote(elements.getValue(a), elements.getValue(b), hit(a, b))
+        assertEquals(CollideResult.NoCommonReaction, hit("P", "Fe"))
+        val phosphorus = note("Fe", "P")!!
+        assertTrue(phosphorus.text.zh.contains("活泼的非金属") && phosphorus.text.en.contains("active nonmetal") && phosphorus.source.en.contains("§18.8"))
+        assertEquals(phosphorus, note("P", "C"))
+        assertEquals(phosphorus, note("P", "As"))
+        assertEquals(silicon, note("P", "Si"))
+        assertEquals(null, note("P", "Cl"))
+        val arsenic = note("As", "Fe")!!
+        assertTrue(arsenic.text.zh.contains("砷化物") && arsenic.text.en.contains("arsenides") && arsenic.source.en.contains("§18.3"))
+        assertEquals(arsenic, note("Sb", "As"))
+        val antimony = note("Sb", "Fe")!!
+        assertTrue(antimony.text.zh.contains("Sb₂S₃") && antimony.text.en.contains("trihalides"))
+        assertEquals(antimony, note("Te", "Sb"))
+        assertEquals(null, note("Sb", "S"))
+        val tellurium = note("Te", "Fe")!!
+        assertTrue(tellurium.text.zh.contains("大多数元素") && tellurium.text.en.contains("most elements"))
+        assertEquals(tellurium, note("C", "Te"))
+        // QA q18-1: "combines directly with most elements" is a general statement too.
+        assertTrue(tellurium.general && !phosphorus.general && !arsenic.general && !antimony.general)
+        assertEquals(arsenic, note("B", "As"))
+        val carbon = note("C", "Fe")!!
+        assertTrue(carbon.text.zh.contains("还原剂") && carbon.text.en.contains("reducing agent") && carbon.source.en.contains("§19.1"))
+        assertEquals(carbon, note("Zn", "C"))
+        assertEquals(null, note("C", "Na"))
+        assertEquals(null, note("C", "W"))
+        assertEquals(hc, note("C", "H"))
     }
 
     @Test

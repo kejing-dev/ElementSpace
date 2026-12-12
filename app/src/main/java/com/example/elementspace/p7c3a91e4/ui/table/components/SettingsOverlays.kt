@@ -57,8 +57,9 @@ internal val titleBarPx = androidx.compose.runtime.mutableIntStateOf(0)
  *
  * A card that fits under the title bar is centred in that part of the window, so it does not lie half over the bar's
  * buttons (QA q17-5: centred in the whole window, 29 of the 30 English topic cards of v1.101.0 reached over them). A
- * taller card stands near the foot of the window and grows upward over the bar: it covers the bar rather than hide
- * text behind a scroll. See [cardTop].
+ * card gets no more height than the room under the bar (QA q18-5: seven English topic cards still reached over the
+ * bar's buttons): a longer one scrolls its text, and every card has a scrolling body with a "more below" line. Until
+ * the bar has been measured a card may be as tall as the window. See [cardTop].
  */
 @Composable
 internal fun Scrim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
@@ -73,8 +74,10 @@ internal fun Scrim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                 .background(Color.Black.copy(alpha = 0.35f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
     ) { measurables, constraints ->
-        val card = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val y = cardTop(constraints.maxHeight, bar, card.height, CARD_FOOT.roundToPx())
+        val foot = CARD_FOOT.roundToPx()
+        val room = constraints.maxHeight - bar - foot
+        val card = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = if (bar > 0 && room > 0) room else constraints.maxHeight))
+        val y = cardTop(constraints.maxHeight, bar, card.height, foot)
         layout(constraints.maxWidth, constraints.maxHeight) { card.place((constraints.maxWidth - card.width) / 2, y) }
     }
 }
@@ -196,6 +199,8 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
     val close = { onEvent(PeriodicTableEvent.CollideDismissed) }
     Scrim(onDismiss = close) {
         Card(width = 760.dp) {
+            // QA q18-1: a general statement of the book about one of the two is not "no common direct reaction".
+            val general = collideNote(outcome.a, outcome.b, outcome.result)?.general == true
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     "${outcome.a.symbol} ${outcome.a.name(language)}  +  ${outcome.b.symbol} ${outcome.b.name(language)}",
@@ -212,7 +217,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                         CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                         CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                         CollideVerdict.NO_EXPERIMENT -> Triple(R.string.collide_no_experiment, Color(0xFF5B6370), Color(0xFFECEEF1))
-                        CollideVerdict.UNKNOWN -> Triple(R.string.collide_unknown, Color(0xFF5B6370), Color(0xFFECEEF1))
+                        CollideVerdict.UNKNOWN -> Triple(if (general) R.string.collide_general else R.string.collide_unknown, Color(0xFF5B6370), Color(0xFFECEEF1))
                     }
                 Text(
                     str(label),
@@ -265,7 +270,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                 }
                 is CollideResult.NoExperiment -> Text(result.why.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                 CollideResult.NoCommonReaction -> {
-                    Text(str(R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
+                    Text(str(if (general) R.string.collide_general_line else R.string.collide_unknown_line), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                     collideNote(outcome.a, outcome.b, result)?.let { note ->
                         Text(note.text.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                         Text(str(R.string.rx_source, note.source.get(language)), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary)

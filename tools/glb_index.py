@@ -14,7 +14,9 @@ folder = Path(sys.argv[1])
 index = {}
 for path in sorted(folder.glob("*.glb")):
     scene = trimesh.load(path, force="scene")
-    lo, hi = scene.bounds
+    # The box of the triangles, not of every vertex in the file: a model with a part cut away (ptir, v1.102.0)
+    # keeps that part's vertices, and scene.bounds counts them.
+    lo, hi = scene.dump(concatenate=True).bounds
     size = hi - lo
     centre = (hi + lo) / 2
     tris = sum(len(g.faces) for g in scene.geometry.values())

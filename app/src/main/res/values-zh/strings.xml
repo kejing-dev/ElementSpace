@@ -224,6 +224,7 @@
     <string name="collide_not_directly">不直接反应</string>
     <string name="collide_no_experiment">没法做实验</string>
     <string name="collide_unknown">没有常见的直接反应</string>
+    <string name="collide_general">课本只有概括的说法</string>
     <string name="collide_why">为什么</string>
     <string name="collide_watch">看电子得失</string>
     <string name="collide_again">再碰一次</string>
@@ -250,6 +251,7 @@
     <string name="frontier_see_3d">看 3D：%1$s</string>
     <string name="collide_see">看%1$s的反应</string>
     <string name="collide_unknown_line">课本和常用资料里，这两种单质没有常见的直接反应。可以看看它们各自常见的反应。</string>
+    <string name="collide_general_line">课本没有单独讲这两种单质的反应，只有下面这句概括的话。可以看看它们各自常见的反应。</string>
     <string name="ion_remove">拿走一个电子</string>
     <string name="ion_add">加一个电子</string>
     <string name="guide">跟我学</string>

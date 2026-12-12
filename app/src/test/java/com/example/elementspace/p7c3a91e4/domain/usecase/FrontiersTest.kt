@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `a hundred and sixteen topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(116, Frontiers.ALL.size)
-        assertEquals(116, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `a hundred and seventeen topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(117, Frontiers.ALL.size)
+        assertEquals(117, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -29,8 +29,8 @@ class FrontiersTest {
         Frontiers.ALL.forEach { t -> assertTrue(t.id, t.elements.isNotEmpty() && t.elements.all { it in 1..118 } && t.elements.size == t.elements.toSet().size) }
         assertTrue(Frontiers.forElement(30).any { it.id == "mof" })
         assertTrue(Frontiers.forElement(6).size >= 5)
-        // An element with no topic (beryllium was the example until v1.98.0 gave it one, francium until v1.101.0).
-        assertTrue(Frontiers.forElement(109).isEmpty())
+        // No element is without a topic since v1.102.0 (beryllium was the example until v1.98.0, francium until v1.101.0, 109 until v1.102.0).
+        assertTrue(Frontiers.forElement(0).isEmpty() && Frontiers.forElement(119).isEmpty())
         assertEquals("perovskite", Frontiers.topic("perovskite")?.id)
         // v1.84.0: elements that had no topic before.
         listOf(90 to "nuclear_clock", 61 to "promethium", 97 to "berkelocene", 66 to "single_molecule_magnets").forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
@@ -48,13 +48,15 @@ class FrontiersTest {
         listOf(4 to "diberyllocene", 21 to "scandium_ferroelectric", 35 to "bromine_essential", 43 to "technetium_cyclotron", 45 to "rhodium_alkane_borylation")
             .forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         (1..56).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).isNotEmpty()) }
-        // v1.101.0, third batch: nine more; after it only 109, 110 and 111 have no topic (no abstracts to write from).
+        // v1.102.0: one topic for 109, 110 and 111 (two abstracts from the publisher's pages, one title).
+        listOf(109, 110, 111).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).any { it.id == "elements_109_to_111" }) }
+        // v1.101.0, third batch: nine more; after it only 109, 110 and 111 had no topic.
         listOf(
             87 to "francium_charge_radii", 95 to "americium_covalency", 100 to "fermium_charge_radii", 101 to "heavy_actinide_ionization",
             104 to "rutherfordium_fluoride", 105 to "dubnium_oxychloride", 107 to "bohrium_oxychloride",
             113 to "nihonium_moscovium_adsorption", 115 to "nihonium_moscovium_adsorption", 116 to "livermorium_titanium_beam",
         ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
-        assertEquals(listOf(109, 110, 111), (1..118).filter { Frontiers.forElement(it).isEmpty() })
+        assertEquals(emptyList<Int>(), (1..118).filter { Frontiers.forElement(it).isEmpty() })
         // v1.101.0, second batch: ten more; copernicium's topic names radon and flerovium as well, hassium's names curium (its target).
         listOf(
             81 to "thallium_topological_insulator", 84 to "polonium_simple_cubic", 91 to "protactinium_peroxo_cluster", 93 to "neptunium_organometallic",

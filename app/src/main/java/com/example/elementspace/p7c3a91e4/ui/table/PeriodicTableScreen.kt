@@ -90,8 +90,10 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
     // while a Volume stands in front of the table. The system dims the table then, and the Volume's model stands in
     // front of the card. The Volume in front is parked beside the table while the card is open and comes back when
     // the card is gone (QA q17-1; v1.100.0 closed it, and it did not come back); parked ones stay.
-    LaunchedEffect(state.overlayOpen) {
-        if (state.overlayOpen) {
+    // The settings menu drops from the title bar into the same place, behind the model (QA q18-2): it parks it too.
+    val parking = state.overlayOpen || state.languageMenuOpen
+    LaunchedEffect(parking) {
+        if (parking) {
             WindowPlacer.parkFront(navigator)
         } else {
             // A button of the card may be opening a model of its own: that one takes the front, and this is left alone.

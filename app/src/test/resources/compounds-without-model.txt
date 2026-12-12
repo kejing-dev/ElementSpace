@@ -3,14 +3,11 @@
 # sample GLB (assets/models/compounds) and take its line off. One key per line: the formula, or an alloy's English name.
 CaH2
 B2O3
-Na2O2
 KO2
 BaO2
 WO3
 HgO
 Ag2O
-MgCl2
-CaCl2
 FeCl2
 CuCl2
 ZnCl2
@@ -19,28 +16,16 @@ PbI2
 XeF6
 FeS
 Cu2S
-HgS
-Ag2S
-MoS2
 P4S3
 Mg3N2
-CaC2
 Fe3C
-B4C
 C3N4
-Steel and cast iron
-Brass
-Bronze
 Cupronickel
-Duralumin and aluminium bronze
-Stainless steel
-Iron–nickel alloys
 Manganese steel
 Sodium–potassium alloy
 Aluminium–lithium alloy
 Magnesium–aluminium alloy
 Titanium alloy
-NiTi
 TiFe
 Nb3Sn
 Niobium–titanium alloy
@@ -48,61 +33,36 @@ SmCo5
 Carat gold and rose gold
 Gold–silver alloy
 Sterling silver
-Solder
 Silver amalgam
 Sodium amalgam
-Platinum–iridium alloy
 Platinum–rhodium alloy
 Gallium–indium alloy
 Cobalt–chromium alloy
-Fusible alloy
-H2SiO3
-NaOH
 KOH
 LiOH
 Ba(OH)2
-Mg(OH)2
-Al(OH)3
 Fe(OH)2
 Fe(OH)3
 Cu(OH)2
 NH5O
-Na2CO3
 K2CO3
 BaCO3
 Na2SO4
-CuSO4
-FeSO4
 ZnSO4
 MgSO4
 Al2(SO4)3
 Na2SO3
 Na2S2O3
-KNO3
-NaNO2
-AgNO3
 Cu(NO3)2
 Pb(NO3)2
-N2H4O3
-NH4Cl
-NaClO
-Ca(ClO)2
-KClO3
 KClO4
-KIO3
-KMnO4
 K2MnO4
-K2Cr2O7
 K2CrO4
-PbCrO4
 Na2SiO3
 CaSiO3
-Ca3(PO4)2
 Na2B4O7
 NaAlO2
 Na3AlF6
 NaCN
 NaBH4
 LiAlH4
-C12H22O11
-C6H10O5

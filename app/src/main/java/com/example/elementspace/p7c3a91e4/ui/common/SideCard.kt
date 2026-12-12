@@ -204,6 +204,8 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
             color = ink,
             maxLines = 2,
         )
+        // QA q18-1: a general statement of the book about one of the two is not "no common direct reaction".
+        val general = collideNote(outcome.a, outcome.b, outcome.result)?.general == true
         val (label, tone, chip) =
             when (collideVerdict(outcome.result, outcome.compounds)) {
                 CollideVerdict.REACTS -> Triple(R.string.collide_yes, Color(0xFF1F9D55), Color(0xFFE3F6EA))
@@ -212,7 +214,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                 CollideVerdict.ALLOY -> Triple(R.string.collide_alloy, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                 CollideVerdict.NOT_DIRECTLY -> Triple(R.string.collide_not_directly, Color(0xFF2F6FB0), Color(0xFFE4EEF9))
                 CollideVerdict.NO_EXPERIMENT -> Triple(R.string.collide_no_experiment, soft, Color(0xFFE2E5EA))
-                CollideVerdict.UNKNOWN -> Triple(R.string.collide_unknown, soft, Color(0xFFE2E5EA))
+                CollideVerdict.UNKNOWN -> Triple(if (general) R.string.collide_general else R.string.collide_unknown, soft, Color(0xFFE2E5EA))
             }
         Text(
             str(label),
@@ -229,7 +231,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                     is CollideResult.NoReaction -> collideWhy(result, outcome.compounds).get(language)
                     is CollideResult.NoExperiment -> result.why.get(language)
                     is CollideResult.ReactsByRule -> result.why.get(language)
-                    CollideResult.NoCommonReaction -> str(R.string.collide_unknown_line)
+                    CollideResult.NoCommonReaction -> str(if (general) R.string.collide_general_line else R.string.collide_unknown_line)
                 }
             if (outcome.result is CollideResult.Reacts || outcome.result is CollideResult.NoReaction || outcome.result is CollideResult.ReactsByRule) Text(str(R.string.collide_why), style = PicoTheme.typography.titleMedium, color = soft)
             Text(why, style = PicoTheme.typography.bodyLargeMultiline, color = ink)

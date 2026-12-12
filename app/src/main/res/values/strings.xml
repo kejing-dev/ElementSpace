@@ -224,6 +224,7 @@
     <string name="collide_not_directly">No direct reaction</string>
     <string name="collide_no_experiment">No experiment possible</string>
     <string name="collide_unknown">No common direct reaction</string>
+    <string name="collide_general">Only a general statement</string>
     <string name="collide_why">Why</string>
     <string name="collide_watch">Watch the electrons</string>
     <string name="collide_again">Try another pair</string>
@@ -250,6 +251,7 @@
     <string name="frontier_see_3d">See in 3D: %1$s</string>
     <string name="collide_see">%1$s reactions</string>
     <string name="collide_unknown_line">Textbooks and the usual references list no common direct reaction between these two elements. See what each of them commonly reacts with.</string>
+    <string name="collide_general_line">The textbook gives no reaction for these two elements as a pair, only the general statement below. See what each of them commonly reacts with.</string>
     <string name="ion_remove">Remove an electron</string>
     <string name="ion_add">Add an electron</string>
     <string name="guide">Learn</string>

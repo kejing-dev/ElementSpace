@@ -53,12 +53,22 @@ fun collideVerdict(result: CollideResult, compounds: List<Compound>): CollideVer
     }
 
 /** A sentence with its source, shown under "no common direct reaction" where a book says why (v1.100.0). */
-data class CollideNote(val text: L10n, val source: L10n)
+data class CollideNote(val text: L10n, val source: L10n, val general: Boolean = false)
+
+private val METALS =
+    setOf(ElementCategory.ALKALI_METAL, ElementCategory.ALKALINE_EARTH, ElementCategory.TRANSITION_METAL, ElementCategory.POST_TRANSITION, ElementCategory.LANTHANIDE, ElementCategory.ACTINIDE)
 
 /**
  * Nitrogen or hydrogen with a partner it has no common direct reaction with: how that element behaves (nitrogen: why it
  * reacts so little; hydrogen, v1.101.0: what it does react with when heated; boron and silicon, v1.101.0: what §18.3
- * says of the element, which names no metal and so gives no pair a rule). Null for every other answer.
+ * says of the element, which names no metal and so gives no pair a rule; phosphorus, arsenic, antimony and tellurium,
+ * v1.102.0: what §18.8, §18.4 and §18.3 say of the element; carbon with a transition metal, v1.102.0: §19.1 on carbon
+ * as the reducing agent for d-block ions). Null for every other answer.
+ *
+ * [CollideNote.general] (QA q18-1): the book says in general terms that the element reacts with elements like the
+ * partner ("nearly all metals", "most elements") without naming the pair. The card then says "only a general
+ * statement" instead of "no common direct reaction", which the sentence would contradict. Boron's sentence about
+ * metals shows with a metal only; with another partner the partner's own note shows, or boron at room temperature.
  */
 fun collideNote(a: Element, b: Element, result: CollideResult): CollideNote? =
     when {
@@ -66,8 +76,15 @@ fun collideNote(a: Element, b: Element, result: CollideResult): CollideNote? =
         a.symbol == "N" || b.symbol == "N" -> listOf(a, b).firstOrNull { it.category == ElementCategory.ALKALI_METAL }?.let { alkaliNitrogenNote(it) } ?: NITROGEN_NOTE
         setOf(a.symbol, b.symbol) == setOf("H", "C") -> HYDROGEN_CARBON_NOTE
         a.symbol == "H" || b.symbol == "H" -> HYDROGEN_NOTE
-        a.symbol == "B" || b.symbol == "B" -> BORON_NOTE
+        (a.symbol == "B" && b.category in METALS) || (b.symbol == "B" && a.category in METALS) -> BORON_NOTE
         a.symbol == "Si" || b.symbol == "Si" -> SILICON_NOTE
+        a.symbol == "P" || b.symbol == "P" -> PHOSPHORUS_NOTE
+        a.symbol == "As" || b.symbol == "As" -> ARSENIC_NOTE
+        a.symbol == "Sb" || b.symbol == "Sb" -> ANTIMONY_NOTE
+        a.symbol == "Te" || b.symbol == "Te" -> TELLURIUM_NOTE
+        (a.symbol == "C" && b.category == ElementCategory.TRANSITION_METAL) ||
+            (b.symbol == "C" && a.category == ElementCategory.TRANSITION_METAL) -> CARBON_METAL_NOTE
+        a.symbol == "B" || b.symbol == "B" -> BORON_ROOM_NOTE
         else -> null
     }
 
@@ -109,6 +126,17 @@ private val BORON_NOTE =
             "Elemental boron is chemically inert at room temperature, reacting only with fluorine and oxygen. At higher temperatures it reacts with all nonmetals except tellurium and the noble gases, and with nearly all metals; the book does not list which metals.",
         ),
         OPENSTAX_METALLOIDS,
+        general = true,
+    )
+
+/** Boron with a partner that is neither a metal nor has a note of its own (QA q18-1): the first sentence only. */
+private val BORON_ROOM_NOTE =
+    CollideNote(
+        L10n(
+            "单质硼在常温下很不活泼，只和氟、氧反应。",
+            "Elemental boron is chemically inert at room temperature, reacting only with fluorine and oxygen.",
+        ),
+        OPENSTAX_METALLOIDS,
     )
 
 private val SILICON_NOTE =
@@ -132,6 +160,59 @@ private fun alkaliNitrogenNote(metal: Element): CollideNote =
             "The book says that some active metals (such as the alkali metals and the alkaline earth metals) can reduce nitrogen to form metal nitrides. The same section says that nitrogen is very unreactive because of the very strong triple bond between its two atoms: at room temperature its only common reactions are with lithium, giving Li₃N, with certain transition metal complexes, and with hydrogen or oxygen in nitrogen-fixing bacteria. The section gives no equation for ${metal.nameEn.lowercase()} and nitrogen.",
         ),
         NITROGEN_NOTE.source,
+    )
+
+private val PHOSPHORUS_NOTE =
+    CollideNote(
+        L10n(
+            "磷是活泼的非金属。它能和卤素直接反应，生成三卤化物 PX₃ 和五卤化物 PX₅。白磷是最活泼的同素异形体，在空气中会自燃；红磷的活泼性低得多。",
+            "Phosphorus is an active nonmetal. It reacts directly with the halogens, forming trihalides, PX₃, and pentahalides, PX₅. White phosphorus is the most reactive allotrope and bursts into flame in air; red phosphorus is much less reactive.",
+        ),
+        L10n(
+            "OpenStax《Chemistry 2e》第 18.8 节「Occurrence, Preparation, and Properties of Phosphorus」和第 18.4 节「Structure and General Properties of the Nonmetals」",
+            "OpenStax, Chemistry 2e, §18.8 (Occurrence, Preparation, and Properties of Phosphorus) and §18.4 (Structure and General Properties of the Nonmetals)",
+        ),
+    )
+
+private val ARSENIC_NOTE =
+    CollideNote(
+        L10n(
+            "砷和锑在化合物里通常显 +3 或 +5 价；砷还能形成 −3 价的砷化物。这两种元素在干燥空气里只是略微失去光泽，受热时容易被氧化。",
+            "Arsenic and antimony generally form compounds in which they show an oxidation state of +3 or +5; arsenic can also form arsenides, with an oxidation state of −3. Both elements tarnish only slightly in dry air but readily oxidize when warmed.",
+        ),
+        OPENSTAX_METALLOIDS,
+    )
+
+private val ANTIMONY_NOTE =
+    CollideNote(
+        L10n(
+            "锑在干燥空气里只是略微失去光泽，受热时容易被氧化。它容易和氟、氯、溴、碘反应生成三卤化物，氟或氯过量时生成五卤化物 SbF₅、SbCl₅；和硫共热时生成 Sb₂S₃ 或 Sb₂S₅。",
+            "Antimony tarnishes only slightly in dry air but readily oxidizes when warmed. It reacts readily with fluorine, chlorine, bromine or iodine, yielding trihalides, or the pentahalides SbF₅ and SbCl₅ with excess fluorine or chlorine; heated with sulfur it forms Sb₂S₃ or Sb₂S₅.",
+        ),
+        OPENSTAX_METALLOIDS,
+    )
+
+private val TELLURIUM_NOTE =
+    CollideNote(
+        L10n(
+            "碲能和大多数元素直接化合；课本没有列出是哪些元素。最稳定的碲化合物是碲化物（Te²⁻ 和活泼金属、镧系元素形成的盐），以及碲和氧、氟、氯的化合物。",
+            "Tellurium combines directly with most elements; the book does not list them. Its most stable compounds are the tellurides (salts of Te²⁻ formed with active metals and lanthanides) and its compounds with oxygen, fluorine and chlorine.",
+        ),
+        OPENSTAX_METALLOIDS,
+        general = true,
+    )
+
+/** Carbon with a transition metal: what the book says carbon does to the ions of these metals, not a reaction of the pair. */
+private val CARBON_METAL_NOTE =
+    CollideNote(
+        L10n(
+            "课本讲的是碳和这类金属的化合物：把 d 区元素的离子还原成单质一般不难，多数情况下碳就是足够强的还原剂。炼铁很长时间用木炭做还原剂，大约 1620 年起改用焦炭。",
+            "What the book describes is carbon and the compounds of these metals: in general it is not difficult to reduce ions of the d-block elements to the free element, and carbon is a sufficiently strong reducing agent in most cases. Iron was long made with charcoal as the reducing agent, and with coke from about 1620.",
+        ),
+        L10n(
+            "OpenStax《Chemistry 2e》第 19.1 节「Occurrence, Preparation, and Properties of Transition Metals and Their Compounds」",
+            "OpenStax, Chemistry 2e, §19.1 (Occurrence, Preparation, and Properties of Transition Metals and Their Compounds)",
+        ),
     )
 
 private val NITROGEN_NOTE =

@@ -6,9 +6,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.Paper
 
 /**
- * 前沿 (v1.21.0; 116 topics since v1.101.0): topics from current chemistry and materials research. Facts are limited to what
+ * 前沿 (v1.21.0; 117 topics since v1.102.0): topics from current chemistry and materials research. Facts are limited to what
  * the cited papers and the Nobel Committee's announcements say; every DOI was resolved against Crossref
- * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0, the five of v1.98.0, the eight of v1.100.0 and the twenty-eight of v1.101.0 on 2026-12-11). The sixty of v1.91.0, v1.92.0, v1.95.0, v1.98.0, v1.100.0 and v1.101.0 say only what the abstract of their paper says, as read in PubMed or Crossref. Numbers that keep moving (record
+ * (title, authors, journal, volume, pages, year) on 2026-12-04 (the eight topics of v1.45.0 on 2026-12-06, the seven of v1.55.0 and the six of v1.65.0 on 2026-12-07, the seven of v1.84.0 on 2026-12-09, the three of v1.91.0, the seven of v1.92.0, the nine of v1.95.0, the five of v1.98.0, the eight of v1.100.0, the twenty-eight of v1.101.0 and the one of v1.102.0 on 2026-12-11). The sixty of v1.91.0, v1.92.0, v1.95.0, v1.98.0, v1.100.0 and v1.101.0 say only what the abstract of their paper says, as read in PubMed or Crossref. The one of v1.102.0 (elements 109 to 111) says only what two abstracts on the publisher's pages and the title of its third paper say. Numbers that keep moving (record
  * efficiencies) are given as "more than" a value that had been certified by then.
  */
 object Frontiers {
@@ -1871,7 +1871,7 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "hafnia_ferroelectric",
-                title = L10n("氧化铪薄膜：掺一点 SiO₂ 就出现铁电性", "Hafnium oxide thin films: ferroelectric with a little SiO₂"),
+                title = L10n("氧化铪薄膜：掺 SiO₂ 的薄膜里能形成有铁电行为的晶相", "Hafnium oxide thin films: SiO₂-doped films can form crystalline phases with ferroelectric behaviour"),
                 tagline = L10n("掺一点 SiO₂ 的 10 nm 氧化铪薄膜，被封盖着结晶时得到一种正交相，测量暗示它是铁电的。", "A 10 nm hafnium oxide film with a little SiO₂, crystallised under a cap, gives an orthorhombic phase that the measurements suggest is ferroelectric."),
                 prize = null,
                 what = L10n(
@@ -2166,7 +2166,7 @@ object Frontiers {
                 ),
                 why = L10n(
                     "这个数值比金刚石的体模量略低，但 OsB₂ 的晶体结构各向异性，沿正交晶系 c 方向的轴向压缩率比金刚石的还小。OsB₂ 还能划伤蓝宝石窗口，说明它的硬度超过 2000 kg/mm²。",
-                    "This is slightly less than the bulk modulus of diamond, but because the crystal structure of OsB₂ is anisotropic, the compressibility along the orthorhombic c direction is less than the axis compressibility of diamond. OsB₂ also scratches a sapphire window, which shows that its hardness exceeds 2000 kg/mm².",
+                    "This is slightly less than the bulk modulus of diamond, but because the crystal structure of OsB₂ is anisotropic, the compressibility along the orthorhombic c direction is less than the axis compressibility of diamond. OsB₂ also scratches a sapphire window, indicating that its hardness exceeds 2000 kg/mm².",
                 ),
                 open = L10n(
                     "摘要里的硬度只是一个下限，是由划伤蓝宝石得出的，没有压痕硬度的数值。之后的进展不在这篇论文里，这里不写。",
@@ -2209,7 +2209,7 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "radium_monofluoride",
-                title = L10n("一氟化镭：给只存在几十毫秒的放射性分子测光谱", "Radium monofluoride: spectroscopy of radioactive molecules that last tens of milliseconds"),
+                title = L10n("一氟化镭：一种能测寿命只有几十毫秒的放射性分子的方法", "Radium monofluoride: an approach that can measure radioactive molecules lasting only tens of milliseconds"),
                 tagline = L10n("在 CERN 的 ISOLDE 装置上测到了 RaF 分子能量较低的电子态。", "Low-lying electronic states of RaF molecules were measured at the ISOLDE facility at CERN."),
                 prize = null,
                 what = L10n(
@@ -2574,7 +2574,7 @@ object Frontiers {
             FrontierTopic(
                 id = "fermium_charge_radii",
                 title = L10n("镄的原子核有多大：沿同位素链的激光光谱", "How big a fermium nucleus is: laser spectroscopy along the isotopic chain"),
-                tagline = L10n("镄和锘的核电荷半径变化平滑，提示壳效应对大小的影响减弱了。", "The nuclear charge radii of fermium and nobelium change smoothly, which suggests that shell effects matter less for the size."),
+                tagline = L10n("多种核模型的预言彼此一致，提示和较轻的核相比，壳效应对核大小的影响减弱了。", "The consistency of the nuclear models' predictions suggests that shell effects matter less for the size than in lighter nuclei."),
                 prize = null,
                 what = L10n(
                     "原子核的壳层结构决定了质子数在 100 上下及以上的最重核素的稳定性和存在的极限；壳效应也影响原子核的大小和形状。但是，把最重的天然核素和人工产生的超重元素连起来的重锕系元素，电荷半径和核矩的实验信息很少。2024 年发表的这项工作沿镄（100 号）的同位素链做了激光光谱测量，并把锘（102 号）同位素链的数据扩展到一个关键区域。作者用多种产生方案和不同的先进技术测定原子跃迁的同位素位移，再从中得出原子核均方电荷半径的变化。",
@@ -2703,7 +2703,7 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "nihonium_moscovium_adsorption",
-                title = L10n("鿭和镆的化学：比铊、铋更难吸附，比鿔、𫓧更活泼", "The chemistry of nihonium and moscovium: weaker adsorption than thallium and bismuth, more reactive than copernicium and flerovium"),
+                title = L10n("鿭和镆的化学：各自比同族的铊、铋更难吸附，比相邻的鿔、𫓧更活泼", "The chemistry of nihonium and moscovium: each adsorbs more weakly than its homologue (thallium, bismuth) and is more reactive than its neighbour (copernicium, flerovium)"),
                 tagline = L10n("气–固色谱首次测定了 113 号和 115 号元素在氧化硅表面上的吸附焓。", "Gas–solid chromatography gives the first adsorption enthalpies of elements 113 and 115 on a silicon oxide surface."),
                 prize = null,
                 what = L10n(
@@ -2750,6 +2750,40 @@ object Frontiers {
                         Paper(
                             "Gates, Orford, Rudolph, Appleton et al.",
                             "Toward the Discovery of New Elements: Production of Livermorium (Z = 116) with 50Ti", "Phys. Rev. Lett. 133, 172502", 2024, "10.1103/PhysRevLett.133.172502",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "elements_109_to_111",
+                title = L10n("109、110、111 号元素：靠 α 衰变链认出来的几个原子核", "Elements 109, 110 and 111: a few nuclei identified by their α-decay chains"),
+                tagline = L10n("111 号元素只观察到 3 个原子核，²⁶⁹110 只有一条衰变链。", "Element 111 was observed as three nuclei, and ²⁶⁹110 as a single decay chain."),
+                prize = null,
+                what = L10n(
+                    "1995 年发表的两篇论文报道了 110 号和 111 号元素（𫟼和𬬭）的原子核。在寻找 110 号元素的实验里，作者先精确测量了 ⁵⁰Ti + ²⁰⁸Pb 和 ⁵⁸Fe + ²⁰⁸Pb 两个聚变反应的激发函数，用来确定产生这些重元素的最佳束流能量；由此得出，用 ⁶²Ni + ²⁰⁸Pb → ²⁶⁹110 + 1n 产生 ²⁶⁹110 时，复合核的最佳激发能是 12.3 MeV。在对应的 311 MeV 束流能量下，他们观察到一条由 4 次相继的 α 衰变组成的衰变链，可以明确归属于 ²⁶⁹110。111 号元素是在德国达姆施塔特 GSI 的 SHIP 上产生并明确鉴定的：用 318 MeV 和 320 MeV 的 ⁶⁴Ni 照射 ²⁰⁹Bi 靶，观察到 3 个 ²⁷²111 原子核。更早的一篇 1982 年的论文，标题说的是在 ⁵⁸Fe 照射 ²⁰⁹Bi 的反应里观察到一次关联的 α 衰变，标题把它写作 ²⁶⁷109（109 号元素，鿏）。",
+                    "Two papers published in 1995 report nuclei of elements 110 and 111 (darmstadtium and roentgenium). In the experiment carried out to identify element 110, the authors first measured with high precision the excitation functions of the fusion reactions ⁵⁰Ti + ²⁰⁸Pb and ⁵⁸Fe + ²⁰⁸Pb to find the optimum projectile energies for producing these heavy elements; from these data the optimum excitation energy of the compound nucleus for making ²⁶⁹110 in the reaction ⁶²Ni + ²⁰⁸Pb → ²⁶⁹110 + 1n is 12.3 MeV. At the corresponding beam energy of 311 MeV they observed a decay chain of four subsequent α decays that can be unambiguously assigned to ²⁶⁹110. Element 111 was produced and unambiguously identified at SHIP, GSI Darmstadt, Germany: three nuclei of ²⁷²111 were observed when ²⁰⁹Bi targets were irradiated with ⁶⁴Ni projectiles of 318 MeV and 320 MeV. An earlier paper, of 1982, has as its title the observation of one correlated α decay in the reaction of ⁵⁸Fe on ²⁰⁹Bi, which the title writes as ²⁶⁷109 (element 109, meitnerium).",
+                ),
+                why = L10n(
+                    "²⁶⁹110 的归属依据是延迟的 α–α 符合，并用到了此前实验里精确测得的 108 号到 102 号元素子体同位素的衰变数据。它的半衰期是 270 μs（+1300 / −120），放出 11.132 ± 0.020 MeV 的 α 粒子，产生截面是 3.3 pb（+6.2 / −2.7）。²⁷²111 在两个能量下的截面是 1.7 pb（+3.3 / −1.4）和 3.5 pb（+4.6 / −2.3）；这些原子核经 α 衰变变成 109 号和 107 号元素当时最重的新同位素（质量数 268 和 264），衰变链一直跟踪到已知的 ²⁶⁰105 和 ²⁵⁶Lr。",
+                    "The assignment of ²⁶⁹110 rests on delayed α–α coincidences and uses the accurately measured decay data of the daughter isotopes of elements 108 to 102 from the earlier experiments. The isotope decays with a half-life of 270 μs (+1300 / −120) by emitting α particles of 11.132 ± 0.020 MeV, and its production cross-section is 3.3 pb (+6.2 / −2.7). For ²⁷²111 the cross-sections at the two energies are 1.7 pb (+3.3 / −1.4) and 3.5 pb (+4.6 / −2.3); the nuclei decay by α emission into new isotopes of elements 109 and 107, the heaviest known at the time (mass numbers 268 and 264), and the decay chains were followed down to the known nuclei ²⁶⁰105 and ²⁵⁶Lr.",
+                ),
+                open = L10n(
+                    "两篇摘要只讲原子核的产生和衰变，没有涉及这三个元素的化学性质。1982 年那篇论文在出版社网页上没有摘要，这里只用了它的标题。之后的进展不在这些论文里，这里不写。",
+                    "The two abstracts deal only with how the nuclei are made and how they decay, and say nothing about the chemistry of the three elements. The 1982 paper has no abstract on the publisher's page, so only its title is used here. What has happened since is not in these papers and is not told here.",
+                ),
+                elements = listOf(109, 110, 111, 83, 82, 28, 26),
+                papers =
+                    listOf(
+                        Paper(
+                            "Hofmann, Ninov, Heßberger, Armbruster et al.",
+                            "The new element 111", "Z. Phys. A 350, 281–282", 1995, "10.1007/BF01291182",
+                        ),
+                        Paper(
+                            "Hofmann, Ninov, Heßberger, Armbruster et al.",
+                            "Production and decay of ²⁶⁹110", "Z. Phys. A 350, 277–280", 1995, "10.1007/BF01291181",
+                        ),
+                        Paper(
+                            "Münzenberg, Armbruster, Heßberger, Hofmann et al.",
+                            "Observation of one correlated α-decay in the reaction ⁵⁸Fe on ²⁰⁹Bi → ²⁶⁷109", "Z. Phys. A 309, 89–90", 1982, "10.1007/BF01420157",
                         ),
                     ),
             ),
