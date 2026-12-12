@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.85.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.85.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.100.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.100.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -25,6 +25,10 @@ Current release: **v1.85.0** ([release notes](https://github.com/kejing-dev/Elem
 | YBa₂Cu₃O₇ unit cell (new in v1.77) | Pentacene, one of 15 ring molecules (new in v1.78) |
 | ![Capsaicin](docs/screenshots/capsaicin.jpg) | ![Gold cyanidation](docs/screenshots/gold-cyanidation.jpg) |
 | Capsaicin with its groups labelled (new in v1.79) | Gold cyanidation, step 3 (new in v1.83) |
+| ![Grignard mechanism](docs/screenshots/mechanism-grignard.jpg) | ![Frontier: SmI2 ammonia](docs/screenshots/frontier-smi2.jpg) |
+| Grignard addition, step 1 (new in v1.89) | Frontier topic: SmI₂ and a molybdenum catalyst make ammonia (new in v1.100) |
+| ![Collide by rule](docs/screenshots/collide-rule.jpg) | ![Electron cloud](docs/screenshots/electron-cloud.jpg) |
+| Collide C + Cl: no direct reaction, with the textbook section (v1.100) | Carbon's 2p electron cloud, card tabs in two rows (v1.99) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -36,9 +40,11 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Reactions**: common reactions for every element, balanced and shown step by step:
   electrons moving, bonds breaking and forming, conditions (ignite, heat, light) drawn in 3D,
   each with its textbook source.
-- **Organic mechanisms**: esterification, aldol, nitration, additions and more, drawn bond by bond.
+- **Organic mechanisms**: 19 of them (esterification, aldol, nitration, additions, E1, imine formation,
+  Grignard addition, conjugate addition ...), drawn bond by bond.
 - **Collide**: pick two or three elements from the table and learn whether they react, why,
-  and what forms; open its molecule, unit cell or a real-world sample.
+  and what forms; open its molecule, unit cell or a real-world sample. Pairs without a library
+  equation are answered by the textbook's family rule (176 pairs), quoting the section it is from.
 - **Molecules and crystals**: organic and inorganic molecules as ball-and-stick or
   space-filling models (bond lengths and angles with sources), 27 coordination complexes (aqua ions, ammines,
   cyanides, chloro and fluoro complexes, ferrioxalate ...) with metal–ligand distances measured in crystals,
@@ -47,8 +53,8 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Everyday things**: 64 objects as textured 3D models.
 - **Lab bench**: 42 experiments (flame tests, cells, electrolysis, silver mirror, titration)
   with flames, bubbles, precipitates and sound (CC0 recordings).
-- **Frontier**: 56 research topics with their papers; 21 of them open the 3D model of what they are about
-  (YBa₂Cu₃O₇, LiFePO₄, pentacene, the DNA bases and more).
+- **Frontier**: 88 research topics, each written from its paper's abstract; some open the 3D model of what
+  they are about (YBa₂Cu₃O₇, LiFePO₄, pentacene, the DNA bases and more). An atom's card lists its topics.
 - **Learn step by step**: short guided paths; content depth Intro / School / University.
 - Settings: language (Chinese / English), how to use, exit app. Fully offline, no account.
 
@@ -57,13 +63,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.85.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.85.0). It is the
+Download `ElementSpace-v1.100.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.100.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.85.0.apk
+adb install -r ElementSpace-v1.100.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -80,14 +86,15 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 14 passed on v1.85.0 (element letters in 11 large reactions measured at
-  0.64° or more, long group labels checked in Chinese and English, 242 screenshots checked for
-  empty space, 30 cold starts with the longest at 690 ms, other actions at most 308 ms, no ANR
-  or crash). **Not yet tested on a headset.**
-- Known minor issues: on [CoCl₄]²⁻ the Chinese label "Cl→Co" sits under the gold highlight of a
-  Cl atom; in the [Ni(NH₃)₆]Cl₂ and Prussian-blue reactions the counter-ions land among the ligands and look bonded;
-  letters overlap at the back of the Al₄C₃ cell; the slowest cold start (690 ms) is close to the
-  700 ms limit.
+- Emulator QA round 17 passed on v1.100.0 (opened tiles checked under every card in Chinese and English,
+  8 new frontier topics and 31 collide pairs read against their sources, empty space at most 25% of a card,
+  24 gated cold starts with the longest at 423 ms, other actions at most 311 ms, no ANR or crash).
+  **Not yet tested on a headset.**
+- Known minor issues (QA round 17): with a model in front of you, opening a card closes that model and it
+  does not come back (to be checked on a headset); O + Br is labelled "No reaction" while its reason says
+  "no direct reaction"; two frontier wordings (hafnium oxide, gadolinium) are stronger than their abstracts;
+  "they combine" for Na / K + N is open to doubt; in the Al₄C₃ cell two letters still touch, the last step of
+  an Sb reaction touches the side card, and long English frontier cards cover the top bar.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -106,33 +113,33 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.85.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.85.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.100.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.100.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
 - **看原子**：壳层、原子核、电子云、单个 s / p / d / f 轨道（相位、节面、坐标轴）、同素异形体；一点就拿走或加上一个电子，变成离子。
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
-- **有机反应机理**：酯化、羟醛缩合、硝化、加成等，逐键画出。
-- **碰一碰**：在周期表里选两三种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物。
+- **有机反应机理**：19 个（酯化、羟醛缩合、硝化、加成、E1 消除、亚胺生成、格氏加成、共轭加成等），逐键画出。
+- **碰一碰**：在周期表里选两三种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物。库里没有方程式的，按教材里的族规律回答（176 对），并写出处。
 - **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
 - **生活里的它**：64 样常见物品的 3D 模型，带贴图。
 - **实验台**：42 个实验（焰色、原电池、电解、银镜、酸碱滴定等），有火焰、气泡、沉淀和声音（CC0 录音）。
-- **前沿**：56 个研究专题，附论文；其中 21 个能直接打开所讲物质的 3D 模型（钇钡铜氧、磷酸铁锂、并五苯、DNA 碱基等）。
+- **前沿**：88 个研究专题，每篇按论文摘要写、附出处；不少能直接打开所讲物质的 3D 模型（钇钡铜氧、磷酸铁锂、并五苯、DNA 碱基等）；原子卡上有「前沿」页。
 - **跟我学**：短路线；内容分入门 / 中学 / 大学三档。
 - 设置里有语言（中文 / 英文）、怎么操作、退出应用；全部本机运行，不联网、不需要账号。
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.85.0) 下载 `ElementSpace-v1.85.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.100.0) 下载 `ElementSpace-v1.100.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.85.0.apk
+adb install -r ElementSpace-v1.100.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.85.0 通过模拟器 QA 第 14 轮（11 条大反应的元素字母实测都 ≥ 0.64°，中英长标签逐个看过，242 张截图查空白，冷启动 30 次最大 690 ms，其余动作最大 308 ms，0 ANR / 崩溃）。**还没在头显上验证。**
-- 已知小问题：[CoCl₄]²⁻ 的中文标签「配位键 Cl→Co」被 Cl 的金色高亮光晕压住；[Ni(NH₃)₆]Cl₂ 和普鲁士蓝两条反应里的外界离子落在配体之间，看着像配位；Al₄C₃ 晶胞后排字母叠在一起；最慢一次冷启动 690 ms，离 700 ms 线很近。
+- v1.100.0 通过模拟器 QA 第 17 轮（中英、两种着色下逐张卡片查打开过的格子，8 个新前沿专题和 31 对碰一碰逐条对照出处，卡片空白最大 25%，24 次门控冷启动最大 423 ms，其余动作最大 311 ms，0 ANR / 崩溃）。**还没在头显上验证。**
+- 已知小问题（QA 第 17 轮）：模型在正前方时打开卡片会关掉模型且不回来（待真机确认）；氧 + 溴标「不反应」，和理由「不直接反应」不一致；氧化铪 / 钆两处措辞比论文摘要强；钠 / 钾 + 氮「会化合」存疑；Al₄C₃ 中段字母挨着、锑反应第 4 步贴侧卡边、英文长前沿卡盖住顶栏。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
