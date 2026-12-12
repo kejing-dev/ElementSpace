@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.util.Log
 import com.example.elementspace.p7c3a91e4.domain.model.Vec3
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
@@ -17,6 +18,7 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import kotlinx.coroutines.CancellationException
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -66,13 +68,23 @@ class SceneLabels {
         preparePlane()
         if (text to style !in materials) {
             // Drawing the text, its texture and its material in one go on a build thread (v1.27.0).
+            // The system can refuse a texture ("INVALID_INSTANCE, System error when request Texture": once on the
+            // emulator, v1.103.0, and the app died). Nothing is kept then; [label] makes the material itself and
+            // asks for the texture again a few frames later.
             val made =
-                SceneBuilds.resource {
-                    val bitmap = bitmap(text, style)
-                    val material = UnlitMaterial.create(BlendingMode.TRANSPARENT)
-                    material.setBaseColor(Color4(1f, 1f, 1f, 1f))
-                    material.setBaseColorTexture(TextureResource(bitmap))
-                    material to bitmap.width.toFloat() / bitmap.height
+                try {
+                    SceneBuilds.resource {
+                        val bitmap = bitmap(text, style)
+                        val material = UnlitMaterial.create(BlendingMode.TRANSPARENT)
+                        material.setBaseColor(Color4(1f, 1f, 1f, 1f))
+                        material.setBaseColorTexture(TextureResource(bitmap))
+                        material to bitmap.width.toFloat() / bitmap.height
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(LOG_TAG, "no texture ahead of time for the label \"$text\": ${e.message}")
+                    return
                 }
             if (text to style !in materials) materials[text to style] = made
         }
@@ -108,6 +120,7 @@ class SceneLabels {
         // build thread a few frames later (v1.29.0), so a scene with many labels does not hold the main thread.
         val material = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(1f, 1f, 1f, 0f)) }
         SceneBuilds.later {
+            // A refused texture ends this block only ([SceneBuilds.later] logs it): the label stays see-through.
             val texture = SceneBuilds.resource { TextureResource(bitmap) }
             if (!SdkState.alive(material)) {
                 runCatching { texture.close() }
@@ -120,6 +133,8 @@ class SceneLabels {
     }
 
     companion object {
+        private const val LOG_TAG = "ElementSpaceLabels"
+
         /**
          * Rotation from the engine's plane to one facing +Z, the viewer in front of the Volume.
          * `createPlane` already makes an XY plane facing +Z (emulator, v1.3.0: a quarter turn about x

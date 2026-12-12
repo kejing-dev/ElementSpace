@@ -72,6 +72,8 @@ object ElementColors {
         "C" to Color(0xFF4A4F58), // design-style: fixed-sample-color model/C
         "N" to Color(0xFF4F7BEA), // design-style: fixed-sample-color model/N
         "Mg" to Color(0xFF6FCF6A), // design-style: fixed-sample-color model/Mg
+        // v1.103.0, for AlCl3 in the Friedel–Crafts mechanism: the category colour was a green next to Cl green.
+        "Al" to Color(0xFFBFA6A6), // design-style: fixed-sample-color model/Al (grey-pink, CPK convention)
         "Br" to Color(0xFFA0412A), // design-style: fixed-sample-color model/Br (dark red-brown, M2 sample)
         "F" to Color(0xFFB7E56B), // design-style: fixed-sample-color model/F (pale yellow-green, CPK convention)
         "P" to Color(0xFFF08A2C), // design-style: fixed-sample-color model/P (orange, CPK convention)

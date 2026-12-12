@@ -119,8 +119,12 @@ class CollideElementsTest {
         assertEquals(CollideResult.NoCommonReaction, hit("P", "Fe"))
         val phosphorus = note("Fe", "P")!!
         assertTrue(phosphorus.text.zh.contains("活泼的非金属") && phosphorus.text.en.contains("active nonmetal") && phosphorus.source.en.contains("§18.8"))
-        assertEquals(phosphorus, note("P", "C"))
-        assertEquals(phosphorus, note("P", "As"))
+        // QA q19-1: with a transition metal §19.1's general sentence comes first, and the label is "only a general statement".
+        assertTrue(phosphorus.general && phosphorus.text.zh.startsWith("d 区和 f 区元素都能和非金属反应") && phosphorus.source.en.contains("§19.1") && phosphorus.source.en.contains("§18.4"))
+        assertEquals(phosphorus, note("Cu", "P"))
+        val plain = note("P", "C")!!
+        assertTrue(!plain.general && plain.text.zh.startsWith("磷是活泼的非金属") && !plain.source.en.contains("§19.1"))
+        assertEquals(plain, note("P", "As"))
         assertEquals(silicon, note("P", "Si"))
         assertEquals(null, note("P", "Cl"))
         val arsenic = note("As", "Fe")!!
@@ -128,16 +132,19 @@ class CollideElementsTest {
         assertEquals(arsenic, note("Sb", "As"))
         val antimony = note("Sb", "Fe")!!
         assertTrue(antimony.text.zh.contains("Sb₂S₃") && antimony.text.en.contains("trihalides"))
-        assertEquals(antimony, note("Te", "Sb"))
+        assertEquals(antimony, note("B", "Sb"))
         assertEquals(null, note("Sb", "S"))
         val tellurium = note("Te", "Fe")!!
         assertTrue(tellurium.text.zh.contains("大多数元素") && tellurium.text.en.contains("most elements"))
         assertEquals(tellurium, note("C", "Te"))
         // QA q18-1: "combines directly with most elements" is a general statement too.
-        assertTrue(tellurium.general && !phosphorus.general && !arsenic.general && !antimony.general)
+        assertTrue(tellurium.general && !arsenic.general && !antimony.general)
+        // QA q19-1: tellurium's own sentence shows with every partner, before the partner's note.
+        listOf("H", "N", "Si", "P", "As", "Sb").forEach { assertEquals(it, tellurium, note("Te", it)) }
         assertEquals(arsenic, note("B", "As"))
         val carbon = note("C", "Fe")!!
         assertTrue(carbon.text.zh.contains("还原剂") && carbon.text.en.contains("reducing agent") && carbon.source.en.contains("§19.1"))
+        assertTrue(carbon.general && carbon.text.en.startsWith("Both the d- and f-block elements react with nonmetals"))
         assertEquals(carbon, note("Zn", "C"))
         assertEquals(null, note("C", "Na"))
         assertEquals(null, note("C", "W"))

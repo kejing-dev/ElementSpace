@@ -358,8 +358,10 @@ object OrganicMolecules {
             "butadiene" to listOf("mech_diels_alder"),
             "glycine" to listOf("mech_peptide"),
             "chloromethane" to listOf("mech_radical"),
-            "acetaldehyde" to listOf("ethanol_o2", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_aldol", "mech_aldol_dehydration"),
+            "acetaldehyde" to listOf("ethanol_o2", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_aldol", "mech_aldol_dehydration", "mech_hydride_reduction"),
             "methanol" to listOf("mech_sn2"),
+            "acetone" to listOf("mech_enol"),
+            "nitrobenzene" to listOf("mech_snar"),
             "l_lactic" to listOf("mech_cyanohydrin"),
             "d_lactic" to listOf("mech_cyanohydrin"),
         )

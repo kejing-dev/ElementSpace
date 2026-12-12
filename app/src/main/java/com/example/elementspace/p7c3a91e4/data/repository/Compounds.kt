@@ -84,6 +84,13 @@ object Compounds {
 
     private fun both(a: L10n, b: L10n) = L10n("${a.zh}；${b.zh}", "${a.en}; ${b.en}")
 
+    // QA q19-4 / q19-3 (v1.103.0): two statements no textbook carries, each read on its page on 2026-12-12.
+    /** The kilogram prototype: 90 % Pt + 10 % Ir, sanctioned by the 1st CGPM in 1889, the definition until 20 May 2019. */
+    private val BIPM_IPK = L10n("国际计量局（BIPM）网页「IPK」", "BIPM, web page “IPK” (bipm.org/en/mass-metrology/ipk)")
+
+    /** A closed sprinkler head is held by a glass bulb or by a two-part metal link joined with a fusible alloy. */
+    private val WIKI_SPRINKLER = L10n("维基百科（英文）「Fire sprinkler」词条", "Wikipedia, “Fire sprinkler”")
+
     private class Row(val pair: Set<String>, val compound: Compound)
 
     /**
@@ -134,7 +141,7 @@ object Compounds {
             "NaOH" to CompoundSample("naoh", L10n("一瓶烧碱：固体氢氧化钠有强腐蚀性，会吸水潮解。", "A bottle of caustic soda: solid sodium hydroxide is strongly corrosive and takes up water from the air.")),
             "Na2CO3" to CompoundSample("na2co3", L10n("洗衣粉：纯碱用于造玻璃、造纸和洗涤剂。", "Washing powder: soda ash goes into glass, paper and detergents.")),
             "FeSO4" to CompoundSample("feso4", L10n("补铁片：硫酸亚铁是补铁剂的常见成分。", "Iron tablets: iron(II) sulfate is a common ingredient of iron supplements.")),
-            "KNO3" to CompoundSample("kno3", L10n("传统鞭炮：里面装的是黑火药，硝酸钾是它的三种成分之一。", "Traditional firecrackers: they were filled with black powder, and potassium nitrate is one of its three ingredients.")),
+            "KNO3" to CompoundSample("kno3", L10n("黑火药：硝酸钾、硫和木炭的混合物。", "Gunpowder: a mixture of potassium nitrate, sulfur and charcoal.")),
             "AgNO3" to CompoundSample("agno3", L10n("棕色试剂瓶：硝酸银见光分解，要装在棕色瓶里。", "A brown reagent bottle: silver nitrate decomposes in light, so it is kept in brown glass.")),
             "NH4Cl" to CompoundSample("nh4cl", L10n("剖开的干电池：氯化铵用在干电池里。", "A dry cell cut open: ammonium chloride is used in dry cells.")),
             "NaClO" to CompoundSample("naclo", L10n("漂白水：次氯酸钠是 84 消毒液和漂白水的有效成分。", "Bleach: sodium hypochlorite is the active ingredient of household bleach.")),
@@ -165,10 +172,10 @@ object Compounds {
             "Cu+Sn" to CompoundSample("bronze", L10n("青铜鼎：商周的青铜器就是青铜做的。", "A bronze ding: the vessels of the Shang and Zhou dynasties were cast in bronze.")),
             "Fe+Cr" to CompoundSample("stainless", L10n("不锈钢锅：铬在表面形成一层致密的氧化膜，所以不容易生锈。", "A stainless steel pot: chromium forms a dense oxide film on the surface, so it does not rust easily.")),
             "Cu+Al" to CompoundSample("duralumin", L10n("飞机：硬铝又轻又结实，用来造飞机。", "An aeroplane: duralumin is light and strong and is used to build aircraft.")),
-            "Pt+Ir" to CompoundSample("ptir", L10n("国际千克原器：1889 年到 2019 年间用它定义「千克」。", "The international prototype kilogram: it defined the kilogram from 1889 to 2019.")),
+            "Pt+Ir" to CompoundSample("ptir", L10n("国际千克原器：2019 年 5 月 20 日之前，「千克」由它的质量定义。", "The international prototype kilogram: its mass defined the kilogram until 20 May 2019.")),
             "NiTi" to CompoundSample("niti", L10n("牙套：镍钛合金用于牙齿矫正丝。", "Braces: nitinol is used for orthodontic wire.")),
             "Pb+Sn" to CompoundSample("solder", L10n("焊锡丝和电烙铁：焊锡用来焊接电路。", "Solder wire and a soldering iron: solder joins electronic circuits.")),
-            "Bi+Sn" to CompoundSample("fusible", L10n("自动喷淋头：含铋的低熔点合金用在自动喷淋头里。", "A fire sprinkler: low-melting bismuth alloys are used in automatic sprinkler heads.")),
+            "Bi+Sn" to CompoundSample("fusible", L10n("自动喷淋头：有的喷淋头用易熔合金把两片金属连接片焊在一起，平时靠它堵住水；图中是另一种，用的是玻璃泡。", "A fire sprinkler: some are held closed by a two-part metal link joined with a fusible alloy; the one shown is the other kind, held closed by a glass bulb.")),
             "Fe+Ni" to CompoundSample("feni", L10n("铁陨石：铁陨石的主要成分是铁镍合金。", "An iron meteorite: iron meteorites are mainly iron–nickel alloy.")),
         )
 
@@ -368,11 +375,11 @@ object Compounds {
             alloy("Pb", "Sn", "焊锡", "Solder", "熔点比铅和锡都低（最低 183 ℃），用来焊接电路；因为铅有毒，现在多用无铅焊锡。", "Melts lower than either lead or tin (as low as 183 °C) and joins circuits; because lead is toxic, lead-free solder is now usual.", J_METAL),
             alloy("Hg", "Ag", "银汞齐", "Silver amalgam", "汞能溶解很多金属，形成的合金叫汞齐；银汞齐曾广泛用来补牙。", "Mercury dissolves many metals to form amalgams; silver amalgam was long used to fill teeth.", G_ZN),
             alloy("Hg", "Na", "钠汞齐", "Sodium amalgam", "钠溶在汞里，反应没有金属钠那么剧烈，是有机合成里温和的还原剂。", "Sodium dissolved in mercury reacts less violently than sodium metal: a mild reducing agent in organic synthesis.", G_ZN),
-            alloy("Pt", "Ir", "铂铱合金", "Platinum–iridium alloy", "又硬又耐腐蚀；1889 年到 2019 年间定义「千克」的国际千克原器就是用它做的。", "Hard and corrosion-resistant; the International Prototype Kilogram that defined the kilogram from 1889 to 2019 was made of it.", G_NI),
+            alloy("Pt", "Ir", "铂铱合金", "Platinum–iridium alloy", "又硬又耐腐蚀。国际千克原器是用 90% 铂、10% 铱的合金做的，1889 年由第一届国际计量大会批准；2019 年 5 月 20 日千克改用新定义之前，「千克」由它的质量定义。", "Hard and corrosion-resistant. The International Prototype Kilogram is made of an alloy of 90% platinum and 10% iridium and was sanctioned by the first General Conference on Weights and Measures in 1889; its mass defined the kilogram until the revised definition came into force on 20 May 2019.", both(G_NI, BIPM_IPK)),
             alloy("Pt", "Rh", "铂铑合金", "Platinum–rhodium alloy", "工业上把氨氧化成一氧化氮（制硝酸的第一步）用的催化剂网；也用作高温热电偶。", "The catalyst gauze that oxidises ammonia to nitric oxide (the first step to nitric acid); also used for high-temperature thermocouples.", both(H_N, G_NI)),
             alloy("Ga", "In", "镓铟合金", "Gallium–indium alloy", "熔点约 16 ℃，常温下是无毒的液态金属；用于柔性电路和散热。", "Melting near 16 °C, it is a non-toxic liquid metal at room temperature, used in flexible circuits and cooling.", G_AL),
             alloy("Co", "Cr", "钴铬合金", "Cobalt–chromium alloy", "耐磨、耐腐蚀，用来做人造关节和牙科修复体。", "Wear- and corrosion-resistant: used for artificial joints and dental restorations.", G_CO),
-            alloy("Bi", "Sn", "低熔点合金", "Fusible alloy", "含铋的合金熔点很低（有的不到 100 ℃），用在保险丝和自动喷淋头里。", "Alloys with bismuth melt very low (some below 100 °C) and are used in fuses and automatic sprinkler heads.", G_SN),
+            alloy("Bi", "Sn", "低熔点合金", "Fusible alloy", "含铋的合金熔点很低（有的不到 100 ℃），用在保险丝和自动喷淋头里。", "Alloys with bismuth melt very low (some below 100 °C) and are used in fuses and automatic sprinkler heads.", both(G_SN, WIKI_SPRINKLER)),
             // ---- v1.69.0: more compounds of the heavier and rarer elements ----------------------------
             molecular("As2O3", "三氧化二砷", "Arsenic trioxide", "白色粉末，剧毒，古时叫砒霜；现在在医生手里用来治疗一种白血病（急性早幼粒细胞白血病）。", "A white powder and a notorious poison; today, in doctors' hands, it treats one kind of leukaemia (acute promyelocytic leukaemia).", G_AS),
             molecular("Sb2O3", "三氧化二锑", "Antimony trioxide", "白色粉末，加进塑料和织物里帮助阻燃。", "A white powder added to plastics and fabrics to help make them flame-retardant.", G_AS),
@@ -479,7 +486,7 @@ object Compounds {
             salt("Na2SO3", "亚硫酸钠", "Sodium sulfite", "容易被空气氧化成硫酸钠；食品和造纸里用作漂白剂、防腐剂。", "Easily oxidised by air to the sulfate; a bleach and preservative in food and paper making.", H_S),
             salt("Na2S2O3", "硫代硫酸钠", "Sodium thiosulfate", "俗称大苏打、海波；冲洗胶卷时用它溶掉没有感光的溴化银，分析化学里用它滴定碘。", "\"Hypo\": it dissolves unexposed silver bromide when film is fixed, and is used to titrate iodine in analysis.", G_S),
             salt("NaNO3", "硝酸钠", "Sodium nitrate", "智利硝石的主要成分，氮肥。", "The main part of Chile saltpetre; a nitrogen fertiliser.", G_N, crystal = "nano3"),
-            salt("KNO3", "硝酸钾", "Potassium nitrate", "同时含钾和氮的复合肥。黑火药的三种成分之一（另两种是硫和木炭）。", "A compound fertiliser carrying both potassium and nitrogen. One of the three ingredients of gunpowder, with sulfur and charcoal.", J_SALT),
+            salt("KNO3", "硝酸钾", "Potassium nitrate", "同时含钾和氮的复合肥。黑火药的三种成分之一（另两种是硫和木炭）。", "A compound fertiliser carrying both potassium and nitrogen. One of the three ingredients of gunpowder, with sulfur and charcoal.", both(J_SALT, openstax("18.9", "Occurrence, Preparation, and Compounds of Oxygen"))),
             salt("NaNO2", "亚硝酸钠", "Sodium nitrite", "外观像食盐，有咸味，但有毒：误当食盐吃会中毒。少量用作肉类的防腐和发色剂。", "It looks and tastes like salt but is toxic: mistaking it for salt causes poisoning. Small amounts cure and colour meat.", J_SALT),
             salt("AgNO3", "硝酸银", "Silver nitrate", "检验氯离子的试剂；见光分解，要装在棕色瓶里。沾到皮肤上会留下黑斑。", "The reagent that tests for chloride ions; light decomposes it, so it is kept in brown bottles. It leaves black stains on skin.", H_CL),
             salt("Cu(NO3)2", "硝酸铜", "Copper(II) nitrate", "铜溶于硝酸得到的蓝色溶液里就是它。", "It is what the blue solution contains when copper dissolves in nitric acid.", H_N),

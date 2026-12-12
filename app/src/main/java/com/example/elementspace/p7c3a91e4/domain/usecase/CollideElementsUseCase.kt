@@ -65,6 +65,9 @@ private val METALS =
  * v1.102.0: what §18.8, §18.4 and §18.3 say of the element; carbon with a transition metal, v1.102.0: §19.1 on carbon
  * as the reducing agent for d-block ions). Null for every other answer.
  *
+ * QA q19-1 (v1.103.0): tellurium's sentence shows with every partner; carbon or phosphorus with a transition metal
+ * starts with §19.1's sentence that the d-block elements react with nonmetals, and is a general statement too.
+ *
  * [CollideNote.general] (QA q18-1): the book says in general terms that the element reacts with elements like the
  * partner ("nearly all metals", "most elements") without naming the pair. The card then says "only a general
  * statement" instead of "no common direct reaction", which the sentence would contradict. Boron's sentence about
@@ -73,15 +76,18 @@ private val METALS =
 fun collideNote(a: Element, b: Element, result: CollideResult): CollideNote? =
     when {
         result != CollideResult.NoCommonReaction -> null
+        // QA q19-1: "combines directly with most elements" holds for every partner, so tellurium's sentence comes first.
+        a.symbol == "Te" || b.symbol == "Te" -> TELLURIUM_NOTE
         a.symbol == "N" || b.symbol == "N" -> listOf(a, b).firstOrNull { it.category == ElementCategory.ALKALI_METAL }?.let { alkaliNitrogenNote(it) } ?: NITROGEN_NOTE
         setOf(a.symbol, b.symbol) == setOf("H", "C") -> HYDROGEN_CARBON_NOTE
         a.symbol == "H" || b.symbol == "H" -> HYDROGEN_NOTE
         (a.symbol == "B" && b.category in METALS) || (b.symbol == "B" && a.category in METALS) -> BORON_NOTE
         a.symbol == "Si" || b.symbol == "Si" -> SILICON_NOTE
+        (a.symbol == "P" && b.category == ElementCategory.TRANSITION_METAL) ||
+            (b.symbol == "P" && a.category == ElementCategory.TRANSITION_METAL) -> PHOSPHORUS_METAL_NOTE
         a.symbol == "P" || b.symbol == "P" -> PHOSPHORUS_NOTE
         a.symbol == "As" || b.symbol == "As" -> ARSENIC_NOTE
         a.symbol == "Sb" || b.symbol == "Sb" -> ANTIMONY_NOTE
-        a.symbol == "Te" || b.symbol == "Te" -> TELLURIUM_NOTE
         (a.symbol == "C" && b.category == ElementCategory.TRANSITION_METAL) ||
             (b.symbol == "C" && a.category == ElementCategory.TRANSITION_METAL) -> CARBON_METAL_NOTE
         a.symbol == "B" || b.symbol == "B" -> BORON_ROOM_NOTE
@@ -174,6 +180,30 @@ private val PHOSPHORUS_NOTE =
         ),
     )
 
+private val OPENSTAX_TRANSITION =
+    L10n(
+        "OpenStax《Chemistry 2e》第 19.1 节「Occurrence, Preparation, and Properties of Transition Metals and Their Compounds」",
+        "OpenStax, Chemistry 2e, §19.1 (Occurrence, Preparation, and Properties of Transition Metals and Their Compounds)",
+    )
+
+/** §19.1 on the d- and f-block elements and the nonmetals: general, it names no pair (QA q19-1). */
+private val METALS_WITH_NONMETALS =
+    L10n(
+        "d 区和 f 区元素都能和非金属反应，生成二元化合物，常常需要加热；课本没有列出是哪些非金属。",
+        "Both the d- and f-block elements react with nonmetals to form binary compounds, and heating is often required; the book does not list which nonmetals.",
+    )
+
+/** Phosphorus with a transition metal (QA q19-1): §19.1's general sentence, then what §18.8 and §18.4 say of phosphorus. */
+private val PHOSPHORUS_METAL_NOTE =
+    CollideNote(
+        L10n("${METALS_WITH_NONMETALS.zh}${PHOSPHORUS_NOTE.text.zh}", "${METALS_WITH_NONMETALS.en} ${PHOSPHORUS_NOTE.text.en}"),
+        L10n(
+            "${OPENSTAX_TRANSITION.zh}；第 18.8 节「Occurrence, Preparation, and Properties of Phosphorus」和第 18.4 节「Structure and General Properties of the Nonmetals」",
+            "${OPENSTAX_TRANSITION.en}, §18.8 (Occurrence, Preparation, and Properties of Phosphorus) and §18.4 (Structure and General Properties of the Nonmetals)",
+        ),
+        general = true,
+    )
+
 private val ARSENIC_NOTE =
     CollideNote(
         L10n(
@@ -206,13 +236,11 @@ private val TELLURIUM_NOTE =
 private val CARBON_METAL_NOTE =
     CollideNote(
         L10n(
-            "课本讲的是碳和这类金属的化合物：把 d 区元素的离子还原成单质一般不难，多数情况下碳就是足够强的还原剂。炼铁很长时间用木炭做还原剂，大约 1620 年起改用焦炭。",
-            "What the book describes is carbon and the compounds of these metals: in general it is not difficult to reduce ions of the d-block elements to the free element, and carbon is a sufficiently strong reducing agent in most cases. Iron was long made with charcoal as the reducing agent, and with coke from about 1620.",
+            "${METALS_WITH_NONMETALS.zh}讲到碳的地方，说的是碳和这类金属的化合物：把 d 区元素的离子还原成单质一般不难，多数情况下碳就是足够强的还原剂。炼铁很长时间用木炭做还原剂，大约 1620 年起改用焦炭。",
+            "${METALS_WITH_NONMETALS.en} Where it comes to carbon, it describes carbon and the compounds of these metals: in general it is not difficult to reduce ions of the d-block elements to the free element, and carbon is a sufficiently strong reducing agent in most cases. Iron was long made with charcoal as the reducing agent, and with coke from about 1620.",
         ),
-        L10n(
-            "OpenStax《Chemistry 2e》第 19.1 节「Occurrence, Preparation, and Properties of Transition Metals and Their Compounds」",
-            "OpenStax, Chemistry 2e, §19.1 (Occurrence, Preparation, and Properties of Transition Metals and Their Compounds)",
-        ),
+        OPENSTAX_TRANSITION,
+        general = true,
     )
 
 private val NITROGEN_NOTE =

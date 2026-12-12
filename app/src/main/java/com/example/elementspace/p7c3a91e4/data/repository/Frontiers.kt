@@ -2755,8 +2755,8 @@ object Frontiers {
             ),
             FrontierTopic(
                 id = "elements_109_to_111",
-                title = L10n("109、110、111 号元素：靠 α 衰变链认出来的几个原子核", "Elements 109, 110 and 111: a few nuclei identified by their α-decay chains"),
-                tagline = L10n("111 号元素只观察到 3 个原子核，²⁶⁹110 只有一条衰变链。", "Element 111 was observed as three nuclei, and ²⁶⁹110 as a single decay chain."),
+                title = L10n("109、110、111 号元素：靠 α 衰变认出来的几个原子核", "Elements 109, 110 and 111: a few nuclei identified by their α decays"),
+                tagline = L10n("111 号元素观察到 3 个原子核，²⁶⁹110 观察到一条衰变链。", "Element 111 was observed as three nuclei, and ²⁶⁹110 as one decay chain."),
                 prize = null,
                 what = L10n(
                     "1995 年发表的两篇论文报道了 110 号和 111 号元素（𫟼和𬬭）的原子核。在寻找 110 号元素的实验里，作者先精确测量了 ⁵⁰Ti + ²⁰⁸Pb 和 ⁵⁸Fe + ²⁰⁸Pb 两个聚变反应的激发函数，用来确定产生这些重元素的最佳束流能量；由此得出，用 ⁶²Ni + ²⁰⁸Pb → ²⁶⁹110 + 1n 产生 ²⁶⁹110 时，复合核的最佳激发能是 12.3 MeV。在对应的 311 MeV 束流能量下，他们观察到一条由 4 次相继的 α 衰变组成的衰变链，可以明确归属于 ²⁶⁹110。111 号元素是在德国达姆施塔特 GSI 的 SHIP 上产生并明确鉴定的：用 318 MeV 和 320 MeV 的 ⁶⁴Ni 照射 ²⁰⁹Bi 靶，观察到 3 个 ²⁷²111 原子核。更早的一篇 1982 年的论文，标题说的是在 ⁵⁸Fe 照射 ²⁰⁹Bi 的反应里观察到一次关联的 α 衰变，标题把它写作 ²⁶⁷109（109 号元素，鿏）。",

@@ -1686,5 +1686,517 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene()) }
+    // ---- Friedel–Crafts alkylation: C6H6 + (CH3)2CHCl + AlCl3 → C6H5CH(CH3)2 + HCl + AlCl3 (v1.103.0) ----
+
+    /**
+     * The example of the textbook's figure: benzene and 2-chloropropane give isopropylbenzene (cumene). Every statement
+     * is from McMurry §16.3, its text and Figure 16.8 (read 2026-12-12). AlCl3 is drawn as atoms, not as a label: the
+     * figure has it take the chloride (AlCl4⁻) and give it back with the proton (HCl + AlCl3).
+     */
+    private fun friedelCrafts(): Reaction {
+        val methylA = listOf("a1", "a2", "a3")
+        val methylB = listOf("b1", "b2", "b3")
+        val chlorides = listOf("x1", "x2", "x3")
+        val cast =
+            Cast(
+                "r0" to "C", "r1" to "C", "r2" to "C", "r3" to "C", "r4" to "C", "r5" to "C",
+                "q0" to "H", "q1" to "H", "q2" to "H", "q3" to "H", "q4" to "H", "q5" to "H",
+                "c2" to "C", "h2" to "H", "ca" to "C", "a1" to "H", "a2" to "H", "a3" to "H", "cb" to "C", "b1" to "H", "b2" to "H", "b3" to "H",
+                "cl" to "Cl", "al" to "Al", "x1" to "Cl", "x2" to "Cl", "x3" to "Cl",
+            )
+        // The ring is tilted back as in the bromination, and sits low and to the right: the chloride, AlCl3 and later
+        // HCl need the room on the left (u points left: laid out to the right at first, AlCl3 stood in front of the
+        // card's text on the emulator). The picture is the same on both sides of the plane through u and n.
+        val n = Vec3(0f, 0.766f, 0.643f)
+        val u = X * -1f
+        val v = MoleculeBuilder.cross(n, u)
+        fun spoke(k: Int) = u * cos(rad(60f * k)) + v * sin(rad(60f * k))
+        val centre = u * -2.6f + n * -1.9f
+        val ring = (0 until 6).associate { k -> "r$k" to centre + spoke(k) * 1.39f }
+        val hydrogens = (0 until 6).associate { k -> "q$k" to centre + spoke(k) * 2.48f }
+        val benzene = ring + hydrogens
+        val r0 = ring.getValue("r0")
+        val out = spoke(0)
+        val up = out * 0.578f + n * 0.816f
+        val down = out * 0.578f - n * 0.816f
+
+        /**
+         * The isopropyl group on [c2]: its H along [inPlane] and a methyl group on either side of the picture's plane.
+         * With an [axis] the carbon is tetrahedral and its fourth bond points along −axis; without one it is flat (the cation).
+         */
+        fun isopropyl(c2: Vec3, axis: Vec3?, inPlane: Vec3, cc: Float, phaseA: Float, phaseB: Float): Map<String, Vec3> {
+            val lean = if (axis == null) Vec3.ZERO else axis * AXIAL
+            val spread = if (axis == null) 1f else RADIAL
+            val ca = c2 + (lean + (inPlane * -0.5f + v * 0.866f) * spread) * cc
+            val cb = c2 + (lean + (inPlane * -0.5f - v * 0.866f) * spread) * cc
+            return mapOf("c2" to c2, "h2" to c2 + (lean + inPlane * spread) * C_H, "ca" to ca, "cb" to cb) + methyl(methylA, ca, c2, phaseA) + methyl(methylB, cb, c2, phaseB)
+        }
+
+        fun aluminium(al: Vec3, directions: List<Vec3>, length: Float) = mapOf("al" to al) + chlorides.mapIndexed { i, id -> id to al + directions[i] * length }.toMap()
+        // 2-Chloropropane waits above the ring carbon with its chlorine pointing out along u, at AlCl3.
+        val away = MoleculeBuilder.norm(u * 0.97f + n * 0.26f)
+        val acrossAway = u * -0.26f + n * 0.97f
+        val high = r0 + n * 3.7f
+
+        fun chloride(gap: Float, toAluminium: Float, pyramid: Float) =
+            benzene + isopropyl(high, away * -1f, acrossAway * -1f, 1.53f, 0f, 0f) + mapOf("cl" to high + away * gap) +
+                aluminium(high + away * (gap + toAluminium), flat(away).map { MoleculeBuilder.norm(it + away * pyramid) }, 2.07f)
+        val start = chloride(1.79f, 3.0f, 0f)
+        val grab = chloride(2.15f, 2.5f, 0.2f)
+        val ions = benzene + isopropyl(high, null, acrossAway * -1f, 1.50f, 0f, 0f) + mapOf("cl" to high + away * 3.0f) + aluminium(high + away * 5.13f, tripod(away, 90f), 2.13f)
+        // The flat cation turns its face to the ring and comes down on r0; AlCl4⁻ waits further along u.
+        val low = r0 + n * 2.5f
+        val anion = u * 4.0f + n * 0.5f
+        val toAnion = MoleculeBuilder.norm(anion - low)
+        val attack = benzene + isopropyl(low, null, u * -1f, 1.50f, 45f, 0f) + mapOf("cl" to anion - toAnion * 2.13f) + aluminium(anion, tripod(toAnion), 2.13f)
+        // σ complex: r0 is tetrahedral, the isopropyl group above the ring and H below; a chlorine of AlCl4⁻ reaches for that H.
+        val leaving = MoleculeBuilder.norm(u * 0.95f - n * 0.3f)
+        val sigmaH = r0 + down * 1.10f
+        val sigmaCl = sigmaH + leaving * 1.9f
+        val letGo = MoleculeBuilder.norm(u * 0.74f + n * 0.2f)
+        val sigma =
+            benzene + isopropyl(r0 + up * 1.55f, up, u * -0.816f + n * 0.578f, 1.53f, 75f, 75f) + mapOf("q0" to sigmaH, "cl" to sigmaCl) +
+                aluminium(sigmaCl + letGo * 2.35f, tripod(letGo, 30f), 2.13f)
+        // Isopropylbenzene: the new carbon lies in the plane of the ring. HCl leaves under the ring, AlCl3 is free again.
+        // (Along `down` at first: on the emulator HCl then stood among the lower methyl group's hydrogens, at 3.6 and at 4.3.)
+        val goneH = r0 - n * 3.3f - out * 0.8f
+        val done =
+            benzene + isopropyl(r0 + out * 1.51f, out, n, 1.53f, 0f, 45f) + mapOf("q0" to goneH, "cl" to goneH - out * 1.27f) +
+                aluminium(u * 3.6f + n * -1.2f, flat(MoleculeBuilder.norm(u * 0.7f + n * 0.7f)), 2.07f)
+        val aromatic = (0 until 6).map { k -> bond("r$k", "r${(k + 1) % 6}", order = if (k % 2 == 0) 2 else 1) }
+        // In the σ complex r0–r1 and r5–r0 are single, r2=r3 and r4=r5 stay double, r1 carries the charge.
+        val open = aromatic.mark("r0", "r1", BondMark.NONE, order = 1)
+        val still =
+            (1 until 6).map { bond("r$it", "q$it") } + listOf(bond("c2", "h2"), bond("c2", "ca"), bond("c2", "cb")) +
+                methylA.map { bond("ca", it) } + methylB.map { bond("cb", it) } + chlorides.map { bond("al", it) }
+        return reaction(
+            "mech_friedel_crafts",
+            listOf(Term(1, "C6H6"), Term(1, "C3H7Cl", "(CH3)2CHCl"), Term(1, "AlCl3")),
+            listOf(Term(1, "C9H12", "C6H5CH(CH3)2"), Term(1, "HCl"), Term(1, "AlCl3")),
+            null, null, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("苯、2-氯丙烷和 AlCl₃", "Benzene, 2-chloropropane and AlCl₃",
+                    "傅–克烷基化把一个烷基接到苯环上：让芳香化合物和氯代烷在 AlCl₃ 存在下反应。这里是教材图里的例子，苯和 2-氯丙烷。环的上方是 2-氯丙烷，左上方带 3 个氯的是 AlCl₃。",
+                    "A Friedel–Crafts alkylation puts an alkyl group on a benzene ring: an aromatic compound is treated with an alkyl chloride in the presence of AlCl₃. This is the example of the textbook's figure, benzene and 2-chloropropane. 2-Chloropropane is above the ring; the molecule with three chlorines at the upper left is AlCl₃.",
+                    cast.frame(start, aromatic + still + bond("r0", "q0") + bond("c2", "cl"))),
+                step("AlCl₃ 拉走氯", "AlCl₃ pulls the chlorine away",
+                    "AlCl₃ 是催化剂：它帮助氯代烷解离出碳正离子，和 FeBr₃ 在溴代反应里把 Br₂ 极化是同一个道理。红色虚线是就要断开的 C—Cl 键，金色虚线是正在形成的 Al—Cl 键。",
+                    "AlCl₃ is the catalyst: it helps the alkyl halide to give a carbocation, much as FeBr₃ polarises Br₂ in the bromination. Red dashes are the C–Cl bond about to break, gold dashes the Al–Cl bond being made.",
+                    cast.frame(grab, aromatic + still + bond("r0", "q0") + bond("c2", "cl", mark = BondMark.BREAK) + bond("al", "cl", mark = BondMark.FORMING))),
+                step("碳正离子和 AlCl₄⁻", "A carbocation and AlCl₄⁻",
+                    "氯连到了铝上，成为 AlCl₄⁻。剩下的是异丙基碳正离子，中间的碳带正电：它就是这个反应的亲电试剂。",
+                    "The chlorine is now on aluminium, as AlCl₄⁻. What is left is the isopropyl carbocation, positive on its middle carbon: the electrophile of this reaction.",
+                    cast.frame(ions, aromatic + still + bond("r0", "q0") + bond("al", "cl", mark = BondMark.NEW), charges = mapOf("c2" to 1, "al" to -1))),
+                step("苯环的一对电子去接碳正离子", "A pair of the ring's electrons attacks the carbocation",
+                    "苯环的一对电子进攻碳正离子，形成 C—C 键（金色虚线）；环上一个双键里的一对电子被用掉（红色虚线）。",
+                    "An electron pair from the aromatic ring attacks the carbocation and forms a C–C bond (gold dashes); a pair of one of the ring's double bonds is used up (red dashes).",
+                    cast.frame(attack, aromatic.mark("r0", "r1", BondMark.BREAK_ONE) + still + bond("r0", "q0") + bond("al", "cl") + bond("r0", "c2", mark = BondMark.FORMING), charges = mapOf("c2" to 1, "al" to -1))),
+                step("新的碳正离子中间体", "A new carbocation intermediate",
+                    "C—C 键形成后，得到一个新的碳正离子中间体：正电荷到了环上（图里标在相邻的碳上）。AlCl₄⁻ 靠近连着异丙基的那个碳上的 H：金色虚线是正在形成的 H—Cl 键，红色虚线是就要断开的 C—H 键和 Al—Cl 键。",
+                    "With the C–C bond made there is a new carbocation intermediate: the positive charge is now in the ring (marked here on the next carbon). AlCl₄⁻ comes up to the H on the carbon that holds the isopropyl group: gold dashes are the H–Cl bond being made, red dashes the C–H and Al–Cl bonds about to break.",
+                    cast.frame(
+                        sigma,
+                        open + still + bond("r0", "c2", mark = BondMark.NEW) + bond("r0", "q0", mark = BondMark.BREAK) + bond("al", "cl", mark = BondMark.BREAK) + bond("q0", "cl", mark = BondMark.FORMING),
+                        charges = mapOf("r1" to 1, "al" to -1),
+                    )),
+                step("失去质子：异丙苯", "The proton is lost: isopropylbenzene",
+                    "失去这个质子，就得到中性的烷基化产物异丙苯（又叫枯烯）。H 和氯一起成为 HCl，AlCl₃ 又回到原来的样子。",
+                    "Loss of the proton gives the neutral alkylated product, isopropylbenzene (cumene). The H leaves with the chlorine as HCl, and AlCl₃ is back as it started.",
+                    cast.frame(done, aromatic + still + bond("r0", "c2", mark = BondMark.NEW) + bond("q0", "cl", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "这个反应以 1877 年发现它的 Charles Friedel 和 James Crafts 命名，是实验室里往苯环上接烷基的常用方法。它有几个限制：只有卤代烷能用，芳基卤和乙烯基卤不反应，因为它们的碳正离子能量太高，生成不了；环上已经连着强吸电子基（比如羰基）或者能被质子化的碱性氨基时，反应不发生；碳正离子有时会重排，用伯卤代烷时尤其明显：苯和 1-氯丁烷在 0 ℃ 反应，重排的（仲丁基）产物和没有重排的（丁基）产物大约是 2 : 1。",
+                "The reaction is named after Charles Friedel and James Crafts, who found it in 1877, and is a much-used laboratory way of putting an alkyl group on a benzene ring. It has limits. Only alkyl halides work: aryl and vinylic halides do not react, because their carbocations are too high in energy to form. It fails on a ring that carries a strongly electron-withdrawing group such as a carbonyl, or a basic amino group that can be protonated. And the carbocation sometimes rearranges, particularly when it comes from a primary alkyl halide: benzene and 1-chlorobutane at 0 °C give about 2 : 1 rearranged (sec-butyl) to unrearranged (butyl) product.",
+            ),
+            L10n(
+                "反应常常停不在只取代一次：第一个烷基接上以后，第二次取代更容易。苯和等物质的量的 2-氯-2-甲基丙烷反应，主要产物是对二叔丁基苯，另有少量叔丁基苯和没有反应的苯。只有用大大过量的苯，才能高产率地得到只取代一次的产物。",
+                "The reaction is often hard to stop after one substitution: once the first alkyl group is on the ring, a second substitution is easier. Benzene with one mole equivalent of 2-chloro-2-methylpropane gives mainly p-di-tert-butylbenzene, with small amounts of tert-butylbenzene and unreacted benzene. Only a large excess of benzene gives a high yield of the product substituted once.",
+            ),
+            openstax("16.3", "Alkylation and Acylation of Aromatic Rings: The Friedel–Crafts Reaction"),
+            conditionSteps = emptySet(),
+        )
+    }
+
+    // ---- Halogenation of an alkene through a bromonium ion: C5H8 + Br2 → C5H8Br2 (v1.103.0) ----
+
+    /**
+     * Cyclopentene and bromine give only trans-1,2-dibromocyclopentane, the example the textbook uses to show the anti
+     * stereochemistry. Every statement is from McMurry §8.2 (read 2026-12-12).
+     */
+    private fun bromonium(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "c5" to "C", "h1" to "H", "h2" to "H",
+                "h3a" to "H", "h3b" to "H", "h4a" to "H", "h4b" to "H", "h5a" to "H", "h5b" to "H", "b1" to "Br", "b2" to "Br",
+                tilt = VIEW_TILT,
+            )
+        // The ring lies flat in the xz plane with C1–C2 at the front, as in the textbook's drawing: Br2 comes from
+        // below, the bromide later from above. Everything is drawn a little high, to leave Br2 room below the ring.
+        val up = Vec3(0f, 1f, 0f)
+        val front = 1.0f
+        val lift = 1.2f
+
+        fun outward(p: Vec3, a: Vec3, b: Vec3) = MoleculeBuilder.norm((MoleculeBuilder.norm(a - p) + MoleculeBuilder.norm(b - p)) * -1f)
+
+        /** The five carbons; [half] is half the C1–C2 distance (0.67 for C=C, more once it is a single bond). */
+        fun carbons(half: Float) =
+            mapOf(
+                "c1" to Vec3(-half, lift, front), "c2" to Vec3(half, lift, front),
+                "c3" to Vec3(1.236f, lift, front - 1.40f), "c4" to Vec3(0f, lift, front - 2.32f), "c5" to Vec3(-1.236f, lift, front - 1.40f),
+            )
+
+        fun out1(c: Map<String, Vec3>) = outward(c.getValue("c1"), c.getValue("c2"), c.getValue("c5"))
+
+        fun out2(c: Map<String, Vec3>) = outward(c.getValue("c2"), c.getValue("c1"), c.getValue("c3"))
+
+        /** The eight H; [tip1] and [tip2] say how far the H of C1 and of C2 leans up (+) or down (−) out of the ring's plane. */
+        fun hydrogens(c: Map<String, Vec3>, tip1: Float, tip2: Float): Map<String, Vec3> {
+            fun pair(carbon: String, a: String, b: String, above: String, below: String): Map<String, Vec3> {
+                val e = outward(c.getValue(carbon), c.getValue(a), c.getValue(b))
+                return mapOf(above to c.getValue(carbon) + (e * 0.577f + up * 0.816f) * C_H, below to c.getValue(carbon) + (e * 0.577f - up * 0.816f) * C_H)
+            }
+            return pair("c3", "c2", "c4", "h3a", "h3b") + pair("c4", "c3", "c5", "h4a", "h4b") + pair("c5", "c1", "c4", "h5a", "h5b") +
+                mapOf(
+                    "h1" to c.getValue("c1") + MoleculeBuilder.norm(out1(c) + up * tip1) * C_H,
+                    "h2" to c.getValue("c2") + MoleculeBuilder.norm(out2(c) + up * tip2) * C_H,
+                )
+        }
+
+        fun picture(half: Float, tip1: Float, tip2: Float, bromines: (Map<String, Vec3>) -> Pair<Vec3, Vec3>): Map<String, Vec3> {
+            val c = carbons(half)
+            val (b1, b2) = bromines(c)
+            return c + hydrogens(c, tip1, tip2) + mapOf("b1" to b1, "b2" to b2)
+        }
+
+        fun under(x: Float, y: Float) = Vec3(x, lift + y, front)
+        val start = picture(0.67f, 0f, 0f) { under(0f, -3.1f) to under(0f, -5.38f) }
+        val near = picture(0.67f, 0.15f, 0.15f) { under(0f, -2.4f) to under(0f, -4.9f) }
+        // Bromonium ion: a three-membered ring under C1–C2; the two H lean up, away from it. Br⁻ drifts off to the right.
+        val onium = picture(0.74f, 0.45f, 0.45f) { under(0f, -1.82f) to Vec3(3.3f, lift - 1.6f, 1.4f) }
+        // Br⁻ comes down on C2 from above; the bromine below lets go of C2 and stays on C1.
+        val attack = picture(0.74f, 0.45f, 0f) { c -> under(-0.45f, -1.85f) to c.getValue("c2") + MoleculeBuilder.norm(out2(c) * 0.35f + up) * 2.45f }
+        val done = picture(0.77f, 1.414f, -1.414f) { c -> c.getValue("c1") + (out1(c) * 0.577f - up * 0.816f) * 1.95f to c.getValue("c2") + (out2(c) * 0.577f + up * 0.816f) * 1.95f }
+        val still =
+            listOf(
+                bond("c2", "c3"), bond("c3", "c4"), bond("c4", "c5"), bond("c5", "c1"), bond("c1", "h1"), bond("c2", "h2"),
+                bond("c3", "h3a"), bond("c3", "h3b"), bond("c4", "h4a"), bond("c4", "h4b"), bond("c5", "h5a"), bond("c5", "h5b"),
+            )
+        return reaction(
+            "mech_bromonium",
+            listOf(Term(1, "C5H8"), Term(1, "Br2")), listOf(Term(1, "C5H8Br2")),
+            null, null, listOf(ReactionType.ADDITION),
+            listOf(
+                step("环戊烯和溴", "Cyclopentene and bromine",
+                    "溴和氯能很快地加到烯烃上，生成 1,2-二卤代物，这叫卤化。这里是溴加到环戊烯上：五元环平放着，双键在靠前的一边，Br₂ 在环的下方。",
+                    "Bromine and chlorine add rapidly to alkenes to give 1,2-dihalides: halogenation. Here bromine adds to cyclopentene: the five-membered ring lies flat with its double bond at the front, and Br₂ is below the ring.",
+                    cast.frame(start, still + bond("c1", "c2", order = 2) + bond("b1", "b2"))),
+                step("烯烃和 Br₂ 作用，Br⁻ 同时离开", "The alkene meets Br₂ as Br⁻ leaves",
+                    "溴鎓离子是一步生成的：烯烃和 Br₂ 作用，Br⁻ 同时离开。金色虚线是近处那个溴和两个双键碳之间正在形成的键，红色虚线是就要断开的 Br—Br 键和双键里的一个键。",
+                    "The bromonium ion forms in a single step: the alkene interacts with Br₂ and Br⁻ is lost at the same time. Gold dashes are the bonds being made between the nearer bromine and the two alkene carbons, red dashes the Br–Br bond and the one bond of the double bond that are about to break.",
+                    cast.frame(near, still + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("b1", "b2", mark = BondMark.BREAK) + bond("c1", "b1", mark = BondMark.FORMING) + bond("c2", "b1", mark = BondMark.FORMING))),
+                step("中间体：溴鎓离子", "The intermediate: a bromonium ion",
+                    "中间体不是碳正离子，而是溴鎓离子：溴同时连着两个碳，带正电。这是 George Kimball 和 Irving Roberts 在 1937 年为了解释这个反应的立体化学提出来的。个头大的溴原子把环的下面这一侧挡住了。",
+                    "The intermediate is not a carbocation but a bromonium ion: a positively charged bromine bonded to both carbons. George Kimball and Irving Roberts proposed it in 1937 to explain the stereochemistry of this reaction. The large bromine atom shields the lower side of the ring.",
+                    cast.frame(onium, still + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.NEW), charges = mapOf("b1" to 1, "b2" to -1))),
+                step("Br⁻ 只能从另一面进攻", "Bromide can attack only from the other side",
+                    "下面被溴挡着，Br⁻ 只能从相反的、没被挡住的上面一侧进攻（金色虚线）；被进攻的碳和下面那个溴之间的键断开（红色虚线）。",
+                    "With the lower side shielded, Br⁻ can attack only from the opposite, open side, from above (gold dashes); the bond between the carbon it attacks and the bromine below breaks (red dashes).",
+                    cast.frame(attack, still + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.BREAK) + bond("c2", "b2", mark = BondMark.FORMING), charges = mapOf("b1" to 1, "b2" to -1))),
+                step("反式-1,2-二溴环戊烷", "trans-1,2-Dibromocyclopentane",
+                    "两个溴一个在环的下面，一个在环的上面：这是反式产物。两个溴原子分别从双键的两个面加上去，这种加成方式叫反式（anti）加成。",
+                    "One bromine is below the ring and one above it: the trans product. The two bromine atoms have come from opposite faces of the double bond, which is called anti stereochemistry.",
+                    cast.frame(done, still + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b2", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "如果中间体是平面的碳正离子，环戊烯应该得到顺式和反式的混合物，所以简单的碳正离子机理解释不了这个反应的立体化学；溴鎓离子可以。后来 George Olah 在液态 SO₂ 里制得了稳定的环状溴鎓离子溶液并做了研究，溴鎓离子确实存在。氯的加成类似，中间体是氯鎓离子。氟太活泼，在实验室里难以控制；碘和大多数烯烃不反应。每年全世界合成近 5000 万吨 1,2-二氯乙烷，很多是用 Cl₂ 加到乙烯上得到的，它是溶剂，也是制造聚氯乙烯（PVC）的原料。",
+                "If the intermediate were a planar carbocation, cyclopentene should give a mixture of cis and trans products, so a simple carbocation mechanism does not account for the stereochemistry; a bromonium ion does. Later George Olah prepared and studied stable solutions of cyclic bromonium ions in liquid SO₂: they do exist. Chlorine adds in the same way, through a chloronium ion. Fluorine is too reactive to control in the laboratory, and iodine does not react with most alkenes. Nearly 50 million tons of 1,2-dichloroethane are made in the world each year, much of it by adding Cl₂ to ethylene; it is a solvent and the starting material for poly(vinyl chloride), PVC.",
+            ),
+            L10n(
+                "用环戊烯做这个反应，只生成反式-1,2-二溴环戊烷，没有顺式的。",
+                "With cyclopentene the reaction gives only trans-1,2-dibromocyclopentane; the cis isomer is not formed.",
+            ),
+            openstax("8.2", "Halogenation of Alkenes: Addition of X2"),
+            conditionSteps = emptySet(),
+        )
+    }
+
+    // ---- Reduction of an aldehyde by hydride: C4H8O + H⁻ + H3O⁺ → C4H10O + H2O (v1.103.0) ----
+
+    /**
+     * Butanal gives 1-butanol, the textbook's example (NaBH4 in ethanol, then H3O⁺). The reagent is drawn the way the
+     * textbook's drawing has it, as a hydride ion with its pair of electrons. Every statement is from McMurry §17.4
+     * (read 2026-12-12). H3O⁺ waits at the lower right, bonded to nothing else, until the addition is over.
+     */
+    private fun hydrideReduction(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "hc" to "H", "hy" to "H", "c2" to "C", "h2a" to "H", "h2b" to "H", "c3" to "C", "h3a" to "H", "h3b" to "H",
+                "c4" to "C", "h4a" to "H", "h4b" to "H", "h4c" to "H", "ow" to "O", "w1" to "H", "w2" to "H", "w3" to "H",
+                tilt = VIEW_TILT,
+            )
+        // Laid out like the cyanohydrin: C=O in the xz plane, O to the right, the hydride coming down from +y. The
+        // carbon chain zigzags away to the left in the same plane.
+        val up = Vec3(0f, 1f, 0f)
+        val shift = Vec3(0.9f, 0.6f, -0.9f)
+
+        fun placed(positions: Map<String, Vec3>) = positions.mapValues { (_, p) -> p + shift }
+
+        /** Butanal without the incoming H. [flat]: the carbonyl carbon is still trigonal; otherwise it is tetrahedral, its fourth bond pointing up. */
+        fun chain(flat: Boolean): Map<String, Vec3> {
+            val c1 = Vec3.ZERO
+            val o = if (flat) X * 1.21f else Vec3(0.943f, -0.333f, 0f) * 1.43f
+            val c2 = if (flat) Vec3(-0.5f, 0f, 0.866f) * 1.50f else Vec3(-0.471f, -0.333f, 0.816f) * 1.52f
+            val hc = if (flat) Vec3(-0.5f, 0f, -0.866f) * 1.10f else Vec3(-0.471f, -0.333f, -0.816f) * 1.10f
+            val c3 = c2 + Vec3(-0.990f, 0f, -0.139f) * 1.53f
+            val c4 = c3 + Vec3(-0.5f, 0f, 0.866f) * 1.53f
+
+            fun pair(c: Vec3, a: Vec3, b: Vec3, first: String, second: String): Map<String, Vec3> {
+                val e = MoleculeBuilder.norm((MoleculeBuilder.norm(a - c) + MoleculeBuilder.norm(b - c)) * -1f)
+                val s = MoleculeBuilder.norm(MoleculeBuilder.cross(a - c, b - c))
+                return mapOf(first to c + (e * 0.577f + s * 0.816f) * C_H, second to c + (e * 0.577f - s * 0.816f) * C_H)
+            }
+            return mapOf("c1" to c1, "o" to o, "hc" to hc, "c2" to c2, "c3" to c3, "c4" to c4) +
+                pair(c2, c1, c3, "h2a", "h2b") + pair(c3, c2, c4, "h3a", "h3b") + methyl(listOf("h4a", "h4b", "h4c"), c4, c3)
+        }
+
+        // From the alkoxide oxygen to the H it takes, and on to the water's oxygen: straight down, so that C–O–H is bent.
+        val toWater = MoleculeBuilder.norm(Vec3(0.1f, -0.995f, 0f))
+
+        fun hydronium(ow: Vec3, w1: Vec3) =
+            mapOf("ow" to ow, "w1" to w1, "w2" to ow + Vec3(0.471f, -0.333f, 0.816f) * 0.98f, "w3" to ow + Vec3(0.471f, -0.333f, -0.816f) * 0.98f)
+        val wait = Vec3(2.3f, -3.6f, 0.4f)
+        val waiting = hydronium(wait, wait + up * 0.98f)
+        val aldehyde = chain(true)
+        val alkoxide = chain(false)
+        val oxygen = alkoxide.getValue("o")
+        val start = placed(aldehyde + mapOf("hy" to up * 3.4f) + waiting)
+        val near = placed(aldehyde + mapOf("hy" to up * 2.1f) + waiting)
+        val oxide = placed(alkoxide + mapOf("hy" to up * 1.10f) + waiting)
+        val proton = placed(alkoxide + mapOf("hy" to up * 1.10f) + hydronium(oxygen + toWater * 2.75f, oxygen + toWater * 1.6f))
+        val done = placed(alkoxide + mapOf("hy" to up * 1.10f) + hydronium(oxygen + toWater * 3.16f, oxygen + toWater * 0.96f))
+        val still =
+            listOf(
+                bond("c1", "hc"), bond("c1", "c2"), bond("c2", "c3"), bond("c3", "c4"), bond("c2", "h2a"), bond("c2", "h2b"), bond("c3", "h3a"), bond("c3", "h3b"),
+                bond("c4", "h4a"), bond("c4", "h4b"), bond("c4", "h4c"), bond("ow", "w2"), bond("ow", "w3"),
+            )
+        return reaction(
+            "mech_hydride_reduction",
+            listOf(Term(1, "C4H8O", "CH3CH2CH2CHO"), Term(1, "H", "H⁻"), Term(1, "H3O", "H3O⁺")), listOf(Term(1, "C4H10O", "CH3CH2CH2CH2OH"), Term(1, "H2O")),
+            L10n("① NaBH₄，乙醇 ② H₃O⁺", "1. NaBH₄, ethanol; 2. H₃O⁺"), ConditionKind.NOTE, listOf(ReactionType.ADDITION),
+            listOf(
+                step("丁醛、H⁻ 和 H₃O⁺", "Butanal, H⁻ and H₃O⁺",
+                    "还原羰基化合物是制备醇最通用的方法：给 C=O 加上氢，就得到醇。醛还原得到伯醇。实验室里通常用硼氢化钠 NaBH₄，因为它安全、好操作。这里按教材的画法，把加上去的氢画成一个带着一对电子的氢负离子 H⁻（在上方）。右下方的 H₃O⁺ 是第二步才加进去的。",
+                    "Reducing a carbonyl compound is the most general way of making an alcohol: hydrogen is added to C=O. An aldehyde gives a primary alcohol. In the laboratory sodium borohydride, NaBH₄, is the usual choice because it is safe and easy to handle. As in the textbook's drawing, the hydrogen that adds is shown as a hydride ion, H⁻, with its pair of electrons (above). The H₃O⁺ at the lower right is added only in the second step.",
+                    cast.frame(start, still + bond("c1", "o", order = 2) + bond("ow", "w1"), charges = mapOf("hy" to -1, "ow" to 1))),
+                step("氢负离子进攻羰基碳", "The hydride ion attacks the carbonyl carbon",
+                    "羰基的碳带部分正电，是亲电的；亲核的氢负离子加到这个碳上（金色虚线），C=O 里的一对电子退到氧上（红色虚线）。",
+                    "The carbon of the carbonyl group is positively polarised and electrophilic; the nucleophilic hydride ion adds to it (gold dashes), and a pair of the C=O electrons moves onto oxygen (red dashes).",
+                    cast.frame(near, still + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("ow", "w1") + bond("c1", "hy", mark = BondMark.FORMING), charges = mapOf("hy" to -1, "ow" to 1))),
+                step("中间体：烷氧负离子", "The intermediate: an alkoxide ion",
+                    "最初的产物是烷氧负离子：碳上多了一个 H，氧带负电。",
+                    "The first product is an alkoxide ion: the carbon has gained an H and the oxygen is negative.",
+                    cast.frame(oxide, still + bond("c1", "o") + bond("c1", "hy", mark = BondMark.NEW) + bond("ow", "w1"), charges = mapOf("o" to -1, "ow" to 1))),
+                step("第二步：加入 H₃O⁺", "The second step: H₃O⁺ is added",
+                    "加入 H₃O⁺，烷氧负离子被质子化：金色虚线是正在形成的 O—H 键，红色虚线是 H₃O⁺ 里就要断开的 O—H 键。",
+                    "H₃O⁺ is added and protonates the alkoxide ion: gold dashes are the O–H bond being made, red dashes the O–H bond of H₃O⁺ about to break.",
+                    cast.frame(proton, still + bond("c1", "o") + bond("c1", "hy", mark = BondMark.NEW) + bond("o", "w1", mark = BondMark.FORMING) + bond("ow", "w1", mark = BondMark.BREAK), charges = mapOf("o" to -1, "ow" to 1))),
+                step("1-丁醇", "1-Butanol",
+                    "得到醇：1-丁醇，是伯醇。还原醛、酮时，只有一个氢原子加到羰基碳上；羟基上的 H 是 H₃O⁺ 给的。",
+                    "The alcohol: 1-butanol, a primary alcohol. In the reduction of an aldehyde or ketone one hydrogen atom is delivered to the carbonyl carbon; the H of the hydroxyl group comes from H₃O⁺.",
+                    cast.frame(done, still + bond("c1", "o") + bond("c1", "hy", mark = BondMark.NEW) + bond("o", "w1", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "酮还原得到仲醇。LiAlH₄ 也常用来还原醛、酮：它比 NaBH₄ 活泼得多，也危险得多，遇水剧烈反应，加热到 120 ℃ 以上会爆炸性分解。羧酸和酯还原得到伯醇，一般要用 LiAlH₄：NaBH₄ 还原酯很慢，完全不还原羧酸。生物体内的醛、酮还原由辅酶 NADH 或 NADPH 完成：辅酶给出氢负离子，得到的负离子中间体再被酸质子化，机理和实验室里的相似。",
+                "A ketone gives a secondary alcohol. LiAlH₄ is also much used to reduce aldehydes and ketones: it is far more reactive than NaBH₄ and far more dangerous, reacts violently with water and decomposes explosively above 120 °C. Carboxylic acids and esters are reduced to primary alcohols, usually with LiAlH₄: NaBH₄ reduces esters very slowly and carboxylic acids not at all. In living organisms aldehydes and ketones are reduced by the coenzymes NADH or NADPH: the coenzyme donates a hydride ion and the anion formed is then protonated by acid, a mechanism similar to the laboratory one.",
+            ),
+            L10n(
+                "硼氢化钠是白色晶体，可以在空气里称量，在水或醇的溶液里使用。教材的例子：丁醛先用 NaBH₄（乙醇中）处理，再加 H₃O⁺，得到 1-丁醇，产率 85%。",
+                "Sodium borohydride is a white crystalline solid that can be weighed in the open air and used in water or alcohol solution. The textbook's example: butanal treated with NaBH₄ in ethanol and then with H₃O⁺ gives 1-butanol in 85% yield.",
+            ),
+            openstax("17.4", "Alcohols from Carbonyl Compounds: Reduction"),
+            // The label stays on through every step between the reactants and the products (ConditionsAndLabelsTest).
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    // ---- Keto–enol tautomerism, base-catalysed: CH3COCH3 + OH⁻ → CH2=C(OH)CH3 + OH⁻ (v1.103.0) ----
+
+    /**
+     * Acetone and its enol, by the base-catalysed route of the textbook's figure: the base takes an α hydrogen, the
+     * enolate ion is protonated on oxygen. Every statement is from McMurry §22.1 (read 2026-12-12).
+     */
+    private fun enol(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "ca" to "C", "a1" to "H", "a2" to "H", "ha" to "H", "cb" to "C", "b1" to "H", "b2" to "H", "b3" to "H", "ow" to "O", "hw" to "H",
+                tilt = VIEW_TILT,
+            )
+        // Acetone flat in the xz plane, C=O pointing right; the α carbon is the methyl group at the back left, so that
+        // (seen tilted) the base and the water stand clear above the molecule.
+        val up = Vec3(0f, 1f, 0f)
+        val shift = Vec3(0.3f, -1.0f, 0.4f)
+
+        fun placed(positions: Map<String, Vec3>) = positions.mapValues { (_, p) -> p + shift }
+        val c1 = Vec3.ZERO
+        val toAlpha = Vec3(-0.5f, 0f, -0.866f)
+        val toOther = Vec3(-0.5f, 0f, 0.866f)
+        val other = toOther * 1.51f
+        val otherMethyl = mapOf("c1" to c1, "cb" to other) + methyl(listOf("b1", "b2", "b3"), other, c1)
+        // Keto form: the α carbon is tetrahedral; the H the base takes points straight up, the other two down, either side.
+        val alpha = toAlpha * 1.51f
+        val side = MoleculeBuilder.cross(toAlpha, up)
+        val upH = toAlpha * AXIAL + up * RADIAL
+        val keto =
+            otherMethyl + mapOf(
+                "o" to X * 1.22f, "ca" to alpha,
+                "a1" to alpha + (toAlpha * AXIAL + (up * -0.5f + side * 0.866f) * RADIAL) * C_H,
+                "a2" to alpha + (toAlpha * AXIAL + (up * -0.5f - side * 0.866f) * RADIAL) * C_H,
+            )
+
+        /** The enolate or the enol: C=C to the α carbon, whose two H now lie in the plane of the molecule. */
+        fun flatAlpha(carbonOxygen: Float): Map<String, Vec3> {
+            val ca = toAlpha * 1.36f
+            return otherMethyl + mapOf("o" to X * carbonOxygen, "ca" to ca, "a1" to ca + Vec3(-1f, 0f, 0f) * 1.08f, "a2" to ca + Vec3(0.5f, 0f, -0.866f) * 1.08f)
+        }
+        // The hydroxide comes down on that H from above, a little to the left and back.
+        val down = MoleculeBuilder.norm(Vec3(-0.25f, 1f, -0.2f))
+        val hydroxideH = MoleculeBuilder.norm(Vec3(-0.5f, 0.75f, -0.3f)) * O_H
+        val start = keto + (alpha + upH * C_H).let { ha -> mapOf("ha" to ha, "ow" to ha + down * 2.6f, "hw" to ha + down * 2.6f + hydroxideH) }
+        val taking = keto + (alpha + upH * 1.25f).let { ha -> mapOf("ha" to ha, "ow" to ha + down * 1.35f, "hw" to ha + down * 1.35f + hydroxideH) }
+        // Water (the hydroxide's O with its own H and the α H) leaves the carbon and swings over towards the oxygen.
+        val enolate = flatAlpha(1.30f)
+        val water = Vec3(0.6f, 2.9f, -0.9f)
+        val ion = enolate + mapOf("ow" to water, "hw" to water + MoleculeBuilder.norm(Vec3(0.75f, -0.6f, 0.2f)) * O_H, "ha" to water + MoleculeBuilder.norm(Vec3(-0.6f, 0.75f, -0.3f)) * O_H)
+        val toWater = MoleculeBuilder.norm(Vec3(0.45f, 1f, 0.1f))
+        val keptH = MoleculeBuilder.norm(Vec3(0.6f, 0.7f, 0.3f)) * O_H
+        val giving = enolate.getValue("o").let { o -> enolate + mapOf("hw" to o + toWater * 1.5f, "ow" to o + toWater * 2.65f, "ha" to o + toWater * 2.65f + keptH) }
+        val enolForm = flatAlpha(1.36f)
+        val done = enolForm.getValue("o").let { o -> enolForm + mapOf("hw" to o + toWater * O_H, "ow" to o + toWater * 3.1f, "ha" to o + toWater * 3.1f + keptH) }
+        val still = listOf(bond("c1", "cb"), bond("cb", "b1"), bond("cb", "b2"), bond("cb", "b3"), bond("ca", "a1"), bond("ca", "a2"))
+        val ketone = still + bond("c1", "o", order = 2) + bond("c1", "ca")
+        val enolBonds = still + bond("c1", "o") + bond("c1", "ca", order = 2, mark = BondMark.NEW)
+        return reaction(
+            "mech_enol",
+            listOf(Term(1, "C3H6O", "CH3COCH3"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C3H6O", "CH2=C(OH)CH3"), Term(1, "OH", "OH⁻")),
+            null, null, emptyList(),
+            listOf(
+                step("丙酮和 OH⁻", "Acetone and OH⁻",
+                    "α 碳上有氢的羰基化合物，和它的烯醇式异构体处于平衡之中。这种自发的互相转变通常只是换了一个氢的位置，叫互变异构。酸和碱都能催化它，这里是碱催化。羰基旁边的碳是 α 碳（图里靠后的那个甲基），羰基使它上面的氢有弱酸性。",
+                    "A carbonyl compound with a hydrogen on its α carbon is in equilibrium with its enol isomer. This spontaneous interconversion, usually just a change in the position of one hydrogen, is called tautomerism. Both acids and bases catalyse it; this is the base-catalysed route. The carbon next to the carbonyl group is the α carbon (the methyl group at the back here), and the carbonyl group makes its hydrogens weakly acidic.",
+                    cast.frame(placed(start), ketone + bond("ca", "ha") + bond("ow", "hw"), charges = mapOf("ow" to -1))),
+                step("碱夺走一个 α-H", "The base removes an α hydrogen",
+                    "OH⁻ 夺走 α 碳上的一个氢：金色虚线是正在形成的 O—H 键，红色虚线是就要断开的 C—H 键。",
+                    "OH⁻ takes one hydrogen from the α carbon: gold dashes are the O–H bond being made, red dashes the C–H bond about to break.",
+                    cast.frame(placed(taking), ketone + bond("ca", "ha", mark = BondMark.BREAK) + bond("ow", "ha", mark = BondMark.FORMING) + bond("ow", "hw"), charges = mapOf("ow" to -1))),
+                step("烯醇负离子", "The enolate ion",
+                    "得到烯醇负离子和一分子水。烯醇负离子有两种共振式，负电荷在 α 碳上，或者在氧上；图里画的是负电荷在氧上、碳碳之间是双键的那一种。",
+                    "An enolate ion and a molecule of water. The enolate ion has two resonance structures, with the negative charge on the α carbon or on oxygen; the one drawn here has the charge on oxygen and a double bond between the carbons.",
+                    cast.frame(placed(ion), enolBonds + bond("ow", "ha", mark = BondMark.NEW) + bond("ow", "hw"), charges = mapOf("o" to -1))),
+                step("氧接上 H⁺", "Oxygen is protonated",
+                    "如果烯醇负离子在 α 碳上重新接上 H⁺，就变回酮式，等于什么都没有变。如果接上 H⁺ 的是氧，就得到烯醇式：金色虚线是正在形成的 O—H 键，红色虚线是水分子里就要断开的 O—H 键。",
+                    "If the enolate ion is protonated on the α carbon, the keto form is back and nothing has changed. If it is protonated on oxygen, the enol is formed: gold dashes are the O–H bond being made, red dashes the O–H bond of water about to break.",
+                    cast.frame(placed(giving), enolBonds + bond("ow", "ha") + bond("o", "hw", mark = BondMark.FORMING) + bond("ow", "hw", mark = BondMark.BREAK), charges = mapOf("o" to -1))),
+                step("烯醇式，OH⁻ 复原", "The enol, and OH⁻ again",
+                    "这就是烯醇式：羟基连在碳碳双键的碳上。碱催化剂 OH⁻ 又回来了。酮式和烯醇式是两种结构不同的化合物（构造异构体），原子的连接方式不同；共振式则只是同一种化合物的不同画法。",
+                    "This is the enol: a hydroxyl group on a carbon of a C=C double bond. The base catalyst, OH⁻, is back. The keto and enol forms are two different compounds (constitutional isomers) whose atoms are arranged differently; resonance forms are only different pictures of one compound.",
+                    cast.frame(placed(done), enolBonds + bond("o", "hw", mark = BondMark.NEW) + bond("ow", "ha", mark = BondMark.NEW), charges = mapOf("ow" to -1))),
+            ),
+            L10n(
+                "大多数只有一个羰基的化合物，平衡时几乎全是酮式，纯的烯醇通常很难分离出来：室温下环己酮里烯醇式只有约 0.0001%。只有被共轭或分子内氢键稳定时，烯醇式才会占多数：2,4-戊二酮约 76% 是烯醇式。烯醇虽然少，却非常活泼，羰基化合物的很多反应都要靠它。只有 α 位的氢有酸性：β、γ、δ 位的氢被夺走后，负离子得不到羰基的共振稳定。酸催化走另一条路：羰基氧先接上 H⁺，得到的正离子再从 α 碳上失去 H⁺。",
+                "Most compounds with one carbonyl group are almost entirely in the keto form at equilibrium, and the pure enol is usually hard to isolate: cyclohexanone holds only about 0.0001% of its enol at room temperature. The enol predominates only when conjugation or an intramolecular hydrogen bond stabilises it: 2,4-pentanedione is about 76% enol. Scarce as they are, enols are very reactive and are behind much of the chemistry of carbonyl compounds. Only the α hydrogens are acidic: an anion made by removing a β, γ or δ hydrogen cannot be stabilised by resonance with the carbonyl group. Acid catalysis takes another route: the carbonyl oxygen is protonated first, and the cation then loses H⁺ from its α carbon.",
+            ),
+            L10n(
+                "丙酮里几乎全是酮式：按教材给的数字，烯醇式只占约 0.000 000 1%。",
+                "Acetone is almost entirely in the keto form: by the textbook's figure only about 0.000 000 1% is the enol.",
+            ),
+            openstax("22.1", "Keto–Enol Tautomerism"),
+            conditionSteps = emptySet(),
+        )
+    }
+
+    // ---- Nucleophilic aromatic substitution: o-ClC6H4NO2 + OH⁻ → o-HOC6H4NO2 + Cl⁻ (v1.103.0) ----
+
+    /**
+     * The addition–elimination route of the textbook's figure: hydroxide adds to the carbon that holds chlorine, the
+     * carbanion (Meisenheimer complex) loses chloride. Every statement is from McMurry §16.6 (read 2026-12-12).
+     */
+    private fun snar(): Reaction {
+        val cast =
+            Cast(
+                "r0" to "C", "r1" to "C", "r2" to "C", "r3" to "C", "r4" to "C", "r5" to "C",
+                "q1" to "H", "q2" to "H", "q3" to "H", "q4" to "H", "cl" to "Cl", "n" to "N", "o1" to "O", "o2" to "O", "oh" to "O", "hh" to "H",
+            )
+        // The ring is tilted back as in the bromination and the nitration, so that what comes down onto it can be seen.
+        val n = Vec3(0f, 0.766f, 0.643f)
+        val u = X
+        val v = MoleculeBuilder.cross(n, u)
+        fun spoke(k: Int) = u * cos(rad(60f * k)) + v * sin(rad(60f * k))
+        val centre = n * -1.3f + v * 0.5f + u * -0.5f
+        val ring = (0 until 6).associate { k -> "r$k" to centre + spoke(k) * 1.39f }
+        val hydrogens = (1 until 5).associate { k -> "q$k" to centre + spoke(k) * 2.48f }
+        val r0 = ring.getValue("r0")
+        val out = spoke(0)
+        // The nitro group is on r5, the lower and nearer neighbour (the hydroxide comes down from above), in the plane of the ring.
+        val tangent = u * sin(rad(60f)) + v * cos(rad(60f))
+        val nitrogen = centre + spoke(5) * 2.86f
+        val base =
+            ring + hydrogens + mapOf(
+                "n" to nitrogen,
+                "o1" to nitrogen + MoleculeBuilder.norm(spoke(5) * 0.5f + tangent * 0.866f) * 1.22f,
+                "o2" to nitrogen + MoleculeBuilder.norm(spoke(5) * 0.5f - tangent * 0.866f) * 1.22f,
+            )
+
+        fun hydroxide(oxygen: Vec3, towardsH: Vec3) = mapOf("oh" to oxygen, "hh" to oxygen + MoleculeBuilder.norm(towardsH) * O_H)
+        // In the complex r0 holds both groups: OH stands steeper and Cl lies flatter than the symmetric ±54.7° (109° between
+        // them), so that Cl stays clear of the nitro group on screen.
+        val up = out * 0.3f + n * 0.954f
+        val down = out * 0.8f - n * 0.6f
+        val start = base + mapOf("cl" to r0 + out * 1.74f) + hydroxide(r0 + n * 3.1f + out * 0.6f, n * 0.5f + out)
+        val near = base + mapOf("cl" to r0 + out * 1.74f) + hydroxide(r0 + n * 2.25f + out * 0.4f, n * 0.5f + out)
+        val complex = base + mapOf("cl" to r0 + down * 1.80f) + hydroxide(r0 + up * 1.43f, n * 0.3f + out * 0.95f)
+        val done = base + mapOf("cl" to r0 + down * 3.8f) + hydroxide(r0 + out * 1.36f, out * 0.33f + v * 0.94f)
+        val ch = (1 until 5).map { bond("r$it", "q$it") }
+        // The Kekulé form of the textbook's figure: a double bond between the carbon with Cl and the carbon with NO2.
+        val aromatic = (0 until 6).map { k -> bond("r$k", "r${(k + 1) % 6}", order = if (k % 2 == 1) 2 else 1) }
+        // In the complex r0 has four single bonds; r1=r2 and r3=r4 stay double, r5 carries the charge.
+        val open = aromatic.mark("r5", "r0", BondMark.NONE, order = 1)
+        // The nitro group is drawn the usual way: N⁺ with one N=O and one N–O⁻.
+        val still = ch + bond("r5", "n") + bond("n", "o1", order = 2) + bond("n", "o2") + bond("oh", "hh")
+        val nitroCharges = mapOf("n" to 1, "o2" to -1)
+        return reaction(
+            "mech_snar",
+            listOf(Term(1, "C6H4ClNO2", "o-ClC6H4NO2"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C6H5NO3", "o-HOC6H4NO2"), Term(1, "Cl", "Cl⁻")),
+            L10n("130 ℃", "130 °C"), ConditionKind.HEAT, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("邻硝基氯苯和 OH⁻", "o-Chloronitrobenzene and OH⁻",
+                    "苯环上的取代通常是亲电取代。但环上连着吸电子基团的卤代芳烃，也能发生亲核取代。它走的不是卤代烷的 SN1 或 SN2：卤素离去后得到的芳基正离子不稳定，所以 SN1 不行；连卤素的碳被苯环挡住，亲核试剂无法从背面进攻，所以 SN2 也不行。",
+                    "Substitution on a benzene ring is usually electrophilic. An aryl halide that has an electron-withdrawing substituent can also undergo nucleophilic substitution. It does not go the SN1 or SN2 way of the alkyl halides: the aryl cation left by a departing halide is unstable, so SN1 is out; the carbon that holds the halogen is shielded by the ring from a backside approach, so SN2 is out as well.",
+                    cast.frame(start, aromatic + still + bond("r0", "cl"), charges = nitroCharges + ("oh" to -1))),
+                step("OH⁻ 加到环上", "OH⁻ adds to the ring",
+                    "第一步是加成：亲核试剂 OH⁻ 加到缺电子的芳环上，进攻的正是连着氯的那个碳（金色虚线）。同时环上一个双键的一对电子让出来（红色虚线），移到连着硝基的碳上。",
+                    "The first step is an addition: the nucleophile, OH⁻, adds to the electron-poor aromatic ring, at the very carbon that holds chlorine (gold dashes). A pair of electrons of one double bond of the ring gives way (red dashes) and moves onto the carbon that holds the nitro group.",
+                    cast.frame(near, aromatic.mark("r5", "r0", BondMark.BREAK_ONE) + still + bond("r0", "cl") + bond("r0", "oh", mark = BondMark.FORMING), charges = nitroCharges + ("oh" to -1))),
+                step("中间体：Meisenheimer 络合物", "The intermediate: a Meisenheimer complex",
+                    "得到一个带负电荷的中间体（碳负离子），靠共振稳定，以发现者的名字叫作 Meisenheimer 络合物。图里画的是负电荷在连着硝基的碳上的那一种；这个负电荷还能和硝基共振，所以硝基能稳定它。连着 OH 的碳上还连着 Cl，C—Cl 键接着就要断开（红色虚线）。",
+                    "A negatively charged intermediate (a carbanion), stabilised by resonance and called a Meisenheimer complex after its discoverer. It is drawn here with the charge on the carbon that holds the nitro group; that charge is also in resonance with the nitro group, which is how the nitro group stabilises it. The carbon that now holds OH still holds Cl, and the C–Cl bond is about to break (red dashes).",
+                    cast.frame(complex, open + still + bond("r0", "oh", mark = BondMark.NEW) + bond("r0", "cl", mark = BondMark.BREAK), charges = nitroCharges + ("r5" to -1))),
+                step("Cl⁻ 离去：邻硝基苯酚", "Cl⁻ leaves: o-nitrophenol",
+                    "第二步是消除：碳负离子中间体失去 Cl⁻，得到取代产物。OH 取代了 Cl。",
+                    "The second step is an elimination: the carbanion intermediate loses chloride ion and gives the substitution product. OH has taken the place of Cl.",
+                    cast.frame(done, aromatic + still + bond("r0", "oh", mark = BondMark.NEW), charges = nitroCharges + ("cl" to -1))),
+            ),
+            L10n(
+                "只有离去基团的邻位或对位有吸电子基团时，芳香亲核取代才会发生：这样中间体的负电荷才能通过共振得到稳定，间位的取代基没有这种作用。所以对硝基氯苯和邻硝基氯苯在 130 ℃ 能和 OH⁻ 反应，间硝基氯苯不反应。和亲电取代正好相反：使苯环在亲电取代中钝化的吸电子基团（硝基、羰基、氰基等），在亲核取代中使苯环活化；它们在亲电取代中是间位定位基，在亲核取代中是邻、对位定位基。亲电取代换掉的是环上的氢，亲核取代换掉的是离去基团，通常是卤离子。用途之一：2,4-二硝基氟苯（Sanger 试剂）和蛋白质反应，给肽链一端氨基酸的 NH₂ 接上一个「标记」。",
+                "Nucleophilic aromatic substitution occurs only when an electron-withdrawing substituent sits ortho or para to the leaving group: only then is the negative charge of the intermediate stabilised by resonance, and a meta substituent gives no such stabilisation. So p-chloronitrobenzene and o-chloronitrobenzene react with OH⁻ at 130 °C, and m-chloronitrobenzene does not. It is the reverse of electrophilic substitution: the electron-withdrawing groups that deactivate a ring for electrophilic substitution (nitro, carbonyl, cyano and so on) activate it for nucleophilic substitution, and they are meta directors in the one and ortho–para directors in the other. Electrophilic substitution replaces a hydrogen of the ring; nucleophilic substitution replaces a leaving group, usually a halide ion. One use: 2,4-dinitrofluorobenzene (Sanger's reagent) reacts with a protein and attaches a “label” to the NH₂ group of the amino acid at one end of the chain.",
+            ),
+            L10n(
+                "环上有三个硝基的 2,4,6-三硝基氯苯，在室温下就和 NaOH 水溶液反应，生成 2,4,6-三硝基苯酚。",
+                "With three nitro groups it goes at room temperature: 2,4,6-trinitrochlorobenzene reacts with aqueous NaOH to give 2,4,6-trinitrophenol.",
+            ),
+            openstax("16.6", "Nucleophilic Aromatic Substitution"),
+            conditionSteps = setOf(1, 2),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar()) }
 }

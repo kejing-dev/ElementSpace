@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 
 /** Sizes and stick geometry shared by the molecule Volume and the bond frames of the reaction Volume (Å). */
 object BallStick {
-    private val BALL = mapOf("C" to 0.36f, "H" to 0.24f, "O" to 0.34f, "Cl" to 0.44f, "Br" to 0.48f, "N" to 0.35f, "F" to 0.32f, "S" to 0.44f, "P" to 0.44f, "Si" to 0.46f, "B" to 0.36f, "Be" to 0.36f, "Xe" to 0.54f)
+    private val BALL = mapOf("C" to 0.36f, "H" to 0.24f, "O" to 0.34f, "Cl" to 0.44f, "Br" to 0.48f, "N" to 0.35f, "F" to 0.32f, "S" to 0.44f, "P" to 0.44f, "Si" to 0.46f, "B" to 0.36f, "Be" to 0.36f, "Xe" to 0.54f, "Al" to 0.46f)
     private val VDW = mapOf("C" to 1.70f, "H" to 1.20f, "O" to 1.52f, "Cl" to 1.75f, "Br" to 1.85f, "N" to 1.55f, "F" to 1.47f, "S" to 1.80f, "P" to 1.80f, "Si" to 2.10f, "B" to 1.92f, "Be" to 1.53f, "I" to 1.98f, "Xe" to 2.16f)
 
     /** Stick radius. */

@@ -44,7 +44,7 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Reactions**: common reactions for every element, balanced and shown step by step:
   electrons moving, bonds breaking and forming, conditions (ignite, heat, light) drawn in 3D,
   each with its textbook source.
-- **Organic mechanisms**: 19 of them (esterification, aldol, nitration, additions, E1, imine formation,
+- **Organic mechanisms**: 24 of them (esterification, aldol, nitration, additions, E1, imine formation,
   Grignard addition, conjugate addition ...), drawn bond by bond.
 - **Collide**: pick two or three elements from the table and learn whether they react, why,
   and what forms; open its molecule, unit cell or a real-world sample (75 textured sample models). Pairs without a library
@@ -128,7 +128,7 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 - **看原子**：壳层、原子核、电子云、单个 s / p / d / f 轨道（相位、节面、坐标轴）、同素异形体；一点就拿走或加上一个电子，变成离子。
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
-- **有机反应机理**：19 个（酯化、羟醛缩合、硝化、加成、E1 消除、亚胺生成、格氏加成、共轭加成等），逐键画出。
+- **有机反应机理**：24 个（酯化、羟醛缩合、硝化、加成、E1 消除、亚胺生成、格氏加成、共轭加成等），逐键画出。
 - **碰一碰**：在周期表里选两三种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物（75 个带贴图的实物模型）。库里没有方程式的，按教材里的族规律回答（172 对），并写出处。
 - **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
 - **生活里的它**：64 样常见物品的 3D 模型，带贴图。
