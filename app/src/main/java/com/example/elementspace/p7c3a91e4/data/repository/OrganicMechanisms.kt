@@ -1758,8 +1758,10 @@ object OrganicMechanisms {
             benzene + isopropyl(r0 + up * 1.55f, up, u * -0.816f + n * 0.578f, 1.53f, 75f, 75f) + mapOf("q0" to sigmaH, "cl" to sigmaCl) +
                 aluminium(sigmaCl + letGo * 2.35f, tripod(letGo, 30f), 2.13f)
         // Isopropylbenzene: the new carbon lies in the plane of the ring. HCl leaves under the ring, AlCl3 is free again.
-        // (Along `down` at first: on the emulator HCl then stood among the lower methyl group's hydrogens, at 3.6 and at 4.3.)
-        val goneH = r0 - n * 3.3f - out * 0.8f
+        // (Along `down` at first: on the emulator HCl then stood among the lower methyl group's hydrogens, at 3.6 and at 4.3.
+        // Then straight under the ring, 3.3 along −n: the viewer looks a little down on the Volume, and its H fell on a ring
+        // hydrogen, QA q20-1. Now below the ring's near edge.)
+        val goneH = r0 + Vec3(1.1f, -3.15f, 0.4f)
         val done =
             benzene + isopropyl(r0 + out * 1.51f, out, n, 1.53f, 0f, 45f) + mapOf("q0" to goneH, "cl" to goneH - out * 1.27f) +
                 aluminium(u * 3.6f + n * -1.2f, flat(MoleculeBuilder.norm(u * 0.7f + n * 0.7f)), 2.07f)
@@ -1985,8 +1987,8 @@ object OrganicMechanisms {
             L10n("① NaBH₄，乙醇 ② H₃O⁺", "1. NaBH₄, ethanol; 2. H₃O⁺"), ConditionKind.NOTE, listOf(ReactionType.ADDITION),
             listOf(
                 step("丁醛、H⁻ 和 H₃O⁺", "Butanal, H⁻ and H₃O⁺",
-                    "还原羰基化合物是制备醇最通用的方法：给 C=O 加上氢，就得到醇。醛还原得到伯醇。实验室里通常用硼氢化钠 NaBH₄，因为它安全、好操作。这里按教材的画法，把加上去的氢画成一个带着一对电子的氢负离子 H⁻（在上方）。右下方的 H₃O⁺ 是第二步才加进去的。",
-                    "Reducing a carbonyl compound is the most general way of making an alcohol: hydrogen is added to C=O. An aldehyde gives a primary alcohol. In the laboratory sodium borohydride, NaBH₄, is the usual choice because it is safe and easy to handle. As in the textbook's drawing, the hydrogen that adds is shown as a hydride ion, H⁻, with its pair of electrons (above). The H₃O⁺ at the lower right is added only in the second step.",
+                    "还原羰基化合物是制备醇最通用的方法：给 C=O 加上氢，就得到醇。醛还原得到伯醇。这里画的醛是教材里的例子丁醛。实验室里通常用硼氢化钠 NaBH₄，因为它安全、好操作。这里按教材的画法，把加上去的氢画成一个带着一对电子的氢负离子 H⁻（在上方）。右下方的 H₃O⁺ 是第二步才加进去的。",
+                    "Reducing a carbonyl compound is the most general way of making an alcohol: hydrogen is added to C=O. An aldehyde gives a primary alcohol. The aldehyde drawn is the textbook's example, butanal. In the laboratory sodium borohydride, NaBH₄, is the usual choice because it is safe and easy to handle. As in the textbook's drawing, the hydrogen that adds is shown as a hydride ion, H⁻, with its pair of electrons (above). The H₃O⁺ at the lower right is added only in the second step.",
                     cast.frame(start, still + bond("c1", "o", order = 2) + bond("ow", "w1"), charges = mapOf("hy" to -1, "ow" to 1))),
                 step("氢负离子进攻羰基碳", "The hydride ion attacks the carbonyl carbon",
                     "羰基的碳带部分正电，是亲电的；亲核的氢负离子加到这个碳上（金色虚线），C=O 里的一对电子退到氧上（红色虚线）。",
@@ -2198,5 +2200,368 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar()) }
+    // ---- Hydroboration: C6H10 (1-methylcyclopentene) + BH3 → C6H11BH2 (v1.104.0) ----
+
+    /**
+     * The one step of the textbook's Figure 8.6: B–H adds across the double bond through a four-centre transition
+     * state, boron to the carbon without the methyl group, boron and hydrogen to the same face. The oxidation that
+     * follows is told in the text only. Every statement is from McMurry §8.5 (read 2026-12-12).
+     */
+    private fun hydroboration(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "c5" to "C", "cm" to "C", "m1" to "H", "m2" to "H", "m3" to "H", "h2" to "H",
+                "h3a" to "H", "h3b" to "H", "h4a" to "H", "h4b" to "H", "h5a" to "H", "h5b" to "H", "b" to "B", "hb" to "H", "bh1" to "H", "bh2" to "H",
+            )
+        // The ring is tilted back as in the aromatic cards and borane comes up from below it. It is also turned 57°
+        // about its own axis: C1 (with the methyl group) is at the right and C2 in front, so that what ends up above and
+        // below these two carbons has no ring atom behind it on screen.
+        val n = Vec3(0f, 0.766f, 0.643f)
+        val u = X
+        val v = MoleculeBuilder.cross(n, u)
+        val turn = rad(57f)
+
+        fun turned(a: Float, b: Float) = u * (a * cos(turn) - b * sin(turn)) + v * (a * sin(turn) + b * cos(turn))
+        val centre = Vec3(-0.4f, 1.0f, 0f)
+
+        fun at(a: Float, b: Float) = centre + turned(a, b - 1.024f)
+
+        fun outward(a: Float, b: Float) = MoleculeBuilder.norm(turned(a, b))
+        val along = outward(1f, 0f) // from C2 towards C1
+        val sideways = outward(0f, 1f)
+        val o1 = outward(0.5475f, -0.8368f)
+        val o2 = outward(-0.5475f, -0.8368f)
+        val saturated = listOf("3" to outward(-0.9567f, 0.2910f), "4" to outward(0f, 1f), "5" to outward(0.9567f, 0.2910f))
+
+        fun upward(o: Vec3) = o * 0.577f + n * 0.816f
+
+        fun downward(o: Vec3) = o * 0.577f - n * 0.816f
+        val boronHydrogen = 1.19f
+
+        /** The five ring carbons ([half]: half the C1–C2 distance) and the six H of the three CH2 groups. */
+        fun ring(half: Float): Map<String, Vec3> {
+            val carbons = mapOf("c1" to at(half, 0f), "c2" to at(-half, 0f), "c3" to at(-1.236f, 1.4f), "c4" to at(0f, 2.319f), "c5" to at(1.236f, 1.4f))
+            return carbons + saturated.flatMap { (k, o) -> listOf("h${k}a" to carbons.getValue("c$k") + upward(o) * C_H, "h${k}b" to carbons.getValue("c$k") + downward(o) * C_H) }
+        }
+
+        fun withMethyl(carbons: Map<String, Vec3>, direction: Vec3, length: Float): Map<String, Vec3> {
+            val c1 = carbons.getValue("c1")
+            val cm = c1 + MoleculeBuilder.norm(direction) * length
+            return carbons + mapOf("cm" to cm) + methyl(listOf("m1", "m2", "m3"), cm, c1)
+        }
+        // The alkene: both carbons flat. Borane lies flat under it, boron under C2, one B–H pointing under C1.
+        val alkene = withMethyl(ring(0.67f), o1, 1.50f).let { it + mapOf("h2" to it.getValue("c2") + o2 * 1.08f) }
+        val b0 = alkene.getValue("c2") - n * 3.0f
+        val start =
+            alkene + mapOf(
+                "b" to b0, "hb" to b0 + along * boronHydrogen,
+                "bh1" to b0 + (along * -0.5f + sideways * 0.866f) * boronHydrogen, "bh2" to b0 + (along * -0.5f - sideways * 0.866f) * boronHydrogen,
+            )
+        // The four-centre transition state: the two carbons begin to pyramidalise, what they hold bends upwards.
+        val bent = withMethyl(ring(0.70f), o1 * 0.9f + n * 0.44f, 1.50f).let { it + mapOf("h2" to it.getValue("c2") + MoleculeBuilder.norm(o2 * 0.9f + n * 0.44f) * 1.08f) }
+        val b1 = bent.getValue("c2") - n * 2.0f
+        val state =
+            bent + mapOf(
+                "b" to b1, "hb" to bent.getValue("c1") - n * 1.45f - along * 0.1f,
+                "bh1" to b1 + MoleculeBuilder.norm(along * -0.5f + sideways * 0.866f - n * 0.35f) * boronHydrogen,
+                "bh2" to b1 + MoleculeBuilder.norm(along * -0.5f - sideways * 0.866f - n * 0.35f) * boronHydrogen,
+            )
+        // The organoborane: B on C2 and the new H on C1, both below the ring (syn); the methyl group and C2's own H above.
+        val alkyl = withMethyl(ring(0.77f), upward(o1), 1.52f).let { it + mapOf("h2" to it.getValue("c2") + upward(o2) * C_H) }
+        val toBoron = downward(o2)
+        val b2 = alkyl.getValue("c2") + toBoron * 1.56f
+        val w = MoleculeBuilder.norm(sideways - toBoron * MoleculeBuilder.dot(sideways, toBoron))
+        val done =
+            alkyl + mapOf(
+                "b" to b2, "hb" to alkyl.getValue("c1") + downward(o1) * C_H,
+                "bh1" to b2 + (toBoron * 0.5f + w * 0.866f) * boronHydrogen, "bh2" to b2 + (toBoron * 0.5f - w * 0.866f) * boronHydrogen,
+            )
+        val still =
+            listOf(
+                bond("c2", "c3"), bond("c3", "c4"), bond("c4", "c5"), bond("c5", "c1"), bond("c1", "cm"), bond("cm", "m1"), bond("cm", "m2"), bond("cm", "m3"), bond("c2", "h2"),
+                bond("c3", "h3a"), bond("c3", "h3b"), bond("c4", "h4a"), bond("c4", "h4b"), bond("c5", "h5a"), bond("c5", "h5b"), bond("b", "bh1"), bond("b", "bh2"),
+            )
+        return reaction(
+            "mech_hydroboration",
+            listOf(Term(1, "C6H10"), Term(1, "BH3")), listOf(Term(1, "C6H13B", "C6H11BH2")),
+            L10n("四氢呋喃（THF）", "THF"), ConditionKind.NOTE, listOf(ReactionType.ADDITION),
+            listOf(
+                step("1-甲基环戊烯和 BH₃", "1-Methylcyclopentene and BH₃",
+                    "硼氢化：硼烷 BH₃ 的一个 B—H 键加到烯烃的双键上，生成有机硼烷 RBH₂。硼原子的价层只有 6 个电子，没有凑满 8 个，所以硼烷是很活泼的路易斯酸；在四氢呋喃溶液里，它接受溶剂分子的一对电子，成为稳定的 BH₃–THF 络合物。图里硼烷在环的下方：硼对着没有甲基的那个双键碳，一个 B—H 键伸向连着甲基的那个碳。",
+                    "Hydroboration: a B–H bond of borane, BH₃, adds to the double bond of an alkene and gives an organoborane, RBH₂. Boron has only six electrons in its valence shell rather than an octet, so borane is a very reactive Lewis acid; in tetrahydrofuran solution it accepts an electron pair from a solvent molecule and forms a stable BH₃–THF complex. Here borane is below the ring: boron faces the double-bond carbon that has no methyl group, and one B–H bond reaches towards the carbon that holds the methyl group.",
+                    cast.frame(start, still + bond("c1", "c2", order = 2) + bond("b", "hb"))),
+                step("一步完成：四个原子围成的过渡态", "One step: a transition state of four atoms",
+                    "硼氢化和许多别的烯烃加成不同：它一步完成，中间没有碳正离子。C—H 键和 C—B 键同时形成，而且在双键的同一面（金色虚线）；红色虚线是就要断开的 B—H 键。硼接到空间位阻较小的那个碳上，也就是没有甲基的碳；硼挨着甲基的另一种过渡态更拥挤，能量更高，不会形成。",
+                    "Hydroboration differs from many other alkene additions: it occurs in a single step, without a carbocation intermediate. The C–H and C–B bonds form at the same time and on the same face of the double bond (gold dashes); red dashes are the B–H bond about to break. Boron attaches to the less sterically crowded carbon, the one without the methyl group; the other transition state, with boron next to the methyl group, is more crowded, higher in energy and not formed.",
+                    cast.frame(state, still + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("c2", "b", mark = BondMark.FORMING) + bond("c1", "hb", mark = BondMark.FORMING) + bond("b", "hb", mark = BondMark.BREAK))),
+                step("有机硼烷：硼和氢在同一面", "The organoborane: boron and hydrogen on the same face",
+                    "硼和氢加在双键的同一面，这叫顺式（syn）加成；硼在取代基较少的碳上。接下来用碱性过氧化氢氧化，硼被 —OH 换下来，立体化学不变，所以得到反-2-甲基环戊醇：图里硼在环的下面，甲基在环的上面。合起来等于水对双键的顺式、反马氏加成。",
+                    "Boron and hydrogen have added to the same face of the double bond, which is called syn addition; boron is on the less highly substituted carbon. Oxidation with basic hydrogen peroxide then replaces boron by –OH with the same stereochemistry, so the product is trans-2-methylcyclopentanol: here boron is below the ring and the methyl group above it. Overall it is a syn, non-Markovnikov addition of water to the double bond.",
+                    cast.frame(done, still + bond("c1", "c2") + bond("c2", "b", mark = BondMark.NEW) + bond("c1", "hb", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "硼氢化由 H. C. Brown 在 1959 年发现。它给出反马氏产物，和给出马氏产物的羟汞化–脱汞法正好互补。烯烃和 BH₃ 在四氢呋喃里反应时，加成很快连续发生三次，生成三烷基硼 R₃B：1 当量 BH₃ 和 3 当量环己烯生成三环己基硼。再用碱性过氧化氢水溶液处理，三个 C—B 键都断开，三个碳各接上一个 —OH，得到 3 当量环己醇。硼氢化–氧化两步合起来，净结果是双键的水合。图里按教材的机理图只画了第一次加成。",
+                "Hydroboration was discovered by H. C. Brown in 1959. It gives the non-Markovnikov product and so complements oxymercuration–demercuration, which gives the Markovnikov product. When an alkene reacts with BH₃ in tetrahydrofuran, addition occurs rapidly three times and a trialkylborane, R₃B, is formed: 1 equivalent of BH₃ and 3 equivalents of cyclohexene give tricyclohexylborane. Treatment with aqueous hydrogen peroxide in basic solution then breaks the three C–B bonds, an –OH bonds to each of the three carbons, and 3 equivalents of cyclohexanol are produced. The net effect of the two steps, hydroboration and oxidation, is hydration of the double bond. Only the first addition is drawn here, as in the textbook's figure of the mechanism.",
+            ),
+            L10n(
+                "1-甲基环戊烯经硼氢化–氧化得到反-2-甲基环戊醇。",
+                "Hydroboration–oxidation of 1-methylcyclopentene gives trans-2-methylcyclopentanol.",
+            ),
+            openstax("8.5", "Hydration of Alkenes: Addition of H₂O by Hydroboration"),
+            conditionSteps = setOf(1),
+        )
+    }
+
+    // ---- Addition to a conjugated diene: CH2=CH–CH=CH2 + HBr → CH2=CH–CHBr–CH3 (v1.104.0) ----
+
+    /**
+     * HBr and 1,3-butadiene by way of the allylic cation, whose two resonance forms are two steps with the atoms in
+     * the same places. The path ends in the 1,2-adduct; the 1,4-adduct is in the text. Every statement is from McMurry
+     * §14.2 (read 2026-12-12).
+     */
+    private fun dieneAddition(): Reaction {
+        val cast =
+            Cast("c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "h1a" to "H", "h1b" to "H", "h2" to "H", "h3" to "H", "h4a" to "H", "h4b" to "H", "hx" to "H", "br" to "Br", tilt = VIEW_TILT)
+        // Laid out like the Markovnikov addition: the diene zigzags in the xz plane, HBr comes down from +y onto the end carbon C1.
+        val up = Vec3(0f, 1f, 0f)
+        val dA = Vec3(0.866f, 0f, -0.5f)
+        val dB = Vec3(0.866f, 0f, 0.5f)
+        val back = Vec3(0f, 0f, -1f)
+        val front = Vec3(0f, 0f, 1f)
+        val c2 = Vec3(-0.75f, -0.6f, -0.3f)
+
+        /** The four carbons with the given bond lengths, and the H of C3 and C4, which stay flat throughout. */
+        fun chain(l12: Float, l23: Float, l34: Float): Map<String, Vec3> {
+            val c1 = c2 - dA * l12
+            val c3 = c2 + dB * l23
+            val c4 = c3 + dA * l34
+            return mapOf("c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4, "h3" to c3 + front * 1.08f, "h4a" to c4 + dB * 1.08f, "h4b" to c4 + back * 1.08f)
+        }
+
+        /** C1 as a methyl group: the H that came from HBr and its own two. */
+        fun withMethyl(carbons: Map<String, Vec3>) = carbons + methyl(listOf("hx", "h1a", "h1b"), carbons.getValue("c1"), c2)
+        val flat = chain(1.34f, 1.47f, 1.34f)
+        val diene = flat + mapOf("h1a" to flat.getValue("c1") + front * 1.08f, "h1b" to flat.getValue("c1") - dB * 1.08f, "h2" to c2 + back * 1.08f)
+        val start = diene + mapOf("hx" to flat.getValue("c1") + up * 2.3f, "br" to flat.getValue("c1") + up * 3.71f)
+        val near = diene + mapOf("hx" to flat.getValue("c1") + up * 1.7f, "br" to flat.getValue("c1") + up * 3.11f)
+        // The allylic cation has one geometry for both resonance forms: C2–C3 and C3–C4 are drawn the same length.
+        val allyl = withMethyl(chain(1.50f, 1.40f, 1.40f)) + mapOf("h2" to c2 + back * 1.08f)
+        val cation = allyl + mapOf("br" to allyl.getValue("c3") + up * 3.3f)
+        val attack = allyl + mapOf("br" to c2 + MoleculeBuilder.norm(back * 0.3f + up) * 2.5f)
+        // The 1,2-adduct: C2 is tetrahedral, bromine above it and its own H below.
+        val done = withMethyl(chain(1.50f, 1.50f, 1.34f)) + mapOf("br" to c2 + (back * 0.577f + up * 0.816f) * 1.94f, "h2" to c2 + (back * 0.577f - up * 0.816f) * C_H)
+        val hydrogens = listOf(bond("c1", "h1a"), bond("c1", "h1b"), bond("c2", "h2"), bond("c3", "h3"), bond("c4", "h4a"), bond("c4", "h4b"))
+        // The form with the charge on C2 (C3=C4) and the form with the charge on C4 (C2=C3).
+        val formA = hydrogens + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "c3") + bond("c3", "c4", order = 2)
+        val formB = hydrogens + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "c3", order = 2) + bond("c3", "c4")
+        return reaction(
+            "mech_diene_addition",
+            listOf(Term(1, "C4H6", "CH2=CHCH=CH2"), Term(1, "HBr")), listOf(Term(1, "C4H7Br", "CH2=CHCHBrCH3")),
+            null, null, listOf(ReactionType.ADDITION),
+            listOf(
+                step("1,3-丁二烯和溴化氢", "1,3-Butadiene and hydrogen bromide",
+                    "共轭二烯也很容易发生亲电加成，但得到的总是混合物。HBr 加到 1,3-丁二烯上，得到两种产物（不算顺反异构体）。下面先看它怎样走到 1,2-加成产物，最后一步再说另一种产物。",
+                    "Conjugated dienes also undergo electrophilic addition readily, but mixtures of products are invariably obtained. Addition of HBr to 1,3-butadiene gives two products (not counting cis–trans isomers). The steps here follow the route to the 1,2-addition product; the last step tells of the other one.",
+                    cast.frame(start, hydrogens + bond("c1", "c2", order = 2) + bond("c2", "c3") + bond("c3", "c4", order = 2) + bond("hx", "br"))),
+                step("H⁺ 加到末端的碳上", "H⁺ adds to an end carbon",
+                    "1,3-丁二烯和 H⁺ 这样的亲电试剂反应，可能生成两种碳正离子：伯的、非烯丙基的碳正离子，和仲的烯丙基碳正离子。烯丙基碳正离子有两种共振式，更稳定，生成得也更快。H⁺ 加到末端的碳上（金色虚线），得到的就是烯丙基碳正离子；红色虚线是打开的那一个键和就要断开的 H—Br 键。",
+                    "When 1,3-butadiene reacts with an electrophile such as H⁺, two carbocations are possible: a primary, nonallylic carbocation and a secondary allylic cation. The allylic cation is stabilised by resonance between two forms, so it is more stable and forms faster. H⁺ adding to an end carbon (gold dashes) gives the allylic cation; red dashes are the bond that opens and the H–Br bond about to break.",
+                    cast.frame(near, hydrogens + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("c2", "c3") + bond("c3", "c4", order = 2) + bond("hx", "br", mark = BondMark.BREAK) + bond("hx", "c1", mark = BondMark.FORMING))),
+                step("烯丙基碳正离子", "The allylic cation",
+                    "「烯丙基」的意思是「挨着双键」：带正电的碳紧挨着一个碳碳双键。这是它的一种共振式，正电荷画在连着甲基的那个碳上。",
+                    "Allylic means next to a double bond: the positive carbon is next to a carbon–carbon double bond. This is one of its resonance forms, with the positive charge drawn on the carbon that holds the methyl group.",
+                    cast.frame(cation, formA, charges = mapOf("c2" to 1, "br" to -1))),
+                step("同一个离子的另一种画法", "The same ion, drawn the other way",
+                    "这是另一种共振式：双键画在中间，正电荷画在另一头的碳上。原子都没有动，变的只是双键和正电荷画在哪里。真实的离子里，正电荷由这两个碳共同分担。",
+                    "This is the other resonance form: the double bond is drawn in the middle and the positive charge on the carbon at the far end. No atom has moved; only where the double bond and the charge are drawn has changed. In the real ion the positive charge is shared by these two carbons.",
+                    cast.frame(cation, formB, charges = mapOf("c4" to 1, "br" to -1))),
+                step("Br⁻ 接到连着甲基的那个碳上", "Br⁻ bonds to the carbon that holds the methyl group",
+                    "两个碳都分担着正电荷，所以 Br⁻ 可以接到其中任何一个上。连着甲基的那个碳正电荷更多，Br⁻ 主要接到它上面（金色虚线）。",
+                    "Both carbons share the positive charge, so Br⁻ can bond to either. The carbon that holds the methyl group is the more positive one, and Br⁻ bonds mainly to it (gold dashes).",
+                    cast.frame(attack, formA + bond("c2", "br", mark = BondMark.FORMING), charges = mapOf("c2" to 1, "br" to -1))),
+                step("3-溴-1-丁烯：1,2-加成", "3-Bromo-1-butene: 1,2-addition",
+                    "H 和 Br 加在同一个双键的两个碳上，叫 1,2-加成，得到 3-溴-1-丁烯（71%），是通常的马氏产物。如果 Br⁻ 接到另一头的碳上，得到的是 1-溴-2-丁烯（29%）：双键移到了 2 号和 3 号碳之间，H 和 Br 加在 1 号和 4 号碳上，叫 1,4-加成。",
+                    "H and Br have added to the two carbons of one double bond: 1,2-addition, giving 3-bromo-1-butene (71%), the typical Markovnikov product. Had Br⁻ bonded to the carbon at the far end, the product would be 1-bromo-2-butene (29%): the double bond has moved to between carbons 2 and 3 and H and Br have added to carbons 1 and 4, which is called 1,4-addition.",
+                    cast.frame(done, hydrogens + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "c3") + bond("c3", "c4", order = 2) + bond("c2", "br", mark = BondMark.NEW))),
+            ),
+            L10n(
+                "共轭二烯的亲电加成和普通烯烃很不一样：经过烯丙基碳正离子，得到 1,2- 和 1,4-加成产物的混合物。除了 HBr，许多别的亲电试剂也能加到共轭二烯上，通常也得到混合物：Br₂ 加到 1,3-丁二烯上，得到 3,4-二溴-1-丁烯和 1,4-二溴-2-丁烯。不共轭的二烯就没有这种情况：1,4-戊二烯加 2 当量 HCl，得到的是 2,4-二氯戊烷。用 NBS 对烯烃做溴代时也见到类似的产物混合物，那个反应经过的是烯丙基自由基。",
+                "Electrophilic addition to a conjugated diene is strikingly different from that to an ordinary alkene: it goes through an allylic cation and gives a mixture of 1,2- and 1,4-addition products. Many other electrophiles besides HBr add to conjugated dienes, usually also giving mixtures: Br₂ and 1,3-butadiene give 3,4-dibromo-1-butene and 1,4-dibromo-2-butene. A nonconjugated diene does not behave this way: 1,4-pentadiene and 2 equivalents of HCl give 2,4-dichloropentane. A similar mixture of products is seen in the NBS bromination of alkenes, which goes through an allylic radical.",
+            ),
+            L10n(
+                "1,3-丁二烯和 HBr 得到 3-溴-1-丁烯（71%，1,2-加成）和 1-溴-2-丁烯（29%，1,4-加成）。",
+                "1,3-Butadiene and HBr give 3-bromo-1-butene (71%, 1,2-addition) and 1-bromo-2-butene (29%, 1,4-addition).",
+            ),
+            openstax("14.2", "Electrophilic Additions to Conjugated Dienes: Allylic Carbocations"),
+            conditionSteps = emptySet(),
+        )
+    }
+
+    // ---- Benzyne: C6H5Cl + OH⁻ → C6H5OH + Cl⁻, elimination then addition (v1.104.0) ----
+
+    /**
+     * The textbook's scheme: hydroxide takes the H next to the carbon that holds chlorine and chloride leaves (benzyne),
+     * then water adds. The water that adds is the one the elimination made, so the atoms balance. Every statement is
+     * from McMurry §16.7 (read 2026-12-12).
+     */
+    private fun benzyne(): Reaction {
+        val cast =
+            Cast(
+                "r0" to "C", "r1" to "C", "r2" to "C", "r3" to "C", "r4" to "C", "r5" to "C",
+                "q1" to "H", "q2" to "H", "q3" to "H", "q4" to "H", "q5" to "H", "cl" to "Cl", "oh" to "O", "hh" to "H",
+            )
+        // The ring is tilted back as in the other aromatic cards. The carbon that loses its H is r5, the lower and nearer
+        // neighbour of the carbon with chlorine, so the base, the water and the chloride all stay below the side card.
+        val n = Vec3(0f, 0.766f, 0.643f)
+        val u = X
+        val v = MoleculeBuilder.cross(n, u)
+        fun spoke(k: Int) = u * cos(rad(60f * k)) + v * sin(rad(60f * k))
+        val centre = Vec3(-1.3f, 0.9f, 0f)
+        val ring = (0 until 6).associate { k -> "r$k" to centre + spoke(k) * 1.39f }
+        val hydrogens = (1 until 5).associate { k -> "q$k" to centre + spoke(k) * 2.48f }
+        val base = ring + hydrogens
+        val r0 = ring.getValue("r0")
+        val out = spoke(0)
+        val ortho = spoke(5)
+        val away = MoleculeBuilder.norm(out * 0.8f - n * 0.6f)
+        val ownH = MoleculeBuilder.norm(ortho * 0.35f - out * 0.3f - n * 0.9f) * O_H
+
+        fun hydroxide(oxygen: Vec3) = mapOf("oh" to oxygen, "hh" to oxygen + ownH)
+        val start = base + mapOf("cl" to r0 + out * 1.74f, "q5" to centre + ortho * 2.48f) + hydroxide(centre + ortho * 5.1f)
+        val near = base + mapOf("cl" to r0 + MoleculeBuilder.norm(out + away * 0.35f) * 2.15f, "q5" to centre + ortho * 2.62f) + hydroxide(centre + ortho * 3.85f)
+        val water = centre + ortho * 4.5f
+        val aryne = base + mapOf("cl" to r0 + away * 3.5f, "q5" to water + MoleculeBuilder.norm(ortho * -0.75f + out * 0.66f) * O_H) + hydroxide(water)
+        val oxygen = r0 + out * 1.36f
+        val done = base + mapOf("cl" to r0 + away * 3.5f, "oh" to oxygen, "q5" to oxygen + MoleculeBuilder.norm(out * 0.33f + v * 0.94f) * O_H, "hh" to centre + ortho * 2.48f)
+        val ch = (1 until 5).map { bond("r$it", "q$it") }
+        // The Kekulé form with a double bond between the carbon with Cl and the carbon that loses H.
+        val aromatic = (0 until 6).map { k -> bond("r$k", "r${(k + 1) % 6}", order = if (k % 2 == 1) 2 else 1) }
+        return reaction(
+            "mech_benzyne",
+            listOf(Term(1, "C6H5Cl"), Term(1, "OH", "OH⁻")), listOf(Term(1, "C6H6O", "C6H5OH"), Term(1, "Cl", "Cl⁻")),
+            L10n("NaOH 稀溶液，340 ℃，170 atm", "dilute aqueous NaOH, 340 °C, 170 atm"), ConditionKind.HEAT, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("氯苯和 OH⁻", "Chlorobenzene and OH⁻",
+                    "环上没有吸电子取代基的卤代苯，在大多数条件下不和亲核试剂反应。但在高温高压下，连氯苯也能被迫反应：1928 年陶氏化学公司的化学家发现，用稀 NaOH 水溶液在 340 ℃、170 个大气压下处理氯苯，可以在工业规模上制得苯酚。",
+                    "Halobenzenes without electron-withdrawing substituents do not react with nucleophiles under most conditions. At high temperature and pressure, however, even chlorobenzene can be forced to react: chemists at the Dow Chemical Company discovered in 1928 that phenol could be made on an industrial scale by treating chlorobenzene with dilute aqueous NaOH at 340 °C under 170 atm.",
+                    cast.frame(start, aromatic + ch + bond("r0", "cl") + bond("r5", "q5") + bond("oh", "hh"), charges = mapOf("oh" to -1))),
+                step("消去 HCl", "HCl is eliminated",
+                    "OH⁻ 夺走氯旁边那个碳上的氢（金色虚线是正在形成的 O—H 键），氯带着一对电子离开（红色虚线是就要断开的 C—H 键和 C—Cl 键）。从氯苯上去掉了 HCl，这是一步消去。",
+                    "OH⁻ takes the hydrogen from the carbon next to the one that holds chlorine (gold dashes are the O–H bond being made), and chlorine leaves with a pair of electrons (red dashes are the C–H and C–Cl bonds about to break). HCl has been removed from chlorobenzene: an elimination.",
+                    cast.frame(near, aromatic + ch + bond("r0", "cl", mark = BondMark.BREAK) + bond("r5", "q5", mark = BondMark.BREAK) + bond("oh", "q5", mark = BondMark.FORMING) + bond("oh", "hh"), charges = mapOf("oh" to -1))),
+                step("苯炔", "Benzyne",
+                    "中间体是苯炔：环上两个相邻的碳之间多了一个键（金色）。它太活泼，分离不出纯的化合物。它的电子结构像一个严重变形的炔：普通炔的三键用 sp 杂化的碳，苯炔的三键用的却是 sp² 杂化的碳；普通三键的两个 π 键都由 p 轨道重叠而成，苯炔里一个 π 键由 p 轨道重叠而成，另一个由两个 sp² 轨道重叠而成，这个键在环的平面里，非常弱。",
+                    "The intermediate is benzyne: two neighbouring ring carbons are joined by one more bond (gold). It is too reactive to be isolated as a pure compound. Its electronic structure is that of a highly distorted alkyne: a typical triple bond uses sp-hybridised carbons, the benzyne triple bond sp²-hybridised ones; a typical triple bond has two π bonds made by p–p overlap, while benzyne has one π bond made by p–p overlap and one made by sp²–sp² overlap, which lies in the plane of the ring and is very weak.",
+                    cast.frame(aryne, aromatic.mark("r5", "r0", BondMark.NEW, order = 3) + ch + bond("oh", "q5", mark = BondMark.NEW) + bond("oh", "hh"), charges = mapOf("cl" to -1))),
+                step("水加上去：苯酚", "Water adds: phenol",
+                    "有水存在时，水加到苯炔上，得到苯酚：—OH 接到一个碳上，H 接到相邻的碳上（金色）。先消去、再加成，合起来是 —OH 取代了 —Cl。",
+                    "In the presence of water, addition to benzyne occurs and gives phenol: –OH bonds to one carbon and H to the carbon next to it (gold). Elimination followed by addition: overall, –OH has taken the place of –Cl.",
+                    cast.frame(done, aromatic + ch + bond("r0", "oh", mark = BondMark.NEW) + bond("oh", "q5") + bond("r5", "hh", mark = BondMark.NEW), charges = mapOf("cl" to -1))),
+            ),
+            L10n(
+                "别的强碱也能发生类似的取代：溴苯和氨基钾 KNH₂ 在液氨里反应得到苯胺。奇怪的是，如果溴苯的 C1 用放射性的 ¹⁴C 标记，产物里标记在 C1 和 C2 上的各占一半，说明反应经过一个对称的中间体，C1 和 C2 在其中是等价的。捕获实验给出了进一步的证据：有呋喃这样的共轭二烯在场时，会发生 Diels–Alder 反应，说明这个对称的中间体是溴苯消去 HBr 生成的苯炔。",
+                "A similar substitution occurs with other strong bases: bromobenzene and potassium amide, KNH₂, in liquid ammonia give aniline. Curiously, when the bromobenzene is labelled with radioactive ¹⁴C at C1, the product has equal amounts of the label at C1 and C2, which implies a symmetrical intermediate in which C1 and C2 are equivalent. Trapping experiments give further evidence: in the presence of a conjugated diene such as furan a Diels–Alder reaction occurs, implying that the symmetrical intermediate is a benzyne, formed by elimination of HBr from bromobenzene.",
+            ),
+            L10n(
+                "氯苯用稀 NaOH 水溶液在 340 ℃、170 个大气压下处理，得到苯酚。",
+                "Chlorobenzene treated with dilute aqueous NaOH at 340 °C under 170 atm gives phenol.",
+            ),
+            openstax("16.7", "Benzyne"),
+            conditionSteps = setOf(1, 2),
+        )
+    }
+
+    // ---- Decarboxylation of a β-keto acid: CH3COCH2COOH → CH3COCH3 + CO2 (v1.104.0) ----
+
+    /**
+     * The textbook's cyclic scheme with R = H and R′ = CH3: the carboxyl H goes to the ketone oxygen while the bond to
+     * the carboxyl carbon breaks, CO2 and an enol come out, and the enol becomes the ketone. Every statement is from
+     * McMurry §22.7 (read 2026-12-12).
+     */
+    private fun decarboxylation(): Reaction {
+        val cast =
+            Cast(
+                "ck" to "C", "ok" to "O", "cm" to "C", "m1" to "H", "m2" to "H", "m3" to "H",
+                "ca" to "C", "ha1" to "H", "ha2" to "H", "cc" to "C", "o2" to "O", "oh" to "O", "ho" to "H",
+            )
+        // The six atoms of the ring lie in one plane, which faces the viewer but is turned a little about the vertical,
+        // so the two H of the α carbon, one on each face, are both seen (polish/decarboxylation_layout.py --search).
+        val n = MoleculeBuilder.norm(Vec3(-0.45f, 0f, 0.893f))
+        val u = MoleculeBuilder.norm(X - n * MoleculeBuilder.dot(X, n))
+        val v = MoleculeBuilder.cross(n, u)
+        val centre = Vec3(-0.9f, 0.2f, 0f)
+
+        fun dir(a: Float, b: Float) = u * a + v * b
+
+        fun at(a: Float, b: Float) = centre + dir(a, b)
+        val ck = at(1.3f, 0.02f)
+        val ca = at(0f, -0.75f)
+        val cm = ck + dir(0.872f, -0.49f) * 1.51f
+        val still = mapOf("ck" to ck, "cm" to cm) + methyl(listOf("m1", "m2", "m3"), cm, ck, 30f)
+        // 1: the keto acid, folded so that O–H points at the ketone oxygen.
+        val cc = at(-1.3f, 0.02f)
+        val oh = cc + dir(0.011f, 1f) * 1.34f
+        val alpha = mapOf("ca" to ca, "ha1" to ca + (dir(0f, -0.577f) + n * 0.816f) * C_H, "ha2" to ca + (dir(0f, -0.577f) - n * 0.816f) * C_H)
+        val start =
+            still + alpha +
+                mapOf("ok" to ck + dir(-0.011f, 1f) * 1.22f, "cc" to cc, "oh" to oh, "o2" to cc + dir(-0.872f, -0.49f) * 1.21f, "ho" to oh + MoleculeBuilder.norm(dir(0.932f, 0.362f)) * 0.97f)
+        // 2: half way round the ring: H between the two O, the bond to the carboxyl carbon stretched.
+        val cc2 = at(-1.78f, 0.12f)
+        val half =
+            still + alpha +
+                mapOf(
+                    "ok" to ck + dir(-0.011f, 1f) * 1.22f, "cc" to cc2, "oh" to cc2 + MoleculeBuilder.norm(dir(0.2f, 1f)) * 1.27f,
+                    "o2" to cc2 + MoleculeBuilder.norm(dir(-0.8f, -0.6f)) * 1.19f, "ho" to at(-0.1f, 1.72f),
+                )
+        // 3 and 4: carbon dioxide, off to the left, with the enol and then with acetone.
+        val co = at(-3.1f, 0.25f)
+        val axis = MoleculeBuilder.norm(dir(0.485f, 0.875f))
+        val dioxide = mapOf("cc" to co, "oh" to co + axis * 1.16f, "o2" to co - axis * 1.16f)
+        val ca3 = ck + dir(-0.861f, -0.51f) * 1.34f
+        val ok3 = ck + dir(-0.011f, 1f) * 1.36f
+        val enol =
+            still + dioxide +
+                mapOf("ca" to ca3, "ok" to ok3, "ho" to ok3 + MoleculeBuilder.norm(dir(-0.866f, 0.5f)) * O_H, "ha1" to ca3 + dir(-0.872f, 0.49f) * 1.08f, "ha2" to ca3 + dir(0.011f, -1f) * 1.08f)
+        // Acetone: the carbon is a methyl group again; the H that was on oxygen comes onto its near face.
+        val e1 = dir(-0.51f, 0.861f)
+        val back = dir(-0.861f, -0.51f)
+
+        fun third(phase: Float) = ca + (back * AXIAL + (e1 * cos(rad(phase)) + n * sin(rad(phase))) * RADIAL) * C_H
+        val done = still + dioxide + mapOf("ca" to ca, "ok" to ck + dir(-0.011f, 1f) * 1.22f, "ho" to third(90f), "ha1" to third(330f), "ha2" to third(210f))
+        val fixed = listOf(bond("ck", "cm"), bond("cm", "m1"), bond("cm", "m2"), bond("cm", "m3"), bond("ca", "ha1"), bond("ca", "ha2"), bond("cc", "o2", order = 2))
+        return reaction(
+            "mech_decarboxylation",
+            listOf(Term(1, "C4H6O3", "CH3COCH2COOH")), listOf(Term(1, "C3H6O", "CH3COCH3"), Term(1, "CO2")),
+            L10n("加热", "heat"), ConditionKind.HEAT, emptyList(),
+            listOf(
+                step("一种 β-酮酸：3-氧代丁酸", "A β-keto acid: 3-oxobutanoic acid",
+                    "脱羧（失去 CO₂）不是羧酸的普遍反应，只有在 –CO₂H 两个原子之外还有第二个羰基的化合物才会这样：只有取代的丙二酸和 β-酮酸受热时失去 CO₂。这里画的是 3-氧代丁酸，酮羰基和 –CO₂H 之间隔着一个碳。",
+                    "Decarboxylation (loss of CO₂) is not a general reaction of carboxylic acids. It is unique to compounds that have a second carbonyl group two atoms away from the –CO₂H: only substituted malonic acids and β-keto acids lose CO₂ on heating. The acid drawn here is 3-oxobutanoic acid, with one carbon between the ketone carbonyl and the –CO₂H.",
+                    cast.frame(start, fixed + bond("ck", "ok", order = 2) + bond("ck", "ca") + bond("ca", "cc") + bond("cc", "oh") + bond("oh", "ho"))),
+                step("六个原子围成一圈", "Six atoms in a ring",
+                    "脱羧经过一个环状的机理。羧基上的 H 转到酮的氧上（金色虚线），C=O 打开一个键，连着羧基碳的那个 C—C 键断开（红色虚线），电子沿着这个环挪了一圈。所以第二个羰基必须在恰好合适的位置上。",
+                    "The decarboxylation occurs by a cyclic mechanism. The H of the carboxyl group goes to the ketone oxygen (gold dashes), one bond of the C=O opens, and the C–C bond to the carboxyl carbon breaks (red dashes): the electrons move round the ring. That is why a second carbonyl group has to be appropriately positioned.",
+                    cast.frame(half, fixed + bond("ck", "ok", order = 2, mark = BondMark.BREAK_ONE) + bond("ck", "ca") + bond("ca", "cc", mark = BondMark.BREAK) + bond("cc", "oh") + bond("oh", "ho", mark = BondMark.BREAK) + bond("ok", "ho", mark = BondMark.FORMING))),
+                step("CO₂ 和烯醇", "CO₂ and an enol",
+                    "CO₂ 离开了。最先生成的不是酮，而是烯醇：C=C 双键和 O—H 键是新的（金色）。",
+                    "CO₂ has left. The initial product is not the ketone but an enol: the C=C double bond and the O–H bond are new (gold).",
+                    cast.frame(enol, fixed + bond("ck", "ok") + bond("ck", "ca", order = 2, mark = BondMark.NEW) + bond("ok", "ho", mark = BondMark.NEW) + bond("cc", "oh", order = 2, mark = BondMark.NEW))),
+                step("烯醇变成酮：丙酮", "The enol becomes the ketone: acetone",
+                    "烯醇再变成酮，这里是丙酮（丙酮和它的烯醇怎样互变，另有一张机理卡）。乙酰乙酸酯合成最后靠的就是这一步：酯与盐酸水溶液共热，水解成 β-酮酸，β-酮酸再脱羧，得到酮。",
+                    "The enol then becomes the ketone, here acetone (how acetone and its enol interconvert has a mechanism card of its own). The acetoacetic ester synthesis ends with this step: on heating with aqueous HCl the ester is hydrolysed to a β-keto acid, which then loses CO₂ to give a ketone.",
+                    cast.frame(done, fixed + bond("ck", "ok", order = 2, mark = BondMark.NEW) + bond("ck", "ca") + bond("ca", "ho", mark = BondMark.NEW) + bond("cc", "oh", order = 2, mark = BondMark.NEW))),
+            ),
+            L10n(
+                "丙二酸酯合成的最后一步是同一种脱羧：烷基化的丙二酸酯与盐酸水溶液共热，两个酯基水解，再失去 CO₂，得到取代的一元羧酸，最先生成的同样是烯醇。丙二酸酯合成把卤代烃变成多两个碳的羧酸（RX → RCH₂CO₂H）；乙酰乙酸酯合成把卤代烃变成多三个碳的甲基酮。「生成烯醇负离子、烷基化、水解并脱羧」这三步，适用于所有带酸性 α 氢的 β-酮酯。",
+                "The malonic ester synthesis ends with the same kind of decarboxylation: on heating with aqueous HCl an alkylated malonic ester has its two ester groups hydrolysed and then loses CO₂ to give a substituted monocarboxylic acid, again by way of an enol. The malonic ester synthesis turns an alkyl halide into a carboxylic acid with two more carbons (RX → RCH₂CO₂H); the acetoacetic ester synthesis turns an alkyl halide into a methyl ketone with three more carbons. The three-step sequence of enolate ion formation, alkylation and hydrolysis/decarboxylation applies to all β-keto esters with acidic α hydrogens.",
+            ),
+            L10n(
+                "β-酮酸受热失去 CO₂，得到酮。",
+                "A β-keto acid loses CO₂ on heating and gives a ketone.",
+            ),
+            openstax("22.7", "Alkylation of Enolate Ions"),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation()) }
 }

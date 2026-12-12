@@ -58,6 +58,10 @@ class ConditionsAndLabelsTest {
                 "mech_hydride_reduction" to listOf(ConditionKind.NOTE),
                 "mech_enol" to emptyList(),
                 "mech_snar" to listOf(ConditionKind.HEAT),
+                "mech_hydroboration" to listOf(ConditionKind.NOTE),
+                "mech_diene_addition" to emptyList(),
+                "mech_benzyne" to listOf(ConditionKind.HEAT),
+                "mech_decarboxylation" to listOf(ConditionKind.HEAT),
             )
         library.forEach { r ->
             if (!r.schematic) assertEquals(r.id, expected[r.id], r.visuals.map { it.kind })

@@ -19,6 +19,7 @@ import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import kotlinx.coroutines.CancellationException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -73,6 +74,7 @@ class SceneLabels {
             // asks for the texture again a few frames later.
             val made =
                 try {
+                    if (refusals.getAndUpdate { if (it > 0) it - 1 else 0 } > 0) throw IllegalStateException("refused by the debug command labelfail")
                     SceneBuilds.resource {
                         val bitmap = bitmap(text, style)
                         val material = UnlitMaterial.create(BlendingMode.TRANSPARENT)
@@ -134,6 +136,15 @@ class SceneLabels {
 
     companion object {
         private const val LOG_TAG = "ElementSpaceLabels"
+
+        /** How many of the next [prepare] calls fail as if the system had refused the texture (debug command `labelfail`). */
+        private val refusals = AtomicInteger(0)
+
+        /**
+         * Makes the next [count] labels go without a texture made ahead of time, so the path that caught the crash of
+         * v1.103.0 can be run on purpose: QA #20 stepped 310 times and the system never refused one.
+         */
+        fun refuseAhead(count: Int) = refusals.set(count.coerceIn(0, 500))
 
         /**
          * Rotation from the engine's plane to one facing +Z, the viewer in front of the Volume.

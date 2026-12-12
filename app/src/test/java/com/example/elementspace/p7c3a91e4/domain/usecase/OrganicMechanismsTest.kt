@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -26,7 +26,7 @@ class OrganicMechanismsTest {
     /** A picture with a bond half made: a transition state, or the approach just before one. */
     private fun halfWay(frame: ReactionFrame) = frame.bonds.any { it.mark == BondMark.FORMING }
 
-    /** Bonds an atom has with this charge: C 4 (3 when charged), N 3, O 2 (1 when −, 3 when +), H 1 (0 as H⁺ or H⁻), halogen 1 (0 as X⁻, 2 as the Br⁺ of a bromonium ion), Mg 2 (1 as ⁺MgX), Al 3 (4 as Al⁻ in AlCl₄⁻). */
+    /** Bonds an atom has with this charge: C 4 (3 when charged), N 3, O 2 (1 when −, 3 when +), H 1 (0 as H⁺ or H⁻), halogen 1 (0 as X⁻, 2 as the Br⁺ of a bromonium ion), Mg 2 (1 as ⁺MgX), Al 3 (4 as Al⁻ in AlCl₄⁻), B 3 (borane and an alkylborane; no charged boron is drawn). */
     private fun expected(symbol: String, charge: Int): Int =
         when (symbol) {
             "C" -> if (charge == 0) 4 else 3
@@ -36,13 +36,14 @@ class OrganicMechanismsTest {
             "Br", "Cl" -> 1 + charge
             "Mg" -> 2 - charge
             "Al" -> 3 - charge
+            "B" -> 3
             else -> error("no valence for $symbol")
         }
 
     @Test
-    fun `twenty-four mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `twenty-eight mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -175,6 +176,124 @@ class OrganicMechanismsTest {
             assertEquals("N⁺", atom(s, "n").label)
             assertEquals("O⁻", atom(s, "o2").label)
         }
+    }
+
+    /** Hydroboration (v1.104.0): one step, boron to the carbon without the methyl group, boron and hydrogen to one face. */
+    @Test
+    fun `borane adds in one step, boron to the less crowded carbon, boron and hydrogen on the same face`() {
+        val r = mechanisms.first { it.id == "mech_hydroboration" }
+        val steps = r.steps
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(3, steps.size)
+        assertEquals(listOf("ADDITION"), r.types.map { it.name })
+        assertEquals(2, bondOf(0, "c1", "c2")?.order)
+        assertEquals(1, bondOf(0, "b", "hb")?.order)
+        // One picture between the reactants and the product, and no ion anywhere.
+        assertEquals(BondMark.FORMING, bondOf(1, "c2", "b")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(1, "c1", "hb")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(1, "b", "hb")?.mark)
+        assertTrue(steps.all { s -> s.frame.atoms.all { it.label == null } })
+        // Boron is on the ring carbon without the methyl group; the carbon with the methyl group gets the hydrogen.
+        assertEquals(1, bondOf(2, "c1", "c2")?.order)
+        assertNotNull(bondOf(2, "c2", "b"))
+        assertNotNull(bondOf(2, "c1", "hb"))
+        assertNotNull(bondOf(2, "c1", "cm"))
+        assertEquals(null, bondOf(2, "b", "hb"))
+        // Syn: boron and the new hydrogen are on one side of the ring, the methyl group on the other (so the alcohol is trans).
+        fun p(id: String) = steps[2].frame.atoms.first { it.id == id }.position
+        val (a, b, c) = listOf(p("c3"), p("c4"), p("c5"))
+        val normal = listOf((b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y), (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z), (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x))
+        fun above(id: String) = p(id).let { (it.x - b.x) * normal[0] + (it.y - b.y) * normal[1] + (it.z - b.z) * normal[2] } > 0f
+        assertEquals(above("b"), above("hb"))
+        assertEquals(above("cm"), above("h2"))
+        assertTrue(above("b") != above("cm"))
+    }
+
+    /** Addition to a conjugated diene (v1.104.0): the allylic cation is shown in both resonance forms without moving an atom. */
+    @Test
+    fun `the allylic cation is drawn in two resonance forms with the atoms in place and bromide adds next to the methyl group`() {
+        val r = mechanisms.first { it.id == "mech_diene_addition" }
+        val steps = r.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun order(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }?.order
+        assertEquals(6, steps.size)
+        assertEquals(listOf("ADDITION"), r.types.map { it.name })
+        assertEquals(listOf(2, 1, 2), listOf(order(0, "c1", "c2"), order(0, "c2", "c3"), order(0, "c3", "c4")))
+        // The two resonance forms: C⁺ next to the methyl group with C3=C4, then C⁺ at the far end with C2=C3.
+        assertEquals("C⁺", atom(2, "c2").label)
+        assertEquals(null, atom(2, "c4").label)
+        assertEquals(listOf(1, 1, 2), listOf(order(2, "c1", "c2"), order(2, "c2", "c3"), order(2, "c3", "c4")))
+        assertEquals("C⁺", atom(3, "c4").label)
+        assertEquals(null, atom(3, "c2").label)
+        assertEquals(listOf(1, 2, 1), listOf(order(3, "c1", "c2"), order(3, "c2", "c3"), order(3, "c3", "c4")))
+        steps[2].frame.atoms.forEach { a -> assertEquals(a.id, a.position, atom(3, a.id).position) }
+        assertEquals("Br⁻", atom(2, "br").label)
+        assertEquals("Br⁻", atom(3, "br").label)
+        // The product drawn is the 1,2-adduct: Br on C2, the new H on C1, the double bond left between C3 and C4.
+        assertEquals(1, order(5, "c2", "br"))
+        assertEquals(1, order(5, "c1", "hx"))
+        assertEquals(listOf(1, 1, 2), listOf(order(5, "c1", "c2"), order(5, "c2", "c3"), order(5, "c3", "c4")))
+        assertTrue(steps[5].frame.atoms.all { it.label == null })
+        assertTrue(steps[5].why.en.contains("1,4-addition") && steps[5].why.zh.contains("1,4-加成"))
+    }
+
+    /** Benzyne (v1.104.0): the base takes the H next to C–Cl, chloride leaves, and the water made adds to the triple bond. */
+    @Test
+    fun `hydroxide takes the neighbouring hydrogen, chloride leaves, and water adds to benzyne`() {
+        val r = mechanisms.first { it.id == "mech_benzyne" }
+        val steps = r.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(4, steps.size)
+        assertEquals(listOf("SUBSTITUTION"), r.types.map { it.name })
+        assertEquals("O⁻", atom(0, "oh").label)
+        assertEquals(2, bondOf(0, "r5", "r0")?.order)
+        assertEquals(BondMark.BREAK, bondOf(1, "r0", "cl")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(1, "r5", "q5")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(1, "oh", "q5")?.mark)
+        // Benzyne: a triple bond between the two carbons, neither holds Cl or H; water and chloride are beside it.
+        assertEquals(3, bondOf(2, "r5", "r0")?.order)
+        assertEquals(null, bondOf(2, "r0", "cl"))
+        assertEquals(null, bondOf(2, "r5", "q5"))
+        assertEquals("Cl⁻", atom(2, "cl").label)
+        assertEquals(null, atom(2, "oh").label)
+        assertEquals(listOf("hh", "q5"), steps[2].frame.bonds.filter { it.a == "oh" || it.b == "oh" }.map { if (it.a == "oh") it.b else it.a }.sorted())
+        // Phenol: O on the carbon that held Cl, the other H of that water on the neighbouring carbon; the ring is aromatic again.
+        assertEquals(2, bondOf(3, "r5", "r0")?.order)
+        assertEquals(BondMark.NEW, bondOf(3, "r0", "oh")?.mark)
+        assertEquals(BondMark.NEW, bondOf(3, "r5", "hh")?.mark)
+        assertNotNull(bondOf(3, "oh", "q5"))
+        assertEquals("Cl⁻", atom(3, "cl").label)
+    }
+
+    /** Decarboxylation (v1.104.0): the H goes round the ring to the ketone oxygen, CO2 leaves, and the enol comes before the ketone. */
+    @Test
+    fun `a keto acid loses carbon dioxide through a ring, giving the enol first and then acetone`() {
+        val r = mechanisms.first { it.id == "mech_decarboxylation" }
+        val steps = r.steps
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(4, steps.size)
+        assertTrue(r.types.isEmpty())
+        assertTrue(steps.all { step -> step.frame.atoms.all { it.label == null } })
+        // The ring of six: ck, ok, ho, oh, cc, ca. Half way, the H is between the two oxygens and the C–C bond is going.
+        assertEquals(2, bondOf(0, "ck", "ok")?.order)
+        assertNotNull(bondOf(0, "oh", "ho"))
+        assertEquals(BondMark.BREAK_ONE, bondOf(1, "ck", "ok")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(1, "oh", "ho")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(1, "ca", "cc")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(1, "ok", "ho")?.mark)
+        // The enol and carbon dioxide: C=C, C–O–H, O=C=O.
+        assertEquals(2, bondOf(2, "ck", "ca")?.order)
+        assertEquals(1, bondOf(2, "ck", "ok")?.order)
+        assertEquals(BondMark.NEW, bondOf(2, "ok", "ho")?.mark)
+        assertEquals(listOf(2, 2), listOf(bondOf(2, "cc", "oh")?.order, bondOf(2, "cc", "o2")?.order))
+        assertEquals(null, bondOf(2, "ca", "cc"))
+        // Acetone: C=O again, and the H that was on oxygen is on the carbon.
+        assertEquals(2, bondOf(3, "ck", "ok")?.order)
+        assertEquals(1, bondOf(3, "ck", "ca")?.order)
+        assertEquals(BondMark.NEW, bondOf(3, "ca", "ho")?.mark)
+        assertEquals(null, bondOf(3, "ok", "ho"))
+        assertEquals(listOf(2, 2), listOf(bondOf(3, "cc", "oh")?.order, bondOf(3, "cc", "o2")?.order))
     }
 
     @Test

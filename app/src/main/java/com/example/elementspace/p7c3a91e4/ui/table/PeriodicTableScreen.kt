@@ -169,6 +169,8 @@ fun PeriodicTableScreen(modifier: Modifier = Modifier) {
             "gnext" -> viewModel.onEvent(PeriodicTableEvent.GuideNext)
             // "block 400": holds the main thread that many ms, to check that MainThreadWatch reports it.
             "block" -> Thread.sleep((command.number ?: 400).toLong().coerceIn(50L, 3000L))
+            // "labelfail 40": the next 40 labels get no texture ahead of time, as when the system refuses one (v1.103.0 crash).
+            "labelfail" -> com.example.elementspace.p7c3a91e4.ui.common.SceneLabels.refuseAhead(command.number ?: 40)
             "bench" -> benchScope.launch { com.example.elementspace.p7c3a91e4.platform.SceneBench.run() }
             "gexit" -> viewModel.onEvent(PeriodicTableEvent.GuideExit)
             "firstrun" -> viewModel.onEvent(PeriodicTableEvent.FirstRunVisible(true))
