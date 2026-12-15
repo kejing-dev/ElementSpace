@@ -15,7 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -35,6 +37,7 @@ private const val SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 /**
  * Crystal field splitting of an octahedral complex (v1.105.0): the two eg orbitals over the three t2g orbitals, each a
  * box with its electrons as arrows, then "d⁶ · low spin · 0 unpaired" and what the textbook says about this complex.
+ * Since v1.109.0 also the spectrochemical series with this complex's ligand underlined, and why complexes are coloured.
  */
 @Composable
 fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
@@ -56,6 +59,27 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
         val count = "d" + field.dElectrons.toString().map { SUPERSCRIPTS[it - '0'] }.joinToString("")
         Text(listOfNotNull(count, spin, str(R.string.mol_unpaired, filling.unpaired)).joinToString(" · "), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
         CardBody(field.note.get(language))
+        Text(str(R.string.mol_series), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)
+        Text(
+            buildAnnotatedString {
+                CrystalField.SPECTROCHEMICAL.forEachIndexed { i, ligand ->
+                    if (i > 0) append(" < ")
+                    if (ligand == field.ligand) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) { append(ligand) }
+                    } else {
+                        append(ligand)
+                    }
+                }
+            },
+            style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary,
+        )
+        CardBody(str(R.string.mol_series_note))
+        CardSource(str(R.string.rx_source, field.source.get(language)))
+    }
+    CardSection(str(R.string.mol_colour)) {
+        CardBody(str(R.string.mol_colour_intro))
+        field.colour?.let { CardBody(it.get(language)) }
+        CardBody(str(R.string.mol_colour_example))
         CardSource(str(R.string.rx_source, field.source.get(language)))
     }
 }

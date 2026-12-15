@@ -1090,6 +1090,16 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.109.0 (branch `next`, 2026-12-15): colour of complexes and the spectrochemical series
+
+QA round 25 passed v1.108.0 with no findings. New content on the crystal field section of the five octahedral complexes (v1.105.0), from OpenStax Chemistry 2e §19.3 (and §19.2 for "en"), read 2026-12-15; statement ↔ quote in factory `polish/v1.109.0-colour-sources.md`; patch `polish/v1.109.0-draft-colour-patch.py` (header now says APPLIED).
+
+- **Spectrochemical series**: `CrystalField.SPECTROCHEMICAL` = I⁻ < Br⁻ < Cl⁻ < F⁻ < H₂O < NH₃ < en < NO₂⁻ < CN⁻, the book's short series in that order; each card underlines its own ligand (`CrystalField.ligand`: CN⁻ or H₂O) and says left = weak field, right = strong field.
+- **Colour** (new card section, strings `mol_colour*`): visible light absorbed across Δoct, the eye sees the complementary colour (red absorbed → green; violet → lemon yellow), strong-field complexes yellow / orange / red, weak-field ones blue-green / blue / indigo; Example 19.9 ([Ti(H₂O)₆]³⁺, 450–600 nm, maximum 499 nm, 3.99×10⁻¹⁹ J per ion, purple).
+- **The complex's own colour** (`CrystalField.colour`) only where §19.3 states it: K₄[Fe(CN)₆] pale yellow (absorbs violet), [Fe(H₂O)₆]SO₄ blue-green (absorbs red). Worded as "In the textbook, <salt> is …", not as the ion's colour. [Fe(CN)₆]³⁻, [Fe(H₂O)₆]³⁺ and [Cr(H₂O)₆]³⁺ have no colour line (a figure's alt text is not a statement).
+- **Tests**: 253, all pass; `ComplexesTest` checks the series, that each ligand is in it, that low-spin ligands are stronger than water, and that only the two iron(II) cards carry a colour.
+- **Seen on emulator-5562** (factory `polish/v1.109.0-shots/sheet-fecn-zh.jpg`, `sheet-feaq-cr.jpg`): [Fe(CN)₆]⁴⁻ in Chinese, [Fe(H₂O)₆]²⁺ in English, [Cr(H₂O)₆]³⁺ in Chinese, scrolled through with pico-cli; FATAL / ANR 0.
+
 ## v1.108.0 (branch `next`, 2026-12-15): QA round 24 (q24-1 … q24-3)
 
 QA round 24 passed v1.107.0; q24-1 … q24-3 did not block. Only those three are in this version (factory `polish/v1.108.0-q24-patch.py`, header now says APPLIED). No new content; README counts unchanged.

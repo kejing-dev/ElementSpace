@@ -161,6 +161,11 @@
     <string name="mol_low_spin">low spin</string>
     <string name="mol_high_spin">high spin</string>
     <string name="mol_unpaired">unpaired electrons: %1$d</string>
+    <string name="mol_series">Spectrochemical series (weak field → strong field)</string>
+    <string name="mol_series_note">From left to right the ligands split the d orbitals more and more: those on the left are weak-field ligands, those on the right strong-field ligands. The underlined ligand is the one in this complex; en is ethylenediamine.</string>
+    <string name="mol_colour">Colour</string>
+    <string name="mol_colour_intro">The energy gap between the d orbitals of a complex often falls in the visible range, so the complex absorbs some visible light. When a colour is missing from white light, the eye sees its complement, the colour across from it on the colour wheel: absorb red and you see green; absorb violet and you see lemon yellow. In general, complexes with strong-field ligands (a large Δoct) are yellow, orange or red because they absorb higher-energy violet or blue light; complexes with weak-field ligands are often blue-green, blue or indigo because they absorb lower-energy yellow, orange or red light.</string>
+    <string name="mol_colour_example">A worked example in the textbook: [Ti(H₂O)₆]³⁺ has a single d electron. Exciting it from t₂g to eg takes light from 450 to 600 nm (blue to orange); the absorbance is greatest at 499 nm, which corresponds to Δoct (3.99×10⁻¹⁹ J per ion). Indigo, violet and red light pass through, so the solution looks purple.</string>
     <string name="mol_reactions">Reactions</string>
     <string name="mol_compare">Compare with %1$s</string>
     <string name="mol_compare_exit">Back to %1$s</string>

@@ -5,6 +5,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.BundledMoleculeReposit
 import com.example.elementspace.p7c3a91e4.data.repository.Complexes
 import com.example.elementspace.p7c3a91e4.data.repository.Compounds
 import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
+import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
 import com.example.elementspace.p7c3a91e4.domain.model.Skeleton
 import org.junit.Assert.assertEquals
@@ -264,7 +265,14 @@ class ComplexesTest {
             assertTrue(id, field.note.zh.isNotBlank() && field.note.en.isNotBlank() && field.source.zh.isNotBlank() && field.source.en.isNotBlank())
             // High or low spin is stated exactly when the number of d electrons leaves a choice.
             assertEquals(id, OctahedralField.hasChoice(field.dElectrons), field.lowSpin != null)
+            // v1.109.0: the ligand is one of the series; a low-spin complex has a ligand stronger than water.
+            assertTrue(id, field.ligand in CrystalField.SPECTROCHEMICAL)
+            if (field.lowSpin == true) assertTrue(id, CrystalField.SPECTROCHEMICAL.indexOf(field.ligand) > CrystalField.SPECTROCHEMICAL.indexOf("H₂O"))
+            field.colour?.let { assertTrue(id, it.zh.isNotBlank() && it.en.isNotBlank()) }
         }
+        // Only the two iron(II) complexes whose colour §19.3 states carry a colour line.
+        assertEquals(setOf("fe_cn_6", "fe_h2o_6_2"), Complexes.FIELDS.filterValues { it.colour != null }.keys)
+        assertEquals(listOf("I⁻", "Br⁻", "Cl⁻", "F⁻", "H₂O", "NH₃", "en", "NO₂⁻", "CN⁻"), CrystalField.SPECTROCHEMICAL)
         // Iron(II) has six d electrons and iron(III) five: the charge written on the card says which it is.
         assertTrue(byId.getValue("fe_cn_6").condensed.endsWith("⁴⁻") && byId.getValue("fe_cn_6_3").condensed.endsWith("³⁻"))
         assertTrue(byId.getValue("fe_h2o_6_2").condensed.endsWith("²⁺") && byId.getValue("fe_h2o_6_3").condensed.endsWith("³⁺") && byId.getValue("cr_h2o_6").condensed.endsWith("³⁺"))

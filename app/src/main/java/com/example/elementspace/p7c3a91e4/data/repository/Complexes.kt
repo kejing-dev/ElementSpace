@@ -609,6 +609,11 @@ object Complexes {
                         "Six CN⁻ are strong-field ligands and give a large Δoct, larger than the pairing energy P: pairing costs the electrons less than going up to the eg orbitals, so the six 3d electrons of Fe²⁺ all pair in the three t₂g orbitals. Such a complex is called low spin. With no unpaired electrons it is diamagnetic.",
                     ),
                     OS_FIELD,
+                    "CN⁻",
+                    L10n(
+                        "书上的例子：K₄[Fe(CN)₆] 显浅黄色，因为这个低自旋配合物吸收的是能量较高的紫光。",
+                        "In the textbook, K₄[Fe(CN)₆] is pale yellow because this low-spin complex absorbs higher-energy violet light.",
+                    ),
                 ),
             "fe_h2o_6_2" to
                 CrystalField(
@@ -618,6 +623,11 @@ object Complexes {
                         "Water is a weak-field ligand and gives only a small Δoct, less than the pairing energy P: occupying the eg orbitals costs the electrons less than pairing, so each of the five 3d orbitals takes one electron before any pairing. The six d electrons of Fe²⁺ are one pair and four unpaired electrons. Such a complex is called high spin.",
                     ),
                     OS_FIELD,
+                    "H₂O",
+                    L10n(
+                        "书上的例子：[Fe(H₂O)₆]SO₄ 显蓝绿色，因为这个高自旋配合物吸收红光。",
+                        "In the textbook, [Fe(H₂O)₆]SO₄ is blue-green because this high-spin complex absorbs red light.",
+                    ),
                 ),
             "fe_cn_6_3" to
                 CrystalField(
@@ -627,6 +637,7 @@ object Complexes {
                         "The same reasoning as for [Fe(CN)₆]⁴⁻: CN⁻ is a strong-field ligand, so this is a low-spin complex with only one unpaired electron.",
                     ),
                     OS_FIELD,
+                    "CN⁻",
                 ),
             "fe_h2o_6_3" to
                 CrystalField(
@@ -636,6 +647,7 @@ object Complexes {
                         "Water is a weak-field ligand, so this is a high-spin complex: its five d electrons take one orbital each, five unpaired electrons. [FeF₆]³⁻ is the same.",
                     ),
                     OS_FIELD,
+                    "H₂O",
                 ),
             "cr_h2o_6" to
                 CrystalField(
@@ -645,6 +657,7 @@ object Complexes {
                         "Cr³⁺ is d³: its three electrons take one t₂g orbital each and are all unpaired. The size of the splitting matters only when electrons can choose between pairing and filling the higher orbitals; in octahedral complexes only d⁴ to d⁷ have distinct high-spin and low-spin arrangements.",
                     ),
                     OS_FIELD,
+                    "H₂O",
                 ),
         )
 }

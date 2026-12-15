@@ -66,7 +66,8 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
 - **Molecules and crystals**: organic and inorganic molecules as ball-and-stick or
   space-filling models (bond lengths and angles with sources), 27 coordination complexes (aqua ions, ammines,
   cyanides, chloro and fluoro complexes, ferrioxalate ...) with metal–ligand distances measured in crystals
-  (five octahedral ones also show their d-orbital splitting, high or low spin),
+  (five octahedral ones also show their d-orbital splitting, high or low spin, the spectrochemical series and why
+  complexes are coloured),
   the common polyatomic ions (nitrate, sulfate, permanganate ...) with bond lengths measured in their salts,
   unit cells of 83 solids, most drawn from measured atom positions in the Crystallography Open Database.
 - **Everyday things**: 64 objects as textured 3D models.
