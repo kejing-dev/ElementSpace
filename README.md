@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.106.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.107.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.107.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -82,13 +82,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.106.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0). It is the
+Download `ElementSpace-v1.107.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.107.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.106.0.apk
+adb install -r ElementSpace-v1.107.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -105,19 +105,17 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 23 passed on v1.106.0 (the Claisen condensation and acetal formation checked step by step
-  in Chinese and English against McMurry 23.7 and 19.10; the Ca(HCO₃)₂ Collide path tapped through in both
-  languages; 39 of 39 quoted sources found; 308 mechanism switches and 90 fourth-element taps without a crash,
-  and the label fallback runs without crashing; empty space at most 21% of a card; cold start at most 594 ms,
-  actions at most 394 ms).
+- Emulator QA round 24 passed on v1.107.0, a wording-only release that fixes the four round 23 notes (acetal
+  note, Claisen step 5, perchlorate, Chinese / English wording on the N₆ card and two compound notes); each
+  changed sentence was opened by real taps in Chinese and English and checked against the source; 414 switches
+  and taps without a crash, and the label fallback runs without crashing; empty space at most 21% of a card;
+  cold start at most 337 ms, actions at most 356 ms.
   **Not yet tested on a headset.**
-- Known minor issues (QA round 23):
-  - q23-1: the acetal card says acetals are "everywhere in sugars"; the book says "particularly common in
-    carbohydrate chemistry".
-  - q23-2: Claisen step 5 says ethoxide takes the H "at once"; the book has no "at once".
-  - q23-3: the perchlorate ion card still says ammonium perchlorate is "the oxidiser of solid rocket
-    propellants", stronger than the book.
-  - q23-4: small Chinese / English differences on the N₆ card and a few other places.
+- Known minor issues (QA round 24):
+  - q24-1: the N₆ card leaves out the abstract's half-sentence "which are in common use".
+  - q24-2: the acetal source notes are incomplete (not shown in the app).
+  - q24-3: "commonly used" for ammonium perchlorate and cream of tartar is a paraphrase, and the perchlorate
+    ion card does not list OpenStax Chemistry 2e 4.2 as a source; the English uses both "oxidant" and "oxidiser".
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -137,7 +135,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.106.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.107.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.107.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -154,16 +152,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0) 下载 `ElementSpace-v1.106.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.107.0) 下载 `ElementSpace-v1.107.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.106.0.apk
+adb install -r ElementSpace-v1.107.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.106.0 通过模拟器 QA 第 23 轮（Claisen 缩合、缩醛生成每一步中英对照 McMurry §23.7、§19.10 核过；碰一碰 Ca(HCO₃)₂ 路径中英真点走通；引用 39/39 找到；机理切换 308 次、碰一碰第四种元素点按 90 次，没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动最大 594 ms，动作段最大 394 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 23 轮）：q23-1 缩醛卡『糖里也到处是这种结构』比书上『在糖类化学里尤其常见』说得满；q23-2 Claisen 第 5 步『马上』夺走 H 书上没有；q23-3 高氯酸根离子卡仍写『高氯酸铵是固体火箭推进剂里的氧化剂』说得满；q23-4 N₆ 卡等几处中英小差别；模型停放时卡片按钮可点性待真机确认。
+- v1.107.0 通过模拟器 QA 第 24 轮（这一版只改 QA 第 23 轮提的四处文字：缩醛总说明、Claisen 第 5 步、高氯酸根、N₆ 卡等几处中英措辞；每处改动中英都真点打开、对照原文核过；切换 / 真点 414 次，没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动最大 337 ms，动作段最大 356 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 24 轮）：q24-1 N₆ 卡少了原文『常用的（which are in common use）』半句；q24-2 缩醛来源记录不全（不在 App 上）；q24-3 高氯酸铵 / 塔塔粉『常用』是转述，且离子卡出处没列 OpenStax §4.2，英文 oxidant / oxidiser 用词不一；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
