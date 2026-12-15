@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.104.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.105.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -37,6 +37,10 @@ Current release: **v1.104.0** ([release notes](https://github.com/kejing-dev/Ele
 | Friedel-Crafts alkylation, step 4: the ring attacks the carbocation (new in v1.103) | Nucleophilic aromatic substitution, step 3: the Meisenheimer complex (new in v1.103) |
 | ![Benzyne mechanism](docs/screenshots/mechanism-benzyne.jpg) | ![Decarboxylation mechanism](docs/screenshots/mechanism-decarboxylation.jpg) |
 | Benzyne, step 3: an extra bond between two neighbouring carbons (new in v1.104) | Decarboxylation of a beta-keto acid, step 2: six atoms in a ring (new in v1.104) |
+| ![Epoxide opening mechanism](docs/screenshots/mechanism-epoxide-opening.jpg) | ![Collide: a fourth element](docs/screenshots/collide-fourth-element.jpg) |
+| Acid-catalysed epoxide opening, step 4: water attacks from the back side (new in v1.105) | Collide: sodium + oxygen, hydrogen as the third element, carbon as the fourth (new in v1.105) |
+| ![Crystal field splitting](docs/screenshots/crystal-field.jpg) | |
+| [Fe(H₂O)₆]²⁺: d-orbital splitting on the Properties page, high spin, 4 unpaired electrons; schematic, not to scale (new in v1.105) | |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -74,13 +78,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.104.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0). It is the
+Download `ElementSpace-v1.105.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.104.0.apk
+adb install -r ElementSpace-v1.105.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -97,17 +101,19 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 21 passed on v1.104.0 (the four new mechanisms checked step by step in Chinese and English
-  against McMurry; 396 switches across nine mechanisms without a crash, and the label fallback runs without
-  crashing; empty space at most 21% of a card; 15 cold starts with the main thread at most 412 ms, actions at
-  most 333 ms).
+- Emulator QA round 22 passed on v1.105.0 (the epoxide opening checked step by step in Chinese and English
+  against McMurry 18.5, the fourth-element Collide paths and the crystal field of five complexes against OpenStax
+  Chemistry 2e; about 315 mechanism switches and about 116 fourth-element taps without a crash, and the label
+  fallback runs without crashing; empty space at most 21% of a card; cold start main thread at most 501 ms,
+  actions at most 362 ms).
   **Not yet tested on a headset.**
-- Known minor issues (QA round 21):
-  - q21-1: in step 2 of the hydroboration the H being moved and the carbon's own H overlap into one ball.
-  - q21-2: in step 5 of the diene addition the carbon's H lies on the Br⁻ dashed line; in step 6 this H is
-    mostly hidden behind the carbon.
-  - q21-3: a few captions do not name every dashed line (hydroboration step 2, decarboxylation steps 2-4,
-    the benzyne ¹⁴C experiment).
+- Known minor issues (QA round 22):
+  - q22-1: in step 5 of the epoxide opening the H that is leaving sits right next to C1's own H.
+  - q22-2: two notes say more than the book (cream of tartar "the solid acid of baking powder", ammonium
+    perchlorate "the oxidant of solid rocket propellant"), and step 6 of the epoxide opening, "so it is called
+    acid-catalysed", is an inference.
+  - q22-3: the three middle frames of the epoxide opening are schematic, the name of Na[Al(OH)₄] is not in the
+    book, and the crystal field diagram is not to scale; the cards do not say so.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -127,7 +133,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.104.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.105.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -144,16 +150,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.104.0) 下载 `ElementSpace-v1.104.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0) 下载 `ElementSpace-v1.105.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.104.0.apk
+adb install -r ElementSpace-v1.105.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.104.0 通过模拟器 QA 第 21 轮（四个新机理每一步中英对照 McMurry 核过；九个机理连续切换 396 次没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；15 次冷启动主线程最大 412 ms，动作段最大 333 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 21 轮）：q21-1 硼氢化第 2 步移走的 H 和碳自己的 H 叠成一个球；q21-2 二烯加成第 5 步碳的 H 落在 Br⁻ 的虚线上、第 6 步这个 H 被碳挡住大半；q21-3 几处虚线说明没说全（硼氢化第 2 步、脱羧第 2–4 步、苯炔 ¹⁴C 实验）；模型停放时卡片按钮可点性待真机确认。
+- v1.105.0 通过模拟器 QA 第 22 轮（环氧开环每一步中英对照 McMurry §18.5 核过，第四种元素和五个配合物的晶体场对照 OpenStax《Chemistry 2e》核过；机理切换约 315 次、碰一碰第四种元素约 116 次点按，没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动主线程最大 501 ms，动作段最大 362 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 22 轮）：q22-1 环氧开环第 5 步要离开的 H 挨着 C1 自己的 H；q22-2 两处说得比书满（塔塔粉『发酵粉里的固体酸』、高氯酸铵『固体火箭推进剂里的氧化剂』）以及环氧第 6 步『所以叫酸催化』是推断；q22-3 环氧中间三帧是示意画面、Na[Al(OH)₄] 名称书上没有、晶体场分裂图不按比例，卡上没写明；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
