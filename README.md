@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.105.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.106.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -39,8 +39,12 @@ Current release: **v1.105.0** ([release notes](https://github.com/kejing-dev/Ele
 | Benzyne, step 3: an extra bond between two neighbouring carbons (new in v1.104) | Decarboxylation of a beta-keto acid, step 2: six atoms in a ring (new in v1.104) |
 | ![Epoxide opening mechanism](docs/screenshots/mechanism-epoxide-opening.jpg) | ![Collide: a fourth element](docs/screenshots/collide-fourth-element.jpg) |
 | Acid-catalysed epoxide opening, step 4: water attacks from the back side (new in v1.105) | Collide: sodium + oxygen, hydrogen as the third element, carbon as the fourth (new in v1.105) |
-| ![Crystal field splitting](docs/screenshots/crystal-field.jpg) | |
-| [Fe(H₂O)₆]²⁺: d-orbital splitting on the Properties page, high spin, 4 unpaired electrons; schematic, not to scale (new in v1.105) | |
+| ![Crystal field splitting](docs/screenshots/crystal-field.jpg) | ![Claisen condensation mechanism](docs/screenshots/mechanism-claisen.jpg) |
+| [Fe(H₂O)₆]²⁺: d-orbital splitting on the Properties page, high spin, 4 unpaired electrons; schematic, not to scale (new in v1.105) | Claisen condensation, step 3: the enolate attacks the carbonyl carbon of a second ester (new in v1.106) |
+| ![Acetal formation mechanism](docs/screenshots/mechanism-acetal.jpg) | ![Frontier: hexanitrogen](docs/screenshots/frontier-hexanitrogen.jpg) |
+| Acetal formation, step 3: the hemiacetal's H⁺ moves to the other oxygen; two steps in the book, one frame here (new in v1.106) | Frontier: neutral hexanitrogen N₆ (Nature, 2025), from nitrogen's Frontier page (new in v1.106) |
+| ![Collide: calcium hydrogen carbonate](docs/screenshots/collide-calcium-bicarbonate.jpg) | |
+| Collide: calcium + oxygen, then hydrogen, then carbon: Ca(HCO₃)₂, the compound behind caves and stalactites | |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -78,13 +82,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.105.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0). It is the
+Download `ElementSpace-v1.106.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.105.0.apk
+adb install -r ElementSpace-v1.106.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -101,19 +105,19 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 22 passed on v1.105.0 (the epoxide opening checked step by step in Chinese and English
-  against McMurry 18.5, the fourth-element Collide paths and the crystal field of five complexes against OpenStax
-  Chemistry 2e; about 315 mechanism switches and about 116 fourth-element taps without a crash, and the label
-  fallback runs without crashing; empty space at most 21% of a card; cold start main thread at most 501 ms,
-  actions at most 362 ms).
+- Emulator QA round 23 passed on v1.106.0 (the Claisen condensation and acetal formation checked step by step
+  in Chinese and English against McMurry 23.7 and 19.10; the Ca(HCO₃)₂ Collide path tapped through in both
+  languages; 39 of 39 quoted sources found; 308 mechanism switches and 90 fourth-element taps without a crash,
+  and the label fallback runs without crashing; empty space at most 21% of a card; cold start at most 594 ms,
+  actions at most 394 ms).
   **Not yet tested on a headset.**
-- Known minor issues (QA round 22):
-  - q22-1: in step 5 of the epoxide opening the H that is leaving sits right next to C1's own H.
-  - q22-2: two notes say more than the book (cream of tartar "the solid acid of baking powder", ammonium
-    perchlorate "the oxidant of solid rocket propellant"), and step 6 of the epoxide opening, "so it is called
-    acid-catalysed", is an inference.
-  - q22-3: the three middle frames of the epoxide opening are schematic, the name of Na[Al(OH)₄] is not in the
-    book, and the crystal field diagram is not to scale; the cards do not say so.
+- Known minor issues (QA round 23):
+  - q23-1: the acetal card says acetals are "everywhere in sugars"; the book says "particularly common in
+    carbohydrate chemistry".
+  - q23-2: Claisen step 5 says ethoxide takes the H "at once"; the book has no "at once".
+  - q23-3: the perchlorate ion card still says ammonium perchlorate is "the oxidiser of solid rocket
+    propellants", stronger than the book.
+  - q23-4: small Chinese / English differences on the N₆ card and a few other places.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -133,7 +137,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.105.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.106.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -150,16 +154,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.105.0) 下载 `ElementSpace-v1.105.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.106.0) 下载 `ElementSpace-v1.106.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.105.0.apk
+adb install -r ElementSpace-v1.106.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.105.0 通过模拟器 QA 第 22 轮（环氧开环每一步中英对照 McMurry §18.5 核过，第四种元素和五个配合物的晶体场对照 OpenStax《Chemistry 2e》核过；机理切换约 315 次、碰一碰第四种元素约 116 次点按，没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动主线程最大 501 ms，动作段最大 362 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 22 轮）：q22-1 环氧开环第 5 步要离开的 H 挨着 C1 自己的 H；q22-2 两处说得比书满（塔塔粉『发酵粉里的固体酸』、高氯酸铵『固体火箭推进剂里的氧化剂』）以及环氧第 6 步『所以叫酸催化』是推断；q22-3 环氧中间三帧是示意画面、Na[Al(OH)₄] 名称书上没有、晶体场分裂图不按比例，卡上没写明；模型停放时卡片按钮可点性待真机确认。
+- v1.106.0 通过模拟器 QA 第 23 轮（Claisen 缩合、缩醛生成每一步中英对照 McMurry §23.7、§19.10 核过；碰一碰 Ca(HCO₃)₂ 路径中英真点走通；引用 39/39 找到；机理切换 308 次、碰一碰第四种元素点按 90 次，没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动最大 594 ms，动作段最大 394 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 23 轮）：q23-1 缩醛卡『糖里也到处是这种结构』比书上『在糖类化学里尤其常见』说得满；q23-2 Claisen 第 5 步『马上』夺走 H 书上没有；q23-3 高氯酸根离子卡仍写『高氯酸铵是固体火箭推进剂里的氧化剂』说得满；q23-4 N₆ 卡等几处中英小差别；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
