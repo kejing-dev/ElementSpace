@@ -1090,6 +1090,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.108.0 (branch `next`, 2026-12-15): QA round 24 (q24-1 … q24-3)
+
+QA round 24 passed v1.107.0; q24-1 … q24-3 did not block. Only those three are in this version (factory `polish/v1.108.0-q24-patch.py`, header now says APPLIED). No new content; README counts unchanged.
+
+- **q24-1** (N₆ topic): v1.107.0 removed 「常用的」 claiming the abstract lacks it; Nature 642, 356–360 says "much higher than hydrogen, ammonia or hydrazine, which are in common use". Chinese has 「远超常用的氢、氨和肼」 again; English adds "(which are in common use)".
+- **q24-2** (source notes only, factory `polish/v1.106.0-acetal-sources.md`): the carbohydrate sentence now has its §19.10 row; the note says §19.10's protonation scheme draws only H–A, no A⁻.
+- **q24-3** (perchlorate): the ion card and the Collide ClO₄⁻ row now also cite OpenStax Chemistry 2e §4.2 for the ammonium-perchlorate sentence (`S_PERCHLORATE` in `Ions.kt`). The NH₄ClO₄ row says "oxidiser … propellants" like the ion card (was "oxidant … propellant").
+- **Tests**: 253, all pass (text only). Gates as before.
+
 ## v1.107.0 (branch `next`, 2026-12-15): QA round 23 wording (q23-1 … q23-4)
 
 QA round 23 passed v1.106.0; q23-1 … q23-4 did not block. Only those four are in this version (factory `polish/v1.107.0-q23-patch.py`, header now says APPLIED). No new content; README counts unchanged.
