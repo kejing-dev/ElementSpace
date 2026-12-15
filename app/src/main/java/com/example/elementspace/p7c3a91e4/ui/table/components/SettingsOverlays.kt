@@ -228,6 +228,9 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                 )
             }
             val scroll = rememberScrollState()
+            val jump = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+            com.example.elementspace.p7c3a91e4.ui.navigation.DebugBus.Collect { command -> if (command.cmd == "cardscroll") jump.value = command.number ?: Int.MAX_VALUE }
+            androidx.compose.runtime.LaunchedEffect(jump.value) { jump.value?.let { scroll.scrollTo(it) } }
             // gate:allow button-gap the scrolling body of one result card: why, equations and compounds
             Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (val result = outcome.result) {

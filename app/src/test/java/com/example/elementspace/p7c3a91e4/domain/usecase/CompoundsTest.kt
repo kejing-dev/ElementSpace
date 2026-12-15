@@ -110,6 +110,39 @@ class CompoundsTest {
         assertTrue(Compounds.withThird("H", "O").none { it.first == "H" || it.first == "O" })
     }
 
+    @Test
+    fun `a four-element compound holds exactly four real elements and is reached from any two of them`() {
+        val all = Compounds.QUATERNARY.values.flatten()
+        assertTrue("only ${all.size}", all.size >= 11)
+        Compounds.QUATERNARY.forEach { (key, list) ->
+            assertEquals(key.toString(), 4, key.size)
+            assertTrue(key.toString(), symbols.containsAll(key))
+            list.forEach { c ->
+                assertEquals("$key ${c.formula}", key, ChemicalFormula.count(c.formula!!).keys)
+                listOf(c.name, c.note, c.source).forEach { assertTrue(c.formula, it.zh.isNotBlank() && it.en.isNotBlank()) }
+            }
+            // The card's path: two elements, then a third it offers (so the three must have a compound), then the fourth.
+            key.forEach { a ->
+                (key - a).forEach { b ->
+                    val thirds = Compounds.withThird(a, b).map { it.first }.filter { it in key }
+                    assertTrue("$key from $a + $b", thirds.any { c -> Compounds.withFourth(a, b, c).any { (d, found) -> d in key && found == list } })
+                }
+            }
+        }
+        assertEquals(all.size, all.map { it.shown ?: it.formula }.toSet().size)
+        // Batch 2: eighteen in all; soap and sodium acetate sit beside baking soda, tooth enamel beside calcium dihydrogen phosphate.
+        assertTrue("only ${all.size}", all.size >= 18)
+        assertEquals(listOf("NaHCO3", "Na2CO3·10H2O", "CH3COONa", "C17H35COONa"), Compounds.withFourth("Na", "O", "H").toMap().getValue("C").map { it.shown ?: it.formula })
+        assertEquals(listOf("Ca(H2PO4)2", "Ca5(PO4)3OH"), Compounds.withFourth("Ca", "O", "H").toMap().getValue("P").map { it.shown ?: it.formula })
+        assertEquals(listOf("Na[Al(OH)4]"), Compounds.withFourth("Al", "O", "H").toMap().getValue("Na").map { it.shown ?: it.formula })
+        assertEquals(setOf("Cl", "C"), Compounds.withFourth("N", "H", "O").map { it.first }.toSet())
+        assertEquals(listOf("NaHSO4", "NaHSO3", "Na2SO4·10H2O"), Compounds.withFourth("H", "Na", "O").toMap().getValue("S").map { it.shown ?: it.formula })
+        assertTrue(Compounds.withFourth("H", "H", "O").isEmpty())
+        assertTrue(Compounds.withFourth("He", "Ne", "Ar").isEmpty())
+        // Not in all(): that list promises a 3D model (or a pending entry) for every compound.
+        assertTrue(Compounds.all().none { it in all })
+    }
+
     // ---- the small inorganic molecules -----------------------------------------------------------
 
     @Test

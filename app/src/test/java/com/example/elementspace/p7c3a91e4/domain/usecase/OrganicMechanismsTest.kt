@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -41,9 +41,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `twenty-eight mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `twenty-nine mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -207,6 +207,9 @@ class OrganicMechanismsTest {
         assertEquals(above("b"), above("hb"))
         assertEquals(above("cm"), above("h2"))
         assertTrue(above("b") != above("cm"))
+        // QA q21-1: seen from the front, the H that moves is not on C2's own H in the transition state.
+        fun q(id: String) = steps[1].frame.atoms.first { it.id == id }.position
+        assertTrue(kotlin.math.hypot(q("hb").x - q("h2").x, q("hb").y - q("h2").y) > 0.09f)
     }
 
     /** Addition to a conjugated diene (v1.104.0): the allylic cation is shown in both resonance forms without moving an atom. */
@@ -235,6 +238,18 @@ class OrganicMechanismsTest {
         assertEquals(listOf(1, 1, 2), listOf(order(5, "c1", "c2"), order(5, "c2", "c3"), order(5, "c3", "c4")))
         assertTrue(steps[5].frame.atoms.all { it.label == null })
         assertTrue(steps[5].why.en.contains("1,4-addition") && steps[5].why.zh.contains("1,4-加成"))
+        // QA q21-2: seen from the front, C2's own H is neither on the Br⁻…C2 line (step 5) nor behind C2 (step 6).
+        fun gap(s: Int, a: String, b: String) = atom(s, a).position.let { p -> atom(s, b).position.let { q -> kotlin.math.hypot(p.x - q.x, p.y - q.y) } }
+        fun offLine(s: Int): Float {
+            val (p, q, r) = listOf("h2", "c2", "br").map { atom(s, it).position }
+            val dx = r.x - q.x
+            val dy = r.y - q.y
+            val t = (((p.x - q.x) * dx + (p.y - q.y) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+            return kotlin.math.hypot(p.x - q.x - dx * t, p.y - q.y - dy * t)
+        }
+        // Positions are in scene units, about 0.13 per Å: 0.06 is about half an ångström.
+        assertTrue("step 5: ${offLine(4)}", offLine(4) > 0.06f)
+        assertTrue("step 6: ${gap(5, "h2", "c2")}", gap(5, "h2", "c2") > 0.07f)
     }
 
     /** Benzyne (v1.104.0): the base takes the H next to C–Cl, chloride leaves, and the water made adds to the triple bond. */
@@ -294,6 +309,42 @@ class OrganicMechanismsTest {
         assertEquals(BondMark.NEW, bondOf(3, "ca", "ho")?.mark)
         assertEquals(null, bondOf(3, "ok", "ho"))
         assertEquals(listOf(2, 2), listOf(bondOf(3, "cc", "oh")?.order, bondOf(3, "cc", "o2")?.order))
+    }
+
+    /** Epoxide opening (v1.105.0): the oxygen is protonated, water comes in on the far side, and the two O–H end on opposite faces. */
+    @Test
+    fun `a protonated epoxide is opened from the back by water and gives the trans diol with the acid back`() {
+        val steps = mechanisms.first { it.id == "mech_epoxide_opening" }.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(6, steps.size)
+        // The three-membered ring and H3O⁺; then the proton changes oxygen.
+        assertNotNull(bondOf(0, "c1", "oe"))
+        assertNotNull(bondOf(0, "c2", "oe"))
+        assertEquals("O⁺", atom(0, "oa").label)
+        assertEquals(BondMark.FORMING, bondOf(1, "oe", "hp")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(1, "oa", "hp")?.mark)
+        assertEquals("O⁺", atom(2, "oe").label)
+        assertEquals(null, atom(2, "oa").label)
+        // Water on C1 while the oxygen lets go of C1 and keeps C2.
+        assertEquals(BondMark.FORMING, bondOf(3, "c1", "ow")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(3, "c1", "oe")?.mark)
+        assertNotNull(bondOf(3, "c2", "oe"))
+        // The oxonium ion loses its second H to water: H3O⁺ again.
+        assertEquals("O⁺", atom(4, "ow").label)
+        assertEquals(BondMark.BREAK, bondOf(4, "ow", "hw2")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(4, "oa", "hw2")?.mark)
+        assertEquals("O⁺", atom(5, "oa").label)
+        assertEquals(null, bondOf(5, "c1", "oe"))
+        assertEquals(null, bondOf(5, "ow", "hw2"))
+        assertEquals(listOf(BondMark.NEW, BondMark.NEW, BondMark.NEW), listOf(bondOf(5, "c1", "ow")?.mark, bondOf(5, "oe", "hp")?.mark, bondOf(5, "oa", "hw2")?.mark))
+        // trans: one oxygen above the ring's plane and one below. The picture is turned about the vertical and then
+        // tilted 35° about x, so the plane's normal is (0, cos 35°, sin 35°); heights are measured from C4, in scene
+        // units (about 0.13 per Å).
+        fun height(s: Int, id: String) = (atom(s, id).position.y - atom(s, "c4").position.y) * 0.819f + (atom(s, id).position.z - atom(s, "c4").position.z) * 0.574f
+        assertTrue(height(5, "ow") > 0.1f && height(5, "oe") < -0.1f)
+        // Back side: in the attack the water is above the plane and the epoxide oxygen below it.
+        assertTrue(height(3, "ow") > 0.15f && height(3, "oe") < -0.1f)
     }
 
     @Test

@@ -24,6 +24,8 @@ class ReactionLibraryTest {
         assertEquals(mapOf("Cu" to 1, "S" to 1, "O" to 4), ChemicalFormula.count("CuSO4"))
         assertEquals(mapOf("Ca" to 1, "O" to 2, "H" to 2), ChemicalFormula.count("Ca(OH)2"))
         assertEquals("CuSO₄", ChemicalFormula.display("CuSO4"))
+        assertEquals("Na₂CO₃·10H₂O", ChemicalFormula.display("Na2CO3·10H2O"))
+        assertEquals("NH₃·H₂O", ChemicalFormula.display("NH3·H2O"))
         assertEquals("2Na + Cl₂", ChemicalFormula.sideText(listOf(Term(2, "Na"), Term(1, "Cl2"))))
     }
 

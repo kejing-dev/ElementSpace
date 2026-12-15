@@ -363,6 +363,7 @@ object OrganicMolecules {
             "acetone" to listOf("mech_enol", "mech_decarboxylation"),
             "nitrobenzene" to listOf("mech_snar"),
             "phenol" to listOf("mech_benzyne"),
+            "glycol" to listOf("mech_epoxide_opening"),
             "l_lactic" to listOf("mech_cyanohydrin"),
             "d_lactic" to listOf("mech_cyanohydrin"),
         )

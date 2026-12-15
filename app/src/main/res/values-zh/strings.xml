@@ -155,6 +155,11 @@
     <string name="mol_angle_value">键角 %1$s</string>
     <string name="mol_group">官能团 / 特征结构</string>
     <string name="mol_property">性质要点</string>
+    <string name="mol_field">d 轨道分裂（晶体场）</string>
+    <string name="mol_field_intro">八面体配合物里，瓣正对着配体的两个 d 轨道（eg 轨道）能量较高，瓣指向配体之间的三个（t₂g 轨道）能量较低。两组的能量差叫晶体场分裂能 Δoct。</string>
+    <string name="mol_low_spin">低自旋</string>
+    <string name="mol_high_spin">高自旋</string>
+    <string name="mol_unpaired">未成对电子 %1$d 个</string>
     <string name="mol_reactions">相关反应</string>
     <string name="mol_compare">和%1$s对比</string>
     <string name="mol_compare_exit">回到%1$s</string>
@@ -244,6 +249,7 @@
     <string name="collide_see_molecule">看分子</string>
     <string name="collide_see_ion">看离子</string>
     <string name="collide_third">再加一种元素</string>
+    <string name="collide_fourth">再加第四种元素</string>
     <string name="collide_see_sample">看实物</string>
     <string name="sample_what">这个模型是</string>
     <string name="sample_about">这种物质</string>

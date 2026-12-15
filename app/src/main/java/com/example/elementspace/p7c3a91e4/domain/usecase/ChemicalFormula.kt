@@ -47,8 +47,14 @@ object ChemicalFormula {
         return group()
     }
 
-    /** "CuSO4" -> "CuSO₄". */
-    fun display(formula: String): String = formula.map { if (it.isDigit()) SUBSCRIPTS[it - '0'] else it }.joinToString("")
+    /** "CuSO4" -> "CuSO₄". The number after the dot of a hydrate stays full size (v1.105.0): "CuSO4·5H2O" -> "CuSO₄·5H₂O". */
+    fun display(formula: String): String {
+        var coefficient = false
+        return formula.map { c ->
+            if (c == '·') coefficient = true else if (!c.isDigit()) coefficient = false
+            if (c.isDigit() && !coefficient) SUBSCRIPTS[c - '0'] else c
+        }.joinToString("")
+    }
 
     /** Atoms per element on one side of an equation. */
     fun side(terms: List<Term>): Map<String, Int> {

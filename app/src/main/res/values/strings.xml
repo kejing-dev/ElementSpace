@@ -155,6 +155,11 @@
     <string name="mol_angle_value">Bond angle %1$s</string>
     <string name="mol_group">Functional group</string>
     <string name="mol_property">Properties</string>
+    <string name="mol_field">d-orbital splitting (crystal field)</string>
+    <string name="mol_field_intro">In an octahedral complex the two d orbitals whose lobes point straight at the ligands (the eg orbitals) are higher in energy than the three whose lobes point between them (the t₂g orbitals). The difference is the crystal field splitting, Δoct.</string>
+    <string name="mol_low_spin">low spin</string>
+    <string name="mol_high_spin">high spin</string>
+    <string name="mol_unpaired">unpaired electrons: %1$d</string>
     <string name="mol_reactions">Reactions</string>
     <string name="mol_compare">Compare with %1$s</string>
     <string name="mol_compare_exit">Back to %1$s</string>
@@ -244,6 +249,7 @@
     <string name="collide_see_molecule">See molecule</string>
     <string name="collide_see_ion">See ion</string>
     <string name="collide_third">Add one more element</string>
+    <string name="collide_fourth">Add a fourth element</string>
     <string name="collide_see_sample">See it</string>
     <string name="sample_what">What the model shows</string>
     <string name="sample_about">The substance</string>

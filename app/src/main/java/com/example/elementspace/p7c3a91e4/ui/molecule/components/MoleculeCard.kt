@@ -106,6 +106,8 @@ private fun ColumnScope.Structure(m: Molecule, state: MoleculeUiState, onEvent: 
 private fun ColumnScope.About(m: Molecule, state: MoleculeUiState, onEvent: (MoleculeEvent) -> Unit) {
     val lang = state.language
     CardSection(str(R.string.mol_property)) { CardBody(m.property.get(lang)) }
+    // Crystal field splitting (v1.105.0), for the octahedral complexes that have it.
+    com.example.elementspace.p7c3a91e4.data.repository.Complexes.FIELDS[m.id]?.let { CrystalFieldSection(it, lang) }
     if (state.reactions.isNotEmpty()) {
         CardSection(str(R.string.mol_reactions)) {
             state.reactions.forEach { reaction ->

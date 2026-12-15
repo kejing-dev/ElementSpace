@@ -573,6 +573,43 @@ object Compounds {
             reference.line?.let { Row(m.symbols, Compound(m.formula, m.name, CompoundKind.COMPLEX, it, reference.book!!, moleculeId = m.id, shown = m.condensed)) }
         }
 
+    // ---- four elements (v1.105.0): acid salts and hydrates, each note from OpenStax Chemistry 2e ---------------
+
+    private val OS_NAMES = openstax("2.7", "Chemical Nomenclature")
+    private val OS_CARBONATE = openstax("18.6", "Occurrence, Preparation, and Properties of Carbonates")
+    private val OS_OXYGEN = openstax("18.9", "Occurrence, Preparation, and Compounds of Oxygen")
+
+    private val OS_HYDROLYSIS = openstax("14.4", "Hydrolysis of Salts")
+    private val OS_CALORIMETRY = openstax("5.2", "Calorimetry")
+    private val OS_COLLOIDS = openstax("11.5", "Colloids")
+    private val OS_COUPLED = openstax("15.3", "Coupled Equilibria")
+    private val OS_PERIODICITY = openstax("18.1", "Periodicity")
+    private val OS_REACTIONS = openstax("4.2", "Classifying Chemical Reactions")
+    private val OS_METALLOIDS = openstax("18.3", "Structure and General Properties of the Metalloids")
+
+    private val QUATERNARY_ROWS: List<Row> =
+        listOf(
+            salt("NaHCO3", "碳酸氢钠", "Sodium hydrogen carbonate", "小苏打。发酵粉里有小苏打和一种固体酸：粉是干的时候不反应，一加水，酸就和碳酸氢根反应放出二氧化碳，面团兜住这些气体，就胀起来。", "Baking soda. Baking powder contains baking soda and a solid acid: nothing happens while the powder is dry, but once water is added the acid reacts with the hydrogen carbonate ions to give carbon dioxide, which the dough traps.", OS_CARBONATE),
+            salt("KHCO3", "碳酸氢钾", "Potassium hydrogen carbonate", "碳酸氢盐是两性的，既是弱酸又是弱碱：它和氢氧化钾溶液反应生成碳酸钾和水；遇到酸，生成盐、二氧化碳和水。", "Hydrogen carbonates are amphoteric, both weak acids and weak bases: with potassium hydroxide solution it gives potassium carbonate and water; with acids, a salt, carbon dioxide and water.", OS_CARBONATE),
+            salt("Ca(HCO3)2", "碳酸氢钙", "Calcium hydrogen carbonate", "只在溶液里稳定。含二氧化碳的水溶解石灰岩里的碳酸钙，生成的就是它，溶洞由此而来；水滴蒸发，又留下碳酸钙，长成钟乳石和石笋。", "Stable only in solution. It forms when water containing carbon dioxide dissolves the calcium carbonate of limestone, which is how caves form; when the drops evaporate they leave calcium carbonate again, as stalactites and stalagmites.", OS_CARBONATE),
+            salt("KHC4H4O6", "酒石酸氢钾", "Potassium hydrogen tartrate", "英文俗名 cream of tartar（塔塔粉）。它是发酵粉里的固体酸：加水以后和碳酸氢根反应，放出二氧化碳。", "Cream of tartar. It is the solid acid of baking powder: once water is added it reacts with the hydrogen carbonate ions and carbon dioxide comes off.", OS_CARBONATE),
+            salt("NaHSO4", "硫酸氢钠", "Sodium hydrogen sulfate", "硫酸是二元酸，所以既有硫酸盐（如 Na₂SO₄），也有硫酸氢盐。HSO₄⁻ 自己就是酸，所以硫酸氢钠显酸性；它是一些家用清洁剂的主要成分。", "Sulfuric acid is diprotic, so it forms both sulfates, such as Na₂SO₄, and hydrogen sulfates. The HSO₄⁻ ion is itself an acid, so sodium hydrogen sulfate behaves as one; it is the primary ingredient of some household cleansers.", OS_OXYGEN),
+            salt("NaHSO3", "亚硫酸氢钠", "Sodium hydrogen sulfite", "固体受热，分解成亚硫酸钠、二氧化硫和水。实验室里制二氧化硫的一个简便办法，就是让强酸和亚硫酸盐或亚硫酸氢盐作用。", "Heating the solid gives sodium sulfite, sulfur dioxide and water. A convenient way to make sulfur dioxide in the laboratory is the action of a strong acid on a sulfite or a hydrogen sulfite.", OS_OXYGEN),
+            salt("Ca(H2PO4)2", "磷酸二氢钙", "Calcium dihydrogen phosphate", "工业上制磷酸的一种办法是用浓硫酸处理磷矿石（磷酸钙）；产物加水稀释、滤去硫酸钙以后，得到的稀酸溶液里就混有它。", "One commercial way to make phosphoric acid is to treat calcium phosphate rock with concentrated sulfuric acid; after dilution with water and filtration to remove calcium sulfate, the dilute acid is contaminated with it.", OS_OXYGEN),
+            salt("CuSO4(H2O)5", "五水合硫酸铜", "Copper(II) sulfate pentahydrate", "水合物：晶体里带着水分子的离子化合物。无水硫酸铜也以带五个水分子的水合物存在；名字里的「五水合」数的是每个化学式单位带几个水分子，化学式里用一个圆点接上 5H₂O。", "A hydrate: an ionic compound with water molecules as part of its crystals. Anhydrous copper(II) sulfate also exists as a hydrate with five water molecules; “pentahydrate” counts the water molecules per formula unit, and the formula appends them after a centred dot.", OS_NAMES, shown = "CuSO4·5H2O"),
+            salt("Na2CO3(H2O)10", "十水合碳酸钠", "Sodium carbonate decahydrate", "带 10 个水分子的碳酸钠水合物；英文俗名 washing soda（洗涤碱），系统名称是十水合碳酸钠。", "The hydrate of sodium carbonate with 10 water molecules: washing soda is its common name, sodium carbonate decahydrate its systematic one.", OS_NAMES, shown = "Na2CO3·10H2O"),
+            salt("Na2SO4(H2O)10", "十水合硫酸钠", "Sodium sulfate decahydrate", "教材把它和泻盐并列为重要的硫酸盐；每个 Na₂SO₄ 带 10 个水分子。", "The textbook names it with Epsom salts among the important sulfates; each Na₂SO₄ carries 10 water molecules.", OS_OXYGEN, shown = "Na2SO4·10H2O"),
+            salt("MgSO4(H2O)7", "七水合硫酸镁", "Magnesium sulfate heptahydrate", "英文俗名 Epsom salts（泻盐），重要的硫酸盐之一；每个 MgSO₄ 带 7 个水分子。", "Epsom salts, one of the important sulfates; each MgSO₄ carries 7 water molecules.", OS_OXYGEN, shown = "MgSO4·7H2O"),
+            // Batch 2 (v1.105.0).
+            salt("CH3COONa", "乙酸钠", "Sodium acetate", "溶于水以后，Na⁺ 不影响 pH，乙酸根是弱碱，所以溶液显碱性。可以反复用的暖手袋里装的是它的过饱和溶液和一片金属片：把金属片弯一下，它就迅速结晶，结晶放热；再加热，它重新溶解，又能用。", "In water Na⁺ has no effect on the pH and the acetate ion is a weak base, so the solution is basic. A reusable hand warmer holds a supersaturated solution of it and a metal disc: bending the disc makes it crystallise quickly, which gives out heat; reheated, it dissolves again and can be reused.", both(OS_HYDROLYSIS, OS_CALORIMETRY)),
+            salt("C17H35COONa", "硬脂酸钠", "Sodium stearate", "肥皂。脂肪酸的盐叫肥皂：动物脂肪用碳酸钾或氢氧化钠这样的碱处理，生成甘油和脂肪酸的盐。硬脂酸钠的一头是不带电、非极性的烃链 C₁₇H₃₅—，另一头是离子性的羧酸根 —CO₂⁻。", "Soap. The salts of fatty acids are called soaps: treating animal fats with a base such as potassium carbonate or sodium hydroxide gives glycerol and salts of fatty acids. Sodium stearate has an uncharged, nonpolar hydrocarbon chain, C₁₇H₃₅–, at one end and an ionic carboxylate group, –CO₂⁻, at the other.", OS_COLLOIDS),
+            salt("Ca5(PO4)3OH", "羟基磷灰石", "Hydroxyapatite", "牙釉质的主要矿物成分，一种微溶的离子化合物。牙齿表面的细菌排出的酸和它溶出的氢氧根反应，加快釉质溶解，就成了龋齿。有些牙膏里加了 NaF 或 SnF₂：氟离子换下氢氧根，生成氟磷灰石 Ca₅(PO₄)₃F，釉质更耐酸。", "The major mineral component of tooth enamel, a sparingly soluble ionic compound. Acid waste from bacteria on the teeth reacts with the hydroxide it releases and hastens the dissolution of enamel: a cavity. Some toothpastes contain NaF or SnF₂: fluoride replaces the hydroxide, giving fluorapatite, Ca₅(PO₄)₃F, and the enamel resists acid better.", OS_COUPLED),
+            salt("NaAl(OH)4", "四羟基合铝酸钠", "Sodium tetrahydroxoaluminate", "铝和碱反应的产物随条件而定，一种可能是 2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂。铝和酸、和碱反应都放出氢气。", "What aluminium gives with a base depends on the conditions; one possibility is 2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂. With both acids and bases, aluminium gives hydrogen gas.", OS_PERIODICITY, shown = "Na[Al(OH)4]"),
+            salt("NH4ClO4", "高氯酸铵", "Ammonium perchlorate", "固体火箭推进剂里的氧化剂。一个典型的推进剂反应是固体铝被它氧化：10Al + 6NH₄ClO₄ → 4Al₂O₃ + 2AlCl₃ + 12H₂O + 3N₂。固体火箭燃料的反应属于燃烧反应。", "The oxidant of solid rocket propellant. In a typical propellant reaction it oxidises solid aluminium: 10Al + 6NH₄ClO₄ → 4Al₂O₃ + 2AlCl₃ + 12H₂O + 3N₂. Solid rocket-fuel reactions are combustion reactions.", OS_REACTIONS),
+            salt("(NH4)2CO3", "碳酸铵", "Ammonium carbonate", "有些盐由一种酸性离子和一种碱性离子组成，溶液的 pH 取决于两者的相对强弱。教材的一道练习：碳酸铵的水溶液显碱性。", "Some salts are made of an acidic ion and a basic ion, and the pH of their solutions depends on the relative strengths of the two. An exercise in the textbook: a solution of ammonium carbonate is basic.", OS_HYDROLYSIS),
+            salt("Na2B4O7(H2O)10", "硼砂", "Borax", "商业上最重要的硼酸盐，是一些洗衣剂的重要成分。通常写成 Na₂B₄O₇·10H₂O，按阴离子的结构写是 Na₂[B₄O₅(OH)₄]·8H₂O。大部分直接采自干涸的湖。", "Commercially the most important borate, an important component of some laundry detergents. Commonly written Na₂B₄O₇·10H₂O; written for the structure of its anion it is Na₂[B₄O₅(OH)₄]·8H₂O. Most of the supply comes directly from dry lakes.", OS_METALLOIDS, shown = "Na2B4O7·10H2O"),
+        )
+
     val ALL: Map<Set<String>, List<Compound>> = (ROWS + complexRows(2) + ionRows(2)).groupBy({ it.pair }, { it.compound })
 
     /** Compounds of exactly three elements, by the three symbols; the complex ions (v1.82.0) and then the ions of three elements (HCO₃⁻, SCN⁻, v1.81.0) come last. */
@@ -584,6 +621,16 @@ object Compounds {
      */
     fun withThird(a: String, b: String): List<Pair<String, List<Compound>>> =
         TERNARY.filterKeys { a in it && b in it && a != b }.map { (key, list) -> (key - a - b).single() to list }
+
+    /** Compounds of exactly four elements (v1.105.0), by the four symbols. */
+    val QUATERNARY: Map<Set<String>, List<Compound>> = QUATERNARY_ROWS.groupBy({ it.pair }, { it.compound })
+
+    /**
+     * What [a], [b] and [c] make with one more element: the fourth symbol and the compounds of the four, in order of
+     * first appearance. This is what the result card offers under 再加第四种元素 once a third element is picked.
+     */
+    fun withFourth(a: String, b: String, c: String): List<Pair<String, List<Compound>>> =
+        if (setOf(a, b, c).size < 3) emptyList() else QUATERNARY.filterKeys { a in it && b in it && c in it }.map { (key, list) -> (key - a - b - c).single() to list }
 
     /** Every compound and alloy of the list, two-element ones first. The ion rows are not substances and are left out. */
     fun all(): List<Compound> = ROWS.map { it.compound } + TERNARY_ROWS.map { it.compound }

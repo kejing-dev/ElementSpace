@@ -253,4 +253,20 @@ class ComplexesTest {
             assertTrue(id, (r.reactants + r.products).any { it.formula == formula })
         }
     }
+
+    /** Crystal field splitting (v1.105.0): what the cards say about spin and unpaired electrons is what the filling gives. */
+    @Test
+    fun `the crystal field cards are for octahedral complexes and give the textbook's unpaired electrons`() {
+        assertEquals(mapOf("fe_cn_6" to 0, "fe_h2o_6_2" to 4, "fe_cn_6_3" to 1, "fe_h2o_6_3" to 5, "cr_h2o_6" to 3), Complexes.FIELDS.mapValues { OctahedralField.fill(it.value).unpaired })
+        Complexes.FIELDS.forEach { (id, field) ->
+            val m = byId.getValue(id)
+            assertEquals(id, 6, donors(m).size)
+            assertTrue(id, field.note.zh.isNotBlank() && field.note.en.isNotBlank() && field.source.zh.isNotBlank() && field.source.en.isNotBlank())
+            // High or low spin is stated exactly when the number of d electrons leaves a choice.
+            assertEquals(id, OctahedralField.hasChoice(field.dElectrons), field.lowSpin != null)
+        }
+        // Iron(II) has six d electrons and iron(III) five: the charge written on the card says which it is.
+        assertTrue(byId.getValue("fe_cn_6").condensed.endsWith("⁴⁻") && byId.getValue("fe_cn_6_3").condensed.endsWith("³⁻"))
+        assertTrue(byId.getValue("fe_h2o_6_2").condensed.endsWith("²⁺") && byId.getValue("fe_h2o_6_3").condensed.endsWith("³⁺") && byId.getValue("cr_h2o_6").condensed.endsWith("³⁺"))
+    }
 }

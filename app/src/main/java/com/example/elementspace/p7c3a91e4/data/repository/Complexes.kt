@@ -1,5 +1,6 @@
 package com.example.elementspace.p7c3a91e4.data.repository
 
+import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.MolBond
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
@@ -587,4 +588,63 @@ object Complexes {
     val ALL: List<Molecule> = ENTRIES.map { e -> REACTIONS[e.molecule.id]?.let { e.molecule.copy(reactionIds = it) } ?: e.molecule }
 
     val REFERENCE: Map<String, Reference> = ENTRIES.associate { it.molecule.id to it.reference }
+
+    private val OS_FIELD =
+        L10n(
+            "OpenStax《Chemistry 2e》第 19.3 节「Spectroscopic and Magnetic Properties of Coordination Compounds」",
+            "OpenStax, Chemistry 2e, §19.3 (Spectroscopic and Magnetic Properties of Coordination Compounds)",
+        )
+
+    /**
+     * Crystal field splitting (v1.105.0) of the octahedral complexes the textbook section speaks about: d electrons,
+     * high or low spin, and what it says. The filling itself is worked out by OctahedralField.
+     */
+    val FIELDS: Map<String, CrystalField> =
+        mapOf(
+            "fe_cn_6" to
+                CrystalField(
+                    6, true,
+                    L10n(
+                        "6 个 CN⁻ 是强场配体，分裂能 Δoct 很大，比电子成对能 P 还大：电子成对比跳上 eg 轨道省能量，所以 Fe²⁺ 的 6 个 3d 电子全部成对，挤在三个 t₂g 轨道里。这样的配合物叫低自旋配合物。它没有未成对电子，是抗磁性的。",
+                        "Six CN⁻ are strong-field ligands and give a large Δoct, larger than the pairing energy P: pairing costs the electrons less than going up to the eg orbitals, so the six 3d electrons of Fe²⁺ all pair in the three t₂g orbitals. Such a complex is called low spin. With no unpaired electrons it is diamagnetic.",
+                    ),
+                    OS_FIELD,
+                ),
+            "fe_h2o_6_2" to
+                CrystalField(
+                    6, false,
+                    L10n(
+                        "水是弱场配体，分裂能 Δoct 小，比电子成对能 P 小：电子占 eg 轨道比成对省能量，所以五个 3d 轨道先各进一个电子，然后才成对。Fe²⁺ 的 6 个 d 电子里有一对成对电子和 4 个未成对电子。这样的配合物叫高自旋配合物。",
+                        "Water is a weak-field ligand and gives only a small Δoct, less than the pairing energy P: occupying the eg orbitals costs the electrons less than pairing, so each of the five 3d orbitals takes one electron before any pairing. The six d electrons of Fe²⁺ are one pair and four unpaired electrons. Such a complex is called high spin.",
+                    ),
+                    OS_FIELD,
+                ),
+            "fe_cn_6_3" to
+                CrystalField(
+                    5, true,
+                    L10n(
+                        "和 [Fe(CN)₆]⁴⁻ 同样的道理：CN⁻ 是强场配体，这是低自旋配合物，只有 1 个未成对电子。",
+                        "The same reasoning as for [Fe(CN)₆]⁴⁻: CN⁻ is a strong-field ligand, so this is a low-spin complex with only one unpaired electron.",
+                    ),
+                    OS_FIELD,
+                ),
+            "fe_h2o_6_3" to
+                CrystalField(
+                    5, false,
+                    L10n(
+                        "水是弱场配体，这是高自旋配合物：5 个 d 电子各占一个轨道，有 5 个未成对电子。[FeF₆]³⁻ 也是这样。",
+                        "Water is a weak-field ligand, so this is a high-spin complex: its five d electrons take one orbital each, five unpaired electrons. [FeF₆]³⁻ is the same.",
+                    ),
+                    OS_FIELD,
+                ),
+            "cr_h2o_6" to
+                CrystalField(
+                    3, null,
+                    L10n(
+                        "Cr³⁺ 是 d³：三个电子各占一个 t₂g 轨道，全部不成对。分裂能的大小，只有在电子可以选择「成对」还是「上到高能量的轨道」时才影响排布；八面体配合物里只有 d⁴ 到 d⁷ 有高自旋、低自旋之分。",
+                        "Cr³⁺ is d³: its three electrons take one t₂g orbital each and are all unpaired. The size of the splitting matters only when electrons can choose between pairing and filling the higher orbitals; in octahedral complexes only d⁴ to d⁷ have distinct high-spin and low-spin arrangements.",
+                    ),
+                    OS_FIELD,
+                ),
+        )
 }

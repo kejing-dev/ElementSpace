@@ -53,6 +53,9 @@ private val NoFocus = Modifier.focusProperties { canFocus = false }
 @Composable
 fun CardPage(key: Any, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val scroll = androidx.compose.runtime.key(key) { rememberScrollState() }
+    val jump = remember(key) { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+    DebugBus.Collect { command -> if (command.cmd == "cardscroll") jump.value = command.number ?: Int.MAX_VALUE }
+    LaunchedEffect(jump.value) { jump.value?.let { scroll.scrollTo(it) } }
     // The sections of a page come in one per frame (QA round-6): a page laid out in one pass still held the
     // main thread 0.7–1.5 s on a slow device. Each CardSection takes a number when it is first composed and
     // shows once the count has reached it.

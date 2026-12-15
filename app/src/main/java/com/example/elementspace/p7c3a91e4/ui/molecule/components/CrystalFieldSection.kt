@@ -1,0 +1,78 @@
+package com.example.elementspace.p7c3a91e4.ui.molecule.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import com.example.elementspace.p7c3a91e4.R
+import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
+import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
+import com.example.elementspace.p7c3a91e4.domain.usecase.OctahedralField
+import com.example.elementspace.p7c3a91e4.ui.common.CardBody
+import com.example.elementspace.p7c3a91e4.ui.common.CardSection
+import com.example.elementspace.p7c3a91e4.ui.common.CardSource
+import com.example.elementspace.p7c3a91e4.ui.theme.str
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.Text
+
+private const val SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+
+/**
+ * Crystal field splitting of an octahedral complex (v1.105.0): the two eg orbitals over the three t2g orbitals, each a
+ * box with its electrons as arrows, then "d⁶ · low spin · 0 unpaired" and what the textbook says about this complex.
+ */
+@Composable
+fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
+    val filling = OctahedralField.fill(field)
+    CardSection(str(R.string.mol_field)) {
+        CardBody(str(R.string.mol_field_intro))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+            OrbitalRow("e", "g", filling.eg)
+            Text("↕ Δoct", style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary, modifier = Modifier.padding(start = 88.dp))
+            OrbitalRow("t", "2g", filling.t2g)
+        }
+        val spin =
+            when (field.lowSpin) {
+                true -> str(R.string.mol_low_spin)
+                false -> str(R.string.mol_high_spin)
+                null -> null
+            }
+        val count = "d" + field.dElectrons.toString().map { SUPERSCRIPTS[it - '0'] }.joinToString("")
+        Text(listOfNotNull(count, spin, str(R.string.mol_unpaired, filling.unpaired)).joinToString(" · "), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
+        CardBody(field.note.get(language))
+        CardSource(str(R.string.rx_source, field.source.get(language)))
+    }
+}
+
+@Composable
+private fun OrbitalRow(name: String, sub: String, electrons: List<Int>) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            buildAnnotatedString {
+                append(name)
+                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = 0.7.em)) { append(sub) }
+            },
+            style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(64.dp),
+        )
+        electrons.forEach { n ->
+            Box(Modifier.size(width = 80.dp, height = 56.dp).clip(RoundedCornerShape(12.dp)).background(PicoTheme.colorScheme.fillTertiary), contentAlignment = Alignment.Center) {
+                Text(if (n == 0) "" else if (n == 1) "↑" else "↑↓", style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
+            }
+        }
+    }
+}

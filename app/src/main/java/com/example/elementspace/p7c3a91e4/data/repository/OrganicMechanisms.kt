@@ -2262,7 +2262,8 @@ object OrganicMechanisms {
         val b1 = bent.getValue("c2") - n * 2.0f
         val state =
             bent + mapOf(
-                "b" to b1, "hb" to bent.getValue("c1") - n * 1.45f - along * 0.1f,
+                // QA q21-1: the moving H is drawn 0.6 Å out from the ring, so that on screen it is not on C2's own H.
+                "b" to b1, "hb" to bent.getValue("c1") - n * 1.45f - along * 0.1f - sideways * 0.6f,
                 "bh1" to b1 + MoleculeBuilder.norm(along * -0.5f + sideways * 0.866f - n * 0.35f) * boronHydrogen,
                 "bh2" to b1 + MoleculeBuilder.norm(along * -0.5f - sideways * 0.866f - n * 0.35f) * boronHydrogen,
             )
@@ -2291,8 +2292,8 @@ object OrganicMechanisms {
                     "Hydroboration: a B–H bond of borane, BH₃, adds to the double bond of an alkene and gives an organoborane, RBH₂. Boron has only six electrons in its valence shell rather than an octet, so borane is a very reactive Lewis acid; in tetrahydrofuran solution it accepts an electron pair from a solvent molecule and forms a stable BH₃–THF complex. Here borane is below the ring: boron faces the double-bond carbon that has no methyl group, and one B–H bond reaches towards the carbon that holds the methyl group.",
                     cast.frame(start, still + bond("c1", "c2", order = 2) + bond("b", "hb"))),
                 step("一步完成：四个原子围成的过渡态", "One step: a transition state of four atoms",
-                    "硼氢化和许多别的烯烃加成不同：它一步完成，中间没有碳正离子。C—H 键和 C—B 键同时形成，而且在双键的同一面（金色虚线）；红色虚线是就要断开的 B—H 键。硼接到空间位阻较小的那个碳上，也就是没有甲基的碳；硼挨着甲基的另一种过渡态更拥挤，能量更高，不会形成。",
-                    "Hydroboration differs from many other alkene additions: it occurs in a single step, without a carbocation intermediate. The C–H and C–B bonds form at the same time and on the same face of the double bond (gold dashes); red dashes are the B–H bond about to break. Boron attaches to the less sterically crowded carbon, the one without the methyl group; the other transition state, with boron next to the methyl group, is more crowded, higher in energy and not formed.",
+                    "硼氢化和许多别的烯烃加成不同：它一步完成，中间没有碳正离子。C—H 键和 C—B 键同时形成，而且在双键的同一面（金色虚线）；红色虚线是就要断开的 B—H 键，和双键里就要打开的那一根。硼接到空间位阻较小的那个碳上，也就是没有甲基的碳；硼挨着甲基的另一种过渡态更拥挤，能量更高，不会形成。",
+                    "Hydroboration differs from many other alkene additions: it occurs in a single step, without a carbocation intermediate. The C–H and C–B bonds form at the same time and on the same face of the double bond (gold dashes); red dashes are the B–H bond about to break and the one of the two C=C bonds about to open. Boron attaches to the less sterically crowded carbon, the one without the methyl group; the other transition state, with boron next to the methyl group, is more crowded, higher in energy and not formed.",
                     cast.frame(state, still + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("c2", "b", mark = BondMark.FORMING) + bond("c1", "hb", mark = BondMark.FORMING) + bond("b", "hb", mark = BondMark.BREAK))),
                 step("有机硼烷：硼和氢在同一面", "The organoborane: boron and hydrogen on the same face",
                     "硼和氢加在双键的同一面，这叫顺式（syn）加成；硼在取代基较少的碳上。接下来用碱性过氧化氢氧化，硼被 —OH 换下来，立体化学不变，所以得到反-2-甲基环戊醇：图里硼在环的下面，甲基在环的上面。合起来等于水对双键的顺式、反马氏加成。",
@@ -2329,6 +2330,12 @@ object OrganicMechanisms {
         val back = Vec3(0f, 0f, -1f)
         val front = Vec3(0f, 0f, 1f)
         val c2 = Vec3(-0.75f, -0.6f, -0.3f)
+        // QA q21-2: C2's own H points away from the viewer and sat on the line Br⁻ comes down (step 5) or behind C2
+        // (step 6). The whole picture is turned 35° about the vertical through C2, which brings that H out to the side.
+        val turn = rad(-35f)
+
+        fun turnedAll(m: Map<String, Vec3>) =
+            m.mapValues { (_, p) -> (p - c2).let { q -> c2 + Vec3(q.x * cos(turn) + q.z * sin(turn), q.y, -q.x * sin(turn) + q.z * cos(turn)) } }
 
         /** The four carbons with the given bond lengths, and the H of C3 and C4, which stay flat throughout. */
         fun chain(l12: Float, l23: Float, l34: Float): Map<String, Vec3> {
@@ -2342,14 +2349,23 @@ object OrganicMechanisms {
         fun withMethyl(carbons: Map<String, Vec3>) = carbons + methyl(listOf("hx", "h1a", "h1b"), carbons.getValue("c1"), c2)
         val flat = chain(1.34f, 1.47f, 1.34f)
         val diene = flat + mapOf("h1a" to flat.getValue("c1") + front * 1.08f, "h1b" to flat.getValue("c1") - dB * 1.08f, "h2" to c2 + back * 1.08f)
-        val start = diene + mapOf("hx" to flat.getValue("c1") + up * 2.3f, "br" to flat.getValue("c1") + up * 3.71f)
-        val near = diene + mapOf("hx" to flat.getValue("c1") + up * 1.7f, "br" to flat.getValue("c1") + up * 3.11f)
+        val start0 = diene + mapOf("hx" to flat.getValue("c1") + up * 2.3f, "br" to flat.getValue("c1") + up * 3.71f)
+        val near0 = diene + mapOf("hx" to flat.getValue("c1") + up * 1.7f, "br" to flat.getValue("c1") + up * 3.11f)
         // The allylic cation has one geometry for both resonance forms: C2–C3 and C3–C4 are drawn the same length.
         val allyl = withMethyl(chain(1.50f, 1.40f, 1.40f)) + mapOf("h2" to c2 + back * 1.08f)
-        val cation = allyl + mapOf("br" to allyl.getValue("c3") + up * 3.3f)
-        val attack = allyl + mapOf("br" to c2 + MoleculeBuilder.norm(back * 0.3f + up) * 2.5f)
+        val cation0 = allyl + mapOf("br" to allyl.getValue("c3") + up * 3.3f)
+        val attack0 = allyl + mapOf("br" to c2 + up * 2.5f)
         // The 1,2-adduct: C2 is tetrahedral, bromine above it and its own H below.
-        val done = withMethyl(chain(1.50f, 1.50f, 1.34f)) + mapOf("br" to c2 + (back * 0.577f + up * 0.816f) * 1.94f, "h2" to c2 + (back * 0.577f - up * 0.816f) * C_H)
+        val adduct = withMethyl(chain(1.50f, 1.50f, 1.34f)) + mapOf("br" to c2 + (back * 0.577f + up * 0.816f) * 1.94f, "h2" to c2 + (back * 0.577f - up * 0.816f) * C_H)
+        // The product in a conformer turned 30° about C2–C3: C2's H comes from behind C2 to beside it.
+        val axis = MoleculeBuilder.norm(adduct.getValue("c3") - c2)
+        val twist = rad(30f)
+        val done0 =
+            adduct.mapValues { (id, p) ->
+                if (id !in setOf("c1", "hx", "h1a", "h1b", "br", "h2")) p
+                else (p - c2).let { v -> c2 + v * cos(twist) + MoleculeBuilder.cross(axis, v) * sin(twist) + axis * (MoleculeBuilder.dot(axis, v) * (1f - cos(twist))) }
+            }
+        val (start, near, cation, attack, done) = listOf(start0, near0, cation0, attack0, done0).map(::turnedAll)
         val hydrogens = listOf(bond("c1", "h1a"), bond("c1", "h1b"), bond("c2", "h2"), bond("c3", "h3"), bond("c4", "h4a"), bond("c4", "h4b"))
         // The form with the charge on C2 (C3=C4) and the form with the charge on C4 (C2=C3).
         val formA = hydrogens + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "c3") + bond("c3", "c4", order = 2)
@@ -2454,8 +2470,8 @@ object OrganicMechanisms {
                     "The intermediate is benzyne: two neighbouring ring carbons are joined by one more bond (gold). It is too reactive to be isolated as a pure compound. Its electronic structure is that of a highly distorted alkyne: a typical triple bond uses sp-hybridised carbons, the benzyne triple bond sp²-hybridised ones; a typical triple bond has two π bonds made by p–p overlap, while benzyne has one π bond made by p–p overlap and one made by sp²–sp² overlap, which lies in the plane of the ring and is very weak.",
                     cast.frame(aryne, aromatic.mark("r5", "r0", BondMark.NEW, order = 3) + ch + bond("oh", "q5", mark = BondMark.NEW) + bond("oh", "hh"), charges = mapOf("cl" to -1))),
                 step("水加上去：苯酚", "Water adds: phenol",
-                    "有水存在时，水加到苯炔上，得到苯酚：—OH 接到一个碳上，H 接到相邻的碳上（金色）。先消去、再加成，合起来是 —OH 取代了 —Cl。",
-                    "In the presence of water, addition to benzyne occurs and gives phenol: –OH bonds to one carbon and H to the carbon next to it (gold). Elimination followed by addition: overall, –OH has taken the place of –Cl.",
+                    "有水存在时，水加到苯炔上，得到苯酚：—OH 接到一个碳上，H 接到相邻的碳上（金色）。先消去、再加成，合起来是 —OH 取代了 —Cl。苯炔里这两个碳是等价的，—OH 接到哪一个上都可以；画面只画了接回原来连 Cl 的那个碳的一种。「现象与原理」里的 ¹⁴C 实验就是证据：标记在两个碳上各占一半。",
+                    "In the presence of water, addition to benzyne occurs and gives phenol: –OH bonds to one carbon and H to the carbon next to it (gold). Elimination followed by addition: overall, –OH has taken the place of –Cl. The two carbons of the benzyne are equivalent, so –OH can bond to either; the picture shows only the case where it returns to the carbon that held Cl. The ¹⁴C experiment under What and why is the evidence: the label ends up equally on both carbons.",
                     cast.frame(done, aromatic + ch + bond("r0", "oh", mark = BondMark.NEW) + bond("oh", "q5") + bond("r5", "hh", mark = BondMark.NEW), charges = mapOf("cl" to -1))),
             ),
             L10n(
@@ -2539,16 +2555,16 @@ object OrganicMechanisms {
                     "Decarboxylation (loss of CO₂) is not a general reaction of carboxylic acids. It is unique to compounds that have a second carbonyl group two atoms away from the –CO₂H: only substituted malonic acids and β-keto acids lose CO₂ on heating. The acid drawn here is 3-oxobutanoic acid, with one carbon between the ketone carbonyl and the –CO₂H.",
                     cast.frame(start, fixed + bond("ck", "ok", order = 2) + bond("ck", "ca") + bond("ca", "cc") + bond("cc", "oh") + bond("oh", "ho"))),
                 step("六个原子围成一圈", "Six atoms in a ring",
-                    "脱羧经过一个环状的机理。羧基上的 H 转到酮的氧上（金色虚线），C=O 打开一个键，连着羧基碳的那个 C—C 键断开（红色虚线），电子沿着这个环挪了一圈。所以第二个羰基必须在恰好合适的位置上。",
-                    "The decarboxylation occurs by a cyclic mechanism. The H of the carboxyl group goes to the ketone oxygen (gold dashes), one bond of the C=O opens, and the C–C bond to the carboxyl carbon breaks (red dashes): the electrons move round the ring. That is why a second carbonyl group has to be appropriately positioned.",
+                    "脱羧经过一个环状的机理。羧基上的 H 转到酮的氧上（金色虚线）；红色虚线是就要断开的三处：羧基的 O—H 键、连着羧基碳的那个 C—C 键，和酮的 C=O 里的一根。电子沿着这个环挪了一圈。所以第二个羰基必须在恰好合适的位置上。",
+                    "The decarboxylation occurs by a cyclic mechanism. The H of the carboxyl group goes to the ketone oxygen (gold dashes); red dashes mark the three bonds about to break: the O–H of the carboxyl group, the C–C bond to the carboxyl carbon and one bond of the ketone C=O. The electrons move round the ring. That is why a second carbonyl group has to be appropriately positioned.",
                     cast.frame(half, fixed + bond("ck", "ok", order = 2, mark = BondMark.BREAK_ONE) + bond("ck", "ca") + bond("ca", "cc", mark = BondMark.BREAK) + bond("cc", "oh") + bond("oh", "ho", mark = BondMark.BREAK) + bond("ok", "ho", mark = BondMark.FORMING))),
                 step("CO₂ 和烯醇", "CO₂ and an enol",
-                    "CO₂ 离开了。最先生成的不是酮，而是烯醇：C=C 双键和 O—H 键是新的（金色）。",
-                    "CO₂ has left. The initial product is not the ketone but an enol: the C=C double bond and the O–H bond are new (gold).",
+                    "CO₂ 离开了：原来连着 H 的那个氧，现在和碳之间是双键（金色）。最先生成的不是酮，而是烯醇：C=C 双键和 O—H 键也是新的（金色）。",
+                    "CO₂ has left: the oxygen that held the H is now double-bonded to carbon (gold). The initial product is not the ketone but an enol: the C=C double bond and the O–H bond are new too (gold).",
                     cast.frame(enol, fixed + bond("ck", "ok") + bond("ck", "ca", order = 2, mark = BondMark.NEW) + bond("ok", "ho", mark = BondMark.NEW) + bond("cc", "oh", order = 2, mark = BondMark.NEW))),
                 step("烯醇变成酮：丙酮", "The enol becomes the ketone: acetone",
-                    "烯醇再变成酮，这里是丙酮（丙酮和它的烯醇怎样互变，另有一张机理卡）。乙酰乙酸酯合成最后靠的就是这一步：酯与盐酸水溶液共热，水解成 β-酮酸，β-酮酸再脱羧，得到酮。",
-                    "The enol then becomes the ketone, here acetone (how acetone and its enol interconvert has a mechanism card of its own). The acetoacetic ester synthesis ends with this step: on heating with aqueous HCl the ester is hydrolysed to a β-keto acid, which then loses CO₂ to give a ketone.",
+                    "烯醇再变成酮，这里是丙酮（丙酮和它的烯醇怎样互变，另有一张机理卡）。乙酰乙酸酯合成最后靠的就是这一步：烷基化以后的乙酰乙酸酯与盐酸水溶液共热，水解成 β-酮酸，β-酮酸再脱羧，得到酮。这样，卤代烷变成了多三个碳的甲基酮。",
+                    "The enol then becomes the ketone, here acetone (how acetone and its enol interconvert has a mechanism card of its own). The acetoacetic ester synthesis ends with this step: on heating with aqueous HCl the alkylated acetoacetic ester is hydrolysed to a β-keto acid, which then loses CO₂ to give a ketone. In this way an alkyl halide becomes a methyl ketone with three more carbons.",
                     cast.frame(done, fixed + bond("ck", "ok", order = 2, mark = BondMark.NEW) + bond("ck", "ca") + bond("ca", "ho", mark = BondMark.NEW) + bond("cc", "oh", order = 2, mark = BondMark.NEW))),
             ),
             L10n(
@@ -2563,5 +2579,154 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation()) }
+    // ---- Acid-catalysed opening of an epoxide: C6H10O + H3O⁺ + H2O → C6H12O2 + H3O⁺ (v1.105.0) ----
+
+    /**
+     * The textbook's first scheme: 1,2-epoxycyclohexane is protonated, water attacks one ring carbon from the side
+     * opposite the oxygen, and the oxonium ion gives its extra H to water: trans-1,2-cyclohexanediol and H3O⁺ again.
+     * Every statement is from McMurry §18.5 (read 2026-12-12). The ring is drawn as in [bromonium]: flat, C1–C2 in front.
+     */
+    private fun epoxideOpening(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "c5" to "C", "c6" to "C", "h1" to "H", "h2" to "H",
+                "h3a" to "H", "h3b" to "H", "h4a" to "H", "h4b" to "H", "h5a" to "H", "h5b" to "H", "h6a" to "H", "h6b" to "H",
+                "oe" to "O", "hp" to "H", "oa" to "O", "ha1" to "H", "ha2" to "H", "ow" to "O", "hw1" to "H", "hw2" to "H",
+                tilt = VIEW_TILT,
+            )
+        val up = Vec3(0f, 1f, 0f)
+        val front = 1.0f
+        val lift = 0.6f
+
+        fun outward(p: Vec3, a: Vec3, b: Vec3) = MoleculeBuilder.norm((MoleculeBuilder.norm(a - p) + MoleculeBuilder.norm(b - p)) * -1f)
+        // The ring is drawn as a flat hexagon (the textbook draws it that way too); the epoxide oxygen is under C1–C2.
+        val c =
+            mapOf(
+                "c1" to Vec3(-0.75f, lift, front), "c2" to Vec3(0.75f, lift, front), "c3" to Vec3(1.5f, lift, front - 1.30f),
+                "c4" to Vec3(0.75f, lift, front - 2.60f), "c5" to Vec3(-0.75f, lift, front - 2.60f), "c6" to Vec3(-1.5f, lift, front - 1.30f),
+            )
+        val c1 = c.getValue("c1")
+        val c2 = c.getValue("c2")
+        val out1 = outward(c1, c2, c.getValue("c6"))
+        val out2 = outward(c2, c1, c.getValue("c3"))
+
+        /** The ten H; [tip1] and [tip2] say how far the H of C1 and of C2 leans up (+) or down (−) out of the ring's plane. */
+        fun hydrogens(tip1: Float, tip2: Float): Map<String, Vec3> {
+            fun pair(carbon: String, a: String, b: String, above: String, below: String): Map<String, Vec3> {
+                val e = outward(c.getValue(carbon), c.getValue(a), c.getValue(b))
+                return mapOf(above to c.getValue(carbon) + (e * 0.577f + up * 0.816f) * C_H, below to c.getValue(carbon) + (e * 0.577f - up * 0.816f) * C_H)
+            }
+            return pair("c3", "c2", "c4", "h3a", "h3b") + pair("c4", "c3", "c5", "h4a", "h4b") + pair("c5", "c4", "c6", "h5a", "h5b") + pair("c6", "c5", "c1", "h6a", "h6b") +
+                mapOf("h1" to c1 + MoleculeBuilder.norm(out1 + up * tip1) * C_H, "h2" to c2 + MoleculeBuilder.norm(out2 + up * tip2) * C_H)
+        }
+
+        fun under(x: Float, y: Float) = Vec3(x, lift + y, front)
+
+        /** The acid's oxygen with the two H it keeps; the H it gives away is "hp". */
+        fun acid(o: Vec3) =
+            mapOf(
+                "oa" to o, "ha1" to o + MoleculeBuilder.norm(Vec3(0.94f, -0.33f, 0f)) * 0.98f,
+                "ha2" to o + MoleculeBuilder.norm(Vec3(-0.47f, -0.33f, 0.814f)) * 0.98f,
+            )
+
+        /** The same oxygen once it is beside the ring, its two H turned away from [toward]. */
+        fun acidFacing(o: Vec3, toward: Vec3): Map<String, Vec3> {
+            val t = MoleculeBuilder.norm(toward - o)
+            val helper = if (kotlin.math.abs(t.y) < 0.9f) up else X
+            val u = MoleculeBuilder.norm(helper - t * MoleculeBuilder.dot(helper, t))
+            val v = MoleculeBuilder.cross(t, u)
+            return mapOf(
+                "oa" to o, "ha1" to o + MoleculeBuilder.norm(t * -0.33f + u * 0.94f) * 0.98f,
+                "ha2" to o + MoleculeBuilder.norm(t * -0.33f + (u * -0.5f + v * 0.866f) * 0.94f) * 0.98f,
+            )
+        }
+
+        /** The water that attacks, its two H pointing up and apart. */
+        fun water(o: Vec3) =
+            mapOf("ow" to o, "hw1" to o + MoleculeBuilder.norm(Vec3(0.8f, 0.6f, 0f)) * O_H, "hw2" to o + MoleculeBuilder.norm(Vec3(-0.8f, 0.6f, 0f)) * O_H)
+        // Opposite the C1–O bond of the epoxide: the back side of C1, above the ring and a little to the left.
+        val above1 = MoleculeBuilder.norm(Vec3(-0.52f, 0.86f, 0f))
+        val rest = Vec3(-3.5f, lift - 1.3f, 1.6f)
+        val epoxide = c + hydrogens(0.45f, 0.45f) + mapOf("oe" to under(0f, -1.24f))
+        val down = Vec3(0f, -0.8f, 0.6f)
+        // 1: H3O⁺ under the epoxide oxygen, water above C1. 2: the proton half way. 3: the protonated epoxide.
+        val start = epoxide + mapOf("hp" to under(0f, -2.92f)) + acid(under(0f, -3.9f)) + water(c1 + above1 * 3.3f)
+        val give = epoxide + mapOf("hp" to under(0f, -2.38f)) + acid(under(0f, -3.65f)) + water(c1 + above1 * 3.3f)
+        val onium = epoxide + mapOf("hp" to under(0f, -1.24f) + down * O_H) + acid(rest) + water(c1 + above1 * 3.3f)
+        // 4: water comes down on C1; the oxygen below lets go of C1 and stays on C2.
+        val oe4 = under(0.35f, -1.30f)
+        val attack = c + hydrogens(0.2f, 0.45f) + mapOf("oe" to oe4, "hp" to oe4 + down * O_H) + acid(rest) + water(c1 + above1 * 2.2f)
+        // 5 and 6: the diol: O–H up on C1, O–H down on C2. The oxonium oxygen's second H leaves along b1.
+        val d1 = out1 * 0.577f + up * 0.816f
+        val d2 = out2 * 0.577f - up * 0.816f
+        val ow = c1 + d1 * 1.43f
+        val oe = c2 + d2 * 1.43f
+        val a1 = MoleculeBuilder.norm(out1 * 0.816f - up * 0.2f)
+        val p1 = a1 - d1 * MoleculeBuilder.dot(a1, d1)
+        val p2 = p1 * cos(rad(120f)) - MoleculeBuilder.cross(d1, p1) * sin(rad(120f))
+        val b1 = MoleculeBuilder.norm(d1 * 0.33f + MoleculeBuilder.norm(p2) * 0.94f)
+        val diol =
+            c + hydrogens(-1.414f, 1.414f) +
+                mapOf("oe" to oe, "hp" to oe + MoleculeBuilder.norm(out2 * 0.816f + up * 0.2f) * O_H, "ow" to ow, "hw1" to ow + a1 * O_H)
+        val take = diol + mapOf("hw2" to ow + b1 * 1.10f) + acidFacing(ow + b1 * 2.55f, ow)
+        val done = diol + mapOf("hw2" to ow + b1 * 1.77f) + acidFacing(ow + b1 * 2.75f, ow)
+
+        // The whole picture is turned 20° about the vertical, so that the water above C1 is not seen in front of the ring
+        // (polish/epoxide_opening_layout.py: a search over the turn and the tilt for the least overlap on screen).
+        fun turned(p: Map<String, Vec3>): Map<String, Vec3> {
+            val cs = cos(rad(-20f))
+            val sn = sin(rad(-20f))
+            return p.mapValues { (_, q) -> Vec3(q.x * cs + q.z * sn, q.y, -q.x * sn + q.z * cs) }
+        }
+        val still =
+            listOf(
+                bond("c1", "c2"), bond("c2", "c3"), bond("c3", "c4"), bond("c4", "c5"), bond("c5", "c6"), bond("c6", "c1"),
+                bond("c1", "h1"), bond("c2", "h2"), bond("c3", "h3a"), bond("c3", "h3b"), bond("c4", "h4a"), bond("c4", "h4b"),
+                bond("c5", "h5a"), bond("c5", "h5b"), bond("c6", "h6a"), bond("c6", "h6b"),
+                bond("oa", "ha1"), bond("oa", "ha2"), bond("ow", "hw1"), bond("c2", "oe"),
+            )
+        return reaction(
+            "mech_epoxide_opening",
+            listOf(Term(1, "C6H10O"), Term(1, "H3O", "H₃O⁺"), Term(1, "H2O")), listOf(Term(1, "C6H12O2", "C6H10(OH)2"), Term(1, "H3O", "H₃O⁺")),
+            L10n("稀酸水溶液，室温", "dilute aqueous acid, room temperature"), ConditionKind.NOTE, emptyList(),
+            listOf(
+                step("环氧化物、H₃O⁺ 和水", "An epoxide, H₃O⁺ and water",
+                    "环氧化物和别的醚一样能被酸断开，但条件温和得多，因为三元环有环张力：室温下的稀酸水溶液就足以让它水解。这里画的是教材里的例子 1,2-环氧环己烷：六元环平放着，环氧的氧在靠前那条边的下方，H₃O⁺ 在它下面，一个水分子在环的上方。",
+                    "Epoxides are cleaved by acid just as other ethers are, but under much milder conditions because of ring strain: dilute aqueous acid at room temperature is enough to hydrolyse them. The epoxide drawn is the textbook's example, 1,2-epoxycyclohexane: the six-membered ring lies flat, the epoxide oxygen is below its front edge, H₃O⁺ is under that oxygen and a water molecule is above the ring.",
+                    cast.frame(turned(start), still + bond("c1", "oe") + bond("oa", "hp") + bond("ow", "hw2"), charges = mapOf("oa" to 1))),
+                step("酸把 H⁺ 交给环氧的氧", "The acid gives H⁺ to the epoxide oxygen",
+                    "环氧的氧先接受一个质子。金色虚线是氧和 H 之间正在形成的键，红色虚线是 H₃O⁺ 里就要断开的 O—H 键。",
+                    "The epoxide oxygen is protonated first. Gold dashes are the bond being made between that oxygen and the H, red dashes the O–H bond of H₃O⁺ that is about to break.",
+                    cast.frame(turned(give), still + bond("c1", "oe") + bond("ow", "hw2") + bond("oe", "hp", mark = BondMark.FORMING) + bond("oa", "hp", mark = BondMark.BREAK), charges = mapOf("oa" to 1))),
+                step("质子化的环氧化物", "The protonated epoxide",
+                    "氧上多了一个 H，带正电：这是质子化的环氧化物，亲核试剂进攻的就是它。交出质子的那个水分子退到左边。",
+                    "The oxygen now carries an H and a positive charge: the protonated epoxide, which is what the nucleophile attacks. The water molecule that gave up the proton has moved off to the left.",
+                    cast.frame(turned(onium), still + bond("c1", "oe") + bond("ow", "hw2") + bond("oe", "hp", mark = BondMark.NEW), charges = mapOf("oe" to 1))),
+                step("水从背面进攻", "Water attacks from the back side",
+                    "亲核试剂（这里是水）从环氧的氧的背面进攻一个环氧碳（金色虚线），方式像 SN2；这个碳和氧之间的键断开（红色虚线），三元环打开。",
+                    "The nucleophile, here water, attacks one epoxide carbon from the side opposite the epoxide oxygen (gold dashes), an SN2-like backside attack; the bond between that carbon and the oxygen breaks (red dashes) and the three-membered ring opens.",
+                    cast.frame(turned(attack), still + bond("ow", "hw2") + bond("oe", "hp", mark = BondMark.NEW) + bond("c1", "ow", mark = BondMark.FORMING) + bond("c1", "oe", mark = BondMark.BREAK), charges = mapOf("oe" to 1))),
+                step("水取走多出来的 H⁺", "Water takes the extra H⁺",
+                    "加上去的水的氧连着两个 H，带正电。一个水分子从它那里取走一个 H⁺（金色虚线是正在形成的键，红色虚线是就要断开的 O—H 键）。",
+                    "The oxygen of the water that added carries two H and a positive charge. A water molecule takes one H⁺ from it (gold dashes: the bond being made; red dashes: the O–H bond about to break).",
+                    cast.frame(turned(take), still + bond("oe", "hp", mark = BondMark.NEW) + bond("c1", "ow", mark = BondMark.NEW) + bond("oa", "hw2", mark = BondMark.FORMING) + bond("ow", "hw2", mark = BondMark.BREAK), charges = mapOf("ow" to 1))),
+                step("反式-1,2-环己二醇", "trans-1,2-Cyclohexanediol",
+                    "两个 –OH 一个在环的上面，一个在环的下面：产物是反式的 1,2-二醇。1,2-二醇也叫邻二醇（vicinal glycol）：vicinal 的意思是「相邻」，glycol 就是二醇。H₃O⁺ 又回来了，所以这个反应叫酸催化的开环。",
+                    "One –OH is above the ring and one below it: the product is a trans-1,2-diol. 1,2-Diols are also called vicinal glycols: vicinal means “adjacent”, and a glycol is a diol. H₃O⁺ is back, which is why this is called an acid-catalysed ring-opening.",
+                    cast.frame(turned(done), still + bond("oe", "hp", mark = BondMark.NEW) + bond("c1", "ow", mark = BondMark.NEW) + bond("oa", "hw2", mark = BondMark.NEW), charges = mapOf("oa" to 1))),
+            ),
+            L10n(
+                "除了 H₃O⁺，别的酸也能打开环氧化物：用无水 HX，得到反式的卤代醇。不对称的环氧化物在哪个碳上被进攻，要看它的结构，而且常常得到混合物：两个环氧碳都是伯碳或仲碳时，亲核试剂主要进攻取代较少的碳（像 SN2 的结果）；有一个是叔碳时，主要进攻取代较多的碳（像 SN1 的结果）。例如 1,2-环氧丙烷和 HCl 主要生成 1-氯-2-丙醇，2-甲基-1,2-环氧丙烷主要生成 2-氯-2-甲基-1-丙醇。酸催化开环的过渡态几何形状像 SN2，却带有很强的 SN1 式的碳正离子性质。和别的醚不同，环氧化物还能被碱和亲核试剂打开：那是典型的 SN2 反应，进攻位阻较小的环氧碳。",
+                "Acids other than H₃O⁺ open epoxides too: anhydrous HX gives a trans halohydrin. Which carbon of an unsymmetrical epoxide is attacked depends on its structure, and a mixture is often formed: when both epoxide carbons are primary or secondary, the nucleophile attacks mainly the less highly substituted one (an SN2-like result); when one is tertiary, mainly the more highly substituted one (an SN1-like result). 1,2-Epoxypropane and HCl give mainly 1-chloro-2-propanol, while 2-methyl-1,2-epoxypropane gives mainly 2-chloro-2-methyl-1-propanol. The transition state of the acid-catalysed opening has an SN2-like geometry but a high degree of SN1-like carbocation character. Unlike other ethers, epoxides are also opened by bases and nucleophiles: a typical SN2 reaction, at the less hindered epoxide carbon.",
+            ),
+            L10n(
+                "1,2-环氧环己烷在稀酸水溶液里水解，得到反式-1,2-环己二醇（教材给的产率是 86%）。",
+                "1,2-Epoxycyclohexane is hydrolysed in dilute aqueous acid to trans-1,2-cyclohexanediol (86% yield in the textbook).",
+            ),
+            openstax("18.5", "Reactions of Epoxides: Ring-Opening"),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening()) }
 }

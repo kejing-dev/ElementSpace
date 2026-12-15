@@ -58,6 +58,14 @@ fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppL
     var third by remember(a, b) { mutableStateOf<String?>(null) }
     // QA screenshots: "third O" picks the third element, "third none" clears it.
     DebugBus.Collect { command -> if (command.cmd == "third") third = command.arg?.takeIf { arg -> thirds.any { it.first.symbol == arg } } }
+    // A fourth element (v1.105.0), offered once a third is picked: acid salts and hydrates. Picking another third clears it.
+    var fourth by remember(a, b) { mutableStateOf<String?>(null) }
+    val fourths = remember(a, b, third) {
+        val order = BundledElementRepository().elements().associate { it.symbol to it }
+        third?.let { c -> Compounds.withFourth(a, b, c).mapNotNull { (symbol, list) -> order[symbol]?.let { it to list } }.sortedBy { it.first.atomicNumber } }.orEmpty()
+    }
+    // QA screenshots: "fourth C" picks the fourth element (after "third …"), "fourth none" clears it.
+    DebugBus.Collect { command -> if (command.cmd == "fourth") fourth = command.arg?.takeIf { it != "none" } }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (compounds.isNotEmpty()) {
             Text(str(R.string.collide_compounds), style = PicoTheme.typography.titleMedium, color = Soft)
@@ -70,12 +78,27 @@ fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppL
                 thirds.forEach { (element, _) ->
                     // A plain Button: the design system's unchecked ToggleButton is nearly invisible on this light card.
                     Button(
-                        onClick = { third = if (third == element.symbol) null else element.symbol },
+                        onClick = {
+                            third = if (third == element.symbol) null else element.symbol
+                            fourth = null
+                        },
                         modifier = Modifier.focusProperties { canFocus = false }.height(64.dp),
                     ) { Text((if (third == element.symbol) "✓ " else "+ ") + "${element.symbol} ${element.name(language)}", maxLines = 1) }
                 }
             }
             thirds.firstOrNull { it.first.symbol == third }?.second?.forEach { CompoundRow(it, language, onMolecule) }
+            if (fourths.isNotEmpty()) {
+                Text(str(R.string.collide_fourth), style = PicoTheme.typography.titleMedium, color = Soft, modifier = Modifier.padding(top = 8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    fourths.forEach { (element, _) ->
+                        Button(
+                            onClick = { fourth = if (fourth == element.symbol) null else element.symbol },
+                            modifier = Modifier.focusProperties { canFocus = false }.height(64.dp),
+                        ) { Text((if (fourth == element.symbol) "✓ " else "+ ") + "${element.symbol} ${element.name(language)}", maxLines = 1) }
+                    }
+                }
+                fourths.firstOrNull { it.first.symbol == fourth }?.second?.forEach { CompoundRow(it, language, onMolecule) }
+            }
         }
     }
 }
