@@ -2793,7 +2793,7 @@ object Frontiers {
                 tagline = L10n("2025 年，中性的 N₆ 分子在室温下制得，纯 N₆ 在 77 K 下以薄膜形式保存。", "In 2025 neutral N₆ was made at room temperature, and neat N₆ was kept as a film at 77 K."),
                 prize = null,
                 what = L10n(
-                    "只由氮组成的化合物（多氮化合物，也就是氮的同素异形体）含能极高，远超常用的氢、氨和肼，分解时只放出无害的氮气，因此被看作有前途的清洁储能材料。但它们极不稳定，此前除 N₂ 以外，没有分离出过任何中性的氮分子。2025 年的这项工作让氯气或溴气在减压下流过叠氮化银（AgN₃），在室温下的气相里生成了 N₆（六氮），再把它捕获在 10 K 的氩基质中；还在液氮温度（77 K）下得到了纯 N₆ 薄膜。红外光谱（包括 ¹⁵N 同位素标记）、紫外-可见光谱和从头算都支持这一结论。",
+                    "只由氮组成的化合物（多氮化合物，也就是氮的同素异形体）含能极高，远超氢、氨和肼，分解时只放出无害的氮气，因此被看作有前途的清洁储能材料。但它们极不稳定，此前除 N₂ 以外，没有分离出过任何中性的氮分子。2025 年的这项工作让氯气或溴气在减压下流过叠氮化银（AgN₃），在室温下的气相里生成了 N₆（六氮），再把它捕获在 10 K 的氩基质中；还在液氮温度（77 K）下得到了纯 N₆ 薄膜。红外光谱（包括 ¹⁵N 同位素标记）、紫外-可见光谱和从头算都有力地支持这一结论。",
                     "Compounds made only of nitrogen (polynitrogens, or nitrogen allotropes) hold an immense amount of energy, far more than hydrogen, ammonia or hydrazine, and release only harmless nitrogen when they decompose, so they are seen as promising clean energy-storage materials. But they are extremely unstable, and no neutral molecular nitrogen allotrope beyond N₂ had been isolated. In this 2025 work, chlorine or bromine gas flowing through silver azide (AgN₃) under reduced pressure gave N₆ (hexanitrogen) in the gas phase at room temperature, which was trapped in argon matrices at 10 K; neat N₆ was also made as a film at liquid-nitrogen temperature (77 K). Infrared spectroscopy (with ¹⁵N labelling), UV-Vis spectroscopy and ab initio computations firmly support the finding.",
                 ),
                 why = L10n(

@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.107.0 (branch `next`, 2026-12-15): QA round 23 wording (q23-1 … q23-4)
+
+QA round 23 passed v1.106.0; q23-1 … q23-4 did not block. Only those four are in this version (factory `polish/v1.107.0-q23-patch.py`, header now says APPLIED). No new content; README counts unchanged.
+
+- **q23-1** (acetal, 现象与原理): 「糖里也到处是这种结构」 / "everywhere in sugars" → 「这种结构在糖类化学里尤其常见」 / "particularly common in carbohydrate chemistry", McMurry §19.10's words.
+- **q23-2** (Claisen step 5): "ethoxide takes it at once" → "ethoxide is basic enough to take it" / 「乙氧基负离子的碱性足以把它夺走」, as Figure 23.5 says; no "at once".
+- **q23-3** (perchlorate ion card, `Ions.kt`): ammonium perchlorate is "an oxidiser commonly used in solid rocket propellants" / 「常用的氧化剂」, the same change q22-2 made in 碰一碰.
+- **q23-4** (Chinese and English matched): the N₆ topic's Chinese loses 「常用的」 (the abstract says only "hydrogen, ammonia or hydrazine") and gains 「有力地」 for "firmly"; q22-2's two English sentences gain "commonly". The acetal sources note (factory `polish/v1.106.0-acetal-sources.md`) now attributes HA / A⁻ and the two resonance forms to §19.10's protonation scheme, not Figure 19.11.
+- **Tests**: 253, all pass (text only). Gates as before.
+- **Seen on emulator-5562** (scratch build of the same patch, factory `polish/v1.107.0-shots/sheet-q23.jpg`): acetal 现象与原理, Claisen step 5 in both languages, the perchlorate Properties page in both languages, the N₆ topic in Chinese. FATAL / ANR 0.
+
 ## v1.106.0 (branch `next`, 2026-12-15): Claisen condensation and acetal formation (31 mechanisms), hexanitrogen N₆ (118 frontier topics), QA round 22 (q22-1 … q22-3)
 
 QA round 22 passed v1.105.0; q22-1 … q22-3 did not block. The three drafts written while QA ran (factory `polish/v1.106.0-draft-*-patch.py`) and the QA fixes (`polish/v1.106.0-q22-patch.py`) were applied in the order claisen → acetal → hexanitrogen → q22, then the release patch; their headers now say APPLIED. Statement ↔ quote for every new text is in factory `polish/v1.106.0-*-sources.md`.

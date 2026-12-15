@@ -275,10 +275,10 @@ object Ions {
             entry(
                 "perchlorate", L10n("高氯酸根离子", "Perchlorate ion"), "ClO4", "ClO4⁻", tetrahedral("Cl", "O", 1.44f),
                 L10n("正四面体：Cl 在中心，4 个 Cl—O 键一样长（1.44 Å），键角 109°28′。", "A regular tetrahedron: Cl in the middle, four equal Cl–O bonds (1.44 Å), bond angle 109°28′."),
-                L10n("高氯酸 HClO₄ 是最强的含氧酸之一。和氯酸根相比，氧多了一个，Cl—O 键反而更短（1.44 Å 对 1.485 Å）。高氯酸铵是固体火箭推进剂里的氧化剂。", "Perchloric acid, HClO₄, is one of the strongest oxoacids. Compared with chlorate there is one oxygen more, yet the Cl–O bonds are shorter (1.44 Å against 1.485 Å). Ammonium perchlorate is the oxidiser of solid rocket propellants."),
+                L10n("高氯酸 HClO₄ 是最强的含氧酸之一。和氯酸根相比，氧多了一个，Cl—O 键反而更短（1.44 Å 对 1.485 Å）。高氯酸铵是固体火箭推进剂里常用的氧化剂。", "Perchloric acid, HClO₄, is one of the strongest oxoacids. Compared with chlorate there is one oxygen more, yet the Cl–O bonds are shorter (1.44 Å against 1.485 Å). Ammonium perchlorate is an oxidiser commonly used in solid rocket propellants."),
                 mapOf("Cl-O" to 1.44f),
                 src(S_SHAPE, paper("KClO₄（120 K）", "Marabello 等, Acta Crystallogr. A 60, 494 (2004)", "10.1107/S0108767304015260"), paper("LiClO₄（173 K）", "Henderson & Brooks, Inorg. Chem. 42, 4522 (2003)", "10.1021/ic034518q")),
-                line = L10n("高氯酸盐里的阴离子；高氯酸铵是固体火箭的氧化剂。", "The anion of the perchlorates; ammonium perchlorate is the oxidiser of solid rockets."),
+                line = L10n("高氯酸盐里的阴离子；高氯酸铵是固体火箭里常用的氧化剂。", "The anion of the perchlorates; ammonium perchlorate is an oxidiser commonly used in solid rockets."),
                 compareWith = "chlorate", compareNote = L10n("4 个氧：正四面体，Cl—O 1.44 Å", "Four oxygens: a tetrahedron, Cl–O 1.44 Å"),
             ),
             entry(
