@@ -202,6 +202,8 @@ private fun ColumnScope.About(reaction: Reaction, elements: Map<String, Element>
     CardSection(str(R.string.rx_legend)) { Legend(reaction, elements, colors, language) }
     if (reaction.schematic) CardBody(str(R.string.rx_schematic), PicoTheme.colorScheme.labelSecondary)
     if (reaction.sketch) CardBody(str(R.string.rx_sketch), PicoTheme.colorScheme.labelSecondary)
+    // QA #22 (q22-3): the frames between the first and the last are the app's, not the book's.
+    if (reaction.id.startsWith("mech_")) CardBody(str(R.string.rx_mech_frames), PicoTheme.colorScheme.labelSecondary)
     CardSource(str(R.string.rx_source, reaction.source.get(language)))
 }
 

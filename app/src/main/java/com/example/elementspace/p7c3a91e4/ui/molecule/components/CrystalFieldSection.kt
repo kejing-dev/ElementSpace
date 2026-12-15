@@ -46,6 +46,7 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
             Text("↕ Δoct", style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary, modifier = Modifier.padding(start = 88.dp))
             OrbitalRow("t", "2g", filling.t2g)
         }
+        Text(str(R.string.mol_field_scale), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)
         val spin =
             when (field.lowSpin) {
                 true -> str(R.string.mol_low_spin)

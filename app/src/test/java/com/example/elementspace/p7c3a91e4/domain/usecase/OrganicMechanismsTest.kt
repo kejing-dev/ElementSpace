@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -41,9 +41,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `twenty-nine mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `thirty-one mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -345,6 +345,59 @@ class OrganicMechanismsTest {
         assertTrue(height(5, "ow") > 0.1f && height(5, "oe") < -0.1f)
         // Back side: in the attack the water is above the plane and the epoxide oxygen below it.
         assertTrue(height(3, "ow") > 0.15f && height(3, "oe") < -0.1f)
+    }
+
+    /** Claisen condensation (v1.106.0): ethoxide takes an α-H, the enolate adds to the other ester, ethoxide leaves. */
+    @Test
+    fun `an ester enolate adds to a second ester and the tetrahedral intermediate expels ethoxide`() {
+        val steps = mechanisms.first { it.id == "mech_claisen" }.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(5, steps.size)
+        assertEquals("O⁻", atom(0, "qx").label)
+        assertEquals(BondMark.BREAK, bondOf(1, "ma", "ma1")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(1, "qx", "ma1")?.mark)
+        // The enolate carbon carries the charge and attacks; that C=O loses one bond.
+        assertEquals("C⁻", atom(2, "ma").label)
+        assertEquals(BondMark.FORMING, bondOf(2, "ma", "cb")?.mark)
+        assertEquals(BondMark.BREAK_ONE, bondOf(2, "cb", "ob")?.mark)
+        // Tetrahedral: four bonds on cb, O⁻, and the C–OEt bond about to break.
+        assertEquals(4, steps[3].frame.bonds.count { it.a == "cb" || it.b == "cb" })
+        assertEquals("O⁻", atom(3, "ob").label)
+        assertEquals(BondMark.BREAK, bondOf(3, "cb", "qb")?.mark)
+        // Ethyl acetoacetate: C=O back, the old ester oxygen of b is ethoxide, the taken H is on ethanol.
+        assertEquals(2, bondOf(4, "cb", "ob")?.order)
+        assertEquals(null, bondOf(4, "cb", "qb"))
+        assertEquals("O⁻", atom(4, "qb").label)
+        assertNotNull(bondOf(4, "qx", "ma1"))
+        assertEquals(setOf("ca", "cb", "ma2", "ma3"), steps[4].frame.bonds.filter { it.a == "ma" || it.b == "ma" }.map { if (it.a == "ma") it.b else it.a }.toSet())
+        // Nothing stands in front of the side card (x > 3 Å, y > 0, in scene units about 0.13 per Å) in any step.
+        steps.forEachIndexed { s, step -> step.frame.atoms.forEach { a -> assertTrue("step ${s + 1} ${a.id}", a.position.x < 0.39f || a.position.y < 0f) } }
+    }
+
+    /** Acetal formation (v1.106.0): hemiacetal, loss of water to an oxonium ion, a second alcohol adds. */
+    @Test
+    fun `a ketone takes two methanols through a hemiacetal and an oxonium ion to an acetal`() {
+        val steps = mechanisms.first { it.id == "mech_acetal" }.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun bondOf(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }
+        fun neighbours(s: Int, id: String) = steps[s].frame.bonds.filter { it.a == id || it.b == id }.map { if (it.a == id) it.b else it.a }.toSet()
+        assertEquals(6, steps.size)
+        assertEquals("H⁺", atom(0, "hp").label)
+        assertEquals(BondMark.FORMING, bondOf(1, "c", "p")?.mark)
+        // The hemiacetal (step 3): OH and OCH3 on one carbon, both single bonds; the H⁺ goes from the OCH3 to the OH.
+        assertEquals(setOf("m1", "m2", "o", "p"), neighbours(2, "c"))
+        assertEquals(BondMark.BREAK, bondOf(2, "p", "hq")?.mark)
+        assertEquals(BondMark.FORMING, bondOf(2, "o", "hq")?.mark)
+        assertEquals(BondMark.BREAK, bondOf(3, "c", "o")?.mark)
+        // The oxonium ion: C=O⁺ to the first methoxy oxygen.
+        assertEquals(2, bondOf(4, "c", "p")?.order)
+        assertEquals("O⁺", atom(4, "p").label)
+        // The acetal: two OCH3 on the old carbonyl carbon, the old carbonyl oxygen in water, H⁺ given back.
+        assertEquals(setOf("m1", "m2", "p", "r"), neighbours(5, "c"))
+        assertEquals(setOf("hp", "hq"), neighbours(5, "o"))
+        assertEquals(emptySet<String>(), neighbours(5, "hr"))
+        steps.forEachIndexed { s, step -> step.frame.atoms.forEach { a -> assertTrue("step ${s + 1} ${a.id}", a.position.x < 0.39f || a.position.y < 0f) } }
     }
 
     @Test

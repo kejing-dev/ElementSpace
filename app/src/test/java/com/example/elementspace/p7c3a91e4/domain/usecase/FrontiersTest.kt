@@ -7,9 +7,9 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `a hundred and seventeen topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(117, Frontiers.ALL.size)
-        assertEquals(117, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `a hundred and eighteen topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(118, Frontiers.ALL.size)
+        assertEquals(118, Frontiers.ALL.map { it.id }.toSet().size)
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->
@@ -57,6 +57,8 @@ class FrontiersTest {
             113 to "nihonium_moscovium_adsorption", 115 to "nihonium_moscovium_adsorption", 116 to "livermorium_titanium_beam",
         ).forEach { (z, id) -> assertTrue(id, Frontiers.forElement(z).any { it.id == id }) }
         assertEquals(emptyList<Int>(), (1..118).filter { Frontiers.forElement(it).isEmpty() })
+        // v1.106.0: hexanitrogen, made from silver azide and chlorine or bromine.
+        listOf(7, 47, 17, 35).forEach { z -> assertTrue("element $z", Frontiers.forElement(z).any { it.id == "hexanitrogen" }) }
         // v1.101.0, second batch: ten more; copernicium's topic names radon and flerovium as well, hassium's names curium (its target).
         listOf(
             81 to "thallium_topological_insulator", 84 to "polonium_simple_cubic", 91 to "protactinium_peroxo_cluster", 93 to "neptunium_organometallic",

@@ -156,6 +156,7 @@
     <string name="mol_group">Functional group</string>
     <string name="mol_property">Properties</string>
     <string name="mol_field">d-orbital splitting (crystal field)</string>
+    <string name="mol_field_scale">Schematic, not to scale.</string>
     <string name="mol_field_intro">In an octahedral complex the two d orbitals whose lobes point straight at the ligands (the eg orbitals) are higher in energy than the three whose lobes point between them (the t₂g orbitals). The difference is the crystal field splitting, Δoct.</string>
     <string name="mol_low_spin">low spin</string>
     <string name="mol_high_spin">high spin</string>
@@ -307,6 +308,7 @@
     <string name="first_4">Tap Lab to run a few of the most striking experiments yourself.</string>
     <string name="rx_view_electrons">Show electrons</string>
     <string name="rx_view_atoms">Show atoms</string>
+    <string name="rx_mech_frames">The frames between the first and the last are a sketch: the atoms are placed so that the bonds forming and breaking can be seen; they are not a measured structure.</string>
     <string name="rx_sketch">The electron picture is drawn from oxidation states and outer-shell electrons. It is a sketch: positions and distances are not the real structure.</string>
     <string name="rx_paper">On paper</string>
     <string name="rx_paper_dots">Electron-dot formula: each dot is one outer electron; dots between two atoms are a shared pair.</string>

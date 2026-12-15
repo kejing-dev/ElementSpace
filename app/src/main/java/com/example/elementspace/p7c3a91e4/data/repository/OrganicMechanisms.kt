@@ -2665,11 +2665,14 @@ object OrganicMechanisms {
         val p1 = a1 - d1 * MoleculeBuilder.dot(a1, d1)
         val p2 = p1 * cos(rad(120f)) - MoleculeBuilder.cross(d1, p1) * sin(rad(120f))
         val b1 = MoleculeBuilder.norm(d1 * 0.33f + MoleculeBuilder.norm(p2) * 0.94f)
+        // QA #22 (q22-1): the added water's two H swap slots and turn −50° about C1–O: the H that leaves goes out to the left, clear of C6's H.
+        val stays = about(b1, d1, -50f)
+        val leaves = about(a1, d1, -50f)
         val diol =
             c + hydrogens(-1.414f, 1.414f) +
-                mapOf("oe" to oe, "hp" to oe + MoleculeBuilder.norm(out2 * 0.816f + up * 0.2f) * O_H, "ow" to ow, "hw1" to ow + a1 * O_H)
-        val take = diol + mapOf("hw2" to ow + b1 * 1.10f) + acidFacing(ow + b1 * 2.55f, ow)
-        val done = diol + mapOf("hw2" to ow + b1 * 1.77f) + acidFacing(ow + b1 * 2.75f, ow)
+                mapOf("oe" to oe, "hp" to oe + MoleculeBuilder.norm(out2 * 0.816f + up * 0.2f) * O_H, "ow" to ow, "hw1" to ow + stays * O_H)
+        val take = diol + mapOf("hw2" to ow + leaves * 1.10f) + acidFacing(ow + leaves * 2.55f, ow)
+        val done = diol + mapOf("hw2" to ow + leaves * 1.77f) + acidFacing(ow + leaves * 2.75f, ow)
 
         // The whole picture is turned 20° about the vertical, so that the water above C1 is not seen in front of the ring
         // (polish/epoxide_opening_layout.py: a search over the turn and the tilt for the least overlap on screen).
@@ -2711,8 +2714,8 @@ object OrganicMechanisms {
                     "The oxygen of the water that added carries two H and a positive charge. A water molecule takes one H⁺ from it (gold dashes: the bond being made; red dashes: the O–H bond about to break).",
                     cast.frame(turned(take), still + bond("oe", "hp", mark = BondMark.NEW) + bond("c1", "ow", mark = BondMark.NEW) + bond("oa", "hw2", mark = BondMark.FORMING) + bond("ow", "hw2", mark = BondMark.BREAK), charges = mapOf("ow" to 1))),
                 step("反式-1,2-环己二醇", "trans-1,2-Cyclohexanediol",
-                    "两个 –OH 一个在环的上面，一个在环的下面：产物是反式的 1,2-二醇。1,2-二醇也叫邻二醇（vicinal glycol）：vicinal 的意思是「相邻」，glycol 就是二醇。H₃O⁺ 又回来了，所以这个反应叫酸催化的开环。",
-                    "One –OH is above the ring and one below it: the product is a trans-1,2-diol. 1,2-Diols are also called vicinal glycols: vicinal means “adjacent”, and a glycol is a diol. H₃O⁺ is back, which is why this is called an acid-catalysed ring-opening.",
+                    "两个 –OH 一个在环的上面，一个在环的下面：产物是反式的 1,2-二醇。1,2-二醇也叫邻二醇（vicinal glycol）：vicinal 的意思是「相邻」，glycol 就是二醇。H₃O⁺ 又回来了：酸只起催化作用。",
+                    "One –OH is above the ring and one below it: the product is a trans-1,2-diol. 1,2-Diols are also called vicinal glycols: vicinal means “adjacent”, and a glycol is a diol. H₃O⁺ is back: the acid acts only as a catalyst.",
                     cast.frame(turned(done), still + bond("oe", "hp", mark = BondMark.NEW) + bond("c1", "ow", mark = BondMark.NEW) + bond("oa", "hw2", mark = BondMark.NEW), charges = mapOf("oa" to 1))),
             ),
             L10n(
@@ -2728,5 +2731,256 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening()) }
+    // ---- Claisen condensation: 2 CH3COOC2H5 + C2H5O⁻ → CH3COCH2COOC2H5 + C2H5OH + C2H5O⁻ (v1.106.0) ----
+
+    /** [v] turned by [degrees] about the axis [n]. */
+    private fun about(v: Vec3, n: Vec3, degrees: Float): Vec3 {
+        val k = MoleculeBuilder.norm(n)
+        val t = rad(degrees)
+        return v * cos(t) + MoleculeBuilder.cross(k, v) * sin(t) + k * (MoleculeBuilder.dot(k, v) * (1f - cos(t)))
+    }
+
+    /** The ethyl group on the oxygen at [o] whose other neighbour is at [q]: in the plane with normal [n], zigzag, ids e<tag>, f<tag> and their H. */
+    private fun ethylOn(tag: String, o: Vec3, q: Vec3, n: Vec3, side: Float): Map<String, Vec3> {
+        val e = o + about(MoleculeBuilder.norm(q - o), n, side) * 1.43f
+        val f = e + about(MoleculeBuilder.norm(o - e), n, -kotlin.math.sign(side) * 109.5f) * 1.53f
+        val (h1, h2) = twoH(e, o, f, C_H)
+        return mapOf("e$tag" to e, "f$tag" to f, "e${tag}1" to h1, "e${tag}2" to h2) + methyl(listOf("f${tag}1", "f${tag}2", "f${tag}3"), f, e)
+    }
+
+    /** Ethyl acetate flat in the plane with normal [n]: carbonyl C c<tag> at [c], its CH3 (m<tag>) along [towardsMethyl]; the ethyl is on the C=O side (the Z conformation). */
+    private fun ethylAcetate(tag: String, c: Vec3, towardsMethyl: Vec3, n: Vec3, sign: Float): Map<String, Vec3> {
+        val dm = MoleculeBuilder.norm(towardsMethyl)
+        val q = c + about(dm, n, -sign * 120f) * 1.34f
+        return mapOf("c$tag" to c, "o$tag" to c + about(dm, n, sign * 120f) * 1.21f, "m$tag" to c + dm * 1.50f, "q$tag" to q) + ethylOn(tag, q, c, n, -sign * 115f)
+    }
+
+    /**
+     * McMurry §23.7, Figure 23.5 (read 2026-12-14): ethoxide takes an α-H of ethyl acetate (a), the ester enolate adds to the
+     * carbonyl carbon of a second ethyl acetate (b), and the tetrahedral intermediate expels ethoxide: ethyl acetoacetate.
+     * The figure's last two steps (ethoxide takes the doubly activated H, H₃O⁺ puts it back) are told in the text only.
+     * Not tilted: b lies in a plane facing up and towards the viewer and a comes in along that plane's normal. Every number
+     * is from factory polish/claisen_layout.py (a search for the least overlap on screen, as the emulator shows the Volume).
+     */
+    private fun claisen(): Reaction {
+        val cast =
+            Cast(
+                "ca" to "C", "oa" to "O", "qa" to "O", "ma" to "C", "ma1" to "H", "ma2" to "H", "ma3" to "H",
+                "ea" to "C", "fa" to "C", "ea1" to "H", "ea2" to "H", "fa1" to "H", "fa2" to "H", "fa3" to "H",
+                "cb" to "C", "ob" to "O", "qb" to "O", "mb" to "C", "mb1" to "H", "mb2" to "H", "mb3" to "H",
+                "eb" to "C", "fb" to "C", "eb1" to "H", "eb2" to "H", "fb1" to "H", "fb2" to "H", "fb3" to "H",
+                "qx" to "O", "ex" to "C", "fx" to "C", "ex1" to "H", "ex2" to "H", "fx1" to "H", "fx2" to "H", "fx3" to "H",
+            )
+        val z = Vec3(0f, 0f, 1f)
+        val nb = Vec3(0f, cos(rad(45f)), sin(rad(45f)))
+        val cb = Vec3(0.27f, -0.85f, -0.31f)
+        val acceptor = ethylAcetate("b", cb, about(about(X, nb, 45f), nb, 120f), nb, -1f).let { it + methyl(listOf("mb1", "mb2", "mb3"), it.getValue("mb"), cb, 105f) }
+        // a: its α-carbon ma; the carbonyl carbon is 109.5° from −nb, so one α-H (later the lone pair) points at b.
+        val toCarbonyl = MoleculeBuilder.norm(nb * AXIAL + X * RADIAL)
+        val planeA = about(MoleculeBuilder.norm(MoleculeBuilder.cross(toCarbonyl, nb)), toCarbonyl, 300f)
+
+        /** Ethyl acetate a with its α-carbon at [ma]; second: the direction of the α-H that is taken. */
+        fun donor(ma: Vec3): Pair<Map<String, Vec3>, Vec3> {
+            val ca = ma + toCarbonyl * 1.50f
+            val phase = (0 until 360 step 2).maxBy { MoleculeBuilder.dot(tripod(ma - ca, it.toFloat())[0], nb * -1f) }.toFloat()
+            val hs = tripod(ma - ca, phase)
+            return ethylAcetate("a", ca, toCarbonyl * -1f, planeA, 1f) + mapOf("ma1" to ma + hs[0] * C_H, "ma2" to ma + hs[1] * C_H, "ma3" to ma + hs[2] * C_H) to hs[0]
+        }
+        fun ethoxide(o: Vec3, toward: Vec3) = mapOf("qx" to o) + ethylOn("x", o, toward, z, 115f)
+        val p1 = cb + Vec3(-3.13f, 2.1f, 1.16f)
+        val (apart, h) = donor(p1)
+        val start = acceptor + apart + ethoxide(p1 + h * (C_H + 2.0f), p1)
+        val taking = acceptor + apart + mapOf("ma1" to p1 + h * 1.28f) + ethoxide(p1 + h * 2.58f, p1)
+        // Ethanol waits on the left from step 3 on.
+        val qx = Vec3(-4.76f, 0.42f, -3.2f)
+        val oh = Vec3(cos(rad(240f)), sin(rad(240f)), 0f)
+        val ethanol = ethoxide(qx, qx + oh) + mapOf("ma1" to qx + oh * O_H)
+        fun enolate(ma: Vec3) = donor(ma).first - "ma1"
+        val attack = acceptor + enolate(cb + nb * 2.3f) + ethanol
+        // The tetrahedral carbon: b's three old bonds bend away from a.
+        fun bent(id: String): Vec3 {
+            val d = MoleculeBuilder.norm(acceptor.getValue(id) - cb)
+            return MoleculeBuilder.norm(nb * -AXIAL + MoleculeBuilder.norm(d - nb * MoleculeBuilder.dot(d, nb)) * RADIAL)
+        }
+        val bo = bent("ob")
+        val bm = bent("mb")
+        val bq = bent("qb")
+        fun carbonyl(o: Vec3, m: Vec3, oLength: Float) = mapOf("cb" to cb, "ob" to cb + o * oLength, "mb" to cb + m * 1.50f) + methyl(listOf("mb1", "mb2", "mb3"), cb + m * 1.50f, cb, 105f)
+        val qb4 = cb + bq * 1.47f
+        val tetrahedral = carbonyl(bo, bm, 1.40f) + mapOf("qb" to qb4) + ethylOn("b", qb4, cb, about(MoleculeBuilder.norm(MoleculeBuilder.cross(bq, bo)), bq, 30f), -115f) + enolate(cb + nb * 1.54f) + ethanol
+        // The product: b's carbon flat again, with a along nb; the ethoxide that left is on its own at the bottom right.
+        val side = about(MoleculeBuilder.norm(bo - nb * MoleculeBuilder.dot(bo, nb)), nb, 345f)
+        val gone = Vec3(1.69f, -3.9f, -1.24f)
+        val done =
+            carbonyl(nb * -0.5f + side * 0.866f, nb * -0.5f - side * 0.866f, 1.21f) + mapOf("qb" to gone) +
+                ethylOn("b", gone, gone + Vec3(cos(rad(165f)), sin(rad(165f)), 0f), z, -115f) + enolate(cb + nb * 1.51f) + ethanol
+        fun ester(t: String) =
+            listOf(
+                bond("c$t", "o$t", order = 2), bond("c$t", "q$t"), bond("q$t", "e$t"), bond("e$t", "f$t"), bond("e$t", "e${t}1"), bond("e$t", "e${t}2"),
+                bond("f$t", "f${t}1"), bond("f$t", "f${t}2"), bond("f$t", "f${t}3"), bond("c$t", "m$t"), bond("m$t", "m${t}2"), bond("m$t", "m${t}3"),
+            )
+        val ethyl = listOf(bond("qx", "ex"), bond("ex", "fx"), bond("ex", "ex1"), bond("ex", "ex2"), bond("fx", "fx1"), bond("fx", "fx2"), bond("fx", "fx3"))
+        val base = ester("a") + ester("b") + bond("mb", "mb1") + ethyl
+        val opened = base.without("cb", "qb").mark("cb", "ob", BondMark.NONE, order = 1)
+        return reaction(
+            "mech_claisen",
+            listOf(Term(2, "C4H8O2", "CH3COOC2H5"), Term(1, "C2H5O", "C2H5O⁻")),
+            listOf(Term(1, "C6H10O3", "CH3COCH2COOC2H5"), Term(1, "C2H6O", "C2H5OH"), Term(1, "C2H5O", "C2H5O⁻")),
+            L10n("乙醇钠，乙醇；最后加 H₃O⁺", "NaOEt in ethanol, then H₃O⁺"), ConditionKind.NOTE, emptyList(),
+            listOf(
+                step("两个乙酸乙酯分子和乙氧基负离子", "Two ethyl acetate molecules and ethoxide",
+                    "酯和醛、酮一样有弱酸性：羰基旁边 α-碳上的氢能被碱夺走。乙酸乙酯用一份乙醇钠处理，两个分子缩合成一个 β-酮酸酯——乙酰乙酸乙酯。两个酯分子之间的这个反应叫克莱森缩合。",
+                    "Esters, like aldehydes and ketones, are weakly acidic: a base can take a hydrogen from the α-carbon next to the carbonyl group. Treated with one equivalent of sodium ethoxide, two molecules of ethyl acetate condense to a β-keto ester, ethyl acetoacetate. This reaction between two ester molecules is the Claisen condensation.",
+                    cast.frame(start, base + bond("ma", "ma1"), charges = mapOf("qx" to -1))),
+                step("乙氧基负离子夺走一个 α-H", "Ethoxide takes one α-H",
+                    "乙氧基负离子的氧去接 α-H（金色虚线），C—H 键就要断开（红色虚线），成键的一对电子留在碳上。",
+                    "The oxygen of ethoxide reaches for an α-H (gold dashes); the C–H bond is about to break (red dashes) and its pair of electrons stays on the carbon.",
+                    cast.frame(taking, base + bond("ma", "ma1", mark = BondMark.BREAK) + bond("qx", "ma1", mark = BondMark.FORMING), charges = mapOf("qx" to -1))),
+                step("烯醇负离子进攻另一个酯", "The enolate attacks the other ester",
+                    "得到一分子乙醇和酯的烯醇负离子。它的负电荷由 α-碳和羰基的氧分担，这里画成落在碳上的那种写法。这个碳进攻另一个酯分子的羰基碳（金色虚线），那里 C=O 的一对电子退到氧上（红色虚线）。到这一步，和羟醛缩合一样是亲核加成。",
+                    "This gives a molecule of ethanol and the ester enolate. Its charge is shared by the α-carbon and the carbonyl oxygen; it is drawn here in the form with the charge on carbon. That carbon attacks the carbonyl carbon of the second ester molecule (gold dashes), while a pair of that C=O moves onto oxygen (red dashes). So far it is a nucleophilic addition, as in the aldol condensation.",
+                    cast.frame(attack, base.mark("cb", "ob", BondMark.BREAK_ONE) + bond("qx", "ma1", mark = BondMark.NEW) + bond("ma", "cb", mark = BondMark.FORMING), charges = mapOf("ma" to -1))),
+                step("四面体中间体赶走乙氧基负离子", "The tetrahedral intermediate expels ethoxide",
+                    "被进攻的碳变成了四面体，氧带负电。和羟醛缩合不同的就在这里：羟醛反应的这个中间体接上 H⁺ 成醇；酯的这个中间体却赶走一个烷氧基负离子——这里是乙氧基负离子（红色虚线是就要断开的 C—O 键），C=O 重新形成，结果是酰基取代。",
+                    "The carbon that was attacked is now tetrahedral and its oxygen is negative. This is the one difference from the aldol condensation: there the tetrahedral intermediate is protonated to give an alcohol; here it expels an alkoxide leaving group, ethoxide (the red dashes are the C–O bond about to break), and C=O forms again: an acyl substitution.",
+                    cast.frame(tetrahedral, opened + bond("cb", "qb", mark = BondMark.BREAK) + bond("qx", "ma1") + bond("ma", "cb", mark = BondMark.NEW), charges = mapOf("ob" to -1))),
+                step("乙酰乙酸乙酯", "Ethyl acetoacetate",
+                    "得到乙酰乙酸乙酯，一个 β-酮酸酯：两个 C=O 中间夹着一个 CH₂。这个 CH₂ 上的氢被两个羰基同时活化，酸性很强，乙氧基负离子会马上把它夺走（画面没有画这一步）。所以碱要用足一整份，不能只用催化量；这一步去质子也把平衡完全推向产物，产率通常很高。最后加酸（H₃O⁺）把这个 H 还回去，得到乙酰乙酸乙酯（书上的产率是 75%）。",
+                    "The product is ethyl acetoacetate, a β-keto ester: a CH₂ between two C=O groups. A hydrogen on that CH₂ is doubly activated and highly acidic, and ethoxide takes it at once (not drawn). That is why a full equivalent of base is needed rather than a catalytic amount; this deprotonation also drives the equilibrium completely to the product side, so yields are usually high. Acid (H₃O⁺) added at the end puts the H back and gives ethyl acetoacetate (75 % in the book's example).",
+                    cast.frame(done, opened.mark("cb", "ob", BondMark.NEW, order = 2) + bond("qx", "ma1", mark = BondMark.NEW) + bond("ma", "cb", mark = BondMark.NEW), charges = mapOf("qb" to -1))),
+            ),
+            L10n(
+                "克莱森缩合：有 α-H 的酯在一份醇钠作用下，一个分子的 α-碳连到另一个分子的羰基碳上，失去一分子醇，生成 β-酮酸酯。机理和羟醛缩合相似，区别只在四面体中间体的去向：羟醛反应里它接上 H⁺ 成醇，克莱森缩合里它赶走烷氧基。这个反应是可逆的：β-酮酸酯也能被碱切成两段。乙酰乙酸乙酯再经过烷基化、水解和脱羧，就是「β-酮酸脱羧」卡里讲的乙酰乙酸酯合成。",
+                "The Claisen condensation: with one equivalent of an alkoxide base, the α-carbon of one ester molecule that has an α-H bonds to the carbonyl carbon of another, an alcohol is lost and a β-keto ester forms. The mechanism is like the aldol condensation's; only the fate of the tetrahedral intermediate differs: protonated to an alcohol in the aldol reaction, expelling an alkoxide in the Claisen condensation. The reaction is reversible: a β-keto ester can be cleaved by base into two fragments. Alkylated, hydrolysed and decarboxylated, ethyl acetoacetate gives the acetoacetic ester synthesis of the β-keto acid decarboxylation card.",
+            ),
+            L10n(
+                "两分子酯缩合成一分子 β-酮酸酯和一分子醇。",
+                "Two molecules of ester condense to one of β-keto ester and one of alcohol.",
+            ),
+            both(openstax("23.7", "The Claisen Condensation Reaction"), openstax("22.7", "Alkylation of Enolate Ions")),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    // ---- Acetal formation: CH3COCH3 + 2 CH3OH (H⁺) → (CH3)2C(OCH3)2 + H2O (v1.106.0) ----
+
+    /** A methoxy group or methanol on the oxygen at [o], whose bond or lone pair points at [toward]: methyl C [tag] (H tag1..3) and, unless [h] is null, the O–H hydrogen [h]. */
+    private fun methoxy(o: Vec3, toward: Vec3, phase: Float, tag: String, h: String?): Map<String, Vec3> {
+        val t = tripod(o - toward, phase)
+        val cm = o + t[0] * 1.43f
+        return mapOf(tag to cm) + methyl(listOf("${tag}1", "${tag}2", "${tag}3"), cm, o) + (if (h == null) emptyMap() else mapOf(h to o + t[1] * O_H))
+    }
+
+    /**
+     * McMurry §19.10, Figure 19.11 (read 2026-12-14): the carbonyl O is protonated, an alcohol adds, the protonated
+     * hemiacetal loses H⁺; the hemiacetal's –OH is protonated and leaves as water (E1-like), giving an oxonium ion; a
+     * second alcohol adds and the protonated acetal loses H⁺. Drawn with acetone and methanol (the book's example is
+     * cyclohexanone). Not tilted; every number is from factory polish/acetal_layout.py.
+     */
+    private fun acetal(): Reaction {
+        val cast =
+            Cast(
+                "c" to "C", "o" to "O", "m1" to "C", "m2" to "C", "h1a" to "H", "h1b" to "H", "h1c" to "H", "h2a" to "H", "h2b" to "H", "h2c" to "H",
+                "hp" to "H",
+                "p" to "O", "k" to "C", "k1" to "H", "k2" to "H", "k3" to "H", "hq" to "H",
+                "r" to "O", "j" to "C", "j1" to "H", "j2" to "H", "j3" to "H", "hr" to "H",
+            )
+        val up = Vec3(0f, 1f, 0f)
+        val z = Vec3(0f, 0f, 1f)
+        val c = Vec3(0.54f, 0.56f, -0.75f)
+        // The first methanol comes in along n, at right angles to the flat acetone.
+        val n = about(z, up, 240f)
+        val dO = about(across(n).first, n, 345f)
+        val d1 = about(dO, n, 120f)
+        val d2 = about(dO, n, -120f)
+        fun bent(d: Vec3, axis: Vec3) = MoleculeBuilder.norm(axis * -AXIAL + MoleculeBuilder.norm(d - axis * MoleculeBuilder.dot(d, axis)) * RADIAL)
+        fun methyls(e1: Vec3, e2: Vec3, length: Float = 1.50f) =
+            mapOf("c" to c, "m1" to c + e1 * length, "m2" to c + e2 * length) +
+                methyl(listOf("h1a", "h1b", "h1c"), c + e1 * length, c, 15f) + methyl(listOf("h2a", "h2b", "h2c"), c + e2 * length, c, 15f)
+        val flat = methyls(d1, d2)
+        val oFlat = c + dO * 1.21f
+        val toH = about(dO * -1f, n, 120f)
+        val r0 = Vec3(-3.76f, -2.35f, 0.4f)
+        val waiting = methoxy(r0, r0 + MoleculeBuilder.norm(Vec3(1.27f, 1.3f, -0.09f)), 225f, "j", "hr") + ("r" to r0)
+        fun firstMethanol(at: Vec3) = methoxy(at, c, 240f, "k", "hq") + ("p" to at)
+        fun methoxyP(at: Vec3) = methoxy(at, c, 240f, "k", null) + ("p" to at)
+        fun secondMethanol(at: Vec3) = methoxy(at, c, 165f, "j", "hr") + ("r" to at)
+        val start = flat + mapOf("o" to oFlat, "hp" to oFlat + toH * (O_H + 1.6f)) + firstMethanol(c + n * 3.3f) + waiting
+        val attack = flat + mapOf("o" to c + dO * 1.25f, "hp" to c + dO * 1.25f + toH * O_H) + firstMethanol(c + n * 2.2f) + waiting
+        // Tetrahedral: the old bonds bend away from the methanol.
+        val bo = bent(dO, n)
+        val oT = c + bo * 1.43f
+        val onO = tripod(oT - c, 75f)
+        val tetrahedral = methyls(bent(d1, n), bent(d2, n), 1.53f) + mapOf("o" to oT, "hp" to oT + onO[0] * O_H)
+        // The H⁺ on its way from the methanol oxygen to the –OH: 1.6 Å from both (any closer and it sits on the carbon).
+        val pT = c + n * 1.48f
+        val mid = (pT + oT) * 0.5f
+        val half = kotlin.math.sqrt(MoleculeBuilder.dot(pT - oT, pT - oT)) / 2f
+        val handing = tetrahedral + (firstMethanol(pT) - "hq") + waiting + ("hq" to mid + MoleculeBuilder.norm(mid - c) * kotlin.math.sqrt(1.6f * 1.6f - half * half))
+        val ether = firstMethanol(c + n * 1.43f) - "hq"
+        val oL = c + bo * 1.85f
+        val onL = tripod(oL - c, 75f)
+        val leaving = tetrahedral + ether + waiting + mapOf("o" to oL, "hp" to oL + onL[0] * O_H, "hq" to oL + onL[1] * O_H)
+        // The oxonium ion is flat again, facing where the water left (u); the second methanol comes in along u.
+        val u = bo
+        val eP = MoleculeBuilder.norm(n - u * MoleculeBuilder.dot(n, u))
+        val was1 = bent(d1, n).let { MoleculeBuilder.norm(it - u * MoleculeBuilder.dot(it, u)) }
+        val (e1, e2) = listOf(about(eP, u, 120f), about(eP, u, -120f)).sortedBy { (it - was1).let { d -> MoleculeBuilder.dot(d, d) } }
+        val w = Vec3(-4.23f, 3.06f, 1.16f)
+        val wa = about(X, z, 60f)
+        val water = mapOf("o" to w, "hp" to w + wa * O_H, "hq" to w + about(wa, z, 104.5f) * O_H)
+        val oxonium = methyls(e1, e2) + methoxyP(c + eP * 1.28f) + water + secondMethanol(c + u * 2.2f)
+        val sp3 = methyls(bent(e1, u), bent(e2, u), 1.53f) + methoxyP(c + bent(eP, u) * 1.43f) + water
+        val done = sp3 + (secondMethanol(c + u * 1.43f) - "hr") + ("hr" to Vec3(-2.74f, 1.71f, 0.84f))
+        val skeleton =
+            listOf(
+                bond("c", "m1"), bond("c", "m2"), bond("m1", "h1a"), bond("m1", "h1b"), bond("m1", "h1c"), bond("m2", "h2a"), bond("m2", "h2b"), bond("m2", "h2c"),
+                bond("p", "k"), bond("k", "k1"), bond("k", "k2"), bond("k", "k3"), bond("r", "j"), bond("j", "j1"), bond("j", "j2"), bond("j", "j3"),
+            )
+        val water2 = listOf(bond("o", "hp"), bond("o", "hq"))
+        return reaction(
+            "mech_acetal",
+            listOf(Term(1, "C3H6O", "CH3COCH3"), Term(2, "CH4O", "CH3OH"), Term(1, "H", "H⁺")),
+            listOf(Term(1, "C5H12O2", "(CH3)2C(OCH3)2"), Term(1, "H2O", "H2O"), Term(1, "H", "H⁺")),
+            L10n("酸催化，除去生成的水", "acid catalyst, water removed"), ConditionKind.CATALYST, listOf(ReactionType.ADDITION),
+            listOf(
+                step("丙酮、两分子甲醇和一点酸", "Acetone, two methanols and a little acid",
+                    "醇和水一样是弱亲核试剂，在中性条件下加到醛、酮上很慢。有酸时就快了。这里的酸画成一个 H⁺。书上的例子是环己酮和甲醇（HCl 催化）；这里换成丙酮，原子少一些。",
+                    "Alcohols, like water, are weak nucleophiles and add to aldehydes and ketones only slowly under neutral conditions. With acid it is fast. The acid is drawn here as a bare H⁺. The book's example is cyclohexanone with methanol and HCl; acetone is used here because it has fewer atoms.",
+                    cast.frame(start, skeleton + bond("c", "o", order = 2) + bond("p", "hq") + bond("r", "hr"), charges = mapOf("hp" to 1), partial = mapOf("c" to 1, "o" to -1))),
+                step("酸让羰基质子化，甲醇进攻", "Acid protonates the carbonyl; methanol attacks",
+                    "H⁺ 接到羰基的氧上（画成带正电的氧），羰基的活性因此增大。甲醇的氧用一对孤对电子进攻羰基碳（金色虚线），C=O 的一对电子退到氧上（红色虚线）。",
+                    "H⁺ adds to the carbonyl oxygen (drawn as a positive oxygen), and protonation makes the carbonyl group more reactive. The oxygen of methanol attacks the carbonyl carbon with a lone pair (gold dashes) while a pair of the C=O moves onto oxygen (red dashes).",
+                    cast.frame(attack, skeleton + bond("c", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("o", "hp", mark = BondMark.NEW) + bond("p", "hq") + bond("r", "hr") + bond("c", "p", mark = BondMark.FORMING), charges = mapOf("o" to 1))),
+                step("半缩醛：H⁺ 从一个氧换到另一个氧", "The hemiacetal: H⁺ moves from one oxygen to the other",
+                    "甲醇的氧连上了碳，这时它带正电；它失去 H⁺（红色虚线），剩下的是半缩醛：同一个碳上连着一个羟基和一个醚基（—OCH₃）。半缩醛的生成是可逆的，平衡通常偏向羰基化合物。有酸时反应还会往下走：H⁺ 接到 —OH 的氧上（金色虚线）。书上这是两步；这里画成一步，用的是同一个 H⁺。",
+                    "The methanol oxygen is now bonded to the carbon and is positive; it loses H⁺ (red dashes), leaving a hemiacetal: a hydroxyl and an ether group (–OCH₃) on one carbon. Hemiacetals form reversibly, and the equilibrium normally favours the carbonyl compound. In acid the reaction goes further: H⁺ adds to the oxygen of the –OH (gold dashes). The book has these as two steps; here they are one, with the same H⁺.",
+                    cast.frame(handing, skeleton + bond("c", "o") + bond("o", "hp") + bond("c", "p", mark = BondMark.NEW) + bond("p", "hq", mark = BondMark.BREAK) + bond("o", "hq", mark = BondMark.FORMING) + bond("r", "hr"), charges = mapOf("hq" to 1))),
+                step("失去一分子水", "A molecule of water leaves",
+                    "—OH 变成了 —OH₂⁺，它像 E1 反应那样以水分子离开（红色虚线是就要断开的 C—O 键）。",
+                    "The –OH is now –OH₂⁺, and it leaves as a molecule of water, as in an E1 reaction (the red dashes are the C–O bond about to break).",
+                    cast.frame(leaving, skeleton + bond("c", "o", mark = BondMark.BREAK) + bond("o", "hp") + bond("o", "hq", mark = BondMark.NEW) + bond("c", "p") + bond("r", "hr"), charges = mapOf("o" to 1))),
+                step("氧鎓离子，第二分子甲醇进攻", "The oxonium ion; a second methanol attacks",
+                    "剩下的是氧鎓离子：碳和带正电的氧之间是双键。第二分子甲醇进攻这个碳（金色虚线），C=O⁺ 的一对电子退到氧上（红色虚线）——这是第二次亲核加成。",
+                    "What is left is an oxonium ion, with a double bond between the carbon and the positive oxygen. A second methanol attacks that carbon (gold dashes) while a pair of the C=O⁺ moves onto oxygen (red dashes): the second nucleophilic addition.",
+                    cast.frame(oxonium, skeleton + water2 + bond("c", "p", order = 2, mark = BondMark.BREAK_ONE) + bond("r", "hr") + bond("c", "r", mark = BondMark.FORMING), charges = mapOf("p" to 1))),
+                step("缩醛（缩酮）和水", "The acetal (ketal) and water",
+                    "第二个甲醇的氧连上碳后带正电，失去一个质子，反应就完成了（这一步质子化的缩醛没有单独画）。羰基的氧被两个 —OCH₃ 换掉了：这是缩醛，由酮生成的也常叫缩酮（这一个是 2,2-二甲氧基丙烷）。H⁺ 又回来了，酸只起催化作用。每一步都可逆：把生成的水蒸出去，反应就向缩醛进行；用大量酸的水溶液处理，缩醛又变回酮和醇。",
+                    "Once bonded, the second methanol oxygen is positive; loss of a proton completes the reaction (the protonated acetal is not drawn on its own). The carbonyl oxygen has been replaced by two –OCH₃ groups: an acetal, often called a ketal when it comes from a ketone (this one is 2,2-dimethoxypropane). The H⁺ is back, so the acid is only a catalyst. Every step is reversible: distilling off the water as it forms drives the reaction to the acetal, and a large excess of aqueous acid turns the acetal back into the ketone and alcohol.",
+                    cast.frame(done, skeleton + water2 + bond("c", "p", mark = BondMark.NEW) + bond("c", "r", mark = BondMark.NEW), charges = mapOf("hr" to 1))),
+            ),
+            L10n(
+                "醛、酮在酸催化下和两分子醇可逆地反应，生成缩醛（由酮生成的常叫缩酮）和水。先加成一分子醇得到半缩醛；它的 —OH 质子化后失去水，得到氧鎓离子；第二分子醇再加成，失去 H⁺ 就是缩醛。缩醛和其他醚一样，对碱、氢负离子还原剂、格氏试剂和催化氢化都不反应，遇酸却会断开，所以常用来在别处反应时保护醛、酮的羰基，用完再用酸的水溶液去掉。糖里也到处是这种结构：葡萄糖主要以环状半缩醛的形式存在。",
+                "Aldehydes and ketones react reversibly with two molecules of an alcohol, with an acid catalyst, to give an acetal (often called a ketal when it comes from a ketone) and water. One alcohol adds first to give a hemiacetal; its –OH is protonated and lost as water, giving an oxonium ion; a second alcohol adds, and loss of H⁺ gives the acetal. Like other ethers, acetals do not react with bases, hydride reducing agents, Grignard reagents or catalytic hydrogenation, but acid cleaves them; so they protect an aldehyde or ketone carbonyl while chemistry is done elsewhere in the molecule, and aqueous acid removes them afterwards. The same groups are everywhere in sugars: glucose exists mainly as a cyclic hemiacetal.",
+            ),
+            L10n(
+                "酮和两分子醇在酸催化下生成缩醛和水。",
+                "A ketone and two molecules of alcohol give an acetal and water, with an acid catalyst.",
+            ),
+            openstax("19.10", "Nucleophilic Addition of Alcohols: Acetal Formation"),
+            conditionSteps = setOf(1, 2, 3, 4),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal()) }
 }

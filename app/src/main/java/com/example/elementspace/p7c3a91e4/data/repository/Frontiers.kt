@@ -2787,6 +2787,32 @@ object Frontiers {
                         ),
                     ),
             ),
+            FrontierTopic(
+                id = "hexanitrogen",
+                title = L10n("六氮 N₆：N₂ 之外的中性氮分子", "Hexanitrogen N₆: a neutral nitrogen molecule beyond N₂"),
+                tagline = L10n("2025 年，中性的 N₆ 分子在室温下制得，纯 N₆ 在 77 K 下以薄膜形式保存。", "In 2025 neutral N₆ was made at room temperature, and neat N₆ was kept as a film at 77 K."),
+                prize = null,
+                what = L10n(
+                    "只由氮组成的化合物（多氮化合物，也就是氮的同素异形体）含能极高，远超常用的氢、氨和肼，分解时只放出无害的氮气，因此被看作有前途的清洁储能材料。但它们极不稳定，此前除 N₂ 以外，没有分离出过任何中性的氮分子。2025 年的这项工作让氯气或溴气在减压下流过叠氮化银（AgN₃），在室温下的气相里生成了 N₆（六氮），再把它捕获在 10 K 的氩基质中；还在液氮温度（77 K）下得到了纯 N₆ 薄膜。红外光谱（包括 ¹⁵N 同位素标记）、紫外-可见光谱和从头算都支持这一结论。",
+                    "Compounds made only of nitrogen (polynitrogens, or nitrogen allotropes) hold an immense amount of energy, far more than hydrogen, ammonia or hydrazine, and release only harmless nitrogen when they decompose, so they are seen as promising clean energy-storage materials. But they are extremely unstable, and no neutral molecular nitrogen allotrope beyond N₂ had been isolated. In this 2025 work, chlorine or bromine gas flowing through silver azide (AgN₃) under reduced pressure gave N₆ (hexanitrogen) in the gas phase at room temperature, which was trapped in argon matrices at 10 K; neat N₆ was also made as a film at liquid-nitrogen temperature (77 K). Infrared spectroscopy (with ¹⁵N labelling), UV-Vis spectroscopy and ab initio computations firmly support the finding.",
+                ),
+                why = L10n(
+                    "这个 N₆ 是一条链（C2h 对称的反式结构），看不出 N₂ 单元。按计算，从中间的 N—N 键断成两个 ·N₃ 是吸热的；分解成三个 N₂ 要越过 14.8 kcal/mol 的能垒。苯的氮类似物六氮杂苯（环状 N₆）的这个能垒只有 4.2 kcal/mol。计算的半衰期在 77 K 下超过 132 年，在 298 K 下是 35.7 毫秒——足够它在室温的气相中存在到被冷冻捕获。",
+                    "This N₆ is a chain (the C2h, trans structure) in which no N₂ units can be made out. By computation, breaking the central N–N bond into two •N₃ is endothermic, and decomposing into three N₂ has a barrier of 14.8 kcal/mol; for hexazine (cyclic N₆, the nitrogen analogue of benzene) that barrier is only 4.2 kcal/mol. The computed half-life is more than 132 years at 77 K and 35.7 ms at 298 K: long enough to survive in the gas phase at room temperature until it is trapped.",
+                ),
+                open = L10n(
+                    "按计算，N₆ 分解成三个 N₂ 放热 185.2 kcal/mol，按质量算是 TNT 分解焓的 2.2 倍、HMX（奥克托今）的 1.9 倍。作者说，制得 N₂ 之外的亚稳氮分子增进了基础知识，也许为将来的储能思路打开新机会。",
+                    "By computation, N₆ releases 185.2 kcal/mol when it decomposes into three N₂: by weight, 2.2 times the decomposition enthalpy of TNT and 1.9 times that of HMX. The authors say that preparing a metastable nitrogen molecule beyond N₂ adds to fundamental knowledge and possibly opens new opportunities for future energy-storage concepts.",
+                ),
+                elements = listOf(7, 47, 17, 35),
+                papers =
+                    listOf(
+                        Paper(
+                            "Qian, Mardyukov, Schreiner",
+                            "Preparation of a neutral nitrogen allotrope hexanitrogen C2h-N6", "Nature 642, 356–360", 2025, "10.1038/s41586-025-09032-9",
+                        ),
+                    ),
+            ),
         )
 
     fun topic(id: String): FrontierTopic? = ALL.firstOrNull { it.id == id }

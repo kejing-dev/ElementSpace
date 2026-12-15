@@ -387,7 +387,7 @@ class BundledMoleculeRepository : MoleculeRepository {
                     L10n("酯基 —COO—", "Ester group –COO–"),
                     L10n("无色、有香味的液体，难溶于水，密度比水小。", "Colourless, fragrant liquid; barely soluble in water and less dense than water."),
                     S_ORG_3,
-                    reactionIds = listOf("esterification", "mech_esterification", "mech_saponification"),
+                    reactionIds = listOf("esterification", "mech_esterification", "mech_saponification", "mech_claisen"),
                 ),
                 make(
                     "co2", L10n("二氧化碳", "Carbon dioxide"), "CO2", "O=C=O", "O = C = O",

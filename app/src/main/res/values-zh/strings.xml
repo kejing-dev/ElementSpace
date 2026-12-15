@@ -156,6 +156,7 @@
     <string name="mol_group">官能团 / 特征结构</string>
     <string name="mol_property">性质要点</string>
     <string name="mol_field">d 轨道分裂（晶体场）</string>
+    <string name="mol_field_scale">示意，不按比例。</string>
     <string name="mol_field_intro">八面体配合物里，瓣正对着配体的两个 d 轨道（eg 轨道）能量较高，瓣指向配体之间的三个（t₂g 轨道）能量较低。两组的能量差叫晶体场分裂能 Δoct。</string>
     <string name="mol_low_spin">低自旋</string>
     <string name="mol_high_spin">高自旋</string>
@@ -307,6 +308,7 @@
     <string name="first_4">点「实验台」，亲手做几个现象最漂亮的实验。</string>
     <string name="rx_view_electrons">看电子得失</string>
     <string name="rx_view_atoms">看原子重组</string>
+    <string name="rx_mech_frames">第一步和最后一步之间的画面是示意：原子这样摆，是为了看清哪些键在形成、哪些在断开，不是测得的结构。</string>
     <string name="rx_sketch">电子图按化合价和最外层电子画出，是示意：原子的位置和远近不代表真实结构。</string>
     <string name="rx_paper">纸上怎么写</string>
     <string name="rx_paper_dots">电子式：一个点是一个最外层电子，两个原子中间的点是共用电子对。</string>
