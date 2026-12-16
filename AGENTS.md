@@ -1090,6 +1090,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.110.0 (branch `next`, 2026-12-15): QA round 26 (q26-1, q26-2)
+
+QA round 26 passed v1.109.0; q26-1 and q26-2 did not block. Only those two are in this version (factory `polish/v1.110.0-q26-patch.py`, header now says APPLIED). No new content; README unchanged.
+
+- **q26-1** ([Fe(H₂O)₆]²⁺ colour line): the property line says pale green (iron(II) sulfate and its solution), the colour line says the book's [Fe(H₂O)₆]SO₄ is blue-green. Half a sentence now says both are what is seen once red light is absorbed (§19.3: red absorbed → green; [Fe(H2O)6]SO4 blue-green because it absorbs red).
+- **q26-2**: 「en 是乙二胺」 is from §19.2, so the series part has a second source line (`mol_series_en_source`, OpenStax Chemistry 2e §19.2).
+- **Tests**: 253, all pass. Gates as before.
+
 ## v1.109.0 (branch `next`, 2026-12-15): colour of complexes and the spectrochemical series
 
 QA round 25 passed v1.108.0 with no findings. New content on the crystal field section of the five octahedral complexes (v1.105.0), from OpenStax Chemistry 2e §19.3 (and §19.2 for "en"), read 2026-12-15; statement ↔ quote in factory `polish/v1.109.0-colour-sources.md`; patch `polish/v1.109.0-draft-colour-patch.py` (header now says APPLIED).

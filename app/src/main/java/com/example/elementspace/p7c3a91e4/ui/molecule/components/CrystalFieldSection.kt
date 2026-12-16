@@ -75,6 +75,7 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
         )
         CardBody(str(R.string.mol_series_note))
         CardSource(str(R.string.rx_source, field.source.get(language)))
+        CardSource(str(R.string.rx_source, str(R.string.mol_series_en_source)))
     }
     CardSection(str(R.string.mol_colour)) {
         CardBody(str(R.string.mol_colour_intro))

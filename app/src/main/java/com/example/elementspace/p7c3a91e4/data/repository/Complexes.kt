@@ -625,8 +625,8 @@ object Complexes {
                     OS_FIELD,
                     "H₂O",
                     L10n(
-                        "书上的例子：[Fe(H₂O)₆]SO₄ 显蓝绿色，因为这个高自旋配合物吸收红光。",
-                        "In the textbook, [Fe(H₂O)₆]SO₄ is blue-green because this high-spin complex absorbs red light.",
+                        "书上的例子：[Fe(H₂O)₆]SO₄ 显蓝绿色，因为这个高自旋配合物吸收红光。上面说的浅绿色和这里的蓝绿色，都是吸收红光以后看到的颜色。",
+                        "In the textbook, [Fe(H₂O)₆]SO₄ is blue-green because this high-spin complex absorbs red light. The pale green mentioned above and this blue-green are both what is seen once red light is absorbed.",
                     ),
                 ),
             "fe_cn_6_3" to
