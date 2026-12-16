@@ -7,9 +7,12 @@ import org.junit.Test
 
 class FrontiersTest {
     @Test
-    fun `a hundred and eighteen topics with unique ids, both languages and at least one paper with a DOI`() {
-        assertEquals(118, Frontiers.ALL.size)
-        assertEquals(118, Frontiers.ALL.map { it.id }.toSet().size)
+    fun `a hundred and twenty-two topics with unique ids, both languages and at least one paper with a DOI`() {
+        assertEquals(122, Frontiers.ALL.size)
+        assertEquals(122, Frontiers.ALL.map { it.id }.toSet().size)
+        // v1.116.0: water from air (MOF-801, zirconium), CO2 from air (COF-999), an 8_19 knot (iron) and a carbon nanobelt (nickel).
+        assertTrue(Frontiers.forElement(40).any { it.id == "water_harvesting" } && Frontiers.forElement(7).any { it.id == "cof_co2_capture" })
+        assertTrue(Frontiers.forElement(26).any { it.id == "molecular_knot" } && Frontiers.forElement(28).any { it.id == "carbon_nanobelt" })
         val dois = Frontiers.ALL.flatMap { it.papers }.map { it.doi }
         assertEquals("a paper is cited twice", dois.size, dois.toSet().size)
         Frontiers.ALL.forEach { t ->

@@ -133,6 +133,9 @@ class CompoundsTest {
         // Batch 2: eighteen in all; soap and sodium acetate sit beside baking soda, tooth enamel beside calcium dihydrogen phosphate.
         assertTrue("only ${all.size}", all.size >= 18)
         assertEquals(listOf("NaHCO3", "Na2CO3·10H2O", "CH3COONa", "C17H35COONa"), Compounds.withFourth("Na", "O", "H").toMap().getValue("C").map { it.shown ?: it.formula })
+        // Batch 3 (v1.116.0): glycine, with its model.
+        assertTrue("only ${all.size}", all.size >= 19)
+        assertEquals("glycine", Compounds.QUATERNARY.getValue(setOf("C", "H", "N", "O")).single { it.formula == "C2H5NO2" }.moleculeId)
         assertEquals(listOf("Ca(H2PO4)2", "Ca5(PO4)3OH"), Compounds.withFourth("Ca", "O", "H").toMap().getValue("P").map { it.shown ?: it.formula })
         assertEquals(listOf("Na[Al(OH)4]"), Compounds.withFourth("Al", "O", "H").toMap().getValue("Na").map { it.shown ?: it.formula })
         assertEquals(setOf("Cl", "C"), Compounds.withFourth("N", "H", "O").map { it.first }.toSet())

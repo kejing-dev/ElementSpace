@@ -13,6 +13,14 @@ object SplitLevels {
     /** One level: its label as a letter and a subscript, its boxes, and the electrons in each box (null: drawn empty). */
     data class Level(val name: String, val sub: String, val boxes: Int, val electrons: List<Int>?)
 
+    /**
+     * What a screen reader says for one row of boxes (QA #32, q32-2): the label, then each box in turn, so that boxes
+     * with the same arrows are all counted and empty boxes are not silent. A row drawn without electrons (square
+     * planar) gives only the number of orbitals.
+     */
+    fun describe(level: Level, box: (Int) -> String, orbitals: (Int) -> String, separator: String, colon: String = ": "): String =
+        level.name + level.sub + colon + (level.electrons?.joinToString(separator) { box(it) } ?: orbitals(level.boxes))
+
     // Tetrahedral, high spin: one electron in each orbital, e (0, 1) first, then pairing in the same order.
     private val TETRAHEDRAL = listOf(0, 1, 2, 3, 4, 0, 1, 2, 3, 4)
 

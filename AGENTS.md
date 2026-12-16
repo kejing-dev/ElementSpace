@@ -1090,6 +1090,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.116.0 (branch `next`, 2026-12-16): glycine in 碰一碰, four frontier topics; QA round 32 (q32-1, q32-2)
+
+QA round 32 passed v1.115.0.
+
+- **Glycine, a four-element compound in 碰一碰** (OpenStax Chemistry 2e §7.6 Example 7.16 and §20.4, read online; statement ↔ quote table in factory `polish/v1.116.0-quaternary3-sources.md`): reached by C + O → + H → + N (N is far down the fourth-element chips), and its 看分子 opens the glycine model already in the library.
+  - Ammonium sulfate is sourced (§7.6 Example 7.12) but not added: no listed three-element compound has both N and S, so the CompoundsTest rule that every four-element compound is reached from any two of its elements fails for N + S.
+- **Four frontier topics, 118 → 122**, each written only from its abstract (read from Europe PMC; tables in factory `polish/v1.116.0-frontier-sources.md`):
+  - `water_harvesting`: MOF-801 takes water from air at 20% humidity, 2.8 L per kg per day under natural sunlight (Kim … Yaghi, Wang, Science 2017).
+  - `cof_co2_capture`: COF-999 captures CO₂ from open air, 0.96 / 2.05 mmol/g dry / 50% RH, 100+ cycles in Berkeley, regenerates at 60 °C (Zhou … Yaghi, Nature 2024).
+  - `molecular_knot`: an 8₁₉ knot, eight crossings in a 192-atom loop, braided on iron(II) (Danon … Leigh, Science 2017).
+  - `carbon_nanobelt`: a closed loop of fused benzene rings by Wittig reactions and nickel coupling (Povie … Itami, Science 2017).
+- **q32-1**: molecular-orbital label subscripts (1s, 2s, 2p) at 0.85 em instead of 0.7 em, as q29-3 did for the square planar d labels. `OrbitalRow(largeSub = true)` from the MO section only; crystal-field rows are unchanged.
+- **q32-2**: each orbital row is one accessibility node that says every box: "π*2p：1 个电子、1 个电子" / "σ*2p: empty"; a row drawn without electrons (square planar) says the number of orbitals. `SplitLevels.describe`; strings `mol_box_*`.
+- **Tests**: CompoundsTest (glycine with its model), FrontiersTest (122 topics; the four reached from Zr, N, Fe, Ni), new `OrbitalRowDescriptionTest`. 262 tests in all.
+- README: 122 frontier topics.
+
 ## v1.115.0 (branch `next`, 2026-12-16): molecular orbital diagrams; QA round 31 (q31-1)
 
 QA round 31 passed v1.114.0.

@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -104,14 +106,22 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
 }
 
 @Composable
-internal fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp) {
+internal fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp, largeSub: Boolean = false) {
     // QA #29 (q29-3): the square planar labels carry x²−y² and z² in the subscript, so they are drawn larger.
     val wide = level.name == "d"
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // QA #32 (q32-2): one description for the whole row, box by box (see SplitLevels.describe).
+    val words = listOf(str(R.string.mol_box_empty), str(R.string.mol_box_one), str(R.string.mol_box_two))
+    val orbitals = str(R.string.mol_box_count, level.boxes)
+    val description = SplitLevels.describe(level, { words[it.coerceIn(0, 2)] }, { orbitals }, str(R.string.mol_box_separator), str(R.string.mol_box_colon))
+    Row(
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+    ) {
         Text(
             buildAnnotatedString {
                 append(level.name)
-                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = if (wide) 0.85.em else 0.7.em)) { append(level.sub) }
+                // QA #32 (q32-1): molecular-orbital subscripts (1s, 2s, 2p) at 0.85 em too.
+                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = if (wide || largeSub) 0.85.em else 0.7.em)) { append(level.sub) }
             },
             style = if (wide) PicoTheme.typography.titleLarge else PicoTheme.typography.titleMedium,
             color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(labelWidth),

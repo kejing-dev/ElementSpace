@@ -586,6 +586,8 @@ object Compounds {
     private val OS_PERIODICITY = openstax("18.1", "Periodicity")
     private val OS_REACTIONS = openstax("4.2", "Classifying Chemical Reactions")
     private val OS_METALLOIDS = openstax("18.3", "Structure and General Properties of the Metalloids")
+    private val OS_SHAPES = openstax("7.6", "Molecular Structure and Polarity")
+    private val OS_AMINES = openstax("20.4", "Amines and Amides")
 
     private val QUATERNARY_ROWS: List<Row> =
         listOf(
@@ -608,6 +610,13 @@ object Compounds {
             salt("NH4ClO4", "高氯酸铵", "Ammonium perchlorate", "固体火箭推进剂里常用的氧化剂。一个典型的推进剂反应是固体铝被它氧化：10Al + 6NH₄ClO₄ → 4Al₂O₃ + 2AlCl₃ + 12H₂O + 3N₂。固体火箭燃料的反应属于燃烧反应。", "An oxidiser commonly used in solid rocket propellants. In a typical propellant reaction it oxidises solid aluminium: 10Al + 6NH₄ClO₄ → 4Al₂O₃ + 2AlCl₃ + 12H₂O + 3N₂. Solid rocket-fuel reactions are combustion reactions.", OS_REACTIONS),
             salt("(NH4)2CO3", "碳酸铵", "Ammonium carbonate", "有些盐由一种酸性离子和一种碱性离子组成，溶液的 pH 取决于两者的相对强弱。教材的一道练习：碳酸铵的水溶液显碱性。", "Some salts are made of an acidic ion and a basic ion, and the pH of their solutions depends on the relative strengths of the two. An exercise in the textbook: a solution of ammonium carbonate is basic.", OS_HYDROLYSIS),
             salt("Na2B4O7(H2O)10", "硼砂", "Borax", "商业上最重要的硼酸盐，是一些洗衣剂的重要成分。通常写成 Na₂B₄O₇·10H₂O，按阴离子的结构写是 Na₂[B₄O₅(OH)₄]·8H₂O。大部分直接采自干涸的湖。", "Commercially the most important borate, an important component of some laundry detergents. Commonly written Na₂B₄O₇·10H₂O; written for the structure of its anion it is Na₂[B₄O₅(OH)₄]·8H₂O. Most of the supply comes directly from dry lakes.", OS_METALLOIDS, shown = "Na2B4O7·10H2O"),
+            // Batch 3 (v1.116.0).
+            acid(
+                "C2H5NO2", "甘氨酸", "Glycine",
+                "最简单的氨基酸，结构简式 H₂NCH₂COOH：一头是氨基（—NH₂），一头是羧基（—COOH）。生物体大多用同样的 20 种氨基酸来构成蛋白质。",
+                "The simplest amino acid, H₂NCH₂COOH: an amino group (–NH₂) at one end and a carboxyl group (–COOH) at the other. Most living things build their proteins from the same 20 amino acids.",
+                L10n("${OS_SHAPES.zh}；${OS_AMINES.zh}", "${OS_SHAPES.en}; ${OS_AMINES.en}"), shown = "H2NCH2COOH", molecule = "glycine",
+            ),
         )
 
     val ALL: Map<Set<String>, List<Compound>> = (ROWS + complexRows(2) + ionRows(2)).groupBy({ it.pair }, { it.compound })

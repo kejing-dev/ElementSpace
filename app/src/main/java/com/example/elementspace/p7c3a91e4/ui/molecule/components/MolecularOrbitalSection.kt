@@ -30,7 +30,7 @@ fun MolecularOrbitalSection(d: MolecularOrbitals.Diagram, language: AppLanguage)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
             d.levels.indices.reversed().forEach { i ->
                 val o = d.levels[i]
-                OrbitalRow(SplitLevels.Level(if (o.antibonding) o.name + "*" else o.name, o.sub, o.boxes, filled[i]), 64.dp)
+                OrbitalRow(SplitLevels.Level(if (o.antibonding) o.name + "*" else o.name, o.sub, o.boxes, filled[i]), 64.dp, largeSub = true)
             }
         }
         Text(str(R.string.mol_field_scale), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)

@@ -2813,6 +2813,111 @@ object Frontiers {
                         ),
                     ),
             ),
+            // ---- v1.116.0: two more Yaghi-group frameworks, each from its paper's abstract ----------------------
+            FrontierTopic(
+                id = "water_harvesting",
+                title = L10n("MOF 从空气里取水：湿度 20% 也能接到水", "Water from air with a MOF: water even at 20% humidity"),
+                tagline = L10n("只靠不到一个太阳强度的自然光加热，每千克 MOF 每天收集 2.8 升水。", "Heated only by natural sunlight weaker than one sun, a kilogram of MOF gathers 2.8 litres of water a day."),
+                prize = null,
+                what = L10n(
+                    "大气里的水，相当于地球上所有湖泊淡水的约 10%。论文报道了一个用多孔金属有机框架 MOF-801（[Zr₆O₄(OH)₄(富马酸根)₆]）做成的装置：它在常温常压下从空气里吸水，再用自然光带来的低品位热量把水放出来，光强不到一个太阳（每平方米 1 千瓦）。",
+                    "Water in the atmosphere amounts to about 10% of all the fresh water in Earth's lakes. The paper reports a device built on a porous metal–organic framework, MOF-801 ([Zr₆O₄(OH)₄(fumarate)₆]), that takes up water from the air at ambient conditions and gives it out again using low-grade heat from natural sunlight at less than one sun (1 kilowatt per square metre).",
+                ),
+                why = L10n(
+                    "摘要说，在此之前还没有一种高效的办法能从空气里收集并送出水，在湿度低（低到 20%）的时候尤其如此。这个装置在相对湿度低到 20% 时，每千克 MOF 每天能收集 2.8 升水，除了阳光不需要另外输入能量。",
+                    "The abstract says that no efficient process had been developed for capturing water from air and delivering it, especially at low humidity (down to 20%). This device harvests 2.8 litres of water per kilogram of MOF a day at relative humidity as low as 20%, and needs no energy besides the sunlight.",
+                ),
+                open = L10n(
+                    "摘要没有讲成本、规模化或长期使用。之后的进展不在这篇论文里，这里不写。",
+                    "The abstract says nothing of cost, scale or long-term use. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(40, 8, 6, 1),
+                papers =
+                    listOf(
+                        Paper(
+                            "Kim, Yang, Rao, Narayanan, Kapustin, Furukawa, Umans, Yaghi, Wang",
+                            "Water harvesting from air with metal-organic frameworks powered by natural sunlight", "Science 356, 430–434", 2017, "10.1126/science.aam8743",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "cof_co2_capture",
+                title = L10n("共价有机框架吸 CO₂：直接从室外空气里抓", "A COF that captures CO₂: straight from the open air"),
+                tagline = L10n("孔里长出多胺的 COF-999，在加州伯克利的室外空气里循环 100 多次，性能不降。", "COF-999, with polyamines grown in its pores, ran more than 100 cycles in the open air of Berkeley, California, without losing performance."),
+                prize = null,
+                what = L10n(
+                    "从空气里捕集 CO₂，被看作应对气候变化、实现碳中和目标的一条有前景的路。论文合成了一种以烯烃（C=C）连接的多孔晶态共价有机框架，测定了它的结构，再在孔里共价接上胺引发剂，让它们在孔内长成多胺。这种材料叫 COF-999，能从室外空气里捕集 CO₂。",
+                    "Capturing CO₂ from the air is seen as a promising way to address climate change and reach carbon-neutrality goals. The paper makes a porous, crystalline covalent organic framework with olefin (C=C) linkages, determines its structure, and then attaches amine initiators covalently inside the pores so that polyamines grow there. The material, COF-999, captures CO₂ from open air.",
+                ),
+                why = L10n(
+                    "摘要说，此前还缺一种耐用的材料，能同时做到容量高、吸得快、再生温度低，尤其是面对复杂多变的大气。COF-999 在 CO₂ 浓度 400 ppm 时，干燥条件下容量 0.96 mmol/g，相对湿度 50% 时 2.05 mmol/g；18.8 分钟就吸到一半容量，60 ℃ 就能再生。",
+                    "The abstract says that a durable material with high capacity, fast uptake and a low regeneration temperature was still lacking, especially for the complex, changing atmosphere. From 400 ppm CO₂, COF-999 holds 0.96 mmol/g when dry and 2.05 mmol/g at 50% relative humidity; it reaches half its capacity in 18.8 minutes and regenerates at 60 °C.",
+                ),
+                open = L10n(
+                    "它在加州伯克利的室外空气里做了 100 多次吸附–脱附循环，性能完全保持。摘要没有讲成本和放大生产。之后的进展不在这篇论文里，这里不写。",
+                    "It went through more than 100 adsorption–desorption cycles in the open air of Berkeley, California, and kept its performance fully. The abstract says nothing of cost or scale-up. What has happened since is not in this paper and is not told here.",
+                ),
+                elements = listOf(6, 7, 8),
+                papers =
+                    listOf(
+                        Paper(
+                            "Zhou, Ma, Zhang, Chheda, Li, Wang, Ehrling, Giovine, Li, Alawadhi, Abduljawad, Alawad, Gagliardi, Sauer, Yaghi",
+                            "Carbon dioxide capture from open air using covalent organic frameworks", "Nature 635, 96–101", 2024, "10.1038/s41586-024-08080-x",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "molecular_knot",
+                title = L10n("分子结：192 个原子打成的八交叉结", "A molecular knot: eight crossings tied in 192 atoms"),
+                tagline = L10n("铁(II) 离子把三股配体编成辫子，两步组装出 8₁₉ 结。", "Iron(II) ions braid three ligand strands, and two steps assemble an 8₁₉ knot."),
+                prize = null,
+                what = L10n(
+                    "绳结在宏观世界里用处很多，在纳米尺度上也许同样有用。可是除了最简单的几种分子结，人们一直没有合成它们的路线，没法系统地研究「打结」对分子有什么影响。论文把四个构件组装成三股编在一起的配体链：八面体配位的铁(II) 离子在一个环形三股螺旋里固定每个交叉点上三股链的相对位置，配体结构上的限制决定了链怎样连接。",
+                    "Knots are versatile at the everyday scale and may prove just as useful at the nanoscale. But apart from the simplest molecular knots there were no synthetic routes to them, so the effect of knotting on a molecule could not be studied systematically. The paper assembles four building blocks into three braided ligand strands: octahedral iron(II) ions fix where the three strands lie at each crossing in a circular triple helicate, and constraints built into the ligands decide how the braid joins up.",
+                ),
+                why = L10n(
+                    "用这个办法，两步就组装出一个 8₁₉ 分子结：8 个交叉点，而且不是上下交替的，打在一个 192 个原子组成、长约 20 纳米的闭合环上。",
+                    "This route assembles a molecular 8₁₉ knot in two steps: eight crossings, not alternating over and under, in a closed loop of 192 atoms about 20 nanometres long.",
+                ),
+                open = L10n(
+                    "去掉金属后，把结的两种对映体分开，它们的圆二色光谱有明显的特征，这种手性完全来自「结」的拓扑形状。这种结以后能用来做什么，摘要没有说，这里不写。",
+                    "With the metal removed, the two mirror-image forms of the knot were separated, and their circular dichroism spectra show clear features that come only from the knot's topological chirality. What such knots may be used for is not in the abstract and is not told here.",
+                ),
+                elements = listOf(26, 6),
+                papers =
+                    listOf(
+                        Paper(
+                            "Danon, Krüger, Leigh, Lemonnier, Stephens, Vitorica-Yrezabal, Woltering",
+                            "Braiding a molecular knot with eight crossings", "Science 355, 159–162", 2017, "10.1126/science.aal1619",
+                        ),
+                    ),
+            ),
+            FrontierTopic(
+                id = "carbon_nanobelt",
+                title = L10n("碳纳米带：苯环首尾相接围成一圈", "A carbon nanobelt: benzene rings fused into a closed loop"),
+                tagline = L10n("有机化学家追了 60 多年的目标，2017 年用 Wittig 反应和镍做成。", "A goal organic chemists chased for more than 60 years, reached in 2017 with Wittig reactions and nickel."),
+                prize = null,
+                what = L10n(
+                    "碳纳米带是一圈完全稠合、相邻两环共用一条边的苯环，合成它是有机化学里追了 60 多年都没达到的目标。论文先反复用 Wittig 反应，再用镍介导的芳基–芳基偶联，合成出了这样一个分子。",
+                    "A carbon nanobelt is a closed loop of fully fused benzene rings, each sharing an edge with the next; making one had been an elusive goal in organic chemistry for more than 60 years. The paper makes one by repeated Wittig reactions followed by a nickel-mediated aryl–aryl coupling.",
+                ),
+                why = L10n(
+                    "X 射线晶体学证实它是圆筒形的带状结构；它的基本光电性质用紫外–可见吸收、荧光、拉曼光谱和理论计算做了研究。",
+                    "X-ray crystallography confirmed the cylindrical shape of the belt, and its basic optoelectronic properties were worked out by ultraviolet–visible absorption, fluorescence and Raman spectroscopy, and by theoretical calculation.",
+                ),
+                open = L10n(
+                    "作者说，这个分子有可能用作「种子」，去制备结构精确确定的碳纳米管。能不能做到，摘要里还没有结果，这里不写。",
+                    "The authors say the molecule could serve as a seed for making carbon nanotubes of well-defined structure. Whether it can is not in the abstract and is not told here.",
+                ),
+                elements = listOf(6, 1, 28),
+                papers =
+                    listOf(
+                        Paper(
+                            "Povie, Segawa, Nishihara, Miyauchi, Itami",
+                            "Synthesis of a carbon nanobelt", "Science 356, 172–175", 2017, "10.1126/science.aam8158",
+                        ),
+                    ),
+            ),
         )
 
     fun topic(id: String): FrontierTopic? = ALL.firstOrNull { it.id == id }
