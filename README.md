@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.110.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.110.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.111.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.111.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -45,6 +45,8 @@ Current release: **v1.110.0** ([release notes](https://github.com/kejing-dev/Ele
 | Acetal formation, step 3: the hemiacetal's H⁺ moves to the other oxygen; two steps in the book, one frame here (new in v1.106) | Frontier: neutral hexanitrogen N₆ (Nature, 2025), from nitrogen's Frontier page (new in v1.106) |
 | ![Collide: calcium hydrogen carbonate](docs/screenshots/collide-calcium-bicarbonate.jpg) | ![Colour of complexes](docs/screenshots/complex-colour.jpg) |
 | Collide: calcium + oxygen, then hydrogen, then carbon: Ca(HCO₃)₂, the compound behind caves and stalactites | [Fe(CN)₆]⁴⁻ Properties page: the spectrochemical series with CN⁻ underlined, then the Colour section (OpenStax Chemistry 2e 19.3; new in v1.109) |
+| ![Wittig reaction mechanism](docs/screenshots/mechanism-wittig.jpg) | |
+| Wittig reaction, step 3: the four-membered oxaphosphetane; each phenyl is one ball labelled Ph (new in v1.111) | |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -83,13 +85,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.110.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.110.0). It is the
+Download `ElementSpace-v1.111.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.111.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.110.0.apk
+adb install -r ElementSpace-v1.111.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -106,18 +108,20 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 27 passed on v1.110.0, which fixes the two items from round 26: on the [Fe(H₂O)₆]²⁺ card
-  the Colour section now adds "The pale green mentioned above and this blue-green are both what is seen once red
-  light is absorbed." (OpenStax Chemistry 2e 19.3), and the five complex cards add a source line for "en is
-  ethylenediamine" (OpenStax Chemistry 2e 19.2). The colour of coordination complexes came in v1.109.0: the
-  spectrochemical series with the complex's own ligand underlined, and a Colour section (complementary colours,
-  strong-field vs weak-field colours, the book's Example 19.9 with [Ti(H₂O)₆]³⁺ at 499 nm). The [Fe(H₂O)₆]²⁺ card was
-  opened by real taps in Chinese and English and the new half-sentence shows in full; the five cards show the 19.2
-  source line in both languages; no crash in 307 switches of the crash-repro run; empty space at most 21% of a card;
-  cold start at most 368 ms, actions at most 275 ms.
+- Emulator QA round 28 passed on v1.111.0, which adds the Wittig reaction, the 32nd organic mechanism, in five
+  steps (McMurry, Organic Chemistry, OpenStax, section 19.11): cyclohexanone + methylenetriphenylphosphorane
+  (Ph₃P=CH₂, in THF) → methylenecyclohexane + triphenylphosphine oxide, through the four-membered oxaphosphetane;
+  each phenyl group is drawn as one ball labelled "Ph". It also fixes q27-1: the section 19.2 source line on the
+  complex cards now has one colon in each language. The Wittig reaction was opened by real taps in Chinese and English,
+  every step checked for valences, charges and atom counts (C 25/25, H 27/27); no crash in 284 switches of the
+  crash-repro run; empty space at most 21% of a card; cold start at most 381 ms, actions at most 351 ms.
   **Not yet tested on a headset.**
-- Known minor issues (QA round 27):
-  - On the Chinese cards the section 19.2 source line has two colons in a row and reads awkwardly.
+- Known minor issues (QA round 28):
+  - Step 2 calls the betaine 甜菜碱 in Chinese; the standard chemistry term (化学名词) is 内鎓盐.
+  - In the default view of steps 3 and 4 one Ph ball is hidden behind the P ball.
+  - At step 5, if you move to the left, a Ph ball covers the product formula on the card.
+  - Opening the same reaction again while its window is open stays on the current step (what happens after
+    closing it with the system × is not yet tested on a headset).
   - "Commonly used" for ammonium perchlorate and cream of tartar is a paraphrase.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
@@ -138,7 +142,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.110.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.110.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.111.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.111.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -155,16 +159,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.110.0) 下载 `ElementSpace-v1.110.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.111.0) 下载 `ElementSpace-v1.111.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.110.0.apk
+adb install -r ElementSpace-v1.111.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.110.0 通过模拟器 QA 第 27 轮（这一版只修第 26 轮提的两条：[Fe(H₂O)₆]²⁺ 卡「颜色」一节补半句「上面说的浅绿色和这里的蓝绿色，都是吸收红光以后看到的颜色。」（OpenStax《Chemistry 2e》第 19.3 节）；五张配合物卡加一行出处，「en 是乙二胺」出自第 19.2 节。配合物的颜色是 v1.109.0 加的：光谱化学序列（本配合物的配体加下划线）、「颜色」一节讲互补色、强场 / 弱场配体配合物的颜色和书上例 19.9（[Ti(H₂O)₆]³⁺ 最强吸收 499 nm，溶液显紫色）。[Fe(H₂O)₆]²⁺ 卡中英都真点看过，新补的半句完整不截；五张卡中英都显示 §19.2 出处行；崩溃复现 307 次切换没有崩溃；卡片空白最大 21%；冷启动最大 368 ms，动作段最大 275 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 27 轮）：中文 §19.2 出处行一行里连着两个冒号，读着绕；高氯酸铵 / 塔塔粉『常用』是转述；模型停放时卡片按钮可点性待真机确认。
+- v1.111.0 通过模拟器 QA 第 28 轮（这一版加维蒂希反应，第 32 个有机反应机理，五步，出处 McMurry《Organic Chemistry》（OpenStax）第 19.11 节：环己酮 + 亚甲基三苯基膦 Ph₃P=CH₂（THF 中）→ 亚甲基环己烷 + 三苯基氧化膦，经过四元环中间体氧磷杂环丁烷；三个苯基各画成一个标「Ph」的球。另修 q27-1：配合物卡 §19.2 出处行中英各只剩一个冒号。维蒂希反应中英都真点打开，五步价键、电荷和原子个数（C 25/25、H 27/27）都核过；崩溃复现 284 次切换没有崩溃；卡片空白最大 21%；冷启动最大 381 ms，动作段最大 351 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 28 轮）：第 2 步『甜菜碱』按《化学名词》应作『内鎓盐』；默认视角第 3/4 步一个 Ph 球被 P 球挡住；人左移时第 5 步 Ph 球会盖住说明卡产物式；反应窗口开着再点同一反应停在原步骤（系统 × 关窗后行为真机未验证）；高氯酸铵 / 塔塔粉『常用』是转述；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
