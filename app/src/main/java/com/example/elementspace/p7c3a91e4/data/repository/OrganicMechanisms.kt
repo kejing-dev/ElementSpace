@@ -96,6 +96,8 @@ object OrganicMechanisms {
         vararg atoms: Pair<String, String>, private val tilt: Float = 0f,
         /** Mirrors the picture front to back (v1.35.0): what was laid out pointing away from the viewer comes towards them. */
         private val flip: Boolean = false,
+        /** Printed on a ball instead of its symbol (v1.111.0): "Ph" on the one ball that stands for a whole phenyl group. */
+        private val names: Map<String, String> = emptyMap(),
     ) {
         val symbols = linkedMapOf(*atoms)
 
@@ -124,7 +126,7 @@ object OrganicMechanisms {
                                 (partial[id] ?: 0) < 0 -> ChargeTint.PARTIAL_NEGATIVE
                                 else -> ChargeTint.NONE
                             }
-                        val label = if (charge > 0) "$symbol⁺" else if (charge < 0) "$symbol⁻" else if (id in radicals) "$symbol·" else null
+                        val label = if (charge > 0) "$symbol⁺" else if (charge < 0) "$symbol⁻" else if (id in radicals) "$symbol·" else names[id]
                         FrameAtom(id, symbol, tilted(positions.getValue(id)) * SCALE, label = label, tint = tint)
                     },
                 bonds = bonds,
@@ -2982,5 +2984,140 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal()) }
+    // ---- Wittig reaction: cyclohexanone + Ph3P=CH2 → methylenecyclohexane + Ph3P=O (v1.111.0) ------------------------
+
+    private fun wittig(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "r2a" to "C", "r2b" to "C", "r3a" to "C", "r3b" to "C", "r4" to "C",
+                "h2a" to "H", "h2b" to "H", "h2c" to "H", "h2d" to "H", "h3a" to "H", "h3b" to "H", "h3c" to "H", "h3d" to "H", "h4a" to "H", "h4b" to "H",
+                "cy" to "C", "hy1" to "H", "hy2" to "H", "p" to "P", "ph1" to "C", "ph2" to "C", "ph3" to "C",
+                tilt = VIEW_TILT,
+                names = mapOf("ph1" to "Ph", "ph2" to "Ph", "ph3" to "Ph"),
+            )
+        // Cyclohexanone is PubChem's MMFF94 conformer (CID 7967), turned so that the carbonyl carbon is at the origin, C=O
+        // points along +x and the ring lies roughly in the xz plane; the ring stays where it is in every frame. The ylide
+        // comes up from below, its carbon under the carbonyl carbon. Each phenyl group is one ball marked Ph, 1.82 Å from P.
+        val ring =
+            mapOf(
+                "r4" to Vec3(-2.724f, 1.001f, 0f), "r3a" to Vec3(-1.863f, 1.086f, 1.258f), "r3b" to Vec3(-1.862f, 1.086f, -1.258f),
+                "r2a" to Vec3(-0.796f, 0f, 1.286f), "r2b" to Vec3(-0.796f, 0f, -1.286f),
+                "h4a" to Vec3(-3.289f, 0.061f, -0.001f), "h4b" to Vec3(-3.455f, 1.817f, 0f),
+                "h3a" to Vec3(-2.497f, 1.002f, 2.147f), "h3b" to Vec3(-1.382f, 2.071f, 1.298f), "h3c" to Vec3(-1.380f, 2.072f, -1.297f), "h3d" to Vec3(-2.496f, 1.003f, -2.148f),
+                "h2a" to Vec3(-1.249f, -0.990f, 1.405f), "h2b" to Vec3(-0.116f, 0.168f, 2.129f), "h2c" to Vec3(-0.116f, 0.167f, -2.128f), "h2d" to Vec3(-1.249f, -0.990f, -1.405f),
+            )
+        val c1 = Vec3.ZERO
+        val up = Vec3(0f, 1f, 0f)
+        val side = Vec3(0f, 0f, -1f)
+        /** Three groups round [axis] at the tetrahedral angle, the first one towards [ref]. */
+        fun cone(centre: Vec3, axis: Vec3, length: Float, ref: Vec3): List<Vec3> {
+            val a = MoleculeBuilder.norm(axis)
+            val p = MoleculeBuilder.norm(ref - a * MoleculeBuilder.dot(ref, a))
+            val q = MoleculeBuilder.cross(a, p)
+            return (0 until 3).map { k -> rad(120f * k).let { t -> centre + (a * AXIAL + (p * cos(t) + q * sin(t)) * RADIAL) * length } }
+        }
+        /** The two H of a CH2 double-bonded to [partner], in the plane that holds [plane]. */
+        fun flatPair(carbon: Vec3, partner: Vec3, plane: Vec3): List<Vec3> {
+            val d = MoleculeBuilder.norm(partner - carbon)
+            val inPlane = MoleculeBuilder.norm(plane - d * MoleculeBuilder.dot(plane, d))
+            return listOf(1f, -1f).map { s -> carbon + (d * -0.5f + inPlane * (0.866f * s)) * C_H }
+        }
+        /** The two H of a tetrahedral CH2 whose other bonds go to [n1] and [n2]. */
+        fun tetraPair(carbon: Vec3, n1: Vec3, n2: Vec3): List<Vec3> {
+            val a = MoleculeBuilder.norm(n1 - carbon)
+            val b = MoleculeBuilder.norm(n2 - carbon)
+            val away = MoleculeBuilder.norm(a + b) * -1f
+            val normal = MoleculeBuilder.norm(MoleculeBuilder.cross(a, b))
+            return listOf(1f, -1f).map { s -> carbon + (away * 0.577f + normal * (0.816f * s)) * C_H }
+        }
+        fun phenyls(at: List<Vec3>) = mapOf("ph1" to at[0], "ph2" to at[1], "ph3" to at[2])
+        fun ylide(below: Float): Map<String, Vec3> {
+            val cy = c1 - up * below
+            val p = cy + X * 1.66f
+            val h = flatPair(cy, p, side)
+            return mapOf("cy" to cy, "p" to p, "hy1" to h[0], "hy2" to h[1]) + phenyls(cone(p, X, 1.82f, up * -1f))
+        }
+        val ketone = ring + mapOf("c1" to c1, "o" to X * 1.22f)
+        // The oxaphosphetane: the carbonyl carbon is now tetrahedral, O above it and the old ylide carbon below it.
+        val ringO = (X * 0.577f + up * 0.816f) * 1.43f
+        val ringC = (X * 0.577f - up * 0.816f) * 1.54f
+        val ringP = X * 2.195f
+        val fourRing =
+            tetraPair(ringC, c1, ringP).let { h -> ring + mapOf("c1" to c1, "o" to ringO, "cy" to ringC, "p" to ringP, "hy1" to h[0], "hy2" to h[1]) } +
+                phenyls(cone(ringP, X, 1.82f, up))
+        // Coming apart: Ph3PO moves off as one piece while the CH2 closes in on the ring carbon.
+        val push = (X + up) * 0.3f
+        val closer = MoleculeBuilder.norm(ringC) * 1.40f - ringC
+        val apart =
+            fourRing.mapValues { (id, p) ->
+                when (id) {
+                    "o", "p", "ph1", "ph2", "ph3" -> p + push
+                    "cy", "hy1", "hy2" -> p + closer
+                    else -> p
+                }
+            }
+        val oxide = X * 1.0f + up * 3.2f
+        val axis = MoleculeBuilder.norm(X * 0.6f + up)
+        val phosphorus = oxide + axis * 1.48f
+        val alkene = X * 1.34f
+        val done =
+            flatPair(alkene, c1, side).let { h -> ring + mapOf("c1" to c1, "cy" to alkene, "hy1" to h[0], "hy2" to h[1], "o" to oxide, "p" to phosphorus) } +
+                phenyls(cone(phosphorus, axis, 1.82f, side))
+        val frames = listOf(ketone + ylide(3.6f), ketone + ylide(2.6f), fourRing, apart, done)
+        val centre = frames.flatMap { it.values }.let { all -> all.fold(Vec3.ZERO) { s, v -> s + v } * (1f / all.size) }
+        fun placed(n: Int) = frames[n].mapValues { (_, p) -> p - centre }
+        val skeleton =
+            listOf(
+                bond("c1", "r2a"), bond("c1", "r2b"), bond("r2a", "r3a"), bond("r2b", "r3b"), bond("r3a", "r4"), bond("r3b", "r4"),
+                bond("r2a", "h2a"), bond("r2a", "h2b"), bond("r2b", "h2c"), bond("r2b", "h2d"), bond("r3a", "h3a"), bond("r3a", "h3b"),
+                bond("r3b", "h3c"), bond("r3b", "h3d"), bond("r4", "h4a"), bond("r4", "h4b"), bond("cy", "hy1"), bond("cy", "hy2"),
+                bond("p", "ph1"), bond("p", "ph2"), bond("p", "ph3"),
+            )
+        val before = skeleton + bond("c1", "o", order = 2) + bond("cy", "p", order = 2)
+        val meeting =
+            skeleton + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("cy", "p", order = 2, mark = BondMark.BREAK_ONE) +
+                bond("c1", "cy", mark = BondMark.FORMING) + bond("o", "p", mark = BondMark.FORMING)
+        val closed = skeleton + bond("c1", "o") + bond("cy", "p") + bond("c1", "cy", mark = BondMark.NEW) + bond("o", "p", mark = BondMark.NEW)
+        val opening = skeleton + bond("c1", "o", mark = BondMark.BREAK) + bond("cy", "p", mark = BondMark.BREAK) + bond("c1", "cy") + bond("o", "p")
+        val after = skeleton + bond("c1", "cy", order = 2, mark = BondMark.NEW) + bond("o", "p", order = 2, mark = BondMark.NEW)
+        return reaction(
+            "mech_wittig",
+            listOf(Term(1, "C6H10O", "C6H10O"), Term(1, "C19H17P", "Ph3P=CH2")), listOf(Term(1, "C7H12", "C6H10=CH2"), Term(1, "C18H15OP", "Ph3P=O")),
+            L10n("四氢呋喃（THF）里", "in tetrahydrofuran (THF)"), ConditionKind.NOTE, listOf(ReactionType.ADDITION, ReactionType.ELIMINATION),
+            listOf(
+                step("环己酮和亚甲基三苯基膦", "Cyclohexanone and methylenetriphenylphosphorane",
+                    "左边是环己酮，右下是磷叶立德 Ph₃P=CH₂，也叫膦烷（phosphorane）。标着 Ph 的球各代表一个苯基 C₆H₅，为了看得清楚，没有把苯环画出来。叶立德是一种中性的偶极化合物，相邻两个原子一个带正电、一个带负电（⁻CH₂–P⁺Ph₃）；书上也把它写成 C=P 双键，这里就这样画。",
+                    "On the left is cyclohexanone; below right is the phosphorus ylide Ph₃P=CH₂, also called a phosphorane. Each ball marked Ph stands for a phenyl group, C₆H₅, drawn as one ball so the picture stays readable. An ylide is a neutral, dipolar compound with adjacent positive and negative charges (⁻CH₂–P⁺Ph₃); the book also writes it with a C=P double bond, and it is drawn that way here.",
+                    cast.frame(placed(0), before)),
+                step("叶立德加到羰基上", "The ylide adds to the carbonyl group",
+                    "叶立德的碳靠近羰基碳，磷靠近羰基氧，准备成键（金色虚线）；C=O 和 C=P 各打开一个键（红色虚线）。书上说，这一步按反应物的结构和具体的实验条件不同，有两条路：一条是一步完成的环加成，和第尔斯–阿尔德反应类似；另一条是先发生亲核加成，生成叫甜菜碱（betaine）的偶极中间体，再闭环。这里画的是一步的那条。",
+                    "The ylide carbon approaches the carbonyl carbon and phosphorus approaches the carbonyl oxygen, ready to bond (gold dashes); C=O and C=P each open one bond (red dashes). The book says this addition goes by different pathways depending on the structure of the reactants and the exact experimental conditions: a one-step cycloaddition like the Diels–Alder reaction, or a nucleophilic addition giving a dipolar intermediate called a betaine, which then closes the ring. The one-step pathway is drawn here.",
+                    cast.frame(placed(1), meeting)),
+                step("氧磷杂环丁烷：一个四元环", "The oxaphosphetane: a four-membered ring",
+                    "得到一个四元环中间体，叫氧磷杂环丁烷（oxaphosphetane），环上是碳、碳、磷、氧。它不能分离出来，会自己分解。",
+                    "The result is a four-membered cyclic intermediate called an oxaphosphetane, with carbon, carbon, phosphorus and oxygen in the ring. It is not isolated; it decomposes by itself.",
+                    cast.frame(placed(2), closed)),
+                step("四元环拆开", "The ring comes apart",
+                    "环上的 C—O 键和 C—P 键断开（红色虚线）。",
+                    "The C–O and C–P bonds of the ring break (red dashes).",
+                    cast.frame(placed(3), opening)),
+                step("亚甲基环己烷和三苯基氧化膦", "Methylenecyclohexane and triphenylphosphine oxide",
+                    "生成烯烃和三苯基氧化膦 Ph₃P=O。效果相当于酮的氧原子和连在磷上的 =CH₂ 换了位置，所以新的 C=C 正好在原来 C=O 的位置。环己酮这样只得到亚甲基环己烷一种烯烃；如果改用甲基溴化镁加成、再用 POCl₃ 脱水，得到的是大约 9 : 1 的两种烯烃的混合物。",
+                    "The products are the alkene and triphenylphosphine oxide, Ph₃P=O. In effect the oxygen atom of the ketone and the =CH₂ on phosphorus have changed places, so the new C=C is exactly where the C=O was. Cyclohexanone gives methylenecyclohexane as the only alkene this way; adding methylmagnesium bromide and then dehydrating with POCl₃ instead gives a roughly 9 : 1 mixture of two alkenes.",
+                    cast.frame(placed(4), after)),
+            ),
+            L10n(
+                "维蒂希反应：醛或酮和磷叶立德发生亲核加成，C=O 变成 C=C。以德国化学家 Georg Wittig 命名，他获得了 1979 年诺贝尔化学奖。叶立德的制法：三苯基膦和伯卤代烷（以及一部分仲卤代烷）发生 SN2 反应，得到烷基三苯基鏻盐，再用丁基锂这样的强碱拿走磷旁边碳上的氢。单取代、二取代、三取代的烯烃都能这样做出来，四取代的因为位阻做不了。",
+                "The Wittig reaction: an aldehyde or ketone and a phosphorus ylide undergo a nucleophilic addition that turns C=O into C=C. It is named after the German chemist Georg Wittig, who won the 1979 Nobel Prize in Chemistry. The ylide is made by an SN2 reaction of triphenylphosphine with a primary (or some secondary) alkyl halide, giving an alkyltriphenylphosphonium salt, and then a strong base such as butyllithium removes a hydrogen from the carbon next to phosphorus. Monosubstituted, disubstituted and trisubstituted alkenes can be made this way; tetrasubstituted alkenes cannot, because of steric hindrance.",
+            ),
+            L10n(
+                "维蒂希反应在制药工业里用得很多。比如 BASF 公司合成维生素 A，用的就是一个 15 碳的叶立德和一个 5 碳的醛之间的维蒂希反应。",
+                "Wittig reactions are used commercially to make many pharmaceutical products. BASF, for example, makes vitamin A by a Wittig reaction between a 15-carbon ylide and a 5-carbon aldehyde.",
+            ),
+            openstax("19.11", "Nucleophilic Addition of Phosphorus Ylides: The Wittig Reaction"),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig()) }
 }

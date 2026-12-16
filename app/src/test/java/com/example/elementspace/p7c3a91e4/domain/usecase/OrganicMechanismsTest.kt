@@ -18,10 +18,21 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
+
+    /** What a frame stands for: a ball marked Ph (v1.111.0) is a whole phenyl group, C6H5. */
+    private fun drawn(frame: ReactionFrame): Map<String, Int> {
+        val counts = frame.atoms.groupingBy { it.symbol }.eachCount().toMutableMap()
+        val phenyls = frame.atoms.count { it.label == "Ph" }
+        if (phenyls > 0) {
+            counts["C"] = counts.getValue("C") + 5 * phenyls
+            counts["H"] = (counts["H"] ?: 0) + 5 * phenyls
+        }
+        return counts
+    }
 
     /** A picture with a bond half made: a transition state, or the approach just before one. */
     private fun halfWay(frame: ReactionFrame) = frame.bonds.any { it.mark == BondMark.FORMING }
@@ -37,13 +48,14 @@ class OrganicMechanismsTest {
             "Mg" -> 2 - charge
             "Al" -> 3 - charge
             "B" -> 3
+            "P" -> 5
             else -> error("no valence for $symbol")
         }
 
     @Test
-    fun `thirty-one mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `thirty-two mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -400,6 +412,25 @@ class OrganicMechanismsTest {
         steps.forEachIndexed { s, step -> step.frame.atoms.forEach { a -> assertTrue("step ${s + 1} ${a.id}", a.position.x < 0.39f || a.position.y < 0f) } }
     }
 
+    /** Wittig reaction (v1.111.0): the ylide and the ketone close a four-membered ring, which splits into the alkene and Ph3P=O. */
+    @Test
+    fun `the ylide and the ketone make an oxaphosphetane, which splits into the alkene and triphenylphosphine oxide`() {
+        val steps = mechanisms.first { it.id == "mech_wittig" }.steps
+        fun order(s: Int, a: String, b: String) = steps[s].frame.bonds.firstOrNull { setOf(it.a, it.b) == setOf(a, b) }?.order ?: 0
+        assertEquals(listOf(2, 2, 0, 0), listOf(order(0, "c1", "o"), order(0, "cy", "p"), order(0, "c1", "cy"), order(0, "o", "p")))
+        listOf("c1" to "o", "o" to "p", "p" to "cy", "cy" to "c1").forEach { (a, b) -> assertEquals("$a-$b", 1, order(2, a, b)) }
+        assertEquals(listOf(0, 0), listOf(order(2, "c1", "p"), order(2, "o", "cy")))
+        assertEquals(listOf(2, 2, 0, 0), listOf(order(4, "c1", "cy"), order(4, "o", "p"), order(4, "c1", "o"), order(4, "cy", "p")))
+        val first = steps.first().frame.atoms.associateBy { it.id }
+        steps.forEach { step ->
+            val phenyls = step.frame.atoms.filter { it.label == "Ph" }
+            assertEquals(listOf("ph1", "ph2", "ph3"), phenyls.map { it.id })
+            assertTrue(phenyls.all { it.symbol == "C" })
+            // The ring of cyclohexanone does not move.
+            step.frame.atoms.filter { it.id == "c1" || it.id.startsWith("r") }.forEach { assertEquals(it.id, 0f, it.position.distanceTo(first.getValue(it.id).position), 0.0001f) }
+        }
+    }
+
     @Test
     fun `every step has the same atoms as the equation`() {
         mechanisms.forEach { r ->
@@ -407,7 +438,7 @@ class OrganicMechanismsTest {
             assertEquals(r.id, ids.size, ids.toSet().size)
             r.steps.forEach { step ->
                 assertEquals(r.id, ids, step.frame.atoms.map { it.id })
-                assertEquals(r.id, ChemicalFormula.side(r.reactants), step.frame.atoms.groupingBy { it.symbol }.eachCount())
+                assertEquals(r.id, ChemicalFormula.side(r.reactants), drawn(step.frame))
                 step.frame.bonds.forEach { b -> assertTrue("${r.id} ${b.a}-${b.b}", b.a in ids && b.b in ids && b.a != b.b) }
                 assertEquals(r.id, step.frame.bonds.size, step.frame.bonds.map { setOf(it.a, it.b) }.toSet().size)
             }
@@ -428,7 +459,9 @@ class OrganicMechanismsTest {
                     val bonds = frame.bonds.filter { it.a == a.id || it.b == a.id }.sumOf { it.order }
                     // A radical (printed with a dot) has one bond fewer than usual and no charge.
                     val radical = a.label?.endsWith("·") == true
-                    assertEquals("${r.id} step ${s + 1} ${a.id}", expected(a.symbol, charge(frame, a.id)) - if (radical) 1 else 0, bonds)
+                    // A ball marked Ph is a phenyl group: one bond, to the rest of the molecule.
+                    val usual = if (a.label == "Ph") 1 else expected(a.symbol, charge(frame, a.id))
+                    assertEquals("${r.id} step ${s + 1} ${a.id}", usual - if (radical) 1 else 0, bonds)
                     // A full charge is shown both ways: the sign on the ball and the glow round it.
                     assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) > 0, a.tint == ChargeTint.POSITIVE)
                     assertEquals("${r.id} step ${s + 1} ${a.id}", charge(frame, a.id) < 0, a.tint == ChargeTint.NEGATIVE)

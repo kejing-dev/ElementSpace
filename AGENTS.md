@@ -1090,6 +1090,25 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.111.0 (branch `next`, 2026-12-15): the Wittig reaction (32 mechanisms), QA round 27 (q27-1)
+
+Two factory patch scripts, both marked APPLIED in their header: `polish/v1.111.0-draft-wittig-patch.py` and `polish/v1.111.0-q27-patch.py`. Every sentence of the new mechanism is matched to its quote in `polish/v1.111.0-wittig-sources.md`.
+
+- **Wittig reaction** (`mech_wittig`, 5 steps, condition NOTE "in THF", shown on steps 2–4): cyclohexanone + Ph₃P=CH₂ → methylenecyclohexane + Ph₃P=O, the example of McMurry (OpenStax 2023) §19.11.
+  - The steps: the ylide (drawn in its C=P form) comes up under the carbonyl, a one-step [2+2] closes the oxaphosphetane, the C–O and C–P bonds break, and the products are the alkene and Ph₃P=O. The betaine pathway is named in the text but not drawn.
+  - Cyclohexanone is PubChem's MMFF94 conformer (CID 7967) and does not move.
+  - Each phenyl is one C ball printed "Ph". `Cast` has a new optional `names` map for that; `FrameAtom.label` already existed.
+  - The cards say only what §19.11 says: the Nobel Prize, phosphonium salt + BuLi, tetrasubstituted alkenes impossible, the 9 : 1 Grignard comparison, BASF vitamin A.
+- **Tests**:
+  - Mechanism list and count go from 31 to 32.
+  - P has 5 bonds.
+  - A ball labelled Ph has 1 bond and counts as C₆H₅ against the equation (`drawn()`).
+  - New test for the four-membered ring.
+  - `ConditionsAndLabelsTest` maps mech_wittig to NOTE.
+  - 254 tests in all.
+- **q27-1**: the §19.2 source line (`mol_series_en_source`) put the cited sentence before the book, so it showed two colons. The book now comes first and the sentence goes after it, in both languages.
+- **README**: mechanisms 31 → 32, Wittig reaction added to the list.
+
 ## v1.110.0 (branch `next`, 2026-12-15): QA round 26 (q26-1, q26-2)
 
 QA round 26 passed v1.109.0; q26-1 and q26-2 did not block. Only those two are in this version (factory `polish/v1.110.0-q26-patch.py`, header now says APPLIED). No new content; README unchanged.
