@@ -3035,11 +3035,18 @@ object OrganicMechanisms {
             return listOf(1f, -1f).map { s -> carbon + (away * 0.577f + normal * (0.816f * s)) * C_H }
         }
         fun phenyls(at: List<Vec3>) = mapOf("ph1" to at[0], "ph2" to at[1], "ph3" to at[2])
+        /** [v] turned [degrees] round [axis] (Rodrigues). */
+        fun turned(v: Vec3, axis: Vec3, degrees: Float): Vec3 {
+            val a = MoleculeBuilder.norm(axis)
+            val t = rad(degrees)
+            return v * cos(t) + MoleculeBuilder.cross(a, v) * sin(t) + a * (MoleculeBuilder.dot(a, v) * (1f - cos(t)))
+        }
         fun ylide(below: Float): Map<String, Vec3> {
-            val cy = c1 - up * below - side * 1.0f
-            val axis = MoleculeBuilder.norm(X + view * 0.6f)
+            // QA #29 (q29-2): turned so that no ylide H sits behind the gold dashes or on a ring H at step 2.
+            val cy = c1 - up * below - side * 1.0f + X * 0.3f
+            val axis = MoleculeBuilder.norm(X + view * 0.9f)
             val p = cy + axis * 1.66f
-            val h = flatPair(cy, p, side)
+            val h = flatPair(cy, p, turned(side, axis, -30f))
             return mapOf("cy" to cy, "p" to p, "hy1" to h[0], "hy2" to h[1]) + phenyls(cone(p, axis, 1.82f, up * -1f, 60f))
         }
         val ketone = ring + mapOf("c1" to c1, "o" to X * 1.22f)

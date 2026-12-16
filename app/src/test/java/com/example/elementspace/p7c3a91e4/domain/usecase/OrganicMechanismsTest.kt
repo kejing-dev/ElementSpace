@@ -441,6 +441,13 @@ class OrganicMechanismsTest {
             }
             hydrogens.forEach { a -> hydrogens.filter { it.id > a.id }.forEach { b -> assertTrue("step ${s + 1} ${a.id}/${b.id}", screen(a, b) > 0.8f) } }
         }
+        // QA #29 (q29-2): at steps 1–2 the ylide's H are well clear of the ring's H.
+        (0..1).forEach { s ->
+            val atoms = steps[s].frame.atoms
+            atoms.filter { it.id == "hy1" || it.id == "hy2" }.forEach { y ->
+                atoms.filter { it.symbol == "H" && !it.id.startsWith("hy") }.forEach { h -> assertTrue("step ${s + 1} ${y.id}/${h.id}", screen(y, h) > 1.2f) }
+            }
+        }
         val right = steps.map { step -> step.frame.atoms.maxOf { it.position.x } }
         assertTrue(right.toString(), right.last() <= right.first())
     }

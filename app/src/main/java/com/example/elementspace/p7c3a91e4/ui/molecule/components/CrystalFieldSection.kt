@@ -45,7 +45,7 @@ private const val SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 @Composable
 fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
     val levels = SplitLevels.levels(field)
-    val labelWidth = if (field.shape == FieldShape.SQUARE_PLANAR) 112.dp else 64.dp
+    val labelWidth = if (field.shape == FieldShape.SQUARE_PLANAR) 150.dp else 64.dp
     CardSection(str(R.string.mol_field)) {
         val intro =
             when (field.shape) {
@@ -92,23 +92,29 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
         CardSource(str(R.string.rx_source, field.source.get(language)))
         CardSource(str(R.string.rx_source, str(R.string.mol_series_en_source)))
     }
-    CardSection(str(R.string.mol_colour)) {
-        CardBody(str(R.string.mol_colour_intro))
-        field.colour?.let { CardBody(it.get(language)) }
-        CardBody(str(R.string.mol_colour_example))
-        CardSource(str(R.string.rx_source, field.source.get(language)))
+    // QA #29 (q29-1): this section speaks of Δoct and t2g → eg, so it belongs to octahedral cards only.
+    if (field.shape == FieldShape.OCTAHEDRAL) {
+        CardSection(str(R.string.mol_colour)) {
+            CardBody(str(R.string.mol_colour_intro))
+            field.colour?.let { CardBody(it.get(language)) }
+            CardBody(str(R.string.mol_colour_example))
+            CardSource(str(R.string.rx_source, field.source.get(language)))
+        }
     }
 }
 
 @Composable
 private fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp) {
+    // QA #29 (q29-3): the square planar labels carry x²−y² and z² in the subscript, so they are drawn larger.
+    val wide = level.name == "d"
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             buildAnnotatedString {
                 append(level.name)
-                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = 0.7.em)) { append(level.sub) }
+                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = if (wide) 0.85.em else 0.7.em)) { append(level.sub) }
             },
-            style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(labelWidth),
+            style = if (wide) PicoTheme.typography.titleLarge else PicoTheme.typography.titleMedium,
+            color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(labelWidth),
         )
         (level.electrons ?: List(level.boxes) { 0 }).forEach { n ->
             Box(Modifier.size(width = 80.dp, height = 56.dp).clip(RoundedCornerShape(12.dp)).background(PicoTheme.colorScheme.fillTertiary), contentAlignment = Alignment.Center) {

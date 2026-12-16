@@ -1090,6 +1090,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.113.0 (branch `next`, 2026-12-16): QA round 29 (q29-1, q29-2, q29-3)
+
+QA round 29 passed v1.112.0; its three findings did not block. Only those three are in this version (factory `polish/v1.113.0-q29-patch.py`, header now says APPLIED). No new content; README unchanged.
+
+- **q29-1**: the "Colour" section of a crystal-field card speaks of Δoct and the t₂g → eg example of [Ti(H₂O)₆]³⁺, and its source line reused the field's own source. It is now shown on octahedral cards only, so the [CoCl₄]²⁻ and [PtCl₄]²⁻ cards no longer carry it, nor the mis-credited source line.
+- **q29-2**: Wittig step 2: an ylide H sat behind the gold C…C dashes and touched a ring H. The ylide's C=P axis turns further towards the viewer, the ylide moves 0.3 Å right, and its CH₂ plane turns −30° round C=P (local `turned()`); on screen the ylide H are now 1.41 Å from any ring H (was 1.02). Search: factory `polish/v1.113.0-wittig-geometry-q29.py.txt`.
+- **q29-3**: the square planar level labels (d with x²−y², xy, z², xz, yz) are titleLarge with the subscript at 0.85 em instead of titleMedium at 0.7 em; label column 150 dp. Octahedral and tetrahedral labels unchanged.
+- **Tests**: `OrganicMechanismsTest` (Wittig) checks that at steps 1–2 each ylide H is more than 1.2 Å from every ring H on screen. 254 tests in all.
+
 ## v1.112.0 (branch `next`, 2026-12-15): tetrahedral and square planar d-orbital splitting, QA round 28 (q28-1, q28-2, q28-3)
 
 Two factory patch scripts, both marked APPLIED in their header, applied in this order: `polish/v1.112.0-draft-splitting-patch.py` and `polish/v1.112.0-draft-q28-patch.py`. Every sentence of the new cards is matched to its quote in `polish/v1.112.0-splitting-sources.md`; the sentences that are worked out rather than quoted are marked there.
