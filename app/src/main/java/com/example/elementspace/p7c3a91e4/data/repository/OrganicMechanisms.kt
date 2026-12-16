@@ -3132,5 +3132,119 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig()) }
+    // ---- Acid chloride and ammonia: CH3COCl + 2NH3 → CH3CONH2 + NH4Cl (v1.114.0) ----------
+
+    private fun aminolysis(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "o" to "O", "cl" to "Cl", "c2" to "C", "m1" to "H", "m2" to "H", "m3" to "H",
+                "n" to "N", "hn1" to "H", "hn2" to "H", "hn3" to "H", "nb" to "N", "hb1" to "H", "hb2" to "H", "hb3" to "H",
+                tilt = VIEW_TILT, flip = true,
+            )
+        val c1 = Vec3.ZERO
+        val acyl = listOf("m1", "m2", "m3")
+        val nh = listOf("hn1", "hn2", "hn3")
+        val hb = listOf("hb1", "hb2", "hb3")
+
+        /** Three H on [centre], [length] from it, pointing away from [parent]. */
+        fun threeH(ids: List<String>, centre: Vec3, parent: Vec3, length: Float, phase: Float): Map<String, Vec3> =
+            tripod(centre - parent, phase).mapIndexed { i, d -> ids[i] to centre + d * length }.toMap()
+        fun methylAt(carbon: Vec3, phase: Float) = mapOf("c2" to carbon) + threeH(acyl, carbon, c1, C_H, phase)
+
+        // The acid chloride lies flat in the xz plane, turned 40° in it so that on screen the ammonia's path down to the
+        // carbonyl carbon is clear of the methyl group.
+        fun flat(degrees: Float, length: Float) = Vec3(cos(rad(degrees)), 0f, sin(rad(degrees))) * length
+        val chloride = mapOf("c1" to c1, "o" to flat(40f, 1.19f), "cl" to flat(280f, 1.79f)) + methylAt(flat(160f, 1.51f), 50f)
+        fun ammonia(n: Vec3) = mapOf("n" to n) + threeH(nh, n, c1, 1.02f, 15f)
+        // The second ammonia waits up on the left until the last step.
+        val waiting = Vec3(-3.56f, 2.54f, 1.78f)
+        val second = mapOf("nb" to waiting) + threeH(hb, waiting, waiting + Vec3(-0.07f, -0.86f, 0.52f), 1.02f, 30f)
+        val approach = Vec3(-0.57f, 2.1f, 0.69f)
+        val start = chloride + ammonia(Vec3(-0.49f, 3.1f, 0.69f)) + second
+        val near = chloride + ammonia(approach) + second
+
+        // Tetrahedral carbon: N along the line it came in on; O, the methyl group and Cl each bend away from it.
+        val inward = MoleculeBuilder.norm(approach)
+        fun bentAway(d: Vec3): Vec3 {
+            val a = inward * -1f
+            return MoleculeBuilder.norm(a * AXIAL + MoleculeBuilder.norm(d - a * MoleculeBuilder.dot(d, a)) * RADIAL)
+        }
+        val oT = bentAway(chloride.getValue("o"))
+        val clT = bentAway(chloride.getValue("cl"))
+        val nT = inward * 1.50f
+        val tetra = mapOf("c1" to c1, "o" to oT * 1.38f, "cl" to clT * 1.80f, "n" to nT) + methylAt(bentAway(chloride.getValue("c2")) * 1.54f, 45f) +
+            threeH(nh, nT, c1, 1.03f, 40f) + second
+
+        // O, N and the methyl group flatten into the plane at right angles to the old C–Cl bond, turned a little towards
+        // the viewer so that the three H on N⁺ all show. Cl⁻ leaves along that bond but drops back to the depth of the
+        // condition tag below it, which it would otherwise cover.
+        val view = Vec3(0f, sin(rad(VIEW_TILT)), -cos(rad(VIEW_TILT)))
+        val gone = MoleculeBuilder.norm(clT - view * 0.8f)
+        val normal = MoleculeBuilder.norm(clT + view * -0.16f)
+        val oF = MoleculeBuilder.norm(oT - normal * MoleculeBuilder.dot(oT, normal))
+        val w = MoleculeBuilder.norm(MoleculeBuilder.cross(normal, oF))
+        val sides = listOf(1f, -1f).map { s -> oF * cos(rad(120f)) + w * (s * sin(rad(120f))) }
+        val nF = sides.maxBy { MoleculeBuilder.dot(it, inward) }
+        val flatMethyl = methylAt(sides.minBy { MoleculeBuilder.dot(it, inward) } * 1.52f, 65f)
+        val nPlus = nF * 1.49f
+        val lost = mapOf("c1" to c1, "o" to oF * 1.23f, "cl" to gone * 3.3f, "n" to nPlus) + flatMethyl + threeH(nh, nPlus, c1, 1.03f, 25f) + second
+
+        // Acetamide: N is flat with its two H in the amide plane; the H⁺ it gave up is on the second nitrogen, now NH₄⁺.
+        val nA = nF * 1.35f
+        val back = nF * -1f
+        val side = MoleculeBuilder.norm(MoleculeBuilder.cross(normal, back))
+        val taken = MoleculeBuilder.norm(normal * -1f + Vec3(-0.21f, 0.23f, -0.03f))
+        val nb = nA + taken * 2.9f
+        val hn1 = nA + taken * (2.9f - 1.03f)
+        val done =
+            mapOf(
+                "c1" to c1, "o" to oF * 1.23f, "cl" to gone * 3.4f, "n" to nA, "nb" to nb, "hn1" to hn1,
+                "hn2" to nA + (back * cos(rad(120f)) + side * sin(rad(120f))) * 1.01f, "hn3" to nA + (back * cos(rad(120f)) - side * sin(rad(120f))) * 1.01f,
+            ) + flatMethyl + threeH(hb, nb, hn1, 1.03f, 30f)
+
+        val base =
+            listOf(
+                bond("c1", "c2"), bond("c2", "m1"), bond("c2", "m2"), bond("c2", "m3"), bond("n", "hn2"), bond("n", "hn3"),
+                bond("nb", "hb1"), bond("nb", "hb2"), bond("nb", "hb3"),
+            )
+        return reaction(
+            "mech_aminolysis",
+            listOf(Term(1, "C2H3ClO", "CH3COCl"), Term(2, "NH3", "NH3")), listOf(Term(1, "C2H5NO", "CH3CONH2"), Term(1, "NH4Cl", "NH4Cl")),
+            L10n("氨用两倍量", "two equivalents of ammonia"), ConditionKind.NOTE, listOf(ReactionType.SUBSTITUTION),
+            listOf(
+                step("乙酰氯和氨", "Acetyl chloride and ammonia",
+                    "酰氯是羧酸衍生物里最活泼的一类：氯的电负性大，把羰基碳上的电子拉过去，羰基碳带一点正电。氨的氮上有一对孤电子对，是亲核试剂。",
+                    "Acid chlorides are among the most reactive carboxylic acid derivatives: the electronegative chlorine draws electrons away from the carbonyl carbon, which is left slightly positive. Ammonia has a lone pair on nitrogen and is a nucleophile.",
+                    cast.frame(start, base + bond("c1", "o", order = 2) + bond("c1", "cl") + bond("n", "hn1"), partial = mapOf("c1" to 1, "o" to -1))),
+                step("氨从平面上方进攻羰基碳", "Ammonia attacks the carbonyl carbon from above the plane",
+                    "氮用孤电子对接近羰基碳（金色虚线），C=O 的一对电子同时退到氧上（红色虚线）。这一步加成通常是整个反应里最慢的一步。",
+                    "Nitrogen brings its lone pair towards the carbonyl carbon (gold dashes) while one pair of the C=O electrons moves back onto oxygen (red dashes). This addition is usually the slowest step of the reaction.",
+                    cast.frame(near, base + bond("c1", "o", order = 2, mark = BondMark.BREAK_ONE) + bond("c1", "cl") + bond("n", "hn1") + bond("n", "c1", mark = BondMark.FORMING), partial = mapOf("c1" to 1, "o" to -1))),
+                step("四面体中间体", "The tetrahedral intermediate",
+                    "新的 C—N 键形成。原来平面的羰基碳现在连着四个基团：CH₃、O⁻、Cl 和 NH₃⁺，成了四面体。氧带负电，氮带正电，整个中间体是电中性的。",
+                    "The new C–N bond is made. The carbon that was flat now holds four groups, CH₃, O⁻, Cl and NH₃⁺, and is tetrahedral. Oxygen is negative and nitrogen positive; the intermediate as a whole is neutral.",
+                    cast.frame(tetra, base + bond("c1", "o") + bond("c1", "cl") + bond("n", "hn1") + bond("n", "c1", mark = BondMark.NEW), charges = mapOf("o" to -1, "n" to 1))),
+                step("C=O 重新形成，Cl⁻ 离开", "C=O forms again and chloride leaves",
+                    "氧上的一对电子回来重新形成 C=O，碳就得放开一个基团：C—Cl 键断开，氯带着这对电子成为 Cl⁻ 离开。氯被 NH₃ 取代了：先加成、再消去，这就是羰基上的亲核取代。",
+                    "A pair of electrons on oxygen comes back to re-form C=O, so the carbon must let one group go: the C–Cl bond breaks and chlorine leaves with that pair as Cl⁻. Chlorine has been replaced by NH₃: addition, then elimination, which is nucleophilic acyl substitution.",
+                    cast.frame(lost, base + bond("c1", "o", order = 2) + bond("n", "hn1") + bond("n", "c1", mark = BondMark.NEW), charges = mapOf("n" to 1, "cl" to -1))),
+                step("第二个氨拿走 H⁺", "A second ammonia takes H⁺",
+                    "氮上多一个 H，带正电。第二个 NH₃ 把这个 H⁺ 拿走，得到乙酰胺和 NH₄⁺；NH₄⁺ 和 Cl⁻ 就是副产物氯化铵。所以氨要用两倍量：一份和酰氯反应，一份接住生成的 HCl。",
+                    "Nitrogen has one H too many and is positive. A second NH₃ takes that H⁺, giving acetamide and NH₄⁺; NH₄⁺ and Cl⁻ are the by-product ammonium chloride. That is why two equivalents of ammonia are used: one reacts with the acid chloride, the other takes up the HCl formed.",
+                    cast.frame(done, base + bond("c1", "o", order = 2) + bond("n", "c1", mark = BondMark.NEW) + bond("nb", "hn1", mark = BondMark.NEW), charges = mapOf("nb" to 1, "cl" to -1))),
+            ),
+            L10n(
+                "酰氯和氨或胺反应很快，生成酰胺。反应会生成 HCl，所以胺要用两倍量：一份和酰氯反应，一份和 HCl 生成铵盐；也常用一份胺加一份便宜的碱（比如 NaOH）。一取代、二取代的胺都可以，三取代的胺（R₃N）不行。这是羰基上的亲核取代：亲核试剂先加到 C=O 上，得到四面体中间体，再赶走原来连在羰基碳上的一个基团。教材里的例子是 2-甲基丙酰氯和两份氨生成 2-甲基丙酰胺和氯化铵；这里画的是结构最简单的乙酰氯。",
+                "Acid chlorides react rapidly with ammonia and amines to give amides. HCl is formed, so two equivalents of the amine are used: one reacts with the acid chloride and one with the HCl, giving an ammonium chloride salt; often one equivalent of the amine is used with one of an inexpensive base such as NaOH instead. Monosubstituted and disubstituted amines can be used, but not trisubstituted amines (R₃N). This is nucleophilic acyl substitution: the nucleophile adds to C=O to give a tetrahedral intermediate, which then expels one of the groups first bonded to the carbonyl carbon. The textbook's example is 2-methylpropanoyl chloride with two equivalents of ammonia, giving 2-methylpropanamide and ammonium chloride; the simplest acid chloride, acetyl chloride, is drawn here.",
+            ),
+            L10n(
+                "工业上用这个反应制药。比如镇静药三甲氧啉（trimetozine），就是用 3,4,5-三甲氧基苯甲酰氯和吗啉在一份 NaOH 存在下反应制得的。",
+                "Industry makes medicines this way. The sedative trimetozine, for example, is made from 3,4,5-trimethoxybenzoyl chloride and the amine morpholine in the presence of one equivalent of NaOH.",
+            ),
+            both(openstax("21.4", "Chemistry of Acid Halides"), openstax("21.2", "Nucleophilic Acyl Substitution Reactions")),
+            conditionSteps = setOf(1, 2, 3),
+        )
+    }
+
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig(), aminolysis()) }
 }

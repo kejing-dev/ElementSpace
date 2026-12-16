@@ -1090,6 +1090,18 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.114.0 (branch `next`, 2026-12-16): acid chloride aminolysis
+
+QA round 30 passed v1.113.0; its one finding, q30-1 (a Wittig ylide H half behind its own carbon), is left as it is: no pose found shows that H without putting another H back under the gold dashes (q29-2) or stretching the forming C…C bond past 2.9 Å (factory `polish/v1.114.0-q30-notes.md`).
+
+- **`mech_aminolysis`, 32 → 33 mechanisms** (McMurry, OpenStax 2023, §21.4 "Chemistry of Acid Halides" and §21.2 "Nucleophilic Acyl Substitution Reactions", read online; statement ↔ quote table in factory `polish/v1.114.0-aminolysis-sources.md`): CH₃COCl + 2NH₃ → CH₃CONH₂ + NH₄Cl, 5 steps (acid chloride and ammonia; N attacks from above the plane; tetrahedral intermediate with O⁻ and N⁺; C=O re-forms and Cl⁻ leaves; a second NH₃ takes H⁺ and ends as NH₄⁺). Condition NOTE "two equivalents of ammonia", shown on steps 2–4. Reaction type SUBSTITUTION.
+  - The book's examples are 2-methylpropanoyl, propanoyl and benzoyl chloride; acetyl chloride is drawn because an isopropyl group hid its own atoms on screen. The Properties text says so.
+  - The book describes no observation, so the "What you see" text gives the industrial use it does name (the sedative trimetozine from 3,4,5-trimethoxybenzoyl chloride and morpholine with one equivalent of NaOH).
+  - The book draws the mechanism only for hydrolysis ("Water attacks, chloride leaves, deprotonation by base"); aminolysis is left as problem 21-11. The steps follow that order.
+  - Layout (factory `polish/v1.114.0-aminolysis-geometry.py.txt`): the tetrahedral carbon is built from the flat one (N along its line of approach, the other three bent away), and after Cl⁻ leaves the rest flattens at right angles to the old C–Cl bond, so no group turns more than 39° about C between steps. Cl⁻ drops back to the depth of the condition tag below it, which it covered otherwise.
+- **Tests**: `OrganicMechanismsTest` (33 mechanisms; a new test for this one: bonds and charges per step, the second NH₃ untouched until step 5, and on screen no two atoms that are not bonded and share no neighbour closer than 0.85 Å); `ConditionsAndLabelsTest` maps it to NOTE. 255 tests in all.
+- README: mechanism count 32 → 33, list adds the acid chloride with ammonia.
+
 ## v1.113.0 (branch `next`, 2026-12-16): QA round 29 (q29-1, q29-2, q29-3)
 
 QA round 29 passed v1.112.0; its three findings did not block. Only those three are in this version (factory `polish/v1.113.0-q29-patch.py`, header now says APPLIED). No new content; README unchanged.

@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -53,9 +53,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `thirty-two mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `thirty-three mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -450,6 +450,38 @@ class OrganicMechanismsTest {
         }
         val right = steps.map { step -> step.frame.atoms.maxOf { it.position.x } }
         assertTrue(right.toString(), right.last() <= right.first())
+    }
+
+    /** Aminolysis of an acid chloride (v1.114.0): NH3 adds, Cl⁻ leaves, a second NH3 takes the H⁺ and ends as NH4⁺. */
+    @Test
+    fun `ammonia adds to acetyl chloride, chloride leaves and a second ammonia takes the proton`() {
+        val steps = mechanisms.first { it.id == "mech_aminolysis" }.steps
+        fun label(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }.label
+        fun joined(s: Int, a: String, b: String) = steps[s].frame.bonds.any { setOf(it.a, it.b) == setOf(a, b) }
+        fun bondsOf(s: Int, id: String) = steps[s].frame.bonds.count { it.a == id || it.b == id }
+        assertEquals(5, steps.size)
+        assertTrue(joined(0, "c1", "cl") && !joined(0, "c1", "n"))
+        assertEquals("O⁻", label(2, "o"))
+        assertEquals("N⁺", label(2, "n"))
+        assertEquals(4, bondsOf(2, "c1"))
+        assertTrue(!joined(3, "c1", "cl") && joined(3, "n", "hn1"))
+        assertEquals("Cl⁻", label(3, "cl"))
+        assertTrue(joined(4, "nb", "hn1") && !joined(4, "n", "hn1") && bondsOf(4, "n") == 3)
+        assertEquals("N⁺", label(4, "nb"))
+        assertEquals(null, label(4, "n"))
+        (0..3).forEach { s -> assertEquals(3, bondsOf(s, "nb")) }
+        // On screen (x, y), atoms that are not bonded and do not share a neighbour keep 0.85 Å apart.
+        steps.forEachIndexed { s, step ->
+            val atoms = step.frame.atoms
+            val pairs = step.frame.bonds.map { setOf(it.a, it.b) }.toSet()
+            fun neighbours(id: String) = step.frame.bonds.filter { it.a == id || it.b == id }.map { if (it.a == id) it.b else it.a }.toSet()
+            for (i in atoms.indices) for (j in i + 1 until atoms.size) {
+                val a = atoms[i]; val b = atoms[j]
+                if (setOf(a.id, b.id) in pairs || (neighbours(a.id) intersect neighbours(b.id)).isNotEmpty()) continue
+                val d = kotlin.math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) / OrganicReactions.SCALE
+                assertTrue("step ${s + 1} ${a.id}/${b.id} ${"%.2f".format(d)}", d > 0.85f)
+            }
+        }
     }
 
     @Test
