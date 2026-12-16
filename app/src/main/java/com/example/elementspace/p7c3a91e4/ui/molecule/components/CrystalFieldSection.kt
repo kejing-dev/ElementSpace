@@ -104,7 +104,7 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
 }
 
 @Composable
-private fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp) {
+internal fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp) {
     // QA #29 (q29-3): the square planar labels carry x²−y² and z² in the subscript, so they are drawn larger.
     val wide = level.name == "d"
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

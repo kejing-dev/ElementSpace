@@ -146,6 +146,7 @@ object OrganicMechanisms {
     private fun reaction(
         id: String, reactants: List<Term>, products: List<Term>, condition: L10n?, visual: ConditionKind?, types: List<ReactionType>,
         steps: List<ReactionStep>, property: L10n, phenomenon: L10n, source: L10n, conditionSteps: Set<Int> = setOf(1, 2),
+        uses: Boolean = false,
     ) = Reaction(
         id = id, reactants = reactants, products = products, condition = condition,
         visuals = if (condition != null && visual != null) listOf(ConditionVisual(visual, condition)) else emptyList(),
@@ -154,6 +155,7 @@ object OrganicMechanisms {
         stages = emptySet(),
         redox = emptyList(), loseLabel = NONE, gainLabel = NONE, steps = steps,
         property = property, phenomenon = phenomenon, source = source, kind = ReactionKind.BONDS, conditionSteps = conditionSteps,
+        phenomenonIsUse = uses,
     )
 
     // ---- SN2: CH3Br + OH⁻ → CH3OH + Br⁻ ---------------------------------------------------------
@@ -3129,6 +3131,7 @@ object OrganicMechanisms {
             ),
             openstax("19.11", "Nucleophilic Addition of Phosphorus Ylides: The Wittig Reaction"),
             conditionSteps = setOf(1, 2, 3),
+            uses = true,
         )
     }
 
@@ -3243,6 +3246,7 @@ object OrganicMechanisms {
             ),
             both(openstax("21.4", "Chemistry of Acid Halides"), openstax("21.2", "Nucleophilic Acyl Substitution Reactions")),
             conditionSteps = setOf(1, 2, 3),
+            uses = true,
         )
     }
 

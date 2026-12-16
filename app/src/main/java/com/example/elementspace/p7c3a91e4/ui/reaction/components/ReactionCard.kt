@@ -190,7 +190,7 @@ private fun ColumnScope.ThisStep(state: ReactionUiState, reaction: Reaction, ele
 
 @Composable
 private fun ColumnScope.About(reaction: Reaction, elements: Map<String, Element>, colors: Map<String, Color>, language: AppLanguage) {
-    CardSection(str(R.string.rx_phenomenon)) { CardBody(reaction.phenomenon.get(language)) }
+    CardSection(str(if (reaction.phenomenonIsUse) R.string.rx_uses else R.string.rx_phenomenon)) { CardBody(reaction.phenomenon.get(language)) }
     CardSection(str(R.string.rx_property)) { CardBody(reaction.property.get(language)) }
     if (reaction.visuals.isNotEmpty()) {
         CardSection(str(R.string.rx_condition)) {

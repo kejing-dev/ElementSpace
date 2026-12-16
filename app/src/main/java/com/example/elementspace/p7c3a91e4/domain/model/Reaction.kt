@@ -178,6 +178,8 @@ data class Reaction(
     val schematic: Boolean = false,
     /** A generated electron view (v1.16.0): drawn from oxidation states and outer shells, not hand-made. */
     val sketch: Boolean = false,
+    /** QA #31 (q31-1): [phenomenon] tells what the reaction is used for, not what one sees; headed "Uses". */
+    val phenomenonIsUse: Boolean = false,
 ) {
     fun conditionsAt(step: Int): List<ConditionVisual> = if (step in conditionSteps) visuals else emptyList()
 }

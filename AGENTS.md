@@ -1090,6 +1090,21 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.115.0 (branch `next`, 2026-12-16): molecular orbital diagrams; QA round 31 (q31-1)
+
+QA round 31 passed v1.114.0.
+
+- **Molecular orbitals on the H₂, N₂, O₂ and F₂ cards** (OpenStax Chemistry 2e, §8.4 "Molecular Orbital Theory", read online; statement ↔ quote table in factory `polish/v1.115.0-mo-sources.md`). The Properties page gets a section "Molecular orbitals": the levels highest first, each a row of boxes with its electrons, drawn with the crystal field's `OrbitalRow` (now `internal`); then bond order, unpaired electrons, and paramagnetic or diamagnetic.
+  - `domain/usecase/MolecularOrbitals.kt`: the diagrams and their filling (lowest level first; two orbitals of equal energy take one electron each before pairing), bond order = (bonding − antibonding) / 2, unpaired count. H₂ shows σ1s and σ*1s; N₂, O₂, F₂ show valence orbitals only, as the book does. N₂ has s-p mixing, so π2p lies below σ2p (Figure 8.37); O₂ and F₂ have σ2p below π2p.
+  - O₂'s two unpaired π* electrons explain the existing line on its card that liquid oxygen is drawn to a magnet.
+  - The book calls N₂ diamagnetic and O₂ paramagnetic. It does not call H₂ or F₂ diamagnetic: their labels are derived from its definition ("all of the electrons are paired").
+  - `ui/molecule/components/MolecularOrbitalSection.kt`; `MoleculeCard` shows it for the four ids in `MolecularOrbitals.DIAGRAMS`.
+- **q31-1**: where the "What and why" page gives what a reaction is used for rather than what one sees, its first heading reads "Uses / 用途" instead of "What you see / 现象". New field `Reaction.phenomenonIsUse`, set (via `reaction(..., uses = true)`) for the Wittig reaction and acid chloride aminolysis only.
+- q31-2 (in side views a few H half behind their neighbours) is left as it is.
+- Correction to the v1.114.0 entry below: problem 21-11 is not aminolysis (see there).
+- **Tests**: `MolecularOrbitalsTest` (bond orders 1, 3, 2, 1; configurations as Table 8.3; only O₂ unpaired, two in π*; every diagram is a library molecule), `ReactionUsesTest` (exactly the two "Uses" reactions). 260 tests in all.
+- README: the molecules paragraph mentions the orbital diagrams.
+
 ## v1.114.0 (branch `next`, 2026-12-16): acid chloride aminolysis
 
 QA round 30 passed v1.113.0; its one finding, q30-1 (a Wittig ylide H half behind its own carbon), is left as it is: no pose found shows that H without putting another H back under the gold dashes (q29-2) or stretching the forming C…C bond past 2.9 Å (factory `polish/v1.114.0-q30-notes.md`).
@@ -1097,7 +1112,7 @@ QA round 30 passed v1.113.0; its one finding, q30-1 (a Wittig ylide H half behin
 - **`mech_aminolysis`, 32 → 33 mechanisms** (McMurry, OpenStax 2023, §21.4 "Chemistry of Acid Halides" and §21.2 "Nucleophilic Acyl Substitution Reactions", read online; statement ↔ quote table in factory `polish/v1.114.0-aminolysis-sources.md`): CH₃COCl + 2NH₃ → CH₃CONH₂ + NH₄Cl, 5 steps (acid chloride and ammonia; N attacks from above the plane; tetrahedral intermediate with O⁻ and N⁺; C=O re-forms and Cl⁻ leaves; a second NH₃ takes H⁺ and ends as NH₄⁺). Condition NOTE "two equivalents of ammonia", shown on steps 2–4. Reaction type SUBSTITUTION.
   - The book's examples are 2-methylpropanoyl, propanoyl and benzoyl chloride; acetyl chloride is drawn because an isopropyl group hid its own atoms on screen. The Properties text says so.
   - The book describes no observation, so the "What you see" text gives the industrial use it does name (the sedative trimetozine from 3,4,5-trimethoxybenzoyl chloride and morpholine with one equivalent of NaOH).
-  - The book draws the mechanism only for hydrolysis ("Water attacks, chloride leaves, deprotonation by base"); aminolysis is left as problem 21-11. The steps follow that order.
+  - The book draws the mechanism only for hydrolysis ("Water attacks, chloride leaves, deprotonation by base") and does not draw aminolysis separately. The steps follow that order. (Corrected in v1.115.0: this line used to say aminolysis is left as problem 21-11; QA round 31 found that problem 21-11 is about trimethoxybenzoyl chloride and morpholine.)
   - Layout (factory `polish/v1.114.0-aminolysis-geometry.py.txt`): the tetrahedral carbon is built from the flat one (N along its line of approach, the other three bent away), and after Cl⁻ leaves the rest flattens at right angles to the old C–Cl bond, so no group turns more than 39° about C between steps. Cl⁻ drops back to the depth of the condition tag below it, which it covered otherwise.
 - **Tests**: `OrganicMechanismsTest` (33 mechanisms; a new test for this one: bonds and charges per step, the second NH₃ untouched until step 5, and on screen no two atoms that are not bonded and share no neighbour closer than 0.85 Å); `ConditionsAndLabelsTest` maps it to NOTE. 255 tests in all.
 - README: mechanism count 32 → 33, list adds the acid chloride with ammonia.

@@ -127,6 +127,7 @@
     <string name="rx_electrons">Electrons</string>
     <string name="rx_property">Properties</string>
     <string name="rx_phenomenon">What you see</string>
+    <string name="rx_uses">Uses</string>
     <string name="rx_source">Source: %1$s</string>
     <string name="rx_legend">In the picture</string>
     <string name="rx_empty">Pick a reaction under Common reactions on an atom\'s info card.</string>
@@ -166,6 +167,13 @@
     <string name="mol_series">Spectrochemical series (weak field → strong field)</string>
     <string name="mol_series_note">From left to right the ligands split the d orbitals more and more: those on the left are weak-field ligands, those on the right strong-field ligands. The underlined ligand is the one in this complex; en is ethylenediamine.</string>
     <string name="mol_series_en_source">OpenStax, Chemistry 2e, §19.2 (Coordination Chemistry of Transition Metals), for “en is ethylenediamine”</string>
+    <string name="mol_mo">Molecular orbitals</string>
+    <string name="mol_mo_intro">The atomic orbitals of the two atoms combine into molecular orbitals: bonding orbitals, lower in energy than the atomic orbitals, and antibonding orbitals (marked *), higher. Electrons fill the lowest first; two orbitals of equal energy take one electron each before either takes a pair. Bond order = (bonding electrons − antibonding electrons) ÷ 2. A bond order of 0 means no bond.</string>
+    <string name="mol_mo_valence">Valence electrons only; the 1s core electrons are left out, as is usual.</string>
+    <string name="mol_bond_order">bond order %1$s</string>
+    <string name="mol_paramagnetic">paramagnetic (drawn into a magnetic field)</string>
+    <string name="mol_diamagnetic">diamagnetic (all electrons paired)</string>
+    <string name="mol_mo_source">OpenStax, Chemistry 2e, §8.4 (Molecular Orbital Theory)</string>
     <string name="mol_colour">Colour</string>
     <string name="mol_colour_intro">The energy gap between the d orbitals of a complex often falls in the visible range, so the complex absorbs some visible light. When a colour is missing from white light, the eye sees its complement, the colour across from it on the colour wheel: absorb red and you see green; absorb violet and you see lemon yellow. In general, complexes with strong-field ligands (a large Δoct) are yellow, orange or red because they absorb higher-energy violet or blue light; complexes with weak-field ligands are often blue-green, blue or indigo because they absorb lower-energy yellow, orange or red light.</string>
     <string name="mol_colour_example">A worked example in the textbook: [Ti(H₂O)₆]³⁺ has a single d electron. Exciting it from t₂g to eg takes light from 450 to 600 nm (blue to orange); the absorbance is greatest at 499 nm, which corresponds to Δoct (3.99×10⁻¹⁹ J per ion). Indigo, violet and red light pass through, so the solution looks purple.</string>
