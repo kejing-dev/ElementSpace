@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.114.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.114.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.115.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -49,6 +49,8 @@ Current release: **v1.114.0** ([release notes](https://github.com/kejing-dev/Ele
 | Wittig reaction, step 3: the four-membered oxaphosphetane; each phenyl is one ball labelled Ph (new in v1.111) | Tetrahedral [CoCl₄]²⁻ Properties page: t₂ above e with Δtet between, filled e⁴t₂³, d⁷ high spin with 3 unpaired electrons (OpenStax Chemistry 2e 19.3; new in v1.112) |
 | ![Acid chloride aminolysis, step 2](docs/screenshots/mechanism-aminolysis.jpg) | ![Acid chloride aminolysis, step 5](docs/screenshots/mechanism-aminolysis-s5.jpg) |
 | Acid chloride aminolysis, step 2: ammonia attacks the carbonyl carbon from above the plane (gold dashes), with the condition label "two equivalents of ammonia" (McMurry, Organic Chemistry, sections 21.4 and 21.2; new in v1.114) | Step 5: a second ammonia takes H⁺, giving acetamide and ammonium chloride; atom counts C 2/2, H 9/9, Cl 1/1, N 2/2, O 1/1 |
+| ![O₂ molecular orbital diagram](docs/screenshots/molecular-orbitals-o2.jpg) | ![N₂ molecular orbital diagram](docs/screenshots/molecular-orbitals-n2.jpg) |
+| O₂ Properties page, Molecular orbitals: each of the two π*2p boxes holds one electron, bond order 2, paramagnetic, which is why liquid oxygen sticks to a magnet (OpenStax Chemistry 2e 8.4; new in v1.115) | N₂: s–p mixing puts π2p below σ2p; 10 valence electrons all paired, bond order 3, diamagnetic (new in v1.115) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -87,13 +89,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.114.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.114.0). It is the
+Download `ElementSpace-v1.115.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.114.0.apk
+adb install -r ElementSpace-v1.115.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -110,19 +112,18 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 31 passed on v1.114.0, which adds acid chloride aminolysis as the 33rd mechanism:
-  CH₃COCl + 2NH₃ → CH₃CONH₂ + NH₄Cl in five steps (McMurry, Organic Chemistry, OpenStax, sections 21.4 and 21.2).
-  The book's example is 2-methylpropanoyl chloride; the app draws acetyl chloride and says so on the card. The
-  "What you see" section gives the book's industrial example (trimetozine) rather than an observation. Both
-  languages were opened by real taps and all five steps checked: atom counts C 2/2, H 9/9, Cl 1/1, N 2/2, O 1/1,
-  net charge 0 at every step; no crash in 250 switches of the crash-repro run; empty space at most 21% of a card;
-  cold start at most 431 ms, actions at most 377 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 31):
-  - q31-1: the industrial-use section is still headed "What you see".
-  - q31-2: seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
-  - q30-1: at Wittig step 2 one H of the ylide is half hidden.
-  - Whether the orbital subscripts of the splitting diagrams are readable on a headset is still to be checked.
-  - "Commonly used" for ammonium perchlorate and cream of tartar is a paraphrase.
+- Emulator QA round 32 passed on v1.115.0, which adds molecular orbital diagrams to the Properties page of
+  H₂, N₂, O₂ and F₂: energy levels with electrons, bond order, unpaired electrons and para- or diamagnetism
+  (OpenStax, Chemistry 2e, section 8.4). In N₂ π2p lies below σ2p; in O₂ the two π* orbitals each hold one unpaired
+  electron, which explains why liquid oxygen sticks to a magnet. The book states that N₂ is diamagnetic and O₂
+  paramagnetic; for H₂ and F₂ the label follows from its definition (all electrons paired). The Wittig and
+  aminolysis "What and why" pages now head their industrial-use section "Uses". Both languages were opened by real
+  taps; no crash in 268 switches of the crash-repro run; empty space at most 21% of a card; cold start at most
+  342 ms, actions at most 368 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 32):
+  - q32-1: the subscripts of the energy-level labels are small; readability on a headset is still to be checked.
+  - q32-2: the screen reader reads identical boxes in the same row only once.
+  - q31-2 / q30-1: seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -142,7 +143,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.114.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.114.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.115.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -159,16 +160,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.114.0) 下载 `ElementSpace-v1.114.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0) 下载 `ElementSpace-v1.115.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.114.0.apk
+adb install -r ElementSpace-v1.115.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.114.0 通过模拟器 QA 第 31 轮（这一版新增第 33 个机理「酰氯氨解」：CH₃COCl + 2NH₃ → CH₃CONH₂ + NH₄Cl，五步，出处 McMurry《Organic Chemistry》（OpenStax）§21.4、§21.2；书上的例子是 2-甲基丙酰氯，App 画乙酰氯并在卡上写明；「现象」一节写的是书里举的工业用途（三甲氧啉）。中英都真点打开、五步逐步核对：原子数 C 2/2、H 9/9、Cl 1/1、N 2/2、O 1/1，每步净电荷 0；崩溃复现 250 次切换没有崩溃；卡片空白最大 21%；冷启动最大 431 ms，动作段最大 377 ms）。**还没在头显上验证。**
-- 已知小问题：q31-1 工业用途那节小标题仍叫「现象 / What you see」；q31-2 换角度时个别 H 半藏在相邻原子后面；q30-1 维蒂希第 2 步一个 H 半藏；能级图轨道下标真机可读性待确认；高氯酸铵 / 塔塔粉「常用」是转述；模型停放时卡片按钮可点性待真机确认。
+- v1.115.0 通过模拟器 QA 第 32 轮（这一版给 H₂、N₂、O₂、F₂ 四张分子卡的「性质」页加了「分子轨道」能级图：电子、键级、未成对电子、顺磁 / 抗磁，出处 OpenStax《Chemistry 2e》8.4；N₂ 的 π2p 在 σ2p 下面，O₂ 两个 π* 各一个未成对电子，解释了液氧被磁铁吸住；书上直接说了 N₂ 抗磁、O₂ 顺磁，H₂、F₂ 的抗磁性按书上的定义（电子全部成对）推出、书上没直说。另外维蒂希、氨解「现象与原理」第一节标题改为「用途 / Uses」。中英都真点打开；崩溃复现 268 次切换没有崩溃；卡片空白最大 21%；冷启动最大 342 ms，动作段最大 368 ms）。**还没在头显上验证。**
+- 已知小问题：q32-1 能级标签下标偏小、真机可读性待确认；q32-2 读屏对同一行相同格子只念一次；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
