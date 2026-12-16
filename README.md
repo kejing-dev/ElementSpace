@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.108.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.108.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.109.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.109.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -43,8 +43,8 @@ Current release: **v1.108.0** ([release notes](https://github.com/kejing-dev/Ele
 | [Fe(H₂O)₆]²⁺: d-orbital splitting on the Properties page, high spin, 4 unpaired electrons; schematic, not to scale (new in v1.105) | Claisen condensation, step 3: the enolate attacks the carbonyl carbon of a second ester (new in v1.106) |
 | ![Acetal formation mechanism](docs/screenshots/mechanism-acetal.jpg) | ![Frontier: hexanitrogen](docs/screenshots/frontier-hexanitrogen.jpg) |
 | Acetal formation, step 3: the hemiacetal's H⁺ moves to the other oxygen; two steps in the book, one frame here (new in v1.106) | Frontier: neutral hexanitrogen N₆ (Nature, 2025), from nitrogen's Frontier page (new in v1.106) |
-| ![Collide: calcium hydrogen carbonate](docs/screenshots/collide-calcium-bicarbonate.jpg) | |
-| Collide: calcium + oxygen, then hydrogen, then carbon: Ca(HCO₃)₂, the compound behind caves and stalactites | |
+| ![Collide: calcium hydrogen carbonate](docs/screenshots/collide-calcium-bicarbonate.jpg) | ![Colour of complexes](docs/screenshots/complex-colour.jpg) |
+| Collide: calcium + oxygen, then hydrogen, then carbon: Ca(HCO₃)₂, the compound behind caves and stalactites | [Fe(CN)₆]⁴⁻ Properties page: the spectrochemical series with CN⁻ underlined, then the Colour section (OpenStax Chemistry 2e 19.3; new in v1.109) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -83,13 +83,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.108.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.108.0). It is the
+Download `ElementSpace-v1.109.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.109.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.108.0.apk
+adb install -r ElementSpace-v1.109.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -106,15 +106,19 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 25 passed on v1.108.0, which fixes the three round 24 notes (the N₆ card gets back the
-  abstract's "which are in common use"; the perchlorate ion card and the ClO₄⁻ row in Collide also cite OpenStax
-  Chemistry 2e 4.2; the ammonium perchlorate note says "oxidiser"; source notes completed); each changed sentence
-  was opened by real taps in Chinese and English and checked against the source; no crash in the crash-repro run,
-  and the label fallback runs without crashing; empty space at most 21% of a card; cold start at most 447 ms,
-  actions at most 300 ms.
+- Emulator QA round 26 passed on v1.109.0, which adds the colour of coordination complexes (OpenStax
+  Chemistry 2e 19.3): the five octahedral complexes show the spectrochemical series with their own ligand
+  underlined, and a Colour section (complementary colours, strong-field vs weak-field colours, the book's
+  Example 19.9 with [Ti(H₂O)₆]³⁺ at 499 nm; pale yellow K₄[Fe(CN)₆] and blue-green [Fe(H₂O)₆]SO₄ only on those two
+  cards). All five cards were opened by real taps in Chinese and English and the quotes checked word by word against
+  the source; no crash in 307 switches of the crash-repro run, and the label fallback runs without crashing; empty
+  space at most 21% of a card; cold start at most 393 ms, actions at most 419 ms.
   **Not yet tested on a headset.**
-- Known minor issues (QA round 25):
-  - "Commonly used" for ammonium perchlorate and cream of tartar is a paraphrase; the source does not use that word.
+- Known minor issues (QA round 26):
+  - On the [Fe(H₂O)₆]²⁺ card the older "pale green" sentence (iron(II) sulfate and its solution) and the new
+    "blue-green" sentence ([Fe(H₂O)₆]SO₄ in the book) may read as a contradiction.
+  - "en is ethylenediamine" comes from section 19.2, but the card cites only 19.3.
+  - "Commonly used" for ammonium perchlorate and cream of tartar is a paraphrase.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
@@ -134,7 +138,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.108.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.108.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.109.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.109.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -142,7 +146,7 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
 - **有机反应机理**：31 个（酯化、羟醛缩合、硝化、加成、E1 消除、亚胺生成、格氏加成、共轭加成、傅–克烷基化、溴鎓离子、氢负离子还原、酮–烯醇互变、芳香亲核取代、硼氢化、共轭二烯加成、苯炔、β-酮酸脱羧、环氧化物酸催化开环、克莱森缩合、缩醛生成等），逐键画出。
 - **碰一碰**：在周期表里选两到四种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物（75 个带贴图的实物模型）。库里没有方程式的，按教材里的族规律回答（172 对），并写出处。
-- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测；五种八面体配合物还画出 d 轨道分裂和高 / 低自旋）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
+- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测；五种八面体配合物还画出 d 轨道分裂和高 / 低自旋、光谱化学序列，并讲配合物为什么有颜色）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
 - **生活里的它**：64 样常见物品的 3D 模型，带贴图。
 - **实验台**：42 个实验（焰色、原电池、电解、银镜、酸碱滴定等），有火焰、气泡、沉淀和声音（CC0 录音）。
 - **前沿**：118 个研究专题（每个元素都有），每篇按论文摘要写、附出处；不少能直接打开所讲物质的 3D 模型（钇钡铜氧、磷酸铁锂、并五苯、DNA 碱基等）；原子卡上有「前沿」页。
@@ -151,16 +155,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.108.0) 下载 `ElementSpace-v1.108.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.109.0) 下载 `ElementSpace-v1.109.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.108.0.apk
+adb install -r ElementSpace-v1.109.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.108.0 通过模拟器 QA 第 25 轮（这一版只修 QA 第 24 轮提的三条：N₆ 卡补回原文『常用的（which are in common use）』；高氯酸根离子卡和碰一碰 ClO₄⁻ 一行出处加上 OpenStax《Chemistry 2e》第 4.2 节；NH₄ClO₄ 英文统一为 oxidiser；来源记录补全。每处改动中英都真点打开、对照原文核过；崩溃复现没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动最大 447 ms，动作段最大 300 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 25 轮）：高氯酸铵 / 塔塔粉『常用』是转述，原文没有这个词；模型停放时卡片按钮可点性待真机确认。
+- v1.109.0 通过模拟器 QA 第 26 轮（这一版加配合物的颜色，出处 OpenStax《Chemistry 2e》第 19.3 节：五种八面体配合物「性质」页加光谱化学序列，本配合物的配体加粗、加下划线；新「颜色」一节讲互补色、强场 / 弱场配体配合物的颜色和书上例 19.9（[Ti(H₂O)₆]³⁺ 最强吸收 499 nm，溶液显紫色）；K₄[Fe(CN)₆] 浅黄色、[Fe(H₂O)₆]SO₄ 蓝绿色只写在这两张卡上。五张卡中英都真点看过、引用逐字核过；崩溃复现 307 次切换没有崩溃，标签贴图被拒的接住路径不崩；卡片空白最大 21%；冷启动最大 393 ms，动作段最大 419 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 26 轮）：[Fe(H₂O)₆]²⁺ 卡旧句『浅绿色：硫酸亚铁（绿矾）和它的溶液』和新句『书上 [Fe(H₂O)₆]SO₄ 显蓝绿色』放一起读者可能觉得矛盾；『en 是乙二胺』出自 §19.2，但卡上出处只写 §19.3；高氯酸铵 / 塔塔粉『常用』是转述；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
