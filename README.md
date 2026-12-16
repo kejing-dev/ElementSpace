@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.112.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.112.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.113.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.113.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -85,13 +85,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.112.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.112.0). It is the
+Download `ElementSpace-v1.113.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.113.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.112.0.apk
+adb install -r ElementSpace-v1.113.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -108,20 +108,18 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 29 passed on v1.112.0, which adds d-orbital splitting diagrams for two four-coordinate complexes
-  (OpenStax, Chemistry 2e, section 19.3 and Table 19.5): tetrahedral [CoCl₄]²⁻ with t₂ above e and Δtet between,
-  filled e⁴t₂³ (d⁷, high spin, 3 unpaired electrons), and square planar [PtCl₄]²⁻ with its four levels, dxz/dyz, dz²,
-  dxy and dx²−y² from the bottom, drawn empty with only "d⁸". It also fixes QA round 28 on the Wittig reaction:
-  step 2 uses the standard Chinese term 内鎓盐 for betaine; no Ph ball is hidden behind P and the legend has
-  "Ph phenyl, C₆H₅"; at step 5 Ph₃P=O stays above the ring, clear of the caption card. Both new cards were opened by
-  real taps in Chinese and English and scrolled to the end; the five octahedral cards are unchanged word for word;
-  no crash in 278 switches of the crash-repro run; empty space at most 21% of a card; cold start at most 375 ms,
-  actions at most 384 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 29):
-  - q29-1: the bottom of both new cards still uses the octahedral wording of the Colour section, and the source
-    line of that section on the Pt card is not accurate.
-  - q29-2: at Wittig step 2 two H balls touch at the edges.
-  - q29-3: the orbital subscripts of the splitting diagrams are very small on the emulator; to be checked on a headset.
+- Emulator QA round 30 passed on v1.113.0, which only fixes QA round 29. The Colour section, which describes
+  octahedral Δoct and the t₂g → eg transition of [Ti(H₂O)₆]³⁺, now appears on octahedral cards only, so the
+  tetrahedral [CoCl₄]²⁻ and square planar [PtCl₄]²⁻ cards (d-orbital splitting from OpenStax, Chemistry 2e, section
+  19.3 and Table 19.5, added in v1.112) no longer show it or its inaccurate source line. At Wittig step 2 the ylide
+  was repositioned, so its H atoms no longer touch a ring H or sit under the gold dashes. The four level labels of the
+  square planar diagram are larger, with subscripts about 1.65 times the old size. Both cards were opened by real
+  taps in Chinese and English and scrolled to the end; the Colour section of the five octahedral cards is unchanged
+  word for word; no crash in 308 switches of the crash-repro run; empty space at most 21% of a card; cold start at
+  most 405 ms, actions at most 402 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 30):
+  - q30-1: at Wittig step 2 one H of the ylide is half hidden behind its own carbon ball.
+  - Whether the orbital subscripts of the splitting diagrams are readable on a headset is still to be checked.
   - "Commonly used" for ammonium perchlorate and cream of tartar is a paraphrase.
   - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
 - The element dataset was typed in for the first build and still needs checking against a
@@ -142,7 +140,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.112.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.112.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.113.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.113.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -159,16 +157,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.112.0) 下载 `ElementSpace-v1.112.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.113.0) 下载 `ElementSpace-v1.113.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.112.0.apk
+adb install -r ElementSpace-v1.113.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.112.0 通过模拟器 QA 第 29 轮（这一版加四面体和平面正方形配合物的 d 轨道分裂能级图，出处 OpenStax《Chemistry 2e》第 19.3 节、表 19.5：[CoCl₄]²⁻ 四面体 t₂ 在上、e 在下、中间标 Δtet，电子排成 e⁴t₂³，d⁷ 高自旋、3 个未成对；[PtCl₄]²⁻ 平面正方形从下往上 dxz/dyz、dz²、dxy、dx²−y² 四层，格子空着，只写 d⁸。另修 QA 第 28 轮的维蒂希三条：第 2 步改「内鎓盐」；三个 Ph 换了摆位，图例加 Ph 项；第 5 步 Ph₃P=O 不再挡说明卡。两张新卡中英都真点打开、滑到底；五张八面体卡和上一版逐字相同；崩溃复现 278 次切换没有崩溃；卡片空白最大 21%；冷启动最大 375 ms，动作段最大 384 ms）。**还没在头显上验证。**
-- 已知小问题（QA 第 29 轮）：q29-1 两张新卡底部沿用八面体「颜色」一节措辞，Pt 卡那段出处行写法不准；q29-2 维蒂希第 2 步两个 H 边缘相贴；q29-3 能级图轨道下标在模拟器上很小，待真机；高氯酸铵 / 塔塔粉「常用」是转述；模型停放时卡片按钮可点性待真机确认。
+- v1.113.0 通过模拟器 QA 第 30 轮（这一版只修 QA 第 29 轮三条：「颜色」一节讲的是八面体的 Δoct 和 [Ti(H₂O)₆]³⁺ 的 t₂g → eg，现在只在八面体卡上显示，[CoCl₄]²⁻ 四面体和 [PtCl₄]²⁻ 平面正方形两张卡（v1.112 加的 d 轨道分裂能级图，出处 OpenStax《Chemistry 2e》第 19.3 节、表 19.5）不再有这一节，标错的出处行随之去掉；维蒂希第 2 步叶立德重摆，H 不再和环上 H 相贴、不压金色虚线；平面正方形四层能级标签放大，下标约为原来的 1.65 倍。两张卡中英都真点打开、滑到底；五张八面体卡「颜色」一节和上一版逐字相同；崩溃复现 308 次切换没有崩溃；卡片空白最大 21%；冷启动最大 405 ms，动作段最大 402 ms）。**还没在头显上验证。**
+- 已知小问题（QA 第 30 轮）：q30-1 维蒂希第 2 步叶立德一个 H 半藏在自己的碳球后面；能级图轨道下标在真机上的可读性待确认；高氯酸铵 / 塔塔粉「常用」是转述；模型停放时卡片按钮可点性待真机确认。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
