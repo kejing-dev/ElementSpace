@@ -429,6 +429,20 @@ class OrganicMechanismsTest {
             // The ring of cyclohexanone does not move.
             step.frame.atoms.filter { it.id == "c1" || it.id.startsWith("r") }.forEach { assertEquals(it.id, 0f, it.position.distanceTo(first.getValue(it.id).position), 0.0001f) }
         }
+        // QA #28: seen from the front (the viewer looks along −z), no Ph hides behind P or another Ph, no two H sit on top of
+        // each other (q28-2), and Ph3P=O at the end reaches no further right than the reactants at the start (q28-3).
+        fun screen(a: com.example.elementspace.p7c3a91e4.domain.model.FrameAtom, b: com.example.elementspace.p7c3a91e4.domain.model.FrameAtom) =
+            Math.hypot((a.position.x - b.position.x).toDouble(), (a.position.y - b.position.y).toDouble()).toFloat() / OrganicReactions.SCALE
+        steps.forEachIndexed { s, step ->
+            val heavy = step.frame.atoms.filter { it.symbol != "H" }
+            val hydrogens = step.frame.atoms.filter { it.symbol == "H" }
+            heavy.filter { it.label == "Ph" || it.id == "p" }.forEach { a ->
+                heavy.filter { it.id != a.id }.forEach { b -> assertTrue("step ${s + 1} ${a.id}/${b.id}", screen(a, b) > 1.05f) }
+            }
+            hydrogens.forEach { a -> hydrogens.filter { it.id > a.id }.forEach { b -> assertTrue("step ${s + 1} ${a.id}/${b.id}", screen(a, b) > 0.8f) } }
+        }
+        val right = steps.map { step -> step.frame.atoms.maxOf { it.position.x } }
+        assertTrue(right.toString(), right.last() <= right.first())
     }
 
     @Test

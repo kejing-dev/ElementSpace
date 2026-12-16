@@ -6,6 +6,7 @@ import com.example.elementspace.p7c3a91e4.data.repository.Complexes
 import com.example.elementspace.p7c3a91e4.data.repository.Compounds
 import com.example.elementspace.p7c3a91e4.domain.model.CompoundKind
 import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
+import com.example.elementspace.p7c3a91e4.domain.model.FieldShape
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
 import com.example.elementspace.p7c3a91e4.domain.model.Skeleton
 import org.junit.Assert.assertEquals
@@ -257,14 +258,25 @@ class ComplexesTest {
 
     /** Crystal field splitting (v1.105.0): what the cards say about spin and unpaired electrons is what the filling gives. */
     @Test
-    fun `the crystal field cards are for octahedral complexes and give the textbook's unpaired electrons`() {
-        assertEquals(mapOf("fe_cn_6" to 0, "fe_h2o_6_2" to 4, "fe_cn_6_3" to 1, "fe_h2o_6_3" to 5, "cr_h2o_6" to 3), Complexes.FIELDS.mapValues { OctahedralField.fill(it.value).unpaired })
+    fun `the crystal field cards give the textbook's unpaired electrons for each shape`() {
+        assertEquals(mapOf("fe_cn_6" to 0, "fe_h2o_6_2" to 4, "fe_cn_6_3" to 1, "fe_h2o_6_3" to 5, "cr_h2o_6" to 3, "co_cl_4" to 3, "pt_cl_4" to null), Complexes.FIELDS.mapValues { SplitLevels.unpaired(it.value) })
         Complexes.FIELDS.forEach { (id, field) ->
             val m = byId.getValue(id)
-            assertEquals(id, 6, donors(m).size)
+            assertEquals(id, if (field.shape == FieldShape.OCTAHEDRAL) 6 else 4, donors(m).size)
             assertTrue(id, field.note.zh.isNotBlank() && field.note.en.isNotBlank() && field.source.zh.isNotBlank() && field.source.en.isNotBlank())
-            // High or low spin is stated exactly when the number of d electrons leaves a choice.
-            assertEquals(id, OctahedralField.hasChoice(field.dElectrons), field.lowSpin != null)
+            // High or low spin is stated exactly when the number of d electrons leaves a choice (octahedral); a tetrahedral
+            // complex is always high spin; nothing is said for square planar (v1.112.0).
+            when (field.shape) {
+                FieldShape.OCTAHEDRAL -> assertEquals(id, OctahedralField.hasChoice(field.dElectrons), field.lowSpin != null)
+                FieldShape.TETRAHEDRAL -> assertEquals(id, false, field.lowSpin)
+                FieldShape.SQUARE_PLANAR -> assertEquals(id, null, field.lowSpin)
+            }
+            // Every electron is drawn once; the levels go t2 over e for a tetrahedron.
+            SplitLevels.levels(field).let { levels ->
+                assertEquals(id, 5, levels.sumOf { it.boxes })
+                levels.forEach { l -> l.electrons?.let { assertEquals(id, l.boxes, it.size) } }
+                if (field.shape != FieldShape.SQUARE_PLANAR) assertEquals(id, field.dElectrons, levels.sumOf { it.electrons!!.sum() })
+            }
             // v1.109.0: the ligand is one of the series; a low-spin complex has a ligand stronger than water.
             assertTrue(id, field.ligand in CrystalField.SPECTROCHEMICAL)
             if (field.lowSpin == true) assertTrue(id, CrystalField.SPECTROCHEMICAL.indexOf(field.ligand) > CrystalField.SPECTROCHEMICAL.indexOf("H₂O"))
@@ -273,6 +285,11 @@ class ComplexesTest {
         // Only the two iron(II) complexes whose colour §19.3 states carry a colour line.
         assertEquals(setOf("fe_cn_6", "fe_h2o_6_2"), Complexes.FIELDS.filterValues { it.colour != null }.keys)
         assertEquals(listOf("I⁻", "Br⁻", "Cl⁻", "F⁻", "H₂O", "NH₃", "en", "NO₂⁻", "CN⁻"), CrystalField.SPECTROCHEMICAL)
+        // v1.112.0: the shape on the field is the shape of the complex, and the tetrahedron is e⁴ t2³ for Co²⁺ (d⁷).
+        assertEquals(FieldShape.TETRAHEDRAL, Complexes.FIELDS.getValue("co_cl_4").shape)
+        assertEquals(FieldShape.SQUARE_PLANAR, Complexes.FIELDS.getValue("pt_cl_4").shape)
+        assertEquals(listOf(listOf(1, 1, 1), listOf(2, 2)), SplitLevels.levels(Complexes.FIELDS.getValue("co_cl_4")).map { it.electrons })
+        assertEquals(listOf("x²−y²", "xy", "z²", "xz, yz"), SplitLevels.levels(Complexes.FIELDS.getValue("pt_cl_4")).map { it.sub })
         // Iron(II) has six d electrons and iron(III) five: the charge written on the card says which it is.
         assertTrue(byId.getValue("fe_cn_6").condensed.endsWith("⁴⁻") && byId.getValue("fe_cn_6_3").condensed.endsWith("³⁻"))
         assertTrue(byId.getValue("fe_h2o_6_2").condensed.endsWith("²⁺") && byId.getValue("fe_h2o_6_3").condensed.endsWith("³⁺") && byId.getValue("cr_h2o_6").condensed.endsWith("³⁺"))

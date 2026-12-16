@@ -69,7 +69,7 @@ Screenshots and the demo video come from the PICO emulator, driven by debug inpu
   space-filling models (bond lengths and angles with sources), 27 coordination complexes (aqua ions, ammines,
   cyanides, chloro and fluoro complexes, ferrioxalate ...) with metal–ligand distances measured in crystals
   (five octahedral ones also show their d-orbital splitting, high or low spin, the spectrochemical series and why
-  complexes are coloured),
+  complexes are coloured; tetrahedral [CoCl₄]²⁻ and square planar [PtCl₄]²⁻ show how their splitting differs),
   the common polyatomic ions (nitrate, sulfate, permanganate ...) with bond lengths measured in their salts,
   unit cells of 83 solids, most drawn from measured atom positions in the Crystallography Open Database.
 - **Everyday things**: 64 objects as textured 3D models.
@@ -150,7 +150,7 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 - **看反应**：每个元素都有常用反应，配平的方程式一步步演示电子得失、断键和成键，点燃 / 加热 / 光照画在 3D 里，每条写教材出处。
 - **有机反应机理**：32 个（酯化、羟醛缩合、硝化、加成、E1 消除、亚胺生成、格氏加成、共轭加成、傅–克烷基化、溴鎓离子、氢负离子还原、酮–烯醇互变、芳香亲核取代、硼氢化、共轭二烯加成、苯炔、β-酮酸脱羧、环氧化物酸催化开环、克莱森缩合、缩醛生成、维蒂希反应等），逐键画出。
 - **碰一碰**：在周期表里选两到四种元素，告诉你会不会反应、为什么、生成什么；可以看它的分子、晶胞或实物（75 个带贴图的实物模型）。库里没有方程式的，按教材里的族规律回答（172 对），并写出处。
-- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测；五种八面体配合物还画出 d 轨道分裂和高 / 低自旋、光谱化学序列，并讲配合物为什么有颜色）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
+- **分子和晶体**：有机 / 无机分子的球棍 / 比例模型（键长键角注明出处）、27 种配合物（水合离子、氨配合物、氰配合物、三草酸合铁等，金属—配体距离取自晶体实测；五种八面体配合物还画出 d 轨道分裂和高 / 低自旋、光谱化学序列，并讲配合物为什么有颜色；四面体的 [CoCl₄]²⁻ 和平面正方形的 [PtCl₄]²⁻ 画出它们不同的分裂方式）、83 种固体的晶胞（大多按 Crystallography Open Database 里实测的原子坐标画）。
 - **生活里的它**：64 样常见物品的 3D 模型，带贴图。
 - **实验台**：42 个实验（焰色、原电池、电解、银镜、酸碱滴定等），有火焰、气泡、沉淀和声音（CC0 录音）。
 - **前沿**：118 个研究专题（每个元素都有），每篇按论文摘要写、附出处；不少能直接打开所讲物质的 3D 模型（钇钡铜氧、磷酸铁锂、并五苯、DNA 碱基等）；原子卡上有「前沿」页。

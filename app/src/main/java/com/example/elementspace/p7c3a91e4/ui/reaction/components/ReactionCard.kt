@@ -235,6 +235,13 @@ private fun Legend(reaction: Reaction, elements: Map<String, Element>, colors: M
                     Text(if (name != null && language == AppLanguage.ZH) "$symbol $name" else symbol, style = PicoTheme.typography.bodyLarge, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
                 }
             }
+            // QA #28 (q28-2): a ball marked Ph is a whole phenyl group, drawn in carbon's colour.
+            if (reaction.steps.any { st -> st.frame.atoms.any { it.label == "Ph" } }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(16.dp).clip(CircleShape).background(colors["C"] ?: Color.Gray))
+                    Text(str(R.string.rx_legend_phenyl), style = PicoTheme.typography.bodyLarge, color = PicoTheme.colorScheme.labelPrimary, maxLines = 1)
+                }
+            }
         }
         if (reaction.kind == ReactionKind.BONDS) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

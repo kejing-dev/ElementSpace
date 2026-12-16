@@ -2998,6 +2998,8 @@ object OrganicMechanisms {
         // Cyclohexanone is PubChem's MMFF94 conformer (CID 7967), turned so that the carbonyl carbon is at the origin, C=O
         // points along +x and the ring lies roughly in the xz plane; the ring stays where it is in every frame. The ylide
         // comes up from below, its carbon under the carbonyl carbon. Each phenyl group is one ball marked Ph, 1.82 Å from P.
+        // QA #28: the Ph cones are turned so that no Ph hides behind P from the default view (q28-2), and Ph3P=O ends up
+        // above the ring rather than next to the caption card (q28-3).
         val ring =
             mapOf(
                 "r4" to Vec3(-2.724f, 1.001f, 0f), "r3a" to Vec3(-1.863f, 1.086f, 1.258f), "r3b" to Vec3(-1.862f, 1.086f, -1.258f),
@@ -3009,12 +3011,14 @@ object OrganicMechanisms {
         val c1 = Vec3.ZERO
         val up = Vec3(0f, 1f, 0f)
         val side = Vec3(0f, 0f, -1f)
-        /** Three groups round [axis] at the tetrahedral angle, the first one towards [ref]. */
-        fun cone(centre: Vec3, axis: Vec3, length: Float, ref: Vec3): List<Vec3> {
+        // Towards the viewer, before the tilt.
+        val view = Vec3(0f, sin(rad(VIEW_TILT)), cos(rad(VIEW_TILT)))
+        /** Three groups round [axis] at the tetrahedral angle, the first one [phase] degrees from [ref]. */
+        fun cone(centre: Vec3, axis: Vec3, length: Float, ref: Vec3, phase: Float = 0f): List<Vec3> {
             val a = MoleculeBuilder.norm(axis)
             val p = MoleculeBuilder.norm(ref - a * MoleculeBuilder.dot(ref, a))
             val q = MoleculeBuilder.cross(a, p)
-            return (0 until 3).map { k -> rad(120f * k).let { t -> centre + (a * AXIAL + (p * cos(t) + q * sin(t)) * RADIAL) * length } }
+            return (0 until 3).map { k -> rad(phase + 120f * k).let { t -> centre + (a * AXIAL + (p * cos(t) + q * sin(t)) * RADIAL) * length } }
         }
         /** The two H of a CH2 double-bonded to [partner], in the plane that holds [plane]. */
         fun flatPair(carbon: Vec3, partner: Vec3, plane: Vec3): List<Vec3> {
@@ -3032,10 +3036,11 @@ object OrganicMechanisms {
         }
         fun phenyls(at: List<Vec3>) = mapOf("ph1" to at[0], "ph2" to at[1], "ph3" to at[2])
         fun ylide(below: Float): Map<String, Vec3> {
-            val cy = c1 - up * below
-            val p = cy + X * 1.66f
+            val cy = c1 - up * below - side * 1.0f
+            val axis = MoleculeBuilder.norm(X + view * 0.6f)
+            val p = cy + axis * 1.66f
             val h = flatPair(cy, p, side)
-            return mapOf("cy" to cy, "p" to p, "hy1" to h[0], "hy2" to h[1]) + phenyls(cone(p, X, 1.82f, up * -1f))
+            return mapOf("cy" to cy, "p" to p, "hy1" to h[0], "hy2" to h[1]) + phenyls(cone(p, axis, 1.82f, up * -1f, 60f))
         }
         val ketone = ring + mapOf("c1" to c1, "o" to X * 1.22f)
         // The oxaphosphetane: the carbonyl carbon is now tetrahedral, O above it and the old ylide carbon below it.
@@ -3044,9 +3049,9 @@ object OrganicMechanisms {
         val ringP = X * 2.195f
         val fourRing =
             tetraPair(ringC, c1, ringP).let { h -> ring + mapOf("c1" to c1, "o" to ringO, "cy" to ringC, "p" to ringP, "hy1" to h[0], "hy2" to h[1]) } +
-                phenyls(cone(ringP, X, 1.82f, up))
+                phenyls(cone(ringP, MoleculeBuilder.norm(X + view * 0.4f - up * 0.2f), 1.82f, up, 100f))
         // Coming apart: Ph3PO moves off as one piece while the CH2 closes in on the ring carbon.
-        val push = (X + up) * 0.3f
+        val push = up * 0.4f - X * 0.2f
         val closer = MoleculeBuilder.norm(ringC) * 1.40f - ringC
         val apart =
             fourRing.mapValues { (id, p) ->
@@ -3056,15 +3061,16 @@ object OrganicMechanisms {
                     else -> p
                 }
             }
-        val oxide = X * 1.0f + up * 3.2f
+        val oxide = X * 0.2f + up * 2.6f - side * 0.4f
         val axis = MoleculeBuilder.norm(X * 0.6f + up)
         val phosphorus = oxide + axis * 1.48f
         val alkene = X * 1.34f
         val done =
             flatPair(alkene, c1, side).let { h -> ring + mapOf("c1" to c1, "cy" to alkene, "hy1" to h[0], "hy2" to h[1], "o" to oxide, "p" to phosphorus) } +
-                phenyls(cone(phosphorus, axis, 1.82f, side))
+                phenyls(cone(phosphorus, axis, 1.82f, side, 100f))
         val frames = listOf(ketone + ylide(3.6f), ketone + ylide(2.6f), fourRing, apart, done)
-        val centre = frames.flatMap { it.values }.let { all -> all.fold(Vec3.ZERO) { s, v -> s + v } * (1f / all.size) }
+        // Centred, then 0.6 Å to the left, away from the caption card (q28-3).
+        val centre = frames.flatMap { it.values }.let { all -> all.fold(Vec3.ZERO) { s, v -> s + v } * (1f / all.size) } + X * 0.6f
         fun placed(n: Int) = frames[n].mapValues { (_, p) -> p - centre }
         val skeleton =
             listOf(
@@ -3090,7 +3096,7 @@ object OrganicMechanisms {
                     "On the left is cyclohexanone; below right is the phosphorus ylide Ph₃P=CH₂, also called a phosphorane. Each ball marked Ph stands for a phenyl group, C₆H₅, drawn as one ball so the picture stays readable. An ylide is a neutral, dipolar compound with adjacent positive and negative charges (⁻CH₂–P⁺Ph₃); the book also writes it with a C=P double bond, and it is drawn that way here.",
                     cast.frame(placed(0), before)),
                 step("叶立德加到羰基上", "The ylide adds to the carbonyl group",
-                    "叶立德的碳靠近羰基碳，磷靠近羰基氧，准备成键（金色虚线）；C=O 和 C=P 各打开一个键（红色虚线）。书上说，这一步按反应物的结构和具体的实验条件不同，有两条路：一条是一步完成的环加成，和第尔斯–阿尔德反应类似；另一条是先发生亲核加成，生成叫甜菜碱（betaine）的偶极中间体，再闭环。这里画的是一步的那条。",
+                    "叶立德的碳靠近羰基碳，磷靠近羰基氧，准备成键（金色虚线）；C=O 和 C=P 各打开一个键（红色虚线）。书上说，这一步按反应物的结构和具体的实验条件不同，有两条路：一条是一步完成的环加成，和第尔斯–阿尔德反应类似；另一条是先发生亲核加成，生成叫内鎓盐（betaine）的偶极中间体，再闭环。这里画的是一步的那条。",
                     "The ylide carbon approaches the carbonyl carbon and phosphorus approaches the carbonyl oxygen, ready to bond (gold dashes); C=O and C=P each open one bond (red dashes). The book says this addition goes by different pathways depending on the structure of the reactants and the exact experimental conditions: a one-step cycloaddition like the Diels–Alder reaction, or a nucleophilic addition giving a dipolar intermediate called a betaine, which then closes the ring. The one-step pathway is drawn here.",
                     cast.frame(placed(1), meeting)),
                 step("氧磷杂环丁烷：一个四元环", "The oxaphosphetane: a four-membered ring",

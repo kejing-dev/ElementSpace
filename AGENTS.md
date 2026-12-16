@@ -1090,6 +1090,24 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.112.0 (branch `next`, 2026-12-15): tetrahedral and square planar d-orbital splitting, QA round 28 (q28-1, q28-2, q28-3)
+
+Two factory patch scripts, both marked APPLIED in their header, applied in this order: `polish/v1.112.0-draft-splitting-patch.py` and `polish/v1.112.0-draft-q28-patch.py`. Every sentence of the new cards is matched to its quote in `polish/v1.112.0-splitting-sources.md`; the sentences that are worked out rather than quoted are marked there.
+
+- **Splitting for two four-coordinate complexes** (OpenStax Chemistry 2e §19.3, and §19.2 Table 19.5):
+  - `CrystalField` has a new `shape` (`FieldShape`: OCTAHEDRAL by default, TETRAHEDRAL, SQUARE_PLANAR). The new `SplitLevels` gives the levels a card draws, highest first; octahedral still uses `OctahedralField`.
+  - [CoCl₄]²⁻ (`co_cl_4`): t₂ over e, Δtet. "All tetrahedral complexes are high spin", so Co²⁺ (d⁷) is e⁴ t₂³ with 3 unpaired electrons. The book does not name this complex; the filling is its rule applied.
+  - [PtCl₄]²⁻ (`pt_cl_4`): four levels (dxz/dyz, dz², dxy, dx²−y², read from the figure itself; its alt text has a typo), boxes left empty, no spin and no unpaired count, because §19.3 does not say how they fill. The card says only that Table 19.5 pairs square planar with d⁸ and that Pt²⁺ is d⁸.
+  - Each shape has its own intro string (`mol_field_intro_tet`, `mol_field_intro_square`). No colour line for either.
+- **q28-1**: Wittig step 2 now says 内鎓盐（betaine）, the 《化学名词》(2016) term for the class; 甜菜碱 is the one compound N,N,N-trimethylglycine. English unchanged.
+- **q28-2**: in the default view one Ph sat straight behind P at steps 3–4, and an ylide H sat on a ring H at step 2. The Ph cones and the ylide are turned towards the viewer (geometry search: factory `polish/v1.112.0-wittig-geometry.py.txt`). The legend has a new entry "Ph phenyl, C₆H₅" (`rx_legend_phenyl`), shown when a frame has a ball labelled Ph.
+- **q28-3**: at step 5 Ph₃P=O sat next to the caption card. It now ends above the ring, it moves straight up at step 4, and the whole picture is 0.6 Å further left.
+- **Tests**:
+  - `ComplexesTest`: unpaired electrons per shape (`co_cl_4` 3, `pt_cl_4` none); a tetrahedral field is high spin and a square planar one states no spin; every level's boxes add up to five.
+  - `OrganicMechanismsTest` (Wittig), seen from the front: no Ph within 1.05 Å of P or another heavy atom, no two H within 0.8 Å; the last frame reaches no further right than the first.
+  - 254 tests in all.
+- **README**: the two four-coordinate splittings added to the complexes line (en and zh).
+
 ## v1.111.0 (branch `next`, 2026-12-15): the Wittig reaction (32 mechanisms), QA round 27 (q27-1)
 
 Two factory patch scripts, both marked APPLIED in their header: `polish/v1.111.0-draft-wittig-patch.py` and `polish/v1.111.0-q27-patch.py`. Every sentence of the new mechanism is matched to its quote in `polish/v1.111.0-wittig-sources.md`.

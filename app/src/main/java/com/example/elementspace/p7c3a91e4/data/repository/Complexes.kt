@@ -1,6 +1,7 @@
 package com.example.elementspace.p7c3a91e4.data.repository
 
 import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
+import com.example.elementspace.p7c3a91e4.domain.model.FieldShape
 import com.example.elementspace.p7c3a91e4.domain.model.L10n
 import com.example.elementspace.p7c3a91e4.domain.model.MolBond
 import com.example.elementspace.p7c3a91e4.domain.model.Molecule
@@ -589,6 +590,12 @@ object Complexes {
 
     val REFERENCE: Map<String, Reference> = ENTRIES.associate { it.molecule.id to it.reference }
 
+    private val OS_SHAPES =
+        L10n(
+            "OpenStax《Chemistry 2e》第 19.3 节「Spectroscopic and Magnetic Properties of Coordination Compounds」；第 19.2 节「Coordination Chemistry of Transition Metals」表 19.5",
+            "OpenStax, Chemistry 2e, §19.3 (Spectroscopic and Magnetic Properties of Coordination Compounds); §19.2 (Coordination Chemistry of Transition Metals), Table 19.5",
+        )
+
     private val OS_FIELD =
         L10n(
             "OpenStax《Chemistry 2e》第 19.3 节「Spectroscopic and Magnetic Properties of Coordination Compounds」",
@@ -658,6 +665,28 @@ object Complexes {
                     ),
                     OS_FIELD,
                     "H₂O",
+                ),
+            "co_cl_4" to
+                CrystalField(
+                    7, false,
+                    L10n(
+                        "四面体配合物里，四个配体都在坐标轴之间，没有哪个 d 轨道正对着配体；但沿坐标轴的那组（八面体里的 eg，这里叫 e）和配体重叠得比另一组（t₂）少，所以能量较低。分裂能 Δtet 比八面体小，通常约为 Δoct 的 4/9，所以四面体配合物都是高自旋。Co²⁺ 是 d⁷：五个轨道先各放一个电子，剩下两个和 e 轨道上的电子成对，留下 3 个未成对电子。",
+                        "In a tetrahedral complex the four ligands sit between the axes, so no d orbital points straight at them; but the set along the axes (eg in an octahedron, called e here) overlaps with the ligands less than the other set (t₂) and is lower in energy. The splitting Δtet is smaller than in an octahedron, usually about 4/9 of Δoct, so all tetrahedral complexes are high spin. Co²⁺ is d⁷: one electron goes into each of the five orbitals and the remaining two pair up in the e orbitals, which leaves three unpaired electrons.",
+                    ),
+                    OS_FIELD,
+                    "Cl⁻",
+                    shape = FieldShape.TETRAHEDRAL,
+                ),
+            "pt_cl_4" to
+                CrystalField(
+                    8, null,
+                    L10n(
+                        "平面正方形可以看成八面体去掉了 z 轴上的一对反位配体：在 z 轴上或靠近 z 轴的轨道变得更稳定，靠近 x、y 轴的变得不稳定，八面体的 t₂g 和 eg 两组都再分开，得到四层能级。书上的表把平面正方形和 d⁸ 列在一起（例子是 [Ni(CN)₄]²⁻），Pt²⁺ 也是 d⁸。这些能级上的电子怎么填，书上这一节没有讲，所以这里只画能级。",
+                        "A square planar complex can be seen as an octahedron with a pair of trans ligands removed from the z-axis: orbitals on or near the z-axis become more stable and those near the x- and y-axes less stable, so both the t₂g and the eg sets split again, into four levels. The textbook's table lists square planar geometry with d⁸ (its example is [Ni(CN)₄]²⁻), and Pt²⁺ is d⁸ too. That section of the book does not say how the electrons fill these levels, so only the levels are drawn here.",
+                    ),
+                    OS_SHAPES,
+                    "Cl⁻",
+                    shape = FieldShape.SQUARE_PLANAR,
                 ),
         )
 }

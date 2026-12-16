@@ -19,12 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.example.elementspace.p7c3a91e4.R
 import com.example.elementspace.p7c3a91e4.domain.model.AppLanguage
 import com.example.elementspace.p7c3a91e4.domain.model.CrystalField
-import com.example.elementspace.p7c3a91e4.domain.usecase.OctahedralField
+import com.example.elementspace.p7c3a91e4.domain.model.FieldShape
+import com.example.elementspace.p7c3a91e4.domain.usecase.SplitLevels
 import com.example.elementspace.p7c3a91e4.ui.common.CardBody
 import com.example.elementspace.p7c3a91e4.ui.common.CardSection
 import com.example.elementspace.p7c3a91e4.ui.common.CardSource
@@ -38,16 +40,28 @@ private const val SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
  * Crystal field splitting of an octahedral complex (v1.105.0): the two eg orbitals over the three t2g orbitals, each a
  * box with its electrons as arrows, then "d⁶ · low spin · 0 unpaired" and what the textbook says about this complex.
  * Since v1.109.0 also the spectrochemical series with this complex's ligand underlined, and why complexes are coloured.
+ * Since v1.112.0 also tetrahedral (t2 over e) and square planar complexes (four levels, drawn empty).
  */
 @Composable
 fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
-    val filling = OctahedralField.fill(field)
+    val levels = SplitLevels.levels(field)
+    val labelWidth = if (field.shape == FieldShape.SQUARE_PLANAR) 112.dp else 64.dp
     CardSection(str(R.string.mol_field)) {
-        CardBody(str(R.string.mol_field_intro))
+        val intro =
+            when (field.shape) {
+                FieldShape.OCTAHEDRAL -> R.string.mol_field_intro
+                FieldShape.TETRAHEDRAL -> R.string.mol_field_intro_tet
+                FieldShape.SQUARE_PLANAR -> R.string.mol_field_intro_square
+            }
+        CardBody(str(intro))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-            OrbitalRow("e", "g", filling.eg)
-            Text("↕ Δoct", style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary, modifier = Modifier.padding(start = 88.dp))
-            OrbitalRow("t", "2g", filling.t2g)
+            levels.forEachIndexed { i, level ->
+                if (i == 1 && field.shape != FieldShape.SQUARE_PLANAR) {
+                    val gap = if (field.shape == FieldShape.OCTAHEDRAL) "↕ Δoct" else "↕ Δtet"
+                    Text(gap, style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary, modifier = Modifier.padding(start = labelWidth + 24.dp))
+                }
+                OrbitalRow(level, labelWidth)
+            }
         }
         Text(str(R.string.mol_field_scale), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)
         val spin =
@@ -57,7 +71,8 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
                 null -> null
             }
         val count = "d" + field.dElectrons.toString().map { SUPERSCRIPTS[it - '0'] }.joinToString("")
-        Text(listOfNotNull(count, spin, str(R.string.mol_unpaired, filling.unpaired)).joinToString(" · "), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
+        val unpaired = SplitLevels.unpaired(field)?.let { str(R.string.mol_unpaired, it) }
+        Text(listOfNotNull(count, spin, unpaired).joinToString(" · "), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
         CardBody(field.note.get(language))
         Text(str(R.string.mol_series), style = PicoTheme.typography.bodyMedium, color = PicoTheme.colorScheme.labelSecondary)
         Text(
@@ -86,16 +101,16 @@ fun CrystalFieldSection(field: CrystalField, language: AppLanguage) {
 }
 
 @Composable
-private fun OrbitalRow(name: String, sub: String, electrons: List<Int>) {
+private fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             buildAnnotatedString {
-                append(name)
-                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = 0.7.em)) { append(sub) }
+                append(level.name)
+                withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = 0.7.em)) { append(level.sub) }
             },
-            style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(64.dp),
+            style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary, modifier = Modifier.width(labelWidth),
         )
-        electrons.forEach { n ->
+        (level.electrons ?: List(level.boxes) { 0 }).forEach { n ->
             Box(Modifier.size(width = 80.dp, height = 56.dp).clip(RoundedCornerShape(12.dp)).background(PicoTheme.colorScheme.fillTertiary), contentAlignment = Alignment.Center) {
                 Text(if (n == 0) "" else if (n == 1) "↑" else "↑↓", style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelPrimary)
             }

@@ -158,6 +158,8 @@
     <string name="mol_field">d 轨道分裂（晶体场）</string>
     <string name="mol_field_scale">示意，不按比例。</string>
     <string name="mol_field_intro">八面体配合物里，瓣正对着配体的两个 d 轨道（eg 轨道）能量较高，瓣指向配体之间的三个（t₂g 轨道）能量较低。两组的能量差叫晶体场分裂能 Δoct。</string>
+    <string name="mol_field_intro_tet">四面体配合物正好反过来：沿坐标轴的两个 d 轨道（e 轨道）能量较低，另外三个（t₂ 轨道）能量较高。两组的能量差叫 Δtet。</string>
+    <string name="mol_field_intro_square">平面正方形配合物里，d 轨道分成四层：dxz 和 dyz 最低，往上依次是 dz²、dxy，最高的是瓣正对着四个配体的 dx²−y²。</string>
     <string name="mol_low_spin">低自旋</string>
     <string name="mol_high_spin">高自旋</string>
     <string name="mol_unpaired">未成对电子 %1$d 个</string>
@@ -182,6 +184,7 @@
     <string name="rx_building">正在搭建 3D 画面…</string>
     <string name="rx_legend_new">金色：新形成的键</string>
     <string name="rx_legend_forming">金色虚线：正在形成的键</string>
+    <string name="rx_legend_phenyl">Ph 苯基 C₆H₅</string>
     <string name="how_to_molecule">看分子</string>
     <string name="how_to_molecule_both">C / H / O 信息卡 → 组成的分子 → ▶</string>
     <string name="tab_structure">结构</string>

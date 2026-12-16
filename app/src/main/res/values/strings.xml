@@ -158,6 +158,8 @@
     <string name="mol_field">d-orbital splitting (crystal field)</string>
     <string name="mol_field_scale">Schematic, not to scale.</string>
     <string name="mol_field_intro">In an octahedral complex the two d orbitals whose lobes point straight at the ligands (the eg orbitals) are higher in energy than the three whose lobes point between them (the t₂g orbitals). The difference is the crystal field splitting, Δoct.</string>
+    <string name="mol_field_intro_tet">In a tetrahedral complex it is the other way round: the two d orbitals along the axes (the e orbitals) are lower in energy and the other three (the t₂ orbitals) higher. The difference is Δtet.</string>
+    <string name="mol_field_intro_square">In a square planar complex the d orbitals split into four levels: dxz and dyz lowest, then dz², then dxy, and highest dx²−y², whose lobes point straight at the four ligands.</string>
     <string name="mol_low_spin">low spin</string>
     <string name="mol_high_spin">high spin</string>
     <string name="mol_unpaired">unpaired electrons: %1$d</string>
@@ -182,6 +184,7 @@
     <string name="rx_building">Building the 3D picture…</string>
     <string name="rx_legend_new">Gold: new bond</string>
     <string name="rx_legend_forming">Gold dashes: bond being made</string>
+    <string name="rx_legend_phenyl">Ph phenyl, C₆H₅</string>
     <string name="how_to_molecule">See a molecule</string>
     <string name="how_to_molecule_both">C / H / O info card → Molecules → ▶</string>
     <string name="tab_structure">Structure</string>
