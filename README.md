@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.116.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.117.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.117.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -53,6 +53,8 @@ Current release: **v1.116.0** ([release notes](https://github.com/kejing-dev/Ele
 | O₂ Properties page, Molecular orbitals: each of the two π*2p boxes holds one electron, bond order 2, paramagnetic, which is why liquid oxygen sticks to a magnet (OpenStax Chemistry 2e 8.4; new in v1.115) | N₂: s–p mixing puts π2p below σ2p; 10 valence electrons all paired, bond order 3, diamagnetic (new in v1.115) |
 | ![Collide: glycine molecule](docs/screenshots/collide-glycine.jpg) | ![Frontier: a molecular knot](docs/screenshots/frontier-molecular-knot.jpg) |
 | Collide C + O, add H, then N as a fourth element: glycine, H₂NCH₂COOH, the simplest amino acid; the molecule opens with its amino and carboxyl groups (OpenStax Chemistry 2e 7.6, 20.4; new in v1.116) | Frontier: a molecular knot with eight crossings tied in 192 atoms, written from the abstract (Science 2017; one of four new topics in v1.116) |
+| ![Acid-catalysed alkene hydration, step 4](docs/screenshots/mechanism-hydration.jpg) | ![Ethanol molecule card, 18% larger](docs/screenshots/side-card-ethanol.jpg) |
+| Acid-catalysed hydration of 2-methylpropene, step 4: water bonds to the carbocation with a lone pair on its oxygen (gold dashes), with the label "a strong acid catalyst such as H₂SO₄" (McMurry, Organic Chemistry, OpenStax, section 8.4; new in v1.117) | The side cards are 18% larger as a whole (0.45 → 0.53 m wide): the ethanol card with its structural formula, bond angle and hydroxyl group, beside the model and not covering it (new in v1.117) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -91,13 +93,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.116.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0). It is the
+Download `ElementSpace-v1.117.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.117.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.116.0.apk
+adb install -r ElementSpace-v1.117.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -114,19 +116,18 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 33 passed on v1.116.0. Collide gets glycine, H₂NCH₂COOH, as a four-element result
-  (C, H, O, N), reachable from all six two-element starting pairs (OpenStax, Chemistry 2e, sections 7.6 and 20.4).
-  Frontier grows from 118 to 122 topics, each written from the paper's abstract only: water harvesting from air
-  with MOF-801 (Science 2017), CO₂ capture from open air with COF-999 (Nature 2024), a molecular knot with eight
-  crossings (Science 2017) and a carbon nanobelt (Science 2017). Fixed: the subscripts of the molecular orbital
-  labels are larger (q32-1); the screen reader reads every box of an energy level, and empty boxes as "empty"
-  (q32-2). No crash in 294 switches of the crash-repro run; empty space at most 21% of a card; cold start at most
-  285 ms, actions at most 354 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 33):
-  - q33-1: the English screen reader repeats a colon when reading [PtCl₄]²⁻.
-  - q33-2: after a third or fourth element is added in Collide, the title still names only the first two.
+- Emulator QA round 34 passed on v1.117.0. A 34th organic mechanism: acid-catalysed hydration of an alkene,
+  2-methylpropene + H₃O⁺ → tert-butyl alcohol in 6 steps, with a "Uses" page on making ethanol from ethylene
+  (McMurry, Organic Chemistry, OpenStax, section 8.4 and figure 8.4). The molecule, atom, reaction and lab cards are
+  18% larger as a whole (0.448 → 0.529 m wide, body text 11 → 13 px), after headset feedback that the panel was a
+  little small. Fixed: the English screen reader no longer doubles a colon for complexes (q33-1); the Collide title
+  lists every chosen element (q33-2). No crash in 297 switches of the crash-repro run; empty space at most 21% of a
+  card; cold start at most 305 ms, actions at most 388 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 34):
+  - q34-1: after "Read on" in a frontier topic, you have to scroll once before "Show less" appears.
+  - q34-2: the selection hint at the top left of the table still names only the first two elements.
+  - q34-3: the hydration card says the laboratory "uses" oxymercuration–demercuration; the source says "often".
   - q31-2 / q30-1: seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
-  - On the headset (v1.115.0) the molecule card panel is small; it will be enlarged in the next version.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -145,7 +146,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.116.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.117.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.117.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -162,16 +163,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0) 下载 `ElementSpace-v1.116.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.117.0) 下载 `ElementSpace-v1.117.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.116.0.apk
+adb install -r ElementSpace-v1.117.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.116.0 通过模拟器 QA 第 33 轮（这一版碰一碰的第四种元素加了甘氨酸 H₂NCH₂COOH，C、H、O、N 六组两元素起点都能点到，出处 OpenStax《Chemistry 2e》7.6、20.4；前沿 118 → 122 条：MOF-801 从空气取水（Science 2017）、COF-999 从空气吸 CO₂（Nature 2024）、分子结（Science 2017）、碳纳米带（Science 2017），只按摘要写；修了 q32-1 分子轨道能级名下标放大、q32-2 读屏逐格念能级、空格念「空」。崩溃复现 294 次切换没有崩溃；卡片空白最大 21%；冷启动最大 285 ms，动作段最大 354 ms）。**还没在头显上验证。**
-- 已知小问题：q33-1 英文读屏念 [PtCl₄]²⁻ 有重复冒号；q33-2 碰一碰加到第 3、4 种元素后标题仍只写前两种；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面；头显上（v1.115.0）分子卡面板偏小，下一版放大。
+- v1.117.0 通过模拟器 QA 第 34 轮（这一版加了第 34 个机理：烯烃酸催化水合，2-甲基丙烯 + H₃O⁺ → 叔丁醇，6 步，「用途」讲乙烯水合制乙醇，出处 OpenStax 版 McMurry《Organic Chemistry》§8.4 和图 8.4；按头显反馈「面板可以大一点点」，分子卡、原子卡、反应卡、实验卡整体放大 18%（宽 0.448 → 0.529 m、正文 11 → 13 px）；修了 q33-1 英文读屏念配合物时的重复冒号、q33-2 碰一碰标题列全所选元素。崩溃复现 297 次切换没有崩溃；卡片空白最大 21%；冷启动最大 305 ms，动作段最大 388 ms）。**还没在头显上验证。**
+- 已知小问题：q34-1 前沿话题点「读一读」后要下滑一次才看到「收起」；q34-2 周期表左上提示仍只写前两种元素；q34-3 水合卡「改用」羟汞化的语气比原文 often 绝对；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
