@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.118.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.118.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.119.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -57,6 +57,8 @@ Current release: **v1.118.0** ([release notes](https://github.com/kejing-dev/Ele
 | Acid-catalysed hydration of 2-methylpropene, step 4: water bonds to the carbocation with a lone pair on its oxygen (gold dashes), with the label "a strong acid catalyst such as H₂SO₄" (McMurry, Organic Chemistry, OpenStax, section 8.4; new in v1.117) | The side cards are 18% larger as a whole (0.45 → 0.53 m wide): the ethanol card with its structural formula, bond angle and hydroxyl group, beside the model and not covering it (new in v1.117) |
 | ![Frontier topic with Show less at the top](docs/screenshots/frontier-show-less.jpg) | ![Collide hint naming all four elements](docs/screenshots/collide-hint-four.jpg) |
 | Frontier: right after "Read on", a "Show less" button sits under the topic title and summary, so you can fold the topic without scrolling to its end (new in v1.118) | Collide C + O, then H and N: the hint at the top left of the table now lists every chosen element, the same as the result card title (new in v1.118) |
+| ![English Collide hint with symbols only](docs/screenshots/collide-hint-symbols-en.jpg) | ![English Collide hint for Pr + Nd](docs/screenshots/collide-hint-prnd-en.jpg) |
+| Collide in English, C + O, then H and N: while the result card is open, the hint at the top left gives the symbols only, "C + O + H + N", so it stays clear of the card; the card title keeps the full names (new in v1.119) | The same for a pair with long names: "Pr + Nd" at the top left, "Praseodymium + Neodymium" on the card (new in v1.119) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -95,13 +97,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.118.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.118.0). It is the
+Download `ElementSpace-v1.119.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.118.0.apk
+adb install -r ElementSpace-v1.119.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -118,16 +120,13 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 35 passed on v1.118.0, a small fix release for the three minor issues of round 34:
-  an open frontier topic now has "Show less" at the top as well as at the end (q34-1); the hint at the top left of
-  the table lists every element chosen in Collide, like the card title (q34-2); the hydration card now says the
-  laboratory "often" uses oxymercuration–demercuration, as the source does (McMurry, Organic Chemistry, OpenStax,
-  section 8.4) (q34-3). No crash in 204 switches of the crash-repro run; empty space at most 21% of a card; cold start
-  at most 358 ms, actions at most 344 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 35):
-  - q35-1: in English, from the third chosen element on, the hint at the top left runs under the open result card and
-    is hidden there; the card title shows all of them.
-  - q31-2 / q30-1: seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
+- Emulator QA round 36 passed on v1.119.0, a small fix release for the one minor issue of round 35 (q35-1):
+  in English, while a Collide result card is open, the hint at the top left of the table gives the element symbols
+  only ("C + O + H + N", "Pr + Nd"), so it no longer runs under the card; the card title keeps the full names.
+  Chinese is unchanged. No crash; empty space at most 21% of a card; cold start at most 307 ms, actions at most
+  388 ms; no new issues. **Not yet tested on a headset.**
+- Known minor issue (QA round 36): q31-2 / q30-1, seen from other angles, a few H atoms are half hidden behind
+  neighbouring atoms.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -146,7 +145,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.118.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.118.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.119.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -163,16 +162,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.118.0) 下载 `ElementSpace-v1.118.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0) 下载 `ElementSpace-v1.119.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.118.0.apk
+adb install -r ElementSpace-v1.119.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.118.0 通过模拟器 QA 第 35 轮。这一版是小修，只改第 34 轮的三条小问题：q34-1 前沿话题展开后，标题下方也有「收起」，不用滑到末尾；q34-2 周期表左上提示跟着碰一碰的卡片标题，列出所有已选元素；q34-3 水合卡措辞按 OpenStax 版 McMurry《Organic Chemistry》§8.4 改为「常用」羟汞化（原文 often）。崩溃复现 204 次切换没有崩溃；卡片空白最大 21%；冷启动最大 358 ms，动作段最大 344 ms。**还没在头显上验证。**
-- 已知小问题：q35-1 英文界面下，碰一碰加到第三种元素起，左上提示会伸到结果卡下面被挡住（卡片标题完整）；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
+- v1.119.0 通过模拟器 QA 第 36 轮。这一版是小修，只改第 35 轮的 q35-1：英文界面下，碰一碰结果卡开着时，周期表左上提示只写元素符号（如「C + O + H + N」「Pr + Nd」），不再伸到结果卡下面被挡；卡片标题仍写全名；中文不变。崩溃 0；卡片空白最大 21%；冷启动最大 307 ms，动作段最大 388 ms；本轮没有新问题。**还没在头显上验证。**
+- 已知小问题：q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
