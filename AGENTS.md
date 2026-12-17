@@ -1090,11 +1090,20 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.121.0 (branch `next`, 2026-12-17): mechanisms only at university, halohydrin front view
+
+QA round 37 passed v1.120.0 with three non-blocking items.
+
+- **q37-1, mechanism cards were listed at 入门.** Since v1.7.0 the atom card's `reactionsFor()` counted every hand-animated reaction as beginner, so all 35 mechanisms showed at 入门 (Br: 化学式 12), and B's empty 中学 list fell back to everything, mechanism included. The rule now lives in `domain/usecase/LevelReactions.kt`: `isMechanism` = hand-animated with no school stage (exactly the 35 `mech_` reactions), and 入门 and 中学 pick only from the other reactions; the fall-through and the top-up to three are unchanged, 大学 still lists everything. Before → after, 入门 / 中学: H 69 → 34 / 105, C 63 → 28 / 43, O 74 → 48 / 126, Cl 15 → 10 / 48, Br 12 → 3 / 6, N 8 → 3 / 22, B 3 / 9 → 8. `LevelReactionsTest`: Br 中学 = 6 and no mechanism at 入门; no element lists a mechanism below 大学 or has an empty level; the mechanisms are the 35 `mech_` reactions.
+- **q37-2, halohydrin front view.** Steps 3–4 hid C1 behind a methyl H, steps 5–6 put C2 on its methyl C and an H on the Br. Coordinates only: methyl phases 30° / 40° on the butene; in the product the groups are turned 22° about the C–C bond (Br and O stay anti) and the whole product 20° about the vertical, Br⁻ stays put. Worst on-screen pair (distance / sum of ball radii) 0.04 → 0.86. New test: every pair of the card's balls above 0.8 in the front view. The factory keeps the search scripts (`polish/halo_geom.py`, `polish/halo_search.py`).
+- **q37-3.** "Uses" is the first part of What and why; the v1.120.0 entry above said second.
+- 275 tests.
+
 ## v1.120.0 (branch `next`, 2026-12-17): halohydrin formation, mechanism 35
 
 QA round 36 passed v1.119.0 with nothing queued.
 
-- **Mechanism 35, `mech_halohydrin`** (McMurry, Organic Chemistry, OpenStax, §8.3 and its Figure 8.3, read online; statement ↔ quote table in factory `polish/v1.120.0-halohydrin-sources.md`): 2-butene + Br₂ + 2 H₂O → 3-bromo-2-butanol + H₃O⁺ + Br⁻, six steps. The bromonium ion forms as in §8.2; in a high concentration of water, water competes with Br⁻, opens the ring from the side away from the bromine, and a second water takes the H⁺ from the oxonium oxygen. Br₂ comes from below and the waters wait above, so the product's Br and OH are anti. The second part of What and why is "Uses": NBS in aqueous DMSO (styrene, 70 %) and marine haloperoxidases. University level only, no condition label.
+- **Mechanism 35, `mech_halohydrin`** (McMurry, Organic Chemistry, OpenStax, §8.3 and its Figure 8.3, read online; statement ↔ quote table in factory `polish/v1.120.0-halohydrin-sources.md`): 2-butene + Br₂ + 2 H₂O → 3-bromo-2-butanol + H₃O⁺ + Br⁻, six steps. The bromonium ion forms as in §8.2; in a high concentration of water, water competes with Br⁻, opens the ring from the side away from the bromine, and a second water takes the H⁺ from the oxonium oxygen. Br₂ comes from below and the waters wait above, so the product's Br and OH are anti. The first part of What and why is "Uses" (corrected in v1.121.0, QA #37 q37-3): NBS in aqueous DMSO (styrene, 70 %) and marine haloperoxidases. University level only, no condition label.
 - **Tests**: OrganicMechanismsTest (35 mechanisms; water, not bromide, opens the ring, Br⁻ never bonds, Br and O end anti), ReactionUsesTest, ConditionsAndLabelsTest. 271 tests.
 - README: 35 mechanisms.
 

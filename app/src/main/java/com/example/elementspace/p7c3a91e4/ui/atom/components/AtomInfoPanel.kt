@@ -44,9 +44,9 @@ import com.example.elementspace.p7c3a91e4.domain.model.Isotope
 import com.example.elementspace.p7c3a91e4.domain.model.Subshell
 import com.example.elementspace.p7c3a91e4.domain.model.LearningLevel
 import com.example.elementspace.p7c3a91e4.domain.model.ThingInside
-import com.example.elementspace.p7c3a91e4.domain.model.SchoolStage
 import com.example.elementspace.p7c3a91e4.domain.usecase.ElementSummary
 import com.example.elementspace.p7c3a91e4.domain.usecase.IonText
+import com.example.elementspace.p7c3a91e4.domain.usecase.LevelReactions
 import com.example.elementspace.p7c3a91e4.ui.atom.AtomEvent
 import com.example.elementspace.p7c3a91e4.ui.atom.AtomUiState
 import com.example.elementspace.p7c3a91e4.ui.molecule.components.formulaLine
@@ -249,23 +249,9 @@ private fun FrontierPage(atomicNumber: Int, topics: List<FrontierTopic>, languag
     }
 }
 
-/**
- * Reactions for the chosen level: beginner = junior-school and hand-animated ones (at least three
- * when the element has that many), school = junior + senior, university = everything. A level that
- * would be empty falls through to the next one, so no element loses its list.
- */
-private fun reactionsFor(state: AtomUiState): List<com.example.elementspace.p7c3a91e4.domain.model.Reaction> {
-    val all = state.reactions
-    // Beginner: junior-school reactions and the hand-animated ones, topped up to three from the next level.
-    val junior = all.filter { SchoolStage.JUNIOR in it.stages || !it.schematic }
-    val school = all.filter { it.stages.isNotEmpty() }
-    val basic = (junior + (school + all).filter { it !in junior }).take(maxOf(junior.size, 3))
-    return when (state.level) {
-        LearningLevel.BASIC -> basic
-        LearningLevel.SCHOOL -> school.ifEmpty { all }
-        LearningLevel.UNIVERSITY -> all
-    }
-}
+/** Reactions for the chosen level; the mechanisms only at university (see [LevelReactions]). */
+private fun reactionsFor(state: AtomUiState): List<com.example.elementspace.p7c3a91e4.domain.model.Reaction> =
+    LevelReactions.forLevel(state.reactions, state.level)
 
 private enum class AtomPage { ORBITALS, STRUCTURE, REACTIONS, MOLECULES, LIFE, PROPERTIES, FRONTIER }
 

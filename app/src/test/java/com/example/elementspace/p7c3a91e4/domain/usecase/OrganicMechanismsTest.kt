@@ -8,6 +8,7 @@ import com.example.elementspace.p7c3a91e4.domain.model.BondMark
 import com.example.elementspace.p7c3a91e4.domain.model.ChargeTint
 import com.example.elementspace.p7c3a91e4.domain.model.ReactionFrame
 import com.example.elementspace.p7c3a91e4.domain.model.ReactionKind
+import com.example.elementspace.p7c3a91e4.ui.molecule.components.BallStick
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -517,6 +518,21 @@ class OrganicMechanismsTest {
         steps.drop(2).forEachIndexed { i, s -> assertTrue("step ${i + 3}", s.frame.bonds.none { "b2" in setOf(it.a, it.b) }) }
         // Anti: the bromine ends below the two carbons, the oxygen above them.
         assertTrue(atom(5, "b1").position.y < atom(5, "c1").position.y && atom(5, "ow").position.y > atom(5, "c2").position.y)
+    }
+
+    /** QA #37 (q37-2): seen from the front, as the card first shows it, no ball of the halohydrin card hides another. */
+    @Test
+    fun `seen from the front, no atom of the halohydrin card hides another`() {
+        mechanisms.first { it.id == "mech_halohydrin" }.steps.forEachIndexed { s, step ->
+            val atoms = step.frame.atoms
+            for (i in atoms.indices) for (j in i + 1 until atoms.size) {
+                val a = atoms[i]
+                val b = atoms[j]
+                val d = kotlin.math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) / OrganicReactions.SCALE
+                val r = BallStick.ball(a.symbol) + BallStick.ball(b.symbol)
+                assertTrue("step ${s + 1} ${a.id}/${b.id} ${"%.2f".format(d / r)}", d > 0.8f * r)
+            }
+        }
     }
 
     @Test

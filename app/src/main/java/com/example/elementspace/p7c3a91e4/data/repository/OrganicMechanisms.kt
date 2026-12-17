@@ -3276,22 +3276,26 @@ object OrganicMechanisms {
             return mapOf(
                 "c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4,
                 "h1" to c1 + MoleculeBuilder.norm(hydrogen1 + up * tip1) * C_H, "h2" to c2 + MoleculeBuilder.norm(hydrogen2 + up * tip2) * C_H,
-            ) + methyl(m3, c3, c1) + methyl(m4, c4, c2)
+            ) + methyl(m3, c3, c1, 30f) + methyl(m4, c4, c2, 40f)
         }
 
-        // The product: both carbons tetrahedral, Br straight down from C1 and O straight up from C2 (anti).
+        // The product: both carbons tetrahedral, Br down from C1 and O up from C2 (anti). The groups are turned
+        // 22° about the C–C bond and the whole product 20° about the vertical (QA #37, q37-2), so that, seen
+        // from the front, no methyl hides behind its carbon and no H sits on the bromine.
+        val twist = rad(-22f)
+        fun turn(v: Vec3) = Vec3(v.x, v.y * cos(twist) - v.z * sin(twist), v.y * sin(twist) + v.z * cos(twist))
         val c1T = Vec3(-0.77f, 0f, 0f)
         val c2T = Vec3(0.77f, 0f, 0f)
-        val brDown = Vec3(-AXIAL, -RADIAL, 0f)
-        val oUp = Vec3(AXIAL, RADIAL, 0f)
-        val c3T = c1T + Vec3(-AXIAL, RADIAL * 0.5f, RADIAL * 0.866f) * 1.53f
-        val c4T = c2T + Vec3(AXIAL, -RADIAL * 0.5f, -RADIAL * 0.866f) * 1.53f
+        val brDown = turn(Vec3(-AXIAL, -RADIAL, 0f))
+        val oUp = turn(Vec3(AXIAL, RADIAL, 0f))
+        val c3T = c1T + turn(Vec3(-AXIAL, RADIAL * 0.5f, RADIAL * 0.866f)) * 1.53f
+        val c4T = c2T + turn(Vec3(AXIAL, -RADIAL * 0.5f, -RADIAL * 0.866f)) * 1.53f
         val product =
             mapOf(
                 "c1" to c1T, "c2" to c2T, "c3" to c3T, "c4" to c4T,
-                "h1" to c1T + Vec3(-AXIAL, RADIAL * 0.5f, -RADIAL * 0.866f) * C_H, "h2" to c2T + Vec3(AXIAL, -RADIAL * 0.5f, RADIAL * 0.866f) * C_H,
+                "h1" to c1T + turn(Vec3(-AXIAL, RADIAL * 0.5f, -RADIAL * 0.866f)) * C_H, "h2" to c2T + turn(Vec3(AXIAL, -RADIAL * 0.5f, RADIAL * 0.866f)) * C_H,
                 "b1" to c1T + brDown * 1.94f,
-            ) + methyl(m3, c3T, c1T) + methyl(m4, c4T, c2T)
+            ) + methyl(m3, c3T, c1T, 100f) + methyl(m4, c4T, c2T, 70f)
 
         fun water(ids: Triple<String, String, String>, o: Vec3, away: Vec3, length: Float = O_H) =
             tripod(away, 30f).let { d -> mapOf(ids.first to o, ids.second to o + d[0] * length, ids.third to o + d[1] * length) }
@@ -3311,17 +3315,21 @@ object OrganicMechanisms {
         val attack = attacking + water(nucleophile, owNear, owNear - attacking.getValue("c2")) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
             mapOf("b1" to Vec3(-0.45f, -1.85f, 0f), "b2" to bromide)
 
+        val yaw = rad(-20f)
+        /** The product turned 20° about the vertical; the bromide ion stays where it waits. */
+        fun yawed(frame: Map<String, Vec3>) =
+            frame.mapValues { (id, p) -> if (id == "b2") p else Vec3(p.x * cos(yaw) + p.z * sin(yaw), p.y, -p.x * sin(yaw) + p.z * cos(yaw)) }
         // The oxonium oxygen holds three atoms; the second water comes to the H that points its way.
         val owPlus = c2T + oUp * 1.50f
         val onO = tripod(oUp, 180f)
         val toward = onO[0]
         val oaNear = owPlus + toward * 2.9f
-        val protonated = product + mapOf("b2" to bromide, "ow" to owPlus, "hw1" to owPlus + toward * O_H, "hw2" to owPlus + onO[1] * O_H, "oa" to oaNear) +
-            tripod(toward, 60f).let { d -> mapOf("ha" to oaNear + d[0] * O_H, "hb" to oaNear + d[1] * O_H) }
+        val protonated = yawed(product + mapOf("b2" to bromide, "ow" to owPlus, "hw1" to owPlus + toward * O_H, "hw2" to owPlus + onO[1] * O_H, "oa" to oaNear) +
+            tripod(toward, 60f).let { d -> mapOf("ha" to oaNear + d[0] * O_H, "hb" to oaNear + d[1] * O_H) })
         val owDone = c2T + oUp * 1.43f
         val oaDone = owDone + toward * 2.75f
-        val done = product + mapOf("b2" to bromide, "ow" to owDone, "hw2" to owDone + onO[1] * O_H, "oa" to oaDone, "hw1" to oaDone - toward * 0.98f) +
-            tripod(toward, 60f).let { d -> mapOf("ha" to oaDone + d[0] * 0.98f, "hb" to oaDone + d[1] * 0.98f) }
+        val done = yawed(product + mapOf("b2" to bromide, "ow" to owDone, "hw2" to owDone + onO[1] * O_H, "oa" to oaDone, "hw1" to oaDone - toward * 0.98f) +
+            tripod(toward, 60f).let { d -> mapOf("ha" to oaDone + d[0] * 0.98f, "hb" to oaDone + d[1] * 0.98f) })
 
         val groups = listOf(bond("c1", "c3"), bond("c2", "c4"), bond("c1", "h1"), bond("c2", "h2")) + m3.map { bond("c3", it) } + m4.map { bond("c4", it) }
         val baseBonds = listOf(bond("oa", "ha"), bond("oa", "hb"))
