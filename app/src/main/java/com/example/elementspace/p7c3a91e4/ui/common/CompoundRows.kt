@@ -49,7 +49,7 @@ private val Soft = Color(0xFF5B6370)
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppLanguage, onMolecule: (String) -> Unit) {
+fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppLanguage, onPicked: (List<String>) -> Unit = {}, onMolecule: (String) -> Unit) {
     val thirds = remember(a, b) {
         val order = BundledElementRepository().elements().associate { it.symbol to it }
         Compounds.withThird(a, b).mapNotNull { (symbol, list) -> order[symbol]?.let { it to list } }.sortedBy { it.first.atomicNumber }
@@ -66,6 +66,8 @@ fun CompoundRows(a: String, b: String, compounds: List<Compound>, language: AppL
     }
     // QA screenshots: "fourth C" picks the fourth element (after "third …"), "fourth none" clears it.
     DebugBus.Collect { command -> if (command.cmd == "fourth") fourth = command.arg?.takeIf { it != "none" } }
+    // QA #33 (q33-2): the card's title lists the third and fourth too.
+    androidx.compose.runtime.LaunchedEffect(third, fourth) { onPicked(listOfNotNull(third, fourth)) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (compounds.isNotEmpty()) {
             Text(str(R.string.collide_compounds), style = PicoTheme.typography.titleMedium, color = Soft)

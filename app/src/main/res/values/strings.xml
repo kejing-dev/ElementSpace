@@ -171,7 +171,8 @@
     <string name="mol_box_empty">empty</string>
     <string name="mol_box_one">1 electron</string>
     <string name="mol_box_two">2 electrons</string>
-    <string name="mol_box_count">orbitals: %1$d</string>
+    <string name="mol_box_count">%1$d orbitals</string>
+    <string name="mol_box_count_one">1 orbital</string>
     <string name="mol_box_separator">", "</string>
     <string name="mol_box_colon">": "</string>
     <string name="mol_mo_intro">The atomic orbitals of the two atoms combine into molecular orbitals: bonding orbitals, lower in energy than the atomic orbitals, and antibonding orbitals (marked *), higher. Electrons fill the lowest first; two orbitals of equal energy take one electron each before either takes a pair. Bond order = (bonding electrons − antibonding electrons) ÷ 2. A bond order of 0 means no bond.</string>

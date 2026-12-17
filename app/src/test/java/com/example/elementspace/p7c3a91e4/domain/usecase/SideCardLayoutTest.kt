@@ -31,6 +31,15 @@ class SideCardLayoutTest {
     }
 
     @Test
+    fun `the whole card is scaled, not only its text`() {
+        // v1.117.0 (headset: the card is readable but a little small): density, so dp and sp grow together.
+        val card = cards.getValue("common/SideCard.kt")
+        assertTrue(card.contains("LocalDensity provides Density(window.density * SIDE_CARD_SCALE, window.fontScale)"))
+        assertTrue(card.contains("SideCardMaxHeight * SIDE_CARD_SCALE * (CARD_TOP_SIGN / 2)"))
+        assertTrue(com.example.elementspace.p7c3a91e4.ui.common.SIDE_CARD_SCALE in 1.15f..1.2f)
+    }
+
+    @Test
     fun `nothing on a card fills the height`() {
         cards.forEach { (name, text) ->
             assertFalse("$name fills the card", text.contains("fillMaxSize") || text.contains("fillMaxHeight"))

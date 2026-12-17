@@ -3135,6 +3135,114 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- Acid-catalysed hydration: (CH3)2C=CH2 + H2O → (CH3)3COH, H3O+ as catalyst (v1.117.0) ----------
+
+    private fun hydration(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "h1a" to "H", "h1b" to "H",
+                "m3a" to "H", "m3b" to "H", "m3c" to "H", "m4a" to "H", "m4b" to "H", "m4c" to "H",
+                "hx" to "H", "oa" to "O", "ha" to "H", "hb" to "H", "ow" to "O", "hw1" to "H", "hw2" to "H",
+                tilt = VIEW_TILT,
+            )
+        val m3 = listOf("m3a", "m3b", "m3c")
+        val m4 = listOf("m4a", "m4b", "m4c")
+        val up = Vec3(0f, 1f, 0f)
+        // 2-Methylpropene lies flat in the xz plane; the acid comes down from +y onto the CH2 end, the water onto the
+        // middle carbon.
+        val c2 = Vec3(0.14f, 0f, 0f)
+        val flatC1 = Vec3(-1.2f, 0f, 0f)
+        val c3 = c2 + Vec3(0.5f, 0f, 0.866f) * 1.50f
+        val c4 = c2 + Vec3(0.5f, 0f, -0.866f) * 1.50f
+        val skeleton = mapOf("c2" to c2, "c3" to c3, "c4" to c4) + methyl(m3, c3, c2) + methyl(m4, c4, c2)
+        val alkene =
+            skeleton + mapOf(
+                "c1" to flatC1, "h1a" to flatC1 + Vec3(-0.5f, 0f, 0.866f) * C_H, "h1b" to flatC1 + Vec3(-0.5f, 0f, -0.866f) * C_H,
+            )
+
+        /** Two H on an oxygen at [o], O_H from it, on the far side from [along]. */
+        fun twoH(o: Vec3, along: Vec3, phase: Float, length: Float = O_H) = tripod(along, phase).let { d -> mapOf("ha" to o + d[0] * length, "hb" to o + d[1] * length) }
+        fun hydronium(hx: Vec3) = (hx + up * 0.98f).let { o -> mapOf("hx" to hx, "oa" to o) + twoH(o, up, 180f, 0.98f) }
+        fun water(o: Vec3) = mapOf("ow" to o) + tripod(up, 30f).let { d -> mapOf("hw1" to o + d[0] * O_H, "hw2" to o + d[1] * O_H) }
+        val waiting = water(Vec3(1.6f, 3.0f, 0f))
+        val start = alkene + hydronium(Vec3(-1.2f, 2.3f, 0f)) + waiting
+        val near = alkene + hydronium(Vec3(-1.2f, 1.7f, 0f)) + waiting
+
+        // The CH2 end is now CH3; the positive charge is on the middle carbon. The water left behind moves up and away.
+        val c1 = Vec3(-1.36f, 0f, 0f)
+        val ends = tripod(X * -1f, 0f)
+        val methylEnd = mapOf("c1" to c1, "hx" to c1 + ends[0] * C_H, "h1a" to c1 + ends[1] * C_H, "h1b" to c1 + ends[2] * C_H)
+        val leftOa = Vec3(-1.6f, 3.0f, 0.4f)
+        val leftWater = mapOf("oa" to leftOa) + twoH(leftOa, up, 180f)
+        val cation = skeleton + methylEnd + leftWater + waiting
+        val attack = skeleton + methylEnd + leftWater + water(c2 + Vec3(0.1f, 2.3f, 0f))
+
+        // The middle carbon is tetrahedral again: O straight up, the three carbons bent down. The left-over water comes to
+        // the H on the oxonium oxygen that points its way.
+        fun down(f: Vec3) = f * RADIAL + up * -AXIAL
+        val c1T = c2 + down(X * -1f) * 1.54f
+        val c3T = c2 + down(Vec3(0.5f, 0f, 0.866f)) * 1.54f
+        val c4T = c2 + down(Vec3(0.5f, 0f, -0.866f)) * 1.54f
+        val tetra = mapOf("c2" to c2, "c1" to c1T, "c3" to c3T, "c4" to c4T) + methyl(m3, c3T, c2) + methyl(m4, c4T, c2) +
+            methyl(listOf("hx", "h1a", "h1b"), c1T, c2)
+        val onO = tripod(up, 180f)
+        val toward = onO[0]
+        fun oxonium(length: Float) = (c2 + up * length).let { o -> mapOf("ow" to o, "hw2" to o + onO[1] * O_H) }
+        val owPlus = c2 + up * 1.50f
+        val oaNear = owPlus + toward * 2.9f
+        val protonated = tetra + oxonium(1.50f) + mapOf("hw1" to owPlus + toward * O_H, "oa" to oaNear) + twoH(oaNear, toward, 60f)
+        val owDone = c2 + up * 1.43f
+        val oaDone = owDone + toward * 2.75f
+        val done = tetra + oxonium(1.43f) + mapOf("oa" to oaDone, "hw1" to oaDone - toward * 0.98f) + twoH(oaDone, toward, 60f, 0.98f)
+
+        val methyls = listOf(bond("c2", "c3"), bond("c2", "c4")) + (m3.map { bond("c3", it) } + m4.map { bond("c4", it) })
+        val end = listOf(bond("c1", "h1a"), bond("c1", "h1b"))
+        val acid = listOf(bond("oa", "ha"), bond("oa", "hb"))
+        val waterBonds = listOf(bond("ow", "hw1"), bond("ow", "hw2"))
+        return reaction(
+            "mech_hydration",
+            listOf(Term(1, "C4H8", "(CH3)2C=CH2"), Term(1, "H3O", "H₃O⁺"), Term(1, "H2O")), listOf(Term(1, "C4H10O", "(CH3)3COH"), Term(1, "H3O", "H₃O⁺")),
+            L10n("强酸催化，如 H₂SO₄", "a strong acid catalyst such as H₂SO₄"), ConditionKind.CATALYST, listOf(ReactionType.ADDITION),
+            listOf(
+                step("2-甲基丙烯和水合氢离子", "2-Methylpropene and the hydronium ion",
+                    "在强酸（如硫酸）催化下，水能加到烯烃的双键上，生成醇。这里画的是教材的例子：2-甲基丙烯和水合氢离子 H₃O⁺。",
+                    "With a strong acid catalyst such as sulfuric acid, water adds to the double bond of an alkene to give an alcohol. Drawn here is the textbook's example: 2-methylpropene and the hydronium ion, H₃O⁺.",
+                    cast.frame(start, methyls + end + acid + waterBonds + bond("c1", "c2", order = 2) + bond("hx", "oa"), charges = mapOf("oa" to 1))),
+                step("双键接上 H⁺", "The double bond takes H⁺",
+                    "第一步是烯烃质子化：双键的一对电子去和 H₃O⁺ 上的一个 H 成键（金色虚线），双键打开一个（红色虚线），这个 H 和氧之间的键断开，氧留在一个水分子里。",
+                    "The first step is protonation of the alkene: a pair of electrons from the double bond bonds to one H of H₃O⁺ (gold dashes), one bond of the double bond opens (red dashes), and that H lets go of its oxygen, which is left in a molecule of water.",
+                    cast.frame(near, methyls + end + acid + waterBonds + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("hx", "oa", mark = BondMark.BREAK) + bond("hx", "c1", mark = BondMark.FORMING), charges = mapOf("oa" to 1))),
+                step("碳正离子中间体", "The carbocation intermediate",
+                    "质子化得到碳正离子中间体：H 接在 CH₂ 那一端，带正电的是中间连着两个甲基的碳。",
+                    "Protonation gives a carbocation intermediate: the H is on the CH₂ end, and the positive carbon is the middle one, which carries the two methyl groups.",
+                    cast.frame(cation, methyls + end + acid + waterBonds + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW), charges = mapOf("c2" to 1))),
+                step("水和碳正离子反应", "Water reacts with the carbocation",
+                    "碳正离子和水反应：一个水分子用氧上的一对电子和带正电的碳成键（金色虚线）。",
+                    "The carbocation reacts with water: a water molecule bonds to the positive carbon with a pair of electrons on its oxygen (gold dashes).",
+                    cast.frame(attack, methyls + end + acid + waterBonds + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "ow", mark = BondMark.FORMING), charges = mapOf("c2" to 1))),
+                step("质子化的醇", "The protonated alcohol",
+                    "先得到的是质子化的醇 ROH₂⁺：氧连着三个原子，带正电。旁边的水分子来接走氧上的一个 H⁺（金色虚线）。",
+                    "The first product is a protonated alcohol, ROH₂⁺: its oxygen holds three atoms and is positive. The nearby water molecule comes for one H⁺ on that oxygen (gold dashes).",
+                    cast.frame(protonated, methyls + end + acid + bond("ow", "hw2") + bond("ow", "hw1", mark = BondMark.BREAK) + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "ow", mark = BondMark.NEW) + bond("oa", "hw1", mark = BondMark.FORMING), charges = mapOf("ow" to 1))),
+                step("2-甲基-2-丙醇，酸回来了", "2-Methyl-2-propanol, and the acid is back",
+                    "质子化的醇失去 H⁺，得到中性的醇 2-甲基-2-丙醇。接走 H⁺ 的水又成了 H₃O⁺：酸催化剂重新生成。",
+                    "Losing H⁺, the protonated alcohol gives the neutral alcohol, 2-methyl-2-propanol. The water that took the H⁺ is H₃O⁺ again: the acid catalyst is regenerated.",
+                    cast.frame(done, methyls + end + acid + bond("ow", "hw2") + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "ow", mark = BondMark.NEW) + bond("oa", "hw1", mark = BondMark.NEW), charges = mapOf("oa" to 1))),
+            ),
+            L10n(
+                "烯烃的酸催化水合：烯烃质子化生成碳正离子中间体，碳正离子和水反应生成质子化的醇 ROH₂⁺，它失去 H⁺ 得到醇，酸催化剂重新生成。这个反应在实验室里用处不大，因为它要高温（乙烯要 250 ℃）和强酸条件；实验室里改用羟汞化–脱汞的方法。",
+                "Acid-catalysed hydration of an alkene: protonation of the alkene gives a carbocation intermediate, which reacts with water to give a protonated alcohol, ROH₂⁺; loss of H⁺ gives the alcohol and regenerates the acid catalyst. The reaction is of little value in the laboratory because it needs high temperatures (250 °C for ethylene) and strongly acidic conditions; the laboratory uses oxymercuration–demercuration instead.",
+            ),
+            L10n(
+                "工业上用乙烯水合制乙醇：乙烯和水在磷酸催化下、250 ℃ 反应，生成乙醇。美国每年这样生产约 9 万吨乙醇。",
+                "Industry makes ethanol by hydrating ethylene: ethylene and water react at 250 °C with a phosphoric acid catalyst to give ethanol. About 90,000 tons of ethanol is made this way in the United States each year.",
+            ),
+            openstax("8.4", "Hydration of Alkenes: Addition of H2O by Oxymercuration"),
+            conditionSteps = setOf(1, 2, 3, 4),
+            uses = true,
+        )
+    }
+
     // ---- Acid chloride and ammonia: CH3COCl + 2NH3 → CH3CONH2 + NH4Cl (v1.114.0) ----------
 
     private fun aminolysis(): Reaction {
@@ -3250,5 +3358,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig(), aminolysis()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig(), aminolysis(), hydration()) }
 }

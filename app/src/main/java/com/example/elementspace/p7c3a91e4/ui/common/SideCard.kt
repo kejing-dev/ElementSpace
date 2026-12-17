@@ -47,6 +47,9 @@ import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pico.spatial.ui.foundation.geometry.DpOffset3D
@@ -65,6 +68,13 @@ val SideCardWidth = 560.dp
  * (v1.74.0, QA q10-1: at a fixed 920 dp a five-line page left 60–75 % of the card empty).
  */
 val SideCardMaxHeight = 920.dp
+
+/**
+ * How much larger than its dp sizes the card is drawn (v1.117.0, headset: 「面板可以大一点点，看的清但是有点小」).
+ * The card's density is scaled, so its width, height limit, padding and text all grow together; at 1.18 the card
+ * is 661 × at most 1086 window dp.
+ */
+const val SIDE_CARD_SCALE = 1.18f
 
 /**
  * Where the model ends inside its Volume, as a fraction of the Volume width. The scenes fit their
@@ -97,7 +107,7 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
         // Hung from its top edge, where the top of a full-height card is: the title and the page tabs stay
         // where they are when a short page follows a long one, and the card grows downwards.
         alignment = if (left) AugmentContentAlignment.TopRight else AugmentContentAlignment.TopLeft,
-        offset = DpOffset3D(if (left) -CardGap else CardGap, SideCardMaxHeight * (CARD_TOP_SIGN / 2), 0.dp),
+        offset = DpOffset3D(if (left) -CardGap else CardGap, SideCardMaxHeight * SIDE_CARD_SCALE * (CARD_TOP_SIGN / 2), 0.dp),
         rotation3D = Rotation3D(if (left) -SIDE_CARD_TURN_DEGREES else SIDE_CARD_TURN_DEGREES, RotationAxis3D(0f, 1f, 0f), NormalizedPoint3D(if (left) 1f else 0f, 0.5f, 0.5f)),
         followViewpoints = ViewPoint.All,
     ) {
@@ -106,6 +116,8 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
         val session = InMemorySessionRepository.shared
         val hint by session.guideHint.collectAsStateWithLifecycle()
         val language by session.language.collectAsStateWithLifecycle()
+        val window = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(window.density * SIDE_CARD_SCALE, window.fontScale)) {
         Column(modifier = Modifier.width(SideCardWidth).heightIn(max = SideCardMaxHeight)) {
             val tableOpen by session.tableOpen.collectAsStateWithLifecycle()
             hint?.let { AppLocale(language) { GuideStrip(it, language, tableOpen, session::sendGuideRequest) } }
@@ -143,6 +155,7 @@ fun SideCard(left: Boolean = false, tag: String? = null, content: @Composable ()
                     }
                 }
             }
+        }
         }
     }
 }
@@ -198,8 +211,12 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                 .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        val picked = remember(outcome) { androidx.compose.runtime.mutableStateOf(emptyList<String>()) }
+        val elements = remember { com.example.elementspace.p7c3a91e4.data.repository.BundledElementRepository().elements() }
         Text(
-            "${outcome.a.symbol} ${outcome.a.name(language)}  +  ${outcome.b.symbol} ${outcome.b.name(language)}",
+            com.example.elementspace.p7c3a91e4.domain.usecase.collideTitle(
+                com.example.elementspace.p7c3a91e4.domain.usecase.collideTitleElements(listOf(outcome.a, outcome.b), picked.value, elements), language,
+            ),
             style = PicoTheme.typography.titleLarge,
             color = ink,
             maxLines = 2,
@@ -251,7 +268,7 @@ private fun CollideResultPanel(outcome: GuideCollide, language: AppLanguage, onW
                     Text(reaction.phenomenon.get(language), style = PicoTheme.typography.bodyLarge, color = soft)
                 }
             }
-            CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language, onMolecule)
+            CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language, onPicked = { picked.value = it }, onMolecule = onMolecule)
         }
         MoreBelow(scroll, soft)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

@@ -172,6 +172,7 @@
     <string name="mol_box_one">1 个电子</string>
     <string name="mol_box_two">2 个电子</string>
     <string name="mol_box_count">%1$d 个轨道</string>
+    <string name="mol_box_count_one">1 个轨道</string>
     <string name="mol_box_separator">、</string>
     <string name="mol_box_colon">：</string>
     <string name="mol_mo_intro">两个原子的原子轨道组合成分子轨道：能量比原子轨道低的是成键轨道，高的是反键轨道（带 *）。电子从最低的轨道往上填；能量相同的两个轨道，先各进一个电子，再成对。键级 =（成键电子数 − 反键电子数）÷ 2，键级为 0 表示不成键。</string>

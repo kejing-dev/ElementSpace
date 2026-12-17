@@ -18,7 +18,7 @@ class OrganicMechanismsTest {
     private val mechanisms = OrganicMechanisms.ALL
 
     /** Mechanisms the school textbook does not have: they cite the university textbook only. */
-    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis")
+    private val universityOnly = setOf("mech_e1", "mech_imine", "mech_grignard", "mech_conjugate", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis", "mech_hydration")
 
     private fun charge(frame: ReactionFrame, id: String): Int =
         frame.atoms.first { it.id == id }.let { a -> if (a.label?.endsWith("⁺") == true) 1 else if (a.label?.endsWith("⁻") == true) -1 else 0 }
@@ -53,9 +53,9 @@ class OrganicMechanismsTest {
         }
 
     @Test
-    fun `thirty-three mechanisms, in the library, at university level, with both languages and their sources`() {
+    fun `thirty-four mechanisms, in the library, at university level, with both languages and their sources`() {
         val library = BundledReactionRepository()
-        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis"), mechanisms.map { it.id })
+        assertEquals(listOf("mech_sn2", "mech_sn1", "mech_e2", "mech_e1", "mech_markovnikov", "mech_bromobenzene", "mech_cyanohydrin", "mech_imine", "mech_grignard", "mech_conjugate", "mech_radical", "mech_diels_alder", "mech_polyethylene", "mech_peptide", "mech_saponification", "mech_esterification", "mech_aldol", "mech_aldol_dehydration", "mech_nitrobenzene", "mech_friedel_crafts", "mech_bromonium", "mech_hydride_reduction", "mech_enol", "mech_snar", "mech_hydroboration", "mech_diene_addition", "mech_benzyne", "mech_decarboxylation", "mech_epoxide_opening", "mech_claisen", "mech_acetal", "mech_wittig", "mech_aminolysis", "mech_hydration"), mechanisms.map { it.id })
         mechanisms.forEach { r ->
             assertNotNull(r.id, library.reaction(r.id))
             assertEquals(r.id, ReactionKind.BONDS, r.kind)
@@ -482,6 +482,22 @@ class OrganicMechanismsTest {
                 assertTrue("step ${s + 1} ${a.id}/${b.id} ${"%.2f".format(d)}", d > 0.85f)
             }
         }
+    }
+
+    @Test
+    fun `the alkene takes H+ on its CH2 end, water adds to the cation, and the protonated alcohol gives H+ back to water`() {
+        val steps = mechanisms.first { it.id == "mech_hydration" }.steps
+        fun atom(s: Int, id: String) = steps[s].frame.atoms.first { it.id == id }
+        fun joined(s: Int, a: String, b: String) = steps[s].frame.bonds.any { setOf(it.a, it.b) == setOf(a, b) }
+        assertEquals(6, steps.size)
+        assertEquals("O⁺", atom(0, "oa").label)
+        assertTrue(joined(0, "hx", "oa") && !joined(0, "hx", "c1"))
+        assertEquals("C⁺", atom(2, "c2").label)
+        assertTrue(joined(2, "hx", "c1") && !joined(2, "hx", "oa") && !joined(2, "c2", "ow"))
+        assertEquals("O⁺", atom(4, "ow").label)
+        assertTrue(joined(4, "c2", "ow") && joined(4, "ow", "hw1"))
+        assertEquals("O⁺", atom(5, "oa").label)
+        assertTrue(joined(5, "oa", "hw1") && !joined(5, "ow", "hw1") && joined(5, "c2", "ow"))
     }
 
     @Test

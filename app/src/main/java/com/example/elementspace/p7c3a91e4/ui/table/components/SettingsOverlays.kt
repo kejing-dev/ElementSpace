@@ -201,13 +201,18 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
         Card(width = 760.dp) {
             // QA q18-1: a general statement of the book about one of the two is not "no common direct reaction".
             val general = collideNote(outcome.a, outcome.b, outcome.result)?.general == true
+            val picked = remember(outcome) { androidx.compose.runtime.mutableStateOf(emptyList<String>()) }
+            val elements = remember { com.example.elementspace.p7c3a91e4.data.repository.BundledElementRepository().elements() }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    "${outcome.a.symbol} ${outcome.a.name(language)}  +  ${outcome.b.symbol} ${outcome.b.name(language)}",
+                    com.example.elementspace.p7c3a91e4.domain.usecase.collideTitle(
+                        com.example.elementspace.p7c3a91e4.domain.usecase.collideTitleElements(listOf(outcome.a, outcome.b), picked.value, elements), language,
+                    ),
                     style = PicoTheme.typography.headlineSmall,
                     color = PicoTheme.colorScheme.labelPrimary,
                     modifier = Modifier.weight(1f),
-                    maxLines = 1,
+                    // Two lines: four English names do not fit on one next to the verdict chip (q33-2).
+                    maxLines = 2,
                 )
                 val (label, ink, chip) =
                     when (collideVerdict(outcome.result, outcome.compounds)) {
@@ -290,7 +295,7 @@ fun CollideOverlay(outcome: CollideOutcome, language: AppLanguage, onEvent: (Per
                     }
                 }
             }
-            com.example.elementspace.p7c3a91e4.ui.common.CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language) { onEvent(PeriodicTableEvent.CollideMoleculeOpened(it)) }
+            com.example.elementspace.p7c3a91e4.ui.common.CompoundRows(outcome.a.symbol, outcome.b.symbol, outcome.compounds, language, onPicked = { picked.value = it }) { onEvent(PeriodicTableEvent.CollideMoleculeOpened(it)) }
             }
             com.example.elementspace.p7c3a91e4.ui.common.MoreBelow(scroll)
             Button(onClick = close, modifier = NoFocus.fillMaxWidth().padding(top = 8.dp).height(64.dp)) {

@@ -1090,6 +1090,21 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.117.0 (branch `next`, 2026-12-17): acid-catalysed alkene hydration, side cards 18 % larger; QA round 33 (q33-1, q33-2)
+
+QA round 33 passed v1.116.0.
+
+- **Mechanism 34, `mech_hydration`** (McMurry, Organic Chemistry, OpenStax, §8.4 and its Figure 8.4, read online; statement ↔ quote table in factory `polish/v1.117.0-hydration-sources.md`): 2-methylpropene + H₃O⁺ + H₂O → 2-methyl-2-propanol + H₃O⁺, six steps. The CH₂ end takes H⁺, water adds to the tertiary cation, and the protonated alcohol gives H⁺ back to water, so the acid is regenerated. The uses page: industry hydrates ethylene with a phosphoric acid catalyst at 250 °C, about 90,000 tons of ethanol a year in the US. It is university-level (OpenStax only), and the section does not tie the reaction to Markovnikov's rule, so the card does not either.
+- **Side cards 18 % larger** (headset feedback on v1.115.0: 「分子点开后那个 UI 面板……看的清但是有点小」): `SideCard` draws its content at `LocalDensity` × `SIDE_CARD_SCALE` (1.18), so width, height limit, padding, corners and text grow together and the layout and line breaks are unchanged. The molecule, atom, reaction and lab cards all use it.
+  - The card still hangs from the model's edge (`MODEL_EDGE_X`) with the same gap and turn, so it grows outwards and downwards and does not reach the model. Its top moves up by half the extra height.
+  - Emulator: 1000 dp = 0.80 m in the Volume. Width 560 dp (0.448 m) → 661 dp (0.529 m); height limit 920 dp (0.736 m) → 1086 dp (0.869 m); one line of body text 11 → 13 px in a 1280 px screenshot. Details in factory `polish/v1.117.0-card-scale-notes.md`.
+  - To see the whole card on the emulator, turn the camera: `pico-cli capture screenshot --text "turn right 25 degrees"`. Straight on, the right side of the card is beyond the emulator's field of view.
+- **q33-1**: an orbital count reads "2 orbitals" / "1 orbital" (`mol_box_count`, new `mol_box_count_one`), so "dxz, yz: 2 orbitals" has one colon.
+- **q33-2**: 碰一碰 result titles list the third and fourth elements as they are picked ("C 碳  +  O 氧  +  H 氢  +  N 氮"): `CompoundRows(onPicked)` and `collideTitle`, on the table's overlay and the guided path's panel. The overlay title may take two lines.
+- Not fixed: an atom card's frontier topic opened with 读一读 pushes its 收起 button below the visible part of the card, where the accessibility tree does not list it; two scrolls bring it back. The larger card does not change that (content scales with it).
+- **Tests**: OrganicMechanismsTest (34 mechanisms; the hydration H⁺ path), ReactionUsesTest, ConditionsAndLabelsTest, SideCardLayoutTest (the whole card is scaled), new `CollideTitleTest`. 267 tests in all.
+- README: 34 mechanisms.
+
 ## v1.116.0 (branch `next`, 2026-12-16): glycine in 碰一碰, four frontier topics; QA round 32 (q32-1, q32-2)
 
 QA round 32 passed v1.115.0.

@@ -111,7 +111,8 @@ internal fun OrbitalRow(level: SplitLevels.Level, labelWidth: Dp, largeSub: Bool
     val wide = level.name == "d"
     // QA #32 (q32-2): one description for the whole row, box by box (see SplitLevels.describe).
     val words = listOf(str(R.string.mol_box_empty), str(R.string.mol_box_one), str(R.string.mol_box_two))
-    val orbitals = str(R.string.mol_box_count, level.boxes)
+    // QA #33 (q33-1): "2 orbitals", not "orbitals: 2" after the level's own colon.
+    val orbitals = if (level.boxes == 1) str(R.string.mol_box_count_one) else str(R.string.mol_box_count, level.boxes)
     val description = SplitLevels.describe(level, { words[it.coerceIn(0, 2)] }, { orbitals }, str(R.string.mol_box_separator), str(R.string.mol_box_colon))
     Row(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),

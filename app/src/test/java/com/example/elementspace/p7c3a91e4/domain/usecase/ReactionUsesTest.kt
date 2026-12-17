@@ -8,6 +8,6 @@ import org.junit.Test
 class ReactionUsesTest {
     @Test
     fun `the Wittig reaction and aminolysis are headed Uses, no other mechanism`() {
-        assertEquals(setOf("mech_wittig", "mech_aminolysis"), OrganicMechanisms.ALL.filter { it.phenomenonIsUse }.map { it.id }.toSet())
+        assertEquals(setOf("mech_wittig", "mech_aminolysis", "mech_hydration"), OrganicMechanisms.ALL.filter { it.phenomenonIsUse }.map { it.id }.toSet())
     }
 }
