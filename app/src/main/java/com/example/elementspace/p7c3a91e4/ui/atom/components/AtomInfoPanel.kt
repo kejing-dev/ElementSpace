@@ -232,6 +232,8 @@ private fun FrontierPage(atomicNumber: Int, topics: List<FrontierTopic>, languag
                 Text(topic.tagline.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)
                 topic.prize?.let { Text(it.get(language), style = PicoTheme.typography.labelLarge, color = PicoTheme.colorScheme.labelSecondary) }
                 if (expanded) {
+                    // QA #33: the 收起 at the end of an open topic is below the visible part of the card; this one stays in view.
+                    Button(onClick = { open = null }, modifier = NoFocus.height(56.dp)) { Text(str(R.string.frontier_fold), maxLines = 1) }
                     listOf(R.string.frontier_what to topic.what, R.string.frontier_why to topic.why, R.string.frontier_open to topic.open).forEach { (heading, text) ->
                         Text(str(heading), style = PicoTheme.typography.titleMedium, color = PicoTheme.colorScheme.labelSecondary)
                         Text(text.get(language), style = PicoTheme.typography.bodyLargeMultiline, color = PicoTheme.colorScheme.labelPrimary)

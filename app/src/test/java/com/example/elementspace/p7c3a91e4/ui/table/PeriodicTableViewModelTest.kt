@@ -212,6 +212,24 @@ class PeriodicTableViewModelTest {
     }
 
     @Test
+    fun `a third and fourth picked on the card stay with the result until it closes`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(PeriodicTableEvent.CollideToggled)
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(6))
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(8))
+        viewModel.onEvent(PeriodicTableEvent.CollideExtrasPicked(listOf("H", "N")))
+        assertEquals(listOf("H", "N"), viewModel.state.value.collideOutcome!!.extras)
+        viewModel.onEvent(PeriodicTableEvent.CollideDismissed)
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(6))
+        viewModel.onEvent(PeriodicTableEvent.ElementSelected(8))
+        assertEquals(emptyList<String>(), viewModel.state.value.collideOutcome!!.extras)
+        // With no result up there is nothing to add them to.
+        viewModel.onEvent(PeriodicTableEvent.CollideDismissed)
+        viewModel.onEvent(PeriodicTableEvent.CollideExtrasPicked(listOf("H")))
+        assertNull(viewModel.state.value.collideOutcome)
+    }
+
+    @Test
     fun `two metals that do not react still show their alloy`() = runTest {
         val viewModel = viewModel()
         viewModel.onEvent(PeriodicTableEvent.CollideToggled)

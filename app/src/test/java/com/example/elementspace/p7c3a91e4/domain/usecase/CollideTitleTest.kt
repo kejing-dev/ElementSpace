@@ -24,11 +24,14 @@ class CollideTitleTest {
     @Test
     fun `both result cards title what is picked`() {
         val ui = File("src/main/java/com/example/elementspace/p7c3a91e4/ui")
-        listOf("common/SideCard.kt", "table/components/SettingsOverlays.kt").forEach { name ->
-            val text = File(ui, name).readText()
-            assertTrue(name, text.contains("collideTitleElements(listOf(outcome.a, outcome.b), picked.value, elements)"))
-            assertTrue(name, text.contains("onPicked = { picked.value = it }"))
-        }
+        val side = File(ui, "common/SideCard.kt").readText()
+        assertTrue(side.contains("collideTitleElements(listOf(outcome.a, outcome.b), picked.value, elements)"))
+        assertTrue(side.contains("onPicked = { picked.value = it }"))
+        // The table keeps what is picked in its state, so the line above the table says the same (q34-2).
+        val overlay = File(ui, "table/components/SettingsOverlays.kt").readText()
+        assertTrue(overlay.contains("collideTitleElements(listOf(outcome.a, outcome.b), outcome.extras, elements)"))
+        assertTrue(overlay.contains("onPicked = { onEvent(PeriodicTableEvent.CollideExtrasPicked(it)) }"))
+        assertTrue(File(ui, "table/PeriodicTableScreen.kt").readText().contains("collideTitleElements(listOf(it.a, it.b), it.extras, state.elements)"))
     }
 
     @Test

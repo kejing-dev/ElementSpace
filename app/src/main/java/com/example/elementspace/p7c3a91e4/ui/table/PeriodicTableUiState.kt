@@ -26,7 +26,8 @@ data class GuideProgress(val path: GuidePath, val step: Int = 0) {
 
 /** Two picked elements and what happens when they meet. */
 /** [compounds]: what the two make together, whether or not the simple substances react directly (v1.19.0). */
-data class CollideOutcome(val a: Element, val b: Element, val result: CollideResult, val compounds: List<com.example.elementspace.p7c3a91e4.domain.model.Compound> = emptyList())
+/** [extras]: the third and fourth elements picked on the card (symbols), named with the pair above the table and on the card (QA q34-2). */
+data class CollideOutcome(val a: Element, val b: Element, val result: CollideResult, val compounds: List<com.example.elementspace.p7c3a91e4.domain.model.Compound> = emptyList(), val extras: List<String> = emptyList())
 
 data class PeriodicTableUiState(
     val elements: List<Element> = emptyList(),
@@ -120,6 +121,9 @@ sealed interface PeriodicTableEvent {
 
     /** Closes the result card; the mode stays on for another try. */
     data object CollideDismissed : PeriodicTableEvent
+
+    /** A third or fourth element picked or cleared on the result card. */
+    data class CollideExtrasPicked(val symbols: List<String>) : PeriodicTableEvent
 
     /** ▶ on the result card; the screen opens the reaction Volume. */
     data class CollideReactionOpened(val id: String) : PeriodicTableEvent

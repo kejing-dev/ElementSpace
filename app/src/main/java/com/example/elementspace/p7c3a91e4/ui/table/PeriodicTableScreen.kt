@@ -295,7 +295,12 @@ internal fun PeriodicTableContent(
                     Text(
                         // With the result up, the line names the pair instead of asking for a second element (QA round 10).
                         text =
-                            state.collideOutcome?.let { "${it.a.symbol} ${it.a.name(state.language)}  +  ${it.b.symbol} ${it.b.name(state.language)}" }
+                            state.collideOutcome?.let {
+                                // QA q34-2: with the third and fourth picked on the card, as its title says.
+                                com.example.elementspace.p7c3a91e4.domain.usecase.collideTitle(
+                                    com.example.elementspace.p7c3a91e4.domain.usecase.collideTitleElements(listOf(it.a, it.b), it.extras, state.elements), state.language,
+                                )
+                            }
                                 ?: if (first == null) str(R.string.collide_hint) else str(R.string.collide_hint_one, "${first.symbol} ${first.name(state.language)}"),
                         style = PicoTheme.typography.titleMedium,
                         color = PicoTheme.colorScheme.labelPrimary,

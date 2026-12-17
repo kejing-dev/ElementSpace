@@ -1090,6 +1090,15 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.118.0 (branch `next`, 2026-12-17): QA round 34 (q34-1, q34-2, q34-3)
+
+QA round 34 passed v1.117.0.
+
+- **q34-1**: a frontier topic opened with 读一读 also has a 收起 button at its top (`AtomInfoPanel.FrontierPage`), so closing it needs no scrolling; the one at the end stays. New `FrontierFoldTest`. On the emulator, 收起 / Show less is in the accessibility tree right after 读一读 / Read on, zh and en (factory `polish/v1.118.0-q34-notes.md`).
+- **q34-2**: the line above the table names the third and fourth elements as the result card title does. What is picked lives in the table's state (`CollideOutcome.extras`, event `CollideExtrasPicked`) instead of a `remember` in the overlay, so both forget it when the card closes or a new pair is picked. The line stays one line (v1.18.7 row-height rule); in English four names run under the open card, whose title shows them in full.
+- **q34-3**: the hydration card says the laboratory *often* hydrates alkenes by oxymercuration–demercuration (「常用」), as OpenStax §8.4 says, not "instead".
+- **Tests**: new `FrontierFoldTest`; `PeriodicTableViewModelTest` (picked extras stay with the result until it closes); `CollideTitleTest`. 269 tests.
+
 ## v1.117.0 (branch `next`, 2026-12-17): acid-catalysed alkene hydration, side cards 18 % larger; QA round 33 (q33-1, q33-2)
 
 QA round 33 passed v1.116.0.

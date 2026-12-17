@@ -3230,8 +3230,8 @@ object OrganicMechanisms {
                     cast.frame(done, methyls + end + acid + bond("ow", "hw2") + bond("c1", "c2") + bond("hx", "c1", mark = BondMark.NEW) + bond("c2", "ow", mark = BondMark.NEW) + bond("oa", "hw1", mark = BondMark.NEW), charges = mapOf("oa" to 1))),
             ),
             L10n(
-                "烯烃的酸催化水合：烯烃质子化生成碳正离子中间体，碳正离子和水反应生成质子化的醇 ROH₂⁺，它失去 H⁺ 得到醇，酸催化剂重新生成。这个反应在实验室里用处不大，因为它要高温（乙烯要 250 ℃）和强酸条件；实验室里改用羟汞化–脱汞的方法。",
-                "Acid-catalysed hydration of an alkene: protonation of the alkene gives a carbocation intermediate, which reacts with water to give a protonated alcohol, ROH₂⁺; loss of H⁺ gives the alcohol and regenerates the acid catalyst. The reaction is of little value in the laboratory because it needs high temperatures (250 °C for ethylene) and strongly acidic conditions; the laboratory uses oxymercuration–demercuration instead.",
+                "烯烃的酸催化水合：烯烃质子化生成碳正离子中间体，碳正离子和水反应生成质子化的醇 ROH₂⁺，它失去 H⁺ 得到醇，酸催化剂重新生成。这个反应在实验室里用处不大，因为它要高温（乙烯要 250 ℃）和强酸条件；实验室里常用羟汞化–脱汞的方法给烯烃水合。",
+                "Acid-catalysed hydration of an alkene: protonation of the alkene gives a carbocation intermediate, which reacts with water to give a protonated alcohol, ROH₂⁺; loss of H⁺ gives the alcohol and regenerates the acid catalyst. The reaction is of little value in the laboratory because it needs high temperatures (250 °C for ethylene) and strongly acidic conditions; in the laboratory, alkenes are often hydrated by oxymercuration–demercuration.",
             ),
             L10n(
                 "工业上用乙烯水合制乙醇：乙烯和水在磷酸催化下、250 ℃ 反应，生成乙醇。美国每年这样生产约 9 万吨乙醇。",

@@ -132,6 +132,7 @@ class PeriodicTableViewModel(
             PeriodicTableEvent.AuxWindowHandled -> _state.update { it.copy(auxWindow = null) }
             PeriodicTableEvent.CollideToggled -> _state.update { it.copy(collideMode = !it.collideMode, collidePicks = emptyList(), collideOutcome = null, languageMenuOpen = false) }
             PeriodicTableEvent.CollideDismissed -> _state.update { it.copy(collidePicks = emptyList(), collideOutcome = null) }
+            is PeriodicTableEvent.CollideExtrasPicked -> _state.update { s -> s.collideOutcome?.let { s.copy(collideOutcome = it.copy(extras = event.symbols)) } ?: s }
             // 碰一碰 always opens the view that shows the electrons (v1.16.0).
             is PeriodicTableEvent.CollideReactionOpened -> sessionRepository.showReaction(BundledReactionRepository.shared.electronView(event.id)?.id ?: event.id)
             is PeriodicTableEvent.FrontierVisible -> _state.update { it.copy(frontierOpen = event.visible, frontierTopic = null, languageMenuOpen = false) }
