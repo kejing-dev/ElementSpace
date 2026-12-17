@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.115.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.116.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -51,6 +51,8 @@ Current release: **v1.115.0** ([release notes](https://github.com/kejing-dev/Ele
 | Acid chloride aminolysis, step 2: ammonia attacks the carbonyl carbon from above the plane (gold dashes), with the condition label "two equivalents of ammonia" (McMurry, Organic Chemistry, sections 21.4 and 21.2; new in v1.114) | Step 5: a second ammonia takes H⁺, giving acetamide and ammonium chloride; atom counts C 2/2, H 9/9, Cl 1/1, N 2/2, O 1/1 |
 | ![O₂ molecular orbital diagram](docs/screenshots/molecular-orbitals-o2.jpg) | ![N₂ molecular orbital diagram](docs/screenshots/molecular-orbitals-n2.jpg) |
 | O₂ Properties page, Molecular orbitals: each of the two π*2p boxes holds one electron, bond order 2, paramagnetic, which is why liquid oxygen sticks to a magnet (OpenStax Chemistry 2e 8.4; new in v1.115) | N₂: s–p mixing puts π2p below σ2p; 10 valence electrons all paired, bond order 3, diamagnetic (new in v1.115) |
+| ![Collide: glycine molecule](docs/screenshots/collide-glycine.jpg) | ![Frontier: a molecular knot](docs/screenshots/frontier-molecular-knot.jpg) |
+| Collide C + O, add H, then N as a fourth element: glycine, H₂NCH₂COOH, the simplest amino acid; the molecule opens with its amino and carboxyl groups (OpenStax Chemistry 2e 7.6, 20.4; new in v1.116) | Frontier: a molecular knot with eight crossings tied in 192 atoms, written from the abstract (Science 2017; one of four new topics in v1.116) |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -89,13 +91,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.115.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0). It is the
+Download `ElementSpace-v1.116.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.115.0.apk
+adb install -r ElementSpace-v1.116.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -112,19 +114,19 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 32 passed on v1.115.0, which adds molecular orbital diagrams to the Properties page of
-  H₂, N₂, O₂ and F₂: energy levels with electrons, bond order, unpaired electrons and para- or diamagnetism
-  (OpenStax, Chemistry 2e, section 8.4). In N₂ π2p lies below σ2p; in O₂ the two π* orbitals each hold one unpaired
-  electron, which explains why liquid oxygen sticks to a magnet. The book states that N₂ is diamagnetic and O₂
-  paramagnetic; for H₂ and F₂ the label follows from its definition (all electrons paired). The Wittig and
-  aminolysis "What and why" pages now head their industrial-use section "Uses". Both languages were opened by real
-  taps; no crash in 268 switches of the crash-repro run; empty space at most 21% of a card; cold start at most
-  342 ms, actions at most 368 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 32):
-  - q32-1: the subscripts of the energy-level labels are small; readability on a headset is still to be checked.
-  - q32-2: the screen reader reads identical boxes in the same row only once.
+- Emulator QA round 33 passed on v1.116.0. Collide gets glycine, H₂NCH₂COOH, as a four-element result
+  (C, H, O, N), reachable from all six two-element starting pairs (OpenStax, Chemistry 2e, sections 7.6 and 20.4).
+  Frontier grows from 118 to 122 topics, each written from the paper's abstract only: water harvesting from air
+  with MOF-801 (Science 2017), CO₂ capture from open air with COF-999 (Nature 2024), a molecular knot with eight
+  crossings (Science 2017) and a carbon nanobelt (Science 2017). Fixed: the subscripts of the molecular orbital
+  labels are larger (q32-1); the screen reader reads every box of an energy level, and empty boxes as "empty"
+  (q32-2). No crash in 294 switches of the crash-repro run; empty space at most 21% of a card; cold start at most
+  285 ms, actions at most 354 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 33):
+  - q33-1: the English screen reader repeats a colon when reading [PtCl₄]²⁻.
+  - q33-2: after a third or fourth element is added in Collide, the title still names only the first two.
   - q31-2 / q30-1: seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
-  - Whether the card's buttons can be tapped while a model is parked is still to be checked on a headset.
+  - On the headset (v1.115.0) the molecule card panel is small; it will be enlarged in the next version.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -143,7 +145,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.115.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.116.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -160,16 +162,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.115.0) 下载 `ElementSpace-v1.115.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.116.0) 下载 `ElementSpace-v1.116.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.115.0.apk
+adb install -r ElementSpace-v1.116.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.115.0 通过模拟器 QA 第 32 轮（这一版给 H₂、N₂、O₂、F₂ 四张分子卡的「性质」页加了「分子轨道」能级图：电子、键级、未成对电子、顺磁 / 抗磁，出处 OpenStax《Chemistry 2e》8.4；N₂ 的 π2p 在 σ2p 下面，O₂ 两个 π* 各一个未成对电子，解释了液氧被磁铁吸住；书上直接说了 N₂ 抗磁、O₂ 顺磁，H₂、F₂ 的抗磁性按书上的定义（电子全部成对）推出、书上没直说。另外维蒂希、氨解「现象与原理」第一节标题改为「用途 / Uses」。中英都真点打开；崩溃复现 268 次切换没有崩溃；卡片空白最大 21%；冷启动最大 342 ms，动作段最大 368 ms）。**还没在头显上验证。**
-- 已知小问题：q32-1 能级标签下标偏小、真机可读性待确认；q32-2 读屏对同一行相同格子只念一次；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面；模型停放时卡片按钮可点性待真机确认。
+- v1.116.0 通过模拟器 QA 第 33 轮（这一版碰一碰的第四种元素加了甘氨酸 H₂NCH₂COOH，C、H、O、N 六组两元素起点都能点到，出处 OpenStax《Chemistry 2e》7.6、20.4；前沿 118 → 122 条：MOF-801 从空气取水（Science 2017）、COF-999 从空气吸 CO₂（Nature 2024）、分子结（Science 2017）、碳纳米带（Science 2017），只按摘要写；修了 q32-1 分子轨道能级名下标放大、q32-2 读屏逐格念能级、空格念「空」。崩溃复现 294 次切换没有崩溃；卡片空白最大 21%；冷启动最大 285 ms，动作段最大 354 ms）。**还没在头显上验证。**
+- 已知小问题：q33-1 英文读屏念 [PtCl₄]²⁻ 有重复冒号；q33-2 碰一碰加到第 3、4 种元素后标题仍只写前两种；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面；头显上（v1.115.0）分子卡面板偏小，下一版放大。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
