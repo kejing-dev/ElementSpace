@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.119.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.120.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.120.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -59,6 +59,8 @@ Current release: **v1.119.0** ([release notes](https://github.com/kejing-dev/Ele
 | Frontier: right after "Read on", a "Show less" button sits under the topic title and summary, so you can fold the topic without scrolling to its end (new in v1.118) | Collide C + O, then H and N: the hint at the top left of the table now lists every chosen element, the same as the result card title (new in v1.118) |
 | ![English Collide hint with symbols only](docs/screenshots/collide-hint-symbols-en.jpg) | ![English Collide hint for Pr + Nd](docs/screenshots/collide-hint-prnd-en.jpg) |
 | Collide in English, C + O, then H and N: while the result card is open, the hint at the top left gives the symbols only, "C + O + H + N", so it stays clear of the card; the card title keeps the full names (new in v1.119) | The same for a pair with long names: "Pr + Nd" at the top left, "Praseodymium + Neodymium" on the card (new in v1.119) |
+| ![Halohydrin formation, step 4](docs/screenshots/mechanism-halohydrin.jpg) | ![Halohydrin formation, step 6](docs/screenshots/mechanism-halohydrin-s6.jpg) |
+| Halohydrin formation, step 4: water attacks the bromonium ion from the side away from the bromine and bonds to carbon (gold dashes) as the C–Br bond breaks (red dashes); Br⁻ stays apart (McMurry, Organic Chemistry, OpenStax, section 8.3 and Figure 8.3; new in v1.120) | Step 6: 3-bromo-2-butanol, Br below and OH above (anti addition), plus H₃O⁺ and Br⁻; atom counts Br 2/2, C 4/4, H 12/12, O 2/2 |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -97,13 +99,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.119.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0). It is the
+Download `ElementSpace-v1.120.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.120.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.119.0.apk
+adb install -r ElementSpace-v1.120.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -120,13 +122,14 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 36 passed on v1.119.0, a small fix release for the one minor issue of round 35 (q35-1):
-  in English, while a Collide result card is open, the hint at the top left of the table gives the element symbols
-  only ("C + O + H + N", "Pr + Nd"), so it no longer runs under the card; the card title keeps the full names.
-  Chinese is unchanged. No crash; empty space at most 21% of a card; cold start at most 307 ms, actions at most
-  388 ms; no new issues. **Not yet tested on a headset.**
-- Known minor issue (QA round 36): q31-2 / q30-1, seen from other angles, a few H atoms are half hidden behind
-  neighbouring atoms.
+- Emulator QA round 37 passed on v1.120.0, which adds organic mechanism 35, halohydrin formation:
+  2-butene + Br₂ + 2H₂O → 3-bromo-2-butanol + H₃O⁺ + Br⁻ in 6 steps, anti addition, with uses (NBS in aqueous
+  DMSO; marine haloperoxidases) on the What and why page. No crash; empty space at most 21% of a card; cold start
+  at most 250 ms, actions at most 344 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 37): q37-1, the Basic level also lists the organic mechanism cards (the level filter
+  has counted them as Basic since v1.7.0, so all 35 are affected; the School level is right); q37-2, in the default
+  front view a few atoms of the halohydrin card overlap, and move apart from another angle; q31-2 / q30-1, seen
+  from other angles, a few H atoms are half hidden behind neighbouring atoms.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -145,7 +148,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.119.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.120.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.120.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -162,16 +165,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.119.0) 下载 `ElementSpace-v1.119.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.120.0) 下载 `ElementSpace-v1.120.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.119.0.apk
+adb install -r ElementSpace-v1.120.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.119.0 通过模拟器 QA 第 36 轮。这一版是小修，只改第 35 轮的 q35-1：英文界面下，碰一碰结果卡开着时，周期表左上提示只写元素符号（如「C + O + H + N」「Pr + Nd」），不再伸到结果卡下面被挡；卡片标题仍写全名；中文不变。崩溃 0；卡片空白最大 21%；冷启动最大 307 ms，动作段最大 388 ms；本轮没有新问题。**还没在头显上验证。**
-- 已知小问题：q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
+- v1.120.0 通过模拟器 QA 第 37 轮。这一版加第 35 个有机反应机理「卤代醇的生成」：CH₃CH=CHCH₃ + Br₂ + 2H₂O → CH₃CHBrCH(OH)CH₃ + H₃O⁺ + Br⁻，6 步，反式加成；「现象与原理」附用途（含水 DMSO 中用 NBS；海洋卤过氧化物酶），出处 OpenStax 版 McMurry《Organic Chemistry》§8.3 和图 8.3。崩溃 0；卡片空白最大 21%；冷启动最大 250 ms，动作段最大 344 ms。**还没在头显上验证。**
+- 已知小问题：q37-1 入门档也能看到有机机理卡（档位过滤从 v1.7.0 起就把机理算进入门档，35 个机理都受影响；中学档是对的）；q37-2 卤代醇默认正面视角个别原子前后叠，换角度就分开；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
