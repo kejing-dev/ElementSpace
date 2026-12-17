@@ -3243,6 +3243,135 @@ object OrganicMechanisms {
         )
     }
 
+    // ---- Halohydrin formation: CH3CH=CHCH3 + Br2 + 2H2O → CH3CHBrCH(OH)CH3 + H3O+ + Br- (v1.120.0) ----------
+
+    /**
+     * McMurry §8.3 and its Figure 8.3 (read 2026-12-17): with much water about, water instead of Br⁻ opens the
+     * bromonium ion of 2-butene, and a second water takes the H⁺ from the oxygen. The two methyls are on opposite sides
+     * of C=C, as in the figure; Br₂ comes from below, the waters wait above, so the product's Br and OH are anti.
+     */
+    private fun halohydrin(): Reaction {
+        val cast =
+            Cast(
+                "c1" to "C", "c2" to "C", "c3" to "C", "c4" to "C", "h1" to "H", "h2" to "H",
+                "m3a" to "H", "m3b" to "H", "m3c" to "H", "m4a" to "H", "m4b" to "H", "m4c" to "H",
+                "b1" to "Br", "b2" to "Br", "ow" to "O", "hw1" to "H", "hw2" to "H", "oa" to "O", "ha" to "H", "hb" to "H",
+                tilt = VIEW_TILT,
+            )
+        val m3 = listOf("m3a", "m3b", "m3c")
+        val m4 = listOf("m4a", "m4b", "m4c")
+        val up = Vec3(0f, 1f, 0f)
+        // In the plane: C1 on the left with its CH3 to the front, C2 on the right with its CH3 to the back.
+        val methyl1 = Vec3(-0.5f, 0f, 0.866f)
+        val hydrogen1 = Vec3(-0.5f, 0f, -0.866f)
+        val methyl2 = Vec3(0.5f, 0f, -0.866f)
+        val hydrogen2 = Vec3(0.5f, 0f, 0.866f)
+
+        /** The butene carbons and their H; [tip1] and [tip2] lean the groups on C1 and C2 up (+) out of the plane. */
+        fun butene(half: Float, tip1: Float, tip2: Float): Map<String, Vec3> {
+            val c1 = Vec3(-half, 0f, 0f)
+            val c2 = Vec3(half, 0f, 0f)
+            val c3 = c1 + MoleculeBuilder.norm(methyl1 + up * tip1) * 1.51f
+            val c4 = c2 + MoleculeBuilder.norm(methyl2 + up * tip2) * 1.51f
+            return mapOf(
+                "c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4,
+                "h1" to c1 + MoleculeBuilder.norm(hydrogen1 + up * tip1) * C_H, "h2" to c2 + MoleculeBuilder.norm(hydrogen2 + up * tip2) * C_H,
+            ) + methyl(m3, c3, c1) + methyl(m4, c4, c2)
+        }
+
+        // The product: both carbons tetrahedral, Br straight down from C1 and O straight up from C2 (anti).
+        val c1T = Vec3(-0.77f, 0f, 0f)
+        val c2T = Vec3(0.77f, 0f, 0f)
+        val brDown = Vec3(-AXIAL, -RADIAL, 0f)
+        val oUp = Vec3(AXIAL, RADIAL, 0f)
+        val c3T = c1T + Vec3(-AXIAL, RADIAL * 0.5f, RADIAL * 0.866f) * 1.53f
+        val c4T = c2T + Vec3(AXIAL, -RADIAL * 0.5f, -RADIAL * 0.866f) * 1.53f
+        val product =
+            mapOf(
+                "c1" to c1T, "c2" to c2T, "c3" to c3T, "c4" to c4T,
+                "h1" to c1T + Vec3(-AXIAL, RADIAL * 0.5f, -RADIAL * 0.866f) * C_H, "h2" to c2T + Vec3(AXIAL, -RADIAL * 0.5f, RADIAL * 0.866f) * C_H,
+                "b1" to c1T + brDown * 1.94f,
+            ) + methyl(m3, c3T, c1T) + methyl(m4, c4T, c2T)
+
+        fun water(ids: Triple<String, String, String>, o: Vec3, away: Vec3, length: Float = O_H) =
+            tripod(away, 30f).let { d -> mapOf(ids.first to o, ids.second to o + d[0] * length, ids.third to o + d[1] * length) }
+        val nucleophile = Triple("ow", "hw1", "hw2")
+        val base = Triple("oa", "ha", "hb")
+        val bromide = Vec3(-3.2f, -1.5f, 1.8f)
+        // Both waters wait above the double bond: the one that will attack over C2, the one that will take H⁺ over C1.
+        val waiting = water(nucleophile, Vec3(2.2f, 3.0f, 0.4f), up) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up)
+
+        val start = butene(0.67f, 0f, 0f) + waiting + mapOf("b1" to Vec3(0f, -3.1f, 0f), "b2" to Vec3(0f, -5.38f, 0f))
+        val near = butene(0.67f, 0.15f, 0.15f) + waiting + mapOf("b1" to Vec3(0f, -2.4f, 0f), "b2" to Vec3(0f, -4.9f, 0f))
+        // Bromonium ion: a three-membered ring under C1–C2, the groups on both carbons lean up, away from it.
+        val onium = butene(0.74f, 0.45f, 0.45f) + waiting + mapOf("b1" to Vec3(0f, -1.82f, 0f), "b2" to bromide)
+        // Water comes down on C2 from above, the side away from the bromine; the bromine lets go of C2 and stays on C1.
+        val attacking = butene(0.74f, 0.45f, 0f)
+        val owNear = attacking.getValue("c2") + MoleculeBuilder.norm(X * 0.35f + up) * 2.45f
+        val attack = attacking + water(nucleophile, owNear, owNear - attacking.getValue("c2")) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
+            mapOf("b1" to Vec3(-0.45f, -1.85f, 0f), "b2" to bromide)
+
+        // The oxonium oxygen holds three atoms; the second water comes to the H that points its way.
+        val owPlus = c2T + oUp * 1.50f
+        val onO = tripod(oUp, 180f)
+        val toward = onO[0]
+        val oaNear = owPlus + toward * 2.9f
+        val protonated = product + mapOf("b2" to bromide, "ow" to owPlus, "hw1" to owPlus + toward * O_H, "hw2" to owPlus + onO[1] * O_H, "oa" to oaNear) +
+            tripod(toward, 60f).let { d -> mapOf("ha" to oaNear + d[0] * O_H, "hb" to oaNear + d[1] * O_H) }
+        val owDone = c2T + oUp * 1.43f
+        val oaDone = owDone + toward * 2.75f
+        val done = product + mapOf("b2" to bromide, "ow" to owDone, "hw2" to owDone + onO[1] * O_H, "oa" to oaDone, "hw1" to oaDone - toward * 0.98f) +
+            tripod(toward, 60f).let { d -> mapOf("ha" to oaDone + d[0] * 0.98f, "hb" to oaDone + d[1] * 0.98f) }
+
+        val groups = listOf(bond("c1", "c3"), bond("c2", "c4"), bond("c1", "h1"), bond("c2", "h2")) + m3.map { bond("c3", it) } + m4.map { bond("c4", it) }
+        val baseBonds = listOf(bond("oa", "ha"), bond("oa", "hb"))
+        val waters = listOf(bond("ow", "hw1"), bond("ow", "hw2")) + baseBonds
+        val onRing = listOf(bond("c1", "c2"), bond("c1", "b1", mark = BondMark.NEW))
+        return reaction(
+            "mech_halohydrin",
+            listOf(Term(1, "C4H8", "CH3CH=CHCH3"), Term(1, "Br2"), Term(2, "H2O")),
+            listOf(Term(1, "C4H9BrO", "CH3CHBrCH(OH)CH3"), Term(1, "H3O", "H₃O⁺"), Term(1, "Br", "Br⁻")),
+            null, null, listOf(ReactionType.ADDITION),
+            listOf(
+                step("2-丁烯、溴和水", "2-Butene, bromine and water",
+                    "烯烃和 Br₂ 或 Cl₂ 在水存在下反应，生成 1,2-卤代醇，叫卤代醇。这里画的是教材的例子：2-丁烯（两个甲基在双键两侧）和 Br₂，周围有大量的水。双键平放着，Br₂ 在下方，两个水分子在上方。",
+                    "An alkene reacts with Br₂ or Cl₂ in the presence of water to give a 1,2-halo alcohol, called a halohydrin. Drawn here is the textbook's example: 2-butene (its two methyl groups on opposite sides of the double bond) and Br₂, with plenty of water about. The double bond lies flat, Br₂ is below it and two water molecules are above.",
+                    cast.frame(start, groups + waters + bond("c1", "c2", order = 2) + bond("b1", "b2"))),
+                step("烯烃和 Br₂ 作用", "The alkene reacts with Br₂",
+                    "第一步和烯烃加溴一样：烯烃和 Br₂ 反应，生成溴鎓离子中间体。金色虚线是近处那个溴和两个双键碳之间正在形成的键，红色虚线是要断开的 Br—Br 键和双键中的一根。",
+                    "The first step is the same as in the addition of Br₂: the alkene reacts with Br₂ to give a bromonium ion intermediate. Gold dashes are the bonds being made between the nearer bromine and the two alkene carbons, red dashes the Br–Br bond and one bond of the double bond, which break.",
+                    cast.frame(near, groups + waters + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("b1", "b2", mark = BondMark.BREAK) + bond("c1", "b1", mark = BondMark.FORMING) + bond("c2", "b1", mark = BondMark.FORMING))),
+                step("溴鎓离子：水和 Br⁻ 竞争", "The bromonium ion: water competes with Br⁻",
+                    "只有 Br⁻ 时，溴鎓离子和这唯一的亲核试剂 Br⁻ 反应，得到二溴代物。如果还有别的亲核试剂，溴鎓离子会被它截住，转向别的产物：水的浓度很高时，水和 Br⁻ 竞争做亲核试剂。",
+                    "With Br⁻ the only nucleophile present, the bromonium ion reacts with it to give the dibromide. If another nucleophile is present, it can intercept the bromonium ion and divert it to a different product: in a high concentration of water, water competes with Br⁻ as the nucleophile.",
+                    cast.frame(onium, groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.NEW), charges = mapOf("b1" to 1, "b2" to -1))),
+                step("水打开溴鎓离子的环", "Water opens the bromonium ion ring",
+                    "水做亲核试剂：它用氧上的一对孤对电子打开溴鎓离子的环，和碳成键（金色虚线）。水从溴的另一面过来，这个碳和溴之间的键断开（红色虚线）。",
+                    "Water acts as a nucleophile: it uses a lone pair of electrons on its oxygen to open the bromonium ion ring and form a bond to carbon (gold dashes). It comes from the side away from the bromine, and the bond between that carbon and the bromine breaks (red dashes).",
+                    cast.frame(attack, groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.BREAK) + bond("c2", "ow", mark = BondMark.FORMING), charges = mapOf("b1" to 1, "b2" to -1))),
+                step("氧带上了正电", "Now the oxygen is positive",
+                    "这一步是氧把电子给了出去，所以现在带正电的是氧。另一个水分子来接走氧上的一个 H⁺（金色虚线）。",
+                    "Oxygen donated its electrons in this step, so it now has the positive charge. A second water molecule comes for one H⁺ on that oxygen (gold dashes).",
+                    cast.frame(protonated, groups + baseBonds + onRing + bond("c2", "ow", mark = BondMark.NEW) + bond("ow", "hw2") + bond("ow", "hw1", mark = BondMark.BREAK) + bond("oa", "hw1", mark = BondMark.FORMING), charges = mapOf("ow" to 1, "b2" to -1))),
+                step("3-溴-2-丁醇", "3-Bromo-2-butanol",
+                    "氧失去 H⁺，得到 H₃O⁺ 和中性的溴代醇 3-溴-2-丁醇。Br 在下、OH 在上，分别连在原来双键的两个碳上：净结果相当于 HO—Br 加到了双键上。",
+                    "Loss of H⁺ from the oxygen gives H₃O⁺ and the neutral bromohydrin, 3-bromo-2-butanol. Br below and OH above sit on the two carbons of the former double bond: the net effect is addition of HO–Br to the alkene.",
+                    cast.frame(done, groups + baseBonds + onRing + bond("c2", "ow", mark = BondMark.NEW) + bond("ow", "hw2") + bond("oa", "hw1", mark = BondMark.NEW), charges = mapOf("oa" to 1, "b2" to -1))),
+            ),
+            L10n(
+                "卤代醇的生成：烯烃和 Br₂ 先生成溴鎓离子。只有 Br⁻ 时，它和溴鎓离子反应，得到 1,2-二溴代物；有大量的水时，水和 Br⁻ 竞争做亲核试剂，打开溴鎓离子，再失去 H⁺，得到溴代醇。净结果相当于 HO—Br 加到双键上。",
+                "Halohydrin formation: the alkene and Br₂ first give a bromonium ion. With only Br⁻ present it reacts with the bromonium ion to give the 1,2-dibromide; in a high concentration of water, water competes with Br⁻ as the nucleophile, opens the bromonium ion and, after loss of H⁺, gives a bromohydrin. The net effect is addition of HO–Br to the alkene.",
+            ),
+            L10n(
+                "实际做法：多数烯烃不溶于水，所以常在含水的二甲亚砜（DMSO）里做这个反应，用 N-溴代丁二酰亚胺（NBS）作 Br₂ 的来源。NBS 稳定、好操作，在水里慢慢分解，以可控的速度放出 Br₂；直接用溴也可以，但更危险、更难操作。例如苯乙烯这样得到 2-溴-1-苯基乙醇，产率 70%，苯环不反应。海洋生物里也有卤代醇生成，由卤过氧化物酶完成。",
+                "In practice few alkenes are soluble in water, so the reaction is often carried out in aqueous dimethyl sulfoxide (DMSO) with N-bromosuccinimide (NBS) as the source of Br₂. NBS is stable and easily handled and slowly decomposes in water to give Br₂ at a controlled rate; bromine itself can be used, but it is more dangerous and harder to handle. Styrene, for example, gives 2-bromo-1-phenylethanol this way in 70 % yield, and the aromatic ring does not react. Marine organisms form halohydrins too, with enzymes called haloperoxidases.",
+            ),
+            openstax("8.3", "Halohydrins from Alkenes: Addition of HO-X"),
+            conditionSteps = emptySet(),
+            uses = true,
+        )
+    }
+
     // ---- Acid chloride and ammonia: CH3COCl + 2NH3 → CH3CONH2 + NH4Cl (v1.114.0) ----------
 
     private fun aminolysis(): Reaction {
@@ -3358,5 +3487,5 @@ object OrganicMechanisms {
         )
     }
 
-    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig(), aminolysis(), hydration()) }
+    val ALL: List<Reaction> by lazy { listOf(sn2(), sn1(), e2(), e1(), markovnikov(), bromobenzene(), cyanohydrin(), imine(), grignard(), conjugate(), radicalChain(), dielsAlder(), polyethylene(), peptide(), saponification(), esterificationMechanism(), aldol(), aldolDehydration(), nitrobenzene(), friedelCrafts(), bromonium(), hydrideReduction(), enol(), snar(), hydroboration(), dieneAddition(), benzyne(), decarboxylation(), epoxideOpening(), claisen(), acetal(), wittig(), aminolysis(), hydration(), halohydrin()) }
 }

@@ -1090,6 +1090,14 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.120.0 (branch `next`, 2026-12-17): halohydrin formation, mechanism 35
+
+QA round 36 passed v1.119.0 with nothing queued.
+
+- **Mechanism 35, `mech_halohydrin`** (McMurry, Organic Chemistry, OpenStax, §8.3 and its Figure 8.3, read online; statement ↔ quote table in factory `polish/v1.120.0-halohydrin-sources.md`): 2-butene + Br₂ + 2 H₂O → 3-bromo-2-butanol + H₃O⁺ + Br⁻, six steps. The bromonium ion forms as in §8.2; in a high concentration of water, water competes with Br⁻, opens the ring from the side away from the bromine, and a second water takes the H⁺ from the oxonium oxygen. Br₂ comes from below and the waters wait above, so the product's Br and OH are anti. The second part of What and why is "Uses": NBS in aqueous DMSO (styrene, 70 %) and marine haloperoxidases. University level only, no condition label.
+- **Tests**: OrganicMechanismsTest (35 mechanisms; water, not bromide, opens the ring, Br⁻ never bonds, Br and O end anti), ReactionUsesTest, ConditionsAndLabelsTest. 271 tests.
+- README: 35 mechanisms.
+
 ## v1.119.0 (branch `next`, 2026-12-17): QA round 35 (q35-1)
 
 QA round 35 passed v1.118.0.
