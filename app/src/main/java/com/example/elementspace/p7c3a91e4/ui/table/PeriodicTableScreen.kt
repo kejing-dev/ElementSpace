@@ -297,7 +297,8 @@ internal fun PeriodicTableContent(
                         text =
                             state.collideOutcome?.let {
                                 // QA q34-2: with the third and fourth picked on the card, as its title says.
-                                com.example.elementspace.p7c3a91e4.domain.usecase.collideTitle(
+                                // QA q35-1: symbols only in English, where the names ran under the open card.
+                                com.example.elementspace.p7c3a91e4.domain.usecase.collideLine(
                                     com.example.elementspace.p7c3a91e4.domain.usecase.collideTitleElements(listOf(it.a, it.b), it.extras, state.elements), state.language,
                                 )
                             }

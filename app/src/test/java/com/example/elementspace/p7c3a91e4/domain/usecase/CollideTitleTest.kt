@@ -22,6 +22,14 @@ class CollideTitleTest {
     }
 
     @Test
+    fun `the line above the table gives symbols in English and names in Chinese`() {
+        val glycine = collideTitleElements(listOf(el("C"), el("O")), listOf("H", "N"), all)
+        assertEquals("C  +  O  +  H  +  N", collideLine(glycine, AppLanguage.EN))
+        assertEquals("C 碳  +  O 氧  +  H 氢  +  N 氮", collideLine(glycine, AppLanguage.ZH))
+        assertEquals("Pr  +  Nd", collideLine(listOf(el("Pr"), el("Nd")), AppLanguage.EN))
+    }
+
+    @Test
     fun `both result cards title what is picked`() {
         val ui = File("src/main/java/com/example/elementspace/p7c3a91e4/ui")
         val side = File(ui, "common/SideCard.kt").readText()
@@ -31,7 +39,9 @@ class CollideTitleTest {
         val overlay = File(ui, "table/components/SettingsOverlays.kt").readText()
         assertTrue(overlay.contains("collideTitleElements(listOf(outcome.a, outcome.b), outcome.extras, elements)"))
         assertTrue(overlay.contains("onPicked = { onEvent(PeriodicTableEvent.CollideExtrasPicked(it)) }"))
-        assertTrue(File(ui, "table/PeriodicTableScreen.kt").readText().contains("collideTitleElements(listOf(it.a, it.b), it.extras, state.elements)"))
+        val screen = File(ui, "table/PeriodicTableScreen.kt").readText()
+        assertTrue(screen.contains("collideTitleElements(listOf(it.a, it.b), it.extras, state.elements)"))
+        assertTrue(screen.contains("usecase.collideLine("))
     }
 
     @Test

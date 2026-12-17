@@ -1090,6 +1090,13 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.119.0 (branch `next`, 2026-12-17): QA round 35 (q35-1)
+
+QA round 35 passed v1.118.0.
+
+- **q35-1**: while a 碰一碰 result is open, the line above the table gives the symbols only in English ("C  +  O  +  H  +  N", "Pr  +  Nd"): English names ran under the opaque card from the third element on, and long pairs did before. Chinese keeps the names, which are one character each and fit. New `collideLine` in `domain/usecase/CollideTitle.kt`; the line stays one line (v1.18.7 row-height rule). Checked on the emulator, zh and en (factory `polish/v1.119.0-q35-notes.md`).
+- **Tests**: `CollideTitleTest` (the line gives symbols in English, names in Chinese). 270 tests.
+
 ## v1.118.0 (branch `next`, 2026-12-17): QA round 34 (q34-1, q34-2, q34-3)
 
 QA round 34 passed v1.117.0.
