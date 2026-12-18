@@ -3276,13 +3276,13 @@ object OrganicMechanisms {
             return mapOf(
                 "c1" to c1, "c2" to c2, "c3" to c3, "c4" to c4,
                 "h1" to c1 + MoleculeBuilder.norm(hydrogen1 + up * tip1) * C_H, "h2" to c2 + MoleculeBuilder.norm(hydrogen2 + up * tip2) * C_H,
-            ) + methyl(m3, c3, c1, 30f) + methyl(m4, c4, c2, 40f)
+            ) + methyl(m3, c3, c1, 35f) + methyl(m4, c4, c2, 20f)
         }
 
         // The product: both carbons tetrahedral, Br down from C1 and O up from C2 (anti). The groups are turned
-        // 22° about the C–C bond and the whole product 20° about the vertical (QA #37, q37-2), so that, seen
-        // from the front, no methyl hides behind its carbon and no H sits on the bromine.
-        val twist = rad(-22f)
+        // 30° about the C–C bond and the whole product 35° about the vertical (QA #37 q37-2, QA #38 q38-2), so
+        // that from the front and from up to 20° either side no methyl hides behind its carbon.
+        val twist = rad(-30f)
         fun turn(v: Vec3) = Vec3(v.x, v.y * cos(twist) - v.z * sin(twist), v.y * sin(twist) + v.z * cos(twist))
         val c1T = Vec3(-0.77f, 0f, 0f)
         val c2T = Vec3(0.77f, 0f, 0f)
@@ -3303,22 +3303,25 @@ object OrganicMechanisms {
         val base = Triple("oa", "ha", "hb")
         val bromide = Vec3(-3.2f, -1.5f, 1.8f)
         // Both waters wait above the double bond: the one that will attack over C2, the one that will take H⁺ over C1.
-        val waiting = water(nucleophile, Vec3(2.2f, 3.0f, 0.4f), up) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up)
+        val waiting = water(nucleophile, Vec3(3.0f, 3.0f, -0.1f), up) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up)
 
         val start = butene(0.67f, 0f, 0f) + waiting + mapOf("b1" to Vec3(0f, -3.1f, 0f), "b2" to Vec3(0f, -5.38f, 0f))
         val near = butene(0.67f, 0.15f, 0.15f) + waiting + mapOf("b1" to Vec3(0f, -2.4f, 0f), "b2" to Vec3(0f, -4.9f, 0f))
         // Bromonium ion: a three-membered ring under C1–C2, the groups on both carbons lean up, away from it.
-        val onium = butene(0.74f, 0.45f, 0.45f) + waiting + mapOf("b1" to Vec3(0f, -1.82f, 0f), "b2" to bromide)
+        val onium = butene(0.74f, 0.25f, 0.25f) + waiting + mapOf("b1" to Vec3(0f, -1.82f, 0f), "b2" to bromide)
         // Water comes down on C2 from above, the side away from the bromine; the bromine lets go of C2 and stays on C1.
-        val attacking = butene(0.74f, 0.45f, 0f)
+        val attacking = butene(0.74f, 0.25f, 0f)
         val owNear = attacking.getValue("c2") + MoleculeBuilder.norm(X * 0.35f + up) * 2.45f
-        val attack = attacking + water(nucleophile, owNear, owNear - attacking.getValue("c2")) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
+        // QA #38 (q38-1): the water sits a little to the right of and behind its line to C2, so the gold dashes
+        // of the forming O–C2 bond pass clear of the methyl carbon C4.
+        val attack = attacking + water(nucleophile, owNear + Vec3(0.8f, 0f, -0.5f), owNear - attacking.getValue("c2")) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
             mapOf("b1" to Vec3(-0.45f, -1.85f, 0f), "b2" to bromide)
 
-        val yaw = rad(-20f)
-        /** The product turned 20° about the vertical; the bromide ion stays where it waits. */
-        fun yawed(frame: Map<String, Vec3>) =
-            frame.mapValues { (id, p) -> if (id == "b2") p else Vec3(p.x * cos(yaw) + p.z * sin(yaw), p.y, -p.x * sin(yaw) + p.z * cos(yaw)) }
+        /** [frame] turned [degrees] about the vertical; the bromide ion, once it has left, stays where it waits. */
+        fun yawed(frame: Map<String, Vec3>, degrees: Float = -35f, keepBromide: Boolean = true): Map<String, Vec3> {
+            val yaw = rad(degrees)
+            return frame.mapValues { (id, p) -> if (keepBromide && id == "b2") p else Vec3(p.x * cos(yaw) + p.z * sin(yaw), p.y, -p.x * sin(yaw) + p.z * cos(yaw)) }
+        }
         // The oxonium oxygen holds three atoms; the second water comes to the H that points its way.
         val owPlus = c2T + oUp * 1.50f
         val onO = tripod(oUp, 180f)
@@ -3344,19 +3347,19 @@ object OrganicMechanisms {
                 step("2-丁烯、溴和水", "2-Butene, bromine and water",
                     "烯烃和 Br₂ 或 Cl₂ 在水存在下反应，生成 1,2-卤代醇，叫卤代醇。这里画的是教材的例子：2-丁烯（两个甲基在双键两侧）和 Br₂，周围有大量的水。双键平放着，Br₂ 在下方，两个水分子在上方。",
                     "An alkene reacts with Br₂ or Cl₂ in the presence of water to give a 1,2-halo alcohol, called a halohydrin. Drawn here is the textbook's example: 2-butene (its two methyl groups on opposite sides of the double bond) and Br₂, with plenty of water about. The double bond lies flat, Br₂ is below it and two water molecules are above.",
-                    cast.frame(start, groups + waters + bond("c1", "c2", order = 2) + bond("b1", "b2"))),
+                    cast.frame(yawed(start, -6f, keepBromide = false), groups + waters + bond("c1", "c2", order = 2) + bond("b1", "b2"))),
                 step("烯烃和 Br₂ 作用", "The alkene reacts with Br₂",
                     "第一步和烯烃加溴一样：烯烃和 Br₂ 反应，生成溴鎓离子中间体。金色虚线是近处那个溴和两个双键碳之间正在形成的键，红色虚线是要断开的 Br—Br 键和双键中的一根。",
                     "The first step is the same as in the addition of Br₂: the alkene reacts with Br₂ to give a bromonium ion intermediate. Gold dashes are the bonds being made between the nearer bromine and the two alkene carbons, red dashes the Br–Br bond and one bond of the double bond, which break.",
-                    cast.frame(near, groups + waters + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("b1", "b2", mark = BondMark.BREAK) + bond("c1", "b1", mark = BondMark.FORMING) + bond("c2", "b1", mark = BondMark.FORMING))),
+                    cast.frame(yawed(near, -6f, keepBromide = false), groups + waters + bond("c1", "c2", order = 2, mark = BondMark.BREAK_ONE) + bond("b1", "b2", mark = BondMark.BREAK) + bond("c1", "b1", mark = BondMark.FORMING) + bond("c2", "b1", mark = BondMark.FORMING))),
                 step("溴鎓离子：水和 Br⁻ 竞争", "The bromonium ion: water competes with Br⁻",
                     "只有 Br⁻ 时，溴鎓离子和这唯一的亲核试剂 Br⁻ 反应，得到二溴代物。如果还有别的亲核试剂，溴鎓离子会被它截住，转向别的产物：水的浓度很高时，水和 Br⁻ 竞争做亲核试剂。",
                     "With Br⁻ the only nucleophile present, the bromonium ion reacts with it to give the dibromide. If another nucleophile is present, it can intercept the bromonium ion and divert it to a different product: in a high concentration of water, water competes with Br⁻ as the nucleophile.",
-                    cast.frame(onium, groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.NEW), charges = mapOf("b1" to 1, "b2" to -1))),
+                    cast.frame(yawed(onium, -6f, keepBromide = true), groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.NEW), charges = mapOf("b1" to 1, "b2" to -1))),
                 step("水打开溴鎓离子的环", "Water opens the bromonium ion ring",
                     "水做亲核试剂：它用氧上的一对孤对电子打开溴鎓离子的环，和碳成键（金色虚线）。水从溴的另一面过来，这个碳和溴之间的键断开（红色虚线）。",
                     "Water acts as a nucleophile: it uses a lone pair of electrons on its oxygen to open the bromonium ion ring and form a bond to carbon (gold dashes). It comes from the side away from the bromine, and the bond between that carbon and the bromine breaks (red dashes).",
-                    cast.frame(attack, groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.BREAK) + bond("c2", "ow", mark = BondMark.FORMING), charges = mapOf("b1" to 1, "b2" to -1))),
+                    cast.frame(yawed(attack, -6f, keepBromide = true), groups + waters + bond("c1", "c2") + bond("c1", "b1", mark = BondMark.NEW) + bond("c2", "b1", mark = BondMark.BREAK) + bond("c2", "ow", mark = BondMark.FORMING), charges = mapOf("b1" to 1, "b2" to -1))),
                 step("氧带上了正电", "Now the oxygen is positive",
                     "这一步是氧把电子给了出去，所以现在带正电的是氧。另一个水分子来接走氧上的一个 H⁺（金色虚线）。",
                     "Oxygen donated its electrons in this step, so it now has the positive charge. A second water molecule comes for one H⁺ on that oxygen (gold dashes).",

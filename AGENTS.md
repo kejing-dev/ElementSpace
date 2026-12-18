@@ -1090,6 +1090,17 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.122.0 (branch `next`, 2026-12-17): halohydrin card from the side
+
+QA round 38 passed v1.121.0 with two non-blocking items, both on `mech_halohydrin`.
+
+- **q38-1.** In step 4 from the front, methyl C4 hid the middle of the gold O→C2 dashes.
+- **q38-2.** With QA's left camera (−0.5 m, 12°), C1 and C3 coincided in steps 3–4, and C2 and C4 in steps 5–6. v1.121.0 had tuned the front view only.
+- **The fix is coordinates only.** Steps 1–4 are turned 6° about the vertical; Br⁻, once it has left, stays put. The bromonium groups lean 0.25 up from the ring (was 0.45). Methyl phases are 35° / 20°. The attacking water sits 0.8 Å right of and 0.5 Å behind its old line to C2. In the product the groups are turned 30° about the C–C bond (was 22°) and the whole product 35° about the vertical (was 20°).
+- **Worst on-screen score** (distance / sum of ball radii; for a ball in front of a dash, distance / (radius + 0.1 Å)), over camera yaws −20°…20°: C, O, Br and dashes 0.36 → 0.77; any pair 0.24 → 0.31; front 0.86 → 0.91.
+- **Test.** The front-only test is replaced by one that checks 9 yaws, every pair of balls and every forming or breaking dash. Thresholds: front 0.8; C/O/Br 0.6; the rest 0.25. It fails on v1.121.0's coordinates. The factory keeps the search scripts (`polish/halo_geom.py`, `polish/halo_search2.py` … `halo_search5.py`).
+- 275 tests.
+
 ## v1.121.0 (branch `next`, 2026-12-17): mechanisms only at university, halohydrin front view
 
 QA round 37 passed v1.120.0 with three non-blocking items.

@@ -520,17 +520,48 @@ class OrganicMechanismsTest {
         assertTrue(atom(5, "b1").position.y < atom(5, "c1").position.y && atom(5, "ow").position.y > atom(5, "c2").position.y)
     }
 
-    /** QA #37 (q37-2): seen from the front, as the card first shows it, no ball of the halohydrin card hides another. */
+    /**
+     * QA #37 (q37-2) and QA #38 (q38-1, q38-2): the halohydrin card, seen from the front and with the camera
+     * turned up to 20° to either side, hides no ball behind another and no forming or breaking bond behind a
+     * ball. A pair scores its on-screen distance over the sum of the two ball radii; a ball in front of a dash
+     * scores its distance to the dash over (its radius + 0.1 Å). From the front everything scores above 0.8;
+     * from the side C, O and Br above 0.6 and the rest above 0.25 (v1.121.0 was down to 0.24).
+     */
     @Test
-    fun `seen from the front, no atom of the halohydrin card hides another`() {
+    fun `seen from the front or up to 20 degrees aside, nothing on the halohydrin card hides behind a ball`() {
+        val heavy = setOf("C", "O", "Br")
         mechanisms.first { it.id == "mech_halohydrin" }.steps.forEachIndexed { s, step ->
-            val atoms = step.frame.atoms
-            for (i in atoms.indices) for (j in i + 1 until atoms.size) {
-                val a = atoms[i]
-                val b = atoms[j]
-                val d = kotlin.math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) / OrganicReactions.SCALE
-                val r = BallStick.ball(a.symbol) + BallStick.ball(b.symbol)
-                assertTrue("step ${s + 1} ${a.id}/${b.id} ${"%.2f".format(d / r)}", d > 0.8f * r)
+            val symbol = step.frame.atoms.associate { it.id to it.symbol }
+            fun radius(id: String) = BallStick.ball(symbol.getValue(id))
+            for (view in -20..20 step 5) {
+                val t = Math.toRadians(view.toDouble())
+                val p = step.frame.atoms.associate { a ->
+                    val x = a.position.x * kotlin.math.cos(t) + a.position.z * kotlin.math.sin(t)
+                    val z = -a.position.x * kotlin.math.sin(t) + a.position.z * kotlin.math.cos(t)
+                    a.id to doubleArrayOf(x / OrganicReactions.SCALE, a.position.y.toDouble() / OrganicReactions.SCALE, z / OrganicReactions.SCALE)
+                }
+                fun need(vararg ids: String) = if (view == 0) 0.8 else if (ids.all { symbol[it] in heavy }) 0.6 else 0.25
+                val ids = p.keys.toList()
+                for (i in ids.indices) for (j in i + 1 until ids.size) {
+                    val a = p.getValue(ids[i])
+                    val b = p.getValue(ids[j])
+                    val score = kotlin.math.hypot(a[0] - b[0], a[1] - b[1]) / (radius(ids[i]) + radius(ids[j]))
+                    assertTrue("view $view step ${s + 1} ${ids[i]}/${ids[j]} ${"%.2f".format(score)}", score > need(ids[i], ids[j]))
+                }
+                step.frame.bonds.filter { it.mark == BondMark.FORMING || it.mark == BondMark.BREAK || it.mark == BondMark.BREAK_ONE }.forEach { bond ->
+                    val a = p.getValue(bond.a)
+                    val b = p.getValue(bond.b)
+                    for (c in ids) {
+                        if (c == bond.a || c == bond.b) continue
+                        val q = p.getValue(c)
+                        val dx = b[0] - a[0]
+                        val dy = b[1] - a[1]
+                        val k = (((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)).coerceIn(0.0, 1.0)
+                        if (q[2] <= a[2] + k * (b[2] - a[2])) continue
+                        val score = kotlin.math.hypot(q[0] - a[0] - k * dx, q[1] - a[1] - k * dy) / (radius(c) + 0.1)
+                        assertTrue("view $view step ${s + 1} $c over ${bond.a}-${bond.b} ${"%.2f".format(score)}", score > need(c))
+                    }
+                }
             }
         }
     }
