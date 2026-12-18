@@ -9,7 +9,7 @@ Tap an element and its atom opens in front of you as a 3D model; go further to w
 reactions it takes part in, electron by electron, or try them on a lab bench. Built for
 self-study: eye and pinch, hands or controller, no voice-over and no course to follow.
 
-Current release: **v1.121.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.121.0)), a pre-release: emulator QA passed, not yet tested on a headset.
+Current release: **v1.122.0** ([release notes](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.122.0)), a pre-release: emulator QA passed, not yet tested on a headset.
 
 | | |
 | --- | --- |
@@ -60,7 +60,7 @@ Current release: **v1.121.0** ([release notes](https://github.com/kejing-dev/Ele
 | ![English Collide hint with symbols only](docs/screenshots/collide-hint-symbols-en.jpg) | ![English Collide hint for Pr + Nd](docs/screenshots/collide-hint-prnd-en.jpg) |
 | Collide in English, C + O, then H and N: while the result card is open, the hint at the top left gives the symbols only, "C + O + H + N", so it stays clear of the card; the card title keeps the full names (new in v1.119) | The same for a pair with long names: "Pr + Nd" at the top left, "Praseodymium + Neodymium" on the card (new in v1.119) |
 | ![Halohydrin formation, step 4](docs/screenshots/mechanism-halohydrin.jpg) | ![Halohydrin formation, step 6](docs/screenshots/mechanism-halohydrin-s6.jpg) |
-| Halohydrin formation, step 4: water attacks the bromonium ion from the side away from the bromine and bonds to carbon (gold dashes) as the C–Br bond breaks (red dashes); Br⁻ stays apart (McMurry, Organic Chemistry, OpenStax, section 8.3 and Figure 8.3; new in v1.120) | Step 6: 3-bromo-2-butanol, Br below and OH above (anti addition), plus H₃O⁺ and Br⁻; atom counts Br 2/2, C 4/4, H 12/12, O 2/2 |
+| Halohydrin formation, step 4: water attacks the bromonium ion from the side away from the bromine and bonds to carbon (gold dashes) as the C–Br bond breaks (red dashes); Br⁻ stays apart (McMurry, Organic Chemistry, OpenStax, section 8.3 and Figure 8.3; new in v1.120; default front view, v1.122) | Step 6: 3-bromo-2-butanol, Br below and OH above (anti addition), plus H₃O⁺ and Br⁻; atom counts Br 2/2, C 4/4, H 12/12, O 2/2 |
 
 Screenshots and the demo video come from the PICO emulator, driven by debug input:
 **they are not recordings of real hand gestures.**
@@ -99,13 +99,13 @@ opens outside your view.
 
 ## Install
 
-Download `ElementSpace-v1.121.0.apk` from the
-[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.121.0). It is the
+Download `ElementSpace-v1.122.0.apk` from the
+[release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.122.0). It is the
 unsigned `assembleRelease` build (the store re-signs it). To try it on a device or emulator,
 sign it with your own debug key first, then:
 
 ```bash
-adb install -r ElementSpace-v1.121.0.apk
+adb install -r ElementSpace-v1.122.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
@@ -122,15 +122,14 @@ Requirements: JDK 17, the PICO Spatial SDK 6.1 toolchain and
 
 ## Status and caveats
 
-- Emulator QA round 38 passed on v1.121.0, which fixes two issues from round 37: the 35 organic mechanisms now
-  appear only at the University level (bromine's equation list shows 3 at Basic, 6 at School and 44 at University;
-  Basic used to show 12), and in the default front view the atoms of the halohydrin formation card no longer
-  overlap. v1.120.0 added that mechanism (number 35): 2-butene + Br₂ + 2H₂O → 3-bromo-2-butanol + H₃O⁺ + Br⁻ in
-  6 steps, anti addition. No crash; empty space at most 21% of a card; cold start at most 332 ms, actions at most
-  315 ms. **Not yet tested on a headset.**
-- Known minor issues (QA round 38): q38-1, in step 4 of halohydrin formation (front view) the methyl carbon hides
-  the middle of the forming O–C2 bond; q38-2, viewed from a little to the left, a few carbons overlap in steps 3–6;
-  q31-2 / q30-1, seen from other angles, a few H atoms are half hidden behind neighbouring atoms.
+- Emulator QA round 39 passed on v1.122.0, which fixes two issues from round 38 on the halohydrin formation card
+  (coordinates only): in step 4 the gold O–C2 dashes are no longer hidden by a methyl carbon in the front view, and
+  with the camera turned up to 20° to either side the carbons no longer overlap in steps 3–6. The overlap test now
+  checks 9 camera angles. No crash; empty space at most 21% of a card; cold start at most 277 ms, actions at most
+  375 ms. **Not yet tested on a headset.**
+- Known minor issues (QA round 39): q39-1, in step 4 of halohydrin formation the gold dashes pass in front of the
+  methyl carbon C4, so at first glance O may seem to bond to C4; q31-2 / q30-1, seen from other angles, a few H atoms
+  are half hidden behind neighbouring atoms.
 - The element dataset was typed in for the first build and still needs checking against a
   reference source before being trusted for study.
 - Models are teaching pictures, not measurements: the nucleus is drawn far too large, and the
@@ -149,7 +148,7 @@ MIT, see [LICENSE](LICENSE). The bundled Noto fonts are under the SIL Open Font 
 
 PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房间里：点一个元素，它的原子在面前变成能转的 3D 模型；再往下点，看它参加的反应怎么一步步得失电子，或者到实验台上做一遍。适合自学，眼手、手势、手柄都能用，没有旁白、不用跟课。
 
-当前版本：**v1.121.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.121.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
+当前版本：**v1.122.0**（[版本说明](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.122.0)，预发布：模拟器 QA 通过，真机未验证）。截图和演示视频都来自 PICO 模拟器，用调试输入驱动，**非真实手势录像**。
 
 ### 能做什么
 
@@ -166,16 +165,16 @@ PICO OS 6 上的空间元素周期表。118 个元素的玻璃周期表摆在房
 
 ### 安装
 
-从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.121.0) 下载 `ElementSpace-v1.121.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
+从 [Release](https://github.com/kejing-dev/ElementSpace/releases/tag/v1.122.0) 下载 `ElementSpace-v1.122.0.apk`（assembleRelease 未签名包，由平台重签名；自己装机前先用调试密钥签名）：
 
 ```bash
-adb install -r ElementSpace-v1.121.0.apk
+adb install -r ElementSpace-v1.122.0.apk
 pico-cli app launch com.example.elementspace.p7c3a91e4 --activity .platform.LaunchActivity
 ```
 
 ### 状态
 
-- v1.121.0 通过模拟器 QA 第 38 轮。这一版修第 37 轮的两条：35 个有机反应机理现在只在大学档出现，入门、中学档不再列出（如溴的「化学式」条数：入门 3、中学 6、大学 44，此前入门 12）；「卤代醇的生成」默认正面视角原子不再相叠。卤代醇是 v1.120.0 加的第 35 个机理：CH₃CH=CHCH₃ + Br₂ + 2H₂O → CH₃CHBrCH(OH)CH₃ + H₃O⁺ + Br⁻，6 步，反式加成，出处 OpenStax 版 McMurry《Organic Chemistry》§8.3。崩溃 0；卡片空白最大 21%；冷启动最大 332 ms，动作段最大 315 ms。**还没在头显上验证。**
-- 已知小问题：q38-1 卤代醇第 4 步正面视角，正在形成的 O→C2 虚线中段被甲基碳挡住一截；q38-2 左移视角第 3–6 步个别碳前后叠；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
+- v1.122.0 通过模拟器 QA 第 39 轮。这一版修第 38 轮的两条，都在「卤代醇的生成」卡上、只改原子坐标：第 4 步正面看，O→C2 金色虚线不再被甲基挡住；镜头左右偏 20° 以内，第 3–6 步碳原子不再前后重合。遮挡单测改为查 9 个视角。卤代醇是 v1.120.0 加的第 35 个机理：CH₃CH=CHCH₃ + Br₂ + 2H₂O → CH₃CHBrCH(OH)CH₃ + H₃O⁺ + Br⁻，6 步，反式加成，出处 OpenStax 版 McMurry《Organic Chemistry》§8.3。崩溃 0；卡片空白最大 21%；冷启动最大 277 ms，动作段最大 375 ms。**还没在头显上验证。**
+- 已知小问题：q39-1 卤代醇第 4 步金色虚线从甲基 C4 前面压过，第一眼易看成 O 连 C4；q31-2 / q30-1 换角度时个别 H 半藏在相邻原子后面。
 - 元素数据（质量、半径、电负性等）还没逐条对照权威资料核对。
 - 模型是教学示意，不是实测比例。
