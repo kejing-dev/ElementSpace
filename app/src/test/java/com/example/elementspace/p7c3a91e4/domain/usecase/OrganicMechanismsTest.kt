@@ -566,6 +566,37 @@ class OrganicMechanismsTest {
         }
     }
 
+    /**
+     * QA #39 (q39-1): in step 4 of the halohydrin card the gold dashes of the forming O–C2 bond are not drawn over
+     * any ball, in front of it or behind it, so they cannot be read as O joining C4. The water's own H atoms are
+     * left out. Score as above: distance from the ball to the dash over (its radius + 0.1 Å). Above 1.3 from the
+     * front, with room for the camera's perspective, and above 0.6 at 20° either way, where QA's side cameras look
+     * from (v1.122.0: 0.37 front, 0.24 at 20°).
+     */
+    @Test
+    fun `the forming O-C2 bond of the halohydrin card runs clear of every ball`() {
+        val step = mechanisms.first { it.id == "mech_halohydrin" }.steps[3]
+        assertTrue(step.frame.bonds.any { setOf(it.a, it.b) == setOf("c2", "ow") && it.mark == BondMark.FORMING })
+        val symbol = step.frame.atoms.associate { it.id to it.symbol }
+        for ((view, need) in listOf(0 to 1.3, -20 to 0.6, 20 to 0.6)) {
+            val t = Math.toRadians(view.toDouble())
+            val p = step.frame.atoms.associate { a ->
+                val x = a.position.x * kotlin.math.cos(t) + a.position.z * kotlin.math.sin(t)
+                a.id to doubleArrayOf(x / OrganicReactions.SCALE, a.position.y.toDouble() / OrganicReactions.SCALE)
+            }
+            val a = p.getValue("c2")
+            val b = p.getValue("ow")
+            val dx = b[0] - a[0]
+            val dy = b[1] - a[1]
+            for ((c, q) in p) {
+                if (c in setOf("c2", "ow", "hw1", "hw2")) continue
+                val k = (((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)).coerceIn(0.0, 1.0)
+                val score = kotlin.math.hypot(q[0] - a[0] - k * dx, q[1] - a[1] - k * dy) / (BallStick.ball(symbol.getValue(c)) + 0.1)
+                assertTrue("view $view $c over the O-C2 dash ${"%.2f".format(score)}", score > need)
+            }
+        }
+    }
+
     @Test
     fun `every step has the same atoms as the equation`() {
         mechanisms.forEach { r ->

@@ -1090,6 +1090,22 @@ QA round 2: opening Volumes beside the table (v1.18.1) put them 60 to 118 degree
 - Left as it was: the pairs with an intermetallic compound (Ni–Ti, La–Ni, Sm–Co, Nb–Sn, Ti–Fe) still get the
   two-metals text above their compound card.
 
+## v1.123.0 (branch `next`, 2026-12-17): halohydrin step 4, forming bond off C4
+
+QA round 39 passed v1.122.0 with one non-blocking item.
+
+- **q39-1.** In step 4 the gold O→C2 dashes ran in front of methyl C4 and one of its H atoms in all three QA views, so they could be read as O bonding to C4. The v1.122.0 comment said the dashes "pass clear of" C4; that held only for balls in front of the dash.
+- **Coordinates only, step 4 only.**
+  - The attacking water sits at `owNear + (-0.5, -0.2, 0.2)` Å; v1.122.0 had `+ (0.8, 0, -0.5)`. Br–C2···O is about 155°, so the attack is still from the side away from Br.
+  - The whole step, except the Br⁻ that has left, is turned −12° about the forming O–C2 bond with the new helper `turnedAbout()`. This moves C4 off the dashes on screen.
+- **Dash clearance** (distance from a ball to the dash ÷ (radius + 0.1 Å), for any ball, in front or behind):
+  - front: 0.37 → 1.54;
+  - −20° / −15°: 1.76 / 1.75;
+  - +15° / +20°: 0.05 / 0.24 → 0.44 / 0.99.
+- **Known limit.** The backside line from C2 sweeps past C4 as the camera turns, so it cannot clear every view. From QA's left camera (about +15° here) the dashes still cross one C4 H, though no longer C4 itself. On the emulator the front view is clear of C4, with one C4 H touching the dash's edge; the right view is clear. With all earlier targets kept, a search over the water position, the turn, C2's lean and the methyl phase found nothing better.
+- **New test:** "the forming O-C2 bond of the halohydrin card runs clear of every ball". Every ball except C2, O and the water's own H scores above 1.3 from the front and above 0.6 at ±20°. It fails on v1.122.0 (C4 at 0.56 from the front). Search script: factory `polish/halo_search6.py`.
+- 276 tests.
+
 ## v1.122.0 (branch `next`, 2026-12-17): halohydrin card from the side
 
 QA round 38 passed v1.121.0 with two non-blocking items, both on `mech_halohydrin`.

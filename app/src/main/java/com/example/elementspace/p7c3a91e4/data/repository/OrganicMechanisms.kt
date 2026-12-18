@@ -3250,6 +3250,20 @@ object OrganicMechanisms {
      * bromonium ion of 2-butene, and a second water takes the H⁺ from the oxygen. The two methyls are on opposite sides
      * of C=C, as in the figure; Br₂ comes from below, the waters wait above, so the product's Br and OH are anti.
      */
+    /** [frame] turned [degrees] about the line through [centre] along [axis]; the bromide ion "b2" stays put. */
+    private fun turnedAbout(frame: Map<String, Vec3>, centre: Vec3, axis: Vec3, degrees: Float): Map<String, Vec3> {
+        val k = MoleculeBuilder.norm(axis)
+        val c = cos(rad(degrees))
+        val s = sin(rad(degrees))
+        return frame.mapValues { (id, p) ->
+            if (id == "b2") return@mapValues p
+            val w = p - centre
+            val kw = k.x * w.x + k.y * w.y + k.z * w.z
+            val kxw = Vec3(k.y * w.z - k.z * w.y, k.z * w.x - k.x * w.z, k.x * w.y - k.y * w.x)
+            centre + w * c + kxw * s + k * (kw * (1 - c))
+        }
+    }
+
     private fun halohydrin(): Reaction {
         val cast =
             Cast(
@@ -3312,10 +3326,16 @@ object OrganicMechanisms {
         // Water comes down on C2 from above, the side away from the bromine; the bromine lets go of C2 and stays on C1.
         val attacking = butene(0.74f, 0.25f, 0f)
         val owNear = attacking.getValue("c2") + MoleculeBuilder.norm(X * 0.35f + up) * 2.45f
-        // QA #38 (q38-1): the water sits a little to the right of and behind its line to C2, so the gold dashes
-        // of the forming O–C2 bond pass clear of the methyl carbon C4.
-        val attack = attacking + water(nucleophile, owNear + Vec3(0.8f, 0f, -0.5f), owNear - attacking.getValue("c2")) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
-            mapOf("b1" to Vec3(-0.45f, -1.85f, 0f), "b2" to bromide)
+        // QA #38 (q38-1) and QA #39 (q39-1): the water sits a little left of and in front of its line to C2, and the
+        // whole step is turned 12° about the forming O–C2 bond, so that on screen the gold dashes run clear of the
+        // methyl C4 and its H, from the front and from QA's side cameras (Br–C2···O stays about 155°, from behind).
+        val c2Attacked = attacking.getValue("c2")
+        val owAttack = owNear + Vec3(-0.5f, -0.2f, 0.2f)
+        val attack = turnedAbout(
+            attacking + water(nucleophile, owAttack, owNear - c2Attacked) + water(base, Vec3(-1.0f, 3.4f, -0.6f), up) +
+                mapOf("b1" to Vec3(-0.45f, -1.85f, 0f), "b2" to bromide),
+            c2Attacked, owAttack - c2Attacked, -12f,
+        )
 
         /** [frame] turned [degrees] about the vertical; the bromide ion, once it has left, stays where it waits. */
         fun yawed(frame: Map<String, Vec3>, degrees: Float = -35f, keepBromide: Boolean = true): Map<String, Vec3> {
